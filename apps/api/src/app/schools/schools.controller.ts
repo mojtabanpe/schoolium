@@ -1,4 +1,7 @@
-import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { Role } from '../../generated/prisma/client';
+import { Roles } from '../auth/auth.decorators';
+import { JwtAuthGuard, RolesGuard } from '../auth/auth.guards';
 import { CreateSchoolDto, UpdateSchoolDto } from './dto/school.dto';
 import { SchoolsService } from './schools.service';
 
@@ -6,11 +9,7 @@ import { SchoolsService } from './schools.service';
 export class SchoolsController {
   constructor(private readonly schools: SchoolsService) {}
 
-  @Post()
-  create(@Body() dto: CreateSchoolDto) {
-    return this.schools.create(dto);
-  }
-
+  // Public: the customer-facing client lists schools.
   @Get()
   findAll() {
     return this.schools.findAll();
@@ -21,6 +20,15 @@ export class SchoolsController {
     return this.schools.findOne(id);
   }
 
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN, Role.SUPER_ADMIN)
+  @Post()
+  create(@Body() dto: CreateSchoolDto) {
+    return this.schools.create(dto);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN, Role.SUPER_ADMIN)
   @Patch(':id')
   update(@Param('id') id: string, @Body() dto: UpdateSchoolDto) {
     return this.schools.update(id, dto);

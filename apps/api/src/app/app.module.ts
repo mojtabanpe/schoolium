@@ -2,9 +2,13 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { AuthModule } from './auth/auth.module';
 import { ClassesModule } from './classes/classes.module';
+import { GradesModule } from './grades/grades.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { SchoolsModule } from './schools/schools.module';
+import { StudentsModule } from './students/students.module';
+import { TeachersModule } from './teachers/teachers.module';
 
 @Module({
   imports: [
@@ -13,8 +17,12 @@ import { SchoolsModule } from './schools/schools.module';
       envFilePath: ['.env.local', '.env'],
     }),
     PrismaModule,
+    AuthModule,
     SchoolsModule,
     ClassesModule,
+    StudentsModule,
+    TeachersModule,
+    GradesModule,
   ],
   controllers: [AppController],
   providers: [AppService],
