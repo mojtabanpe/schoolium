@@ -9,6 +9,7 @@ import * as bcrypt from 'bcryptjs';
 import type { Role, User } from '../../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { LoginDto, RegisterDto } from './dto/auth.dto';
+import { hashToken, newFamilyId, randomToken } from './token.util';
 
 export interface PublicUser {
   id: string;
@@ -22,6 +23,8 @@ export interface AuthResult extends PublicUser {
   accessToken: string;
   refreshToken: string;
 }
+
+const REUSE_MESSAGE = 'توکن تمدید نامعتبر است';
 
 @Injectable()
 export class AuthService {
@@ -50,7 +53,7 @@ export class AuthService {
         role: dto.role,
       },
     });
-    return this.issueTokens(user);
+    return this.issueTokens(user, newFamilyId());
   }
 
   async login(dto: LoginDto): Promise<AuthResult> {
@@ -62,44 +65,85 @@ export class AuthService {
     if (!user || !valid) {
       throw new UnauthorizedException('نام‌کاربری یا رمز عبور نادرست است');
     }
-    return this.issueTokens(user);
+    return this.issueTokens(user, newFamilyId());
   }
 
   /**
-   * Exchanges a valid refresh token for a fresh access + refresh pair (rotation).
-   * The refresh token is signed with a separate secret, so access tokens cannot be
-   * redeemed here; the user is re-fetched so deactivation takes effect immediately.
+   * Rotates a refresh token: the presented token is consumed and a new one is minted in the
+   * same family. Re-presenting an already-revoked token is treated as theft — the whole family
+   * is revoked, forcing re-authentication (reuse detection).
    */
   async refresh(refreshToken: string): Promise<AuthResult> {
-    let payload: { sub: string };
-    try {
-      payload = await this.jwt.verifyAsync<{ sub: string }>(refreshToken, {
-        secret: this.config.getOrThrow<string>('JWT_REFRESH_SECRET'),
-      });
-    } catch {
-      throw new UnauthorizedException('توکن تمدید نامعتبر یا منقضی است');
+    const stored = await this.prisma.refreshToken.findUnique({
+      where: { tokenHash: hashToken(refreshToken) },
+    });
+    if (!stored) {
+      throw new UnauthorizedException(REUSE_MESSAGE);
     }
+    if (stored.revokedAt) {
+      // Reuse of a consumed token: revoke every token in this family.
+      await this.revokeFamily(stored.familyId);
+      throw new UnauthorizedException(REUSE_MESSAGE);
+    }
+    if (stored.expiresAt.getTime() < Date.now()) {
+      throw new UnauthorizedException(REUSE_MESSAGE);
+    }
+
     const user = await this.prisma.user.findUnique({
-      where: { id: payload.sub },
+      where: { id: stored.userId },
     });
     if (!user || !user.isActive) {
-      throw new UnauthorizedException('توکن تمدید نامعتبر یا منقضی است');
+      await this.revokeFamily(stored.familyId);
+      throw new UnauthorizedException(REUSE_MESSAGE);
     }
-    return this.issueTokens(user);
+
+    await this.prisma.refreshToken.update({
+      where: { id: stored.id },
+      data: { revokedAt: new Date() },
+    });
+    return this.issueTokens(user, stored.familyId);
   }
 
-  private async issueTokens(user: User): Promise<AuthResult> {
+  /** Revokes the family of the given refresh token (best-effort; unknown tokens are ignored). */
+  async logout(refreshToken?: string): Promise<void> {
+    if (!refreshToken) return;
+    const stored = await this.prisma.refreshToken.findUnique({
+      where: { tokenHash: hashToken(refreshToken) },
+    });
+    if (stored) {
+      await this.revokeFamily(stored.familyId);
+    }
+  }
+
+  private async revokeFamily(familyId: string): Promise<void> {
+    await this.prisma.refreshToken.updateMany({
+      where: { familyId, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+  }
+
+  private async issueTokens(user: User, familyId: string): Promise<AuthResult> {
     const payload = { sub: user.id, username: user.username, role: user.role };
     const accessToken = await this.jwt.signAsync(payload, {
       secret: this.config.getOrThrow<string>('JWT_ACCESS_SECRET'),
       expiresIn: (this.config.get<string>('JWT_ACCESS_TTL') ??
         '15m') as JwtSignOptions['expiresIn'],
     });
-    const refreshToken = await this.jwt.signAsync(payload, {
-      secret: this.config.getOrThrow<string>('JWT_REFRESH_SECRET'),
-      expiresIn: (this.config.get<string>('JWT_REFRESH_TTL') ??
-        '30d') as JwtSignOptions['expiresIn'],
+
+    const refreshToken = randomToken();
+    const ttlDays = Number(
+      this.config.get<string>('REFRESH_TOKEN_TTL_DAYS') ?? 30,
+    );
+    const expiresAt = new Date(Date.now() + ttlDays * 24 * 60 * 60 * 1000);
+    await this.prisma.refreshToken.create({
+      data: {
+        tokenHash: hashToken(refreshToken),
+        userId: user.id,
+        familyId,
+        expiresAt,
+      },
     });
+
     return {
       id: user.id,
       username: user.username,

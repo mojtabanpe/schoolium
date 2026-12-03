@@ -72,7 +72,16 @@ export class AuthService {
     return this.refreshInFlight;
   }
 
+  /** Revokes the refresh-token family server-side (best-effort), then clears the local session. */
   logout(): void {
+    const refreshToken = this.tokens.refreshToken;
+    if (refreshToken) {
+      this.api
+        .post<void, { refreshToken: string }>('/auth/logout', {
+          refreshToken,
+        })
+        .subscribe({ error: () => void 0 });
+    }
     this.tokens.clear();
   }
 }
