@@ -3,7 +3,7 @@ services:
     image: postgres:17-alpine
     restart: unless-stopped
     ports:
-      - '${SCHOOLIUM_POSTGRES_PORT:-5432}:5432'
+      - '${SCHOOLIUM_POSTGRES_PORT:-5442}:5432'
     environment:
       POSTGRES_DB: '${SCHOOLIUM_POSTGRES_DB:-schoolium}'
       POSTGRES_USER: '${SCHOOLIUM_POSTGRES_USER:-schoolium}'

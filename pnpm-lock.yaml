@@ -113,7 +113,7 @@ importers:
         version: 21.2.31
       '@angular/build':
         specifier: ~21.2.0
-        version: 21.2.31(@angular/compiler-cli@21.2.27(@angular/compiler@21.2.27)(typescript@5.9.3))(@angular/compiler@21.2.27)(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))(@angular/platform-browser@21.2.27(@angular/common@21.2.27(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2)))(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.2)(@types/node@20.19.9)(jiti@2.7.0)(less@4.5.1)(lightningcss@1.33.0)(ng-packagr@21.2.7(@angular/compiler-cli@21.2.27(@angular/compiler@21.2.27)(typescript@5.9.3))(tailwindcss@4.3.5)(tslib@2.9.1)(typescript@5.9.3))(postcss@8.5.34)(sass-embedded@1.108.2)(tailwindcss@4.3.5)(terser@5.51.4)(tslib@2.9.1)(typescript@5.9.3)(vitest@4.1.12(@types/node@20.19.9)(jsdom@27.4.0(@noble/hashes@1.8.0))(vite@8.4.1(@types/node@20.19.9)(esbuild@0.28.1)(jiti@2.7.0)(less@4.5.1)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.0)))(yaml@2.9.0)
+        version: 21.2.31(@angular/compiler-cli@21.2.27(@angular/compiler@21.2.27)(typescript@5.9.3))(@angular/compiler@21.2.27)(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))(@angular/platform-browser@21.2.27(@angular/common@21.2.27(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2)))(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.2)(@types/node@20.19.9)(jiti@2.7.0)(less@4.5.1)(lightningcss@1.33.0)(ng-packagr@21.2.7(@angular/compiler-cli@21.2.27(@angular/compiler@21.2.27)(typescript@5.9.3))(tailwindcss@4.3.5)(tslib@2.9.1)(typescript@5.9.3))(postcss@8.5.34)(sass-embedded@1.108.2)(tailwindcss@4.3.5)(terser@5.51.4)(tslib@2.9.1)(tsx@4.23.15)(typescript@5.9.3)(vitest@4.1.12(@types/node@20.19.9)(jsdom@27.4.0(@noble/hashes@1.8.0))(vite@8.4.1(@types/node@20.19.9)(esbuild@0.28.1)(jiti@2.7.0)(less@4.5.1)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.0)))(yaml@2.9.0)
       '@angular/cli':
         specifier: ~21.2.0
         version: 21.2.31(@types/node@20.19.9)
@@ -134,7 +134,7 @@ importers:
         version: 11.2.12(@nestjs/common@11.2.12(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.1.14)(rxjs@7.8.2))(@nestjs/core@11.2.12)(@nestjs/platform-express@11.2.12)
       '@nx/angular':
         specifier: 22.7.5
-        version: 22.7.5(cfec1f69184db681630c64320181e3d4)
+        version: 22.7.5(6e677387481629afc739bacb3bc0a0fa)
       '@nx/eslint':
         specifier: 22.7.5
         version: 22.7.5(@babel/traverse@7.29.17)(@nx/jest@22.7.5(@babel/traverse@7.29.17)(@swc-node/register@1.11.1(@swc/core@1.15.8(@swc/helpers@0.5.18))(@swc/types@0.1.28)(typescript@5.9.3))(@swc/core@1.15.8(@swc/helpers@0.5.18))(@types/node@20.19.9)(babel-plugin-macros@3.1.0)(nx@22.7.5(@swc-node/register@1.11.1(@swc/core@1.15.8(@swc/helpers@0.5.18))(@swc/types@0.1.28)(typescript@5.9.3))(@swc/core@1.15.8(@swc/helpers@0.5.18)))(ts-node@10.9.1(@swc/core@1.15.8(@swc/helpers@0.5.18))(@types/node@20.19.9)(typescript@5.9.3))(typescript@5.9.3))(@swc-node/register@1.11.1(@swc/core@1.15.8(@swc/helpers@0.5.18))(@swc/types@0.1.28)(typescript@5.9.3))(@swc/core@1.15.8(@swc/helpers@0.5.18))(@zkochan/js-yaml@0.0.7)(eslint@9.39.5(jiti@2.7.0))(nx@22.7.5(@swc-node/register@1.11.1(@swc/core@1.15.8(@swc/helpers@0.5.18))(@swc/types@0.1.28)(typescript@5.9.3))(@swc/core@1.15.8(@swc/helpers@0.5.18)))
@@ -164,7 +164,7 @@ importers:
         version: 21.2.31
       '@spartan-ng/cli':
         specifier: 0.0.1-alpha.720
-        version: 0.0.1-alpha.720(9e0f1470370fd1fbfff7816a0f5f0767)
+        version: 0.0.1-alpha.720(f3d9b8d828d2613c4ab7993a9b76c68c)
       '@swc-node/register':
         specifier: 1.11.1
         version: 1.11.1(@swc/core@1.15.8(@swc/helpers@0.5.18))(@swc/types@0.1.28)(typescript@5.9.3)
@@ -179,7 +179,7 @@ importers:
         version: 4.3.5
       '@tailwindcss/vite':
         specifier: ^4.3.5
-        version: 4.3.5(vite@8.4.1(@types/node@20.19.9)(esbuild@0.28.1)(jiti@2.7.0)(less@4.5.1)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.0))
+        version: 4.3.5(vite@8.4.1(@types/node@20.19.9)(esbuild@0.28.1)(jiti@2.7.0)(less@4.5.1)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.0))
       '@types/bcryptjs':
         specifier: ^3.0.0
         version: 3.0.0
@@ -255,6 +255,9 @@ importers:
       tslib:
         specifier: ^2.3.0
         version: 2.9.1
+      tsx:
+        specifier: ^4.23.15
+        version: 4.23.15
       typescript:
         specifier: ~5.9.2
         version: 5.9.3
@@ -263,7 +266,7 @@ importers:
         version: 8.74.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3)
       vitest:
         specifier: ^4.0.8
-        version: 4.1.12(@types/node@20.19.9)(jsdom@27.4.0(@noble/hashes@1.8.0))(vite@8.4.1(@types/node@20.19.9)(esbuild@0.28.1)(jiti@2.7.0)(less@4.5.1)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.0))
+        version: 4.1.12(@types/node@20.19.9)(jsdom@27.4.0(@noble/hashes@1.8.0))(vite@8.4.1(@types/node@20.19.9)(esbuild@0.28.1)(jiti@2.7.0)(less@4.5.1)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.0))
       webpack-cli:
         specifier: ^5.1.4
         version: 5.1.4(webpack@5.113.0)
@@ -8735,6 +8738,11 @@ packages:
   tslib@2.9.1:
     resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
 
+  tsx@4.23.15:
+    resolution: {integrity: sha512-Yiex1Ovn8z2xPpOWckIiysV1SSyRMY9BkLF++q0yKiDxCqRhosKfMg3janKkiLBwZ5c/YryloKwGZcrEmtwxKw==}
+    engines: {node: '>=18.0.0'}
+    hasBin: true
+
   tsyringe@4.10.0:
     resolution: {integrity: sha512-axr3IdNuVIxnaK5XGEUFTu3YmAQ6lllgrvqfEoR16g/HGnYY/6We4oWENtAnzK6/LpJ2ur9PAb80RBt7/U4ugw==}
     engines: {node: '>= 6.0.0'}
@@ -9539,7 +9547,7 @@ snapshots:
       eslint: 9.39.5(jiti@2.7.0)
       typescript: 5.9.3
 
-  '@angular/build@21.2.31(@angular/compiler-cli@21.2.27(@angular/compiler@21.2.27)(typescript@5.9.3))(@angular/compiler@21.2.27)(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))(@angular/platform-browser@21.2.27(@angular/common@21.2.27(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2)))(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.2)(@types/node@20.19.9)(jiti@2.7.0)(less@4.5.1)(lightningcss@1.33.0)(ng-packagr@21.2.7(@angular/compiler-cli@21.2.27(@angular/compiler@21.2.27)(typescript@5.9.3))(tailwindcss@4.3.5)(tslib@2.9.1)(typescript@5.9.3))(postcss@8.5.34)(sass-embedded@1.108.2)(tailwindcss@4.3.5)(terser@5.51.4)(tslib@2.9.1)(typescript@5.9.3)(vitest@4.1.12(@types/node@20.19.9)(jsdom@27.4.0(@noble/hashes@1.8.0))(vite@8.4.1(@types/node@20.19.9)(esbuild@0.28.1)(jiti@2.7.0)(less@4.5.1)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.0)))(yaml@2.9.0)':
+  '@angular/build@21.2.31(@angular/compiler-cli@21.2.27(@angular/compiler@21.2.27)(typescript@5.9.3))(@angular/compiler@21.2.27)(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))(@angular/platform-browser@21.2.27(@angular/common@21.2.27(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2)))(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.2)(@types/node@20.19.9)(jiti@2.7.0)(less@4.5.1)(lightningcss@1.33.0)(ng-packagr@21.2.7(@angular/compiler-cli@21.2.27(@angular/compiler@21.2.27)(typescript@5.9.3))(tailwindcss@4.3.5)(tslib@2.9.1)(typescript@5.9.3))(postcss@8.5.34)(sass-embedded@1.108.2)(tailwindcss@4.3.5)(terser@5.51.4)(tslib@2.9.1)(tsx@4.23.15)(typescript@5.9.3)(vitest@4.1.12(@types/node@20.19.9)(jsdom@27.4.0(@noble/hashes@1.8.0))(vite@8.4.1(@types/node@20.19.9)(esbuild@0.28.1)(jiti@2.7.0)(less@4.5.1)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.0)))(yaml@2.9.0)':
     dependencies:
       '@ampproject/remapping': 2.3.0
       '@angular-devkit/architect': 0.2102.31
@@ -9549,7 +9557,7 @@ snapshots:
       '@babel/helper-annotate-as-pure': 7.27.3
       '@babel/helper-split-export-declaration': 7.24.7
       '@inquirer/confirm': 5.1.21(@types/node@20.19.9)
-      '@vitejs/plugin-basic-ssl': 2.1.4(vite@7.3.8(@types/node@20.19.9)(jiti@2.7.0)(less@4.5.1)(lightningcss@1.33.0)(sass-embedded@1.108.2)(sass@1.97.3)(terser@5.51.4)(yaml@2.9.0))
+      '@vitejs/plugin-basic-ssl': 2.1.4(vite@7.3.8(@types/node@20.19.9)(jiti@2.7.0)(less@4.5.1)(lightningcss@1.33.0)(sass-embedded@1.108.2)(sass@1.97.3)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.0))
       beasties: 0.4.1
       browserslist: 4.29.6
       esbuild: 0.28.1
@@ -9570,7 +9578,7 @@ snapshots:
       tslib: 2.9.1
       typescript: 5.9.3
       undici: 7.30.1
-      vite: 7.3.8(@types/node@20.19.9)(jiti@2.7.0)(less@4.5.1)(lightningcss@1.33.0)(sass-embedded@1.108.2)(sass@1.97.3)(terser@5.51.4)(yaml@2.9.0)
+      vite: 7.3.8(@types/node@20.19.9)(jiti@2.7.0)(less@4.5.1)(lightningcss@1.33.0)(sass-embedded@1.108.2)(sass@1.97.3)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.0)
       watchpack: 2.5.1
     optionalDependencies:
       '@angular/core': 21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2)
@@ -9580,7 +9588,7 @@ snapshots:
       ng-packagr: 21.2.7(@angular/compiler-cli@21.2.27(@angular/compiler@21.2.27)(typescript@5.9.3))(tailwindcss@4.3.5)(tslib@2.9.1)(typescript@5.9.3)
       postcss: 8.5.34
       tailwindcss: 4.3.5
-      vitest: 4.1.12(@types/node@20.19.9)(jsdom@27.4.0(@noble/hashes@1.8.0))(vite@8.4.1(@types/node@20.19.9)(esbuild@0.28.1)(jiti@2.7.0)(less@4.5.1)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.0))
+      vitest: 4.1.12(@types/node@20.19.9)(jsdom@27.4.0(@noble/hashes@1.8.0))(vite@8.4.1(@types/node@20.19.9)(esbuild@0.28.1)(jiti@2.7.0)(less@4.5.1)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.0))
     transitivePeerDependencies:
       - '@emnapi/core'
       - '@emnapi/runtime'
@@ -11892,7 +11900,7 @@ snapshots:
       node-gyp: 12.4.0
       proc-log: 6.1.0
 
-  '@nx/angular@22.7.5(0eae0156db80d17f16c513382b7240cc)':
+  '@nx/angular@22.7.5(211f0a19376ecc3e4380713bed75a17a)':
     dependencies:
       '@angular-devkit/core': 21.2.31
       '@angular-devkit/schematics': 21.2.31
@@ -11916,7 +11924,7 @@ snapshots:
       tslib: 2.9.1
       webpack-merge: 5.10.0
     optionalDependencies:
-      '@angular/build': 21.2.31(@angular/compiler-cli@21.2.27(@angular/compiler@21.2.27)(typescript@5.9.3))(@angular/compiler@21.2.27)(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))(@angular/platform-browser@21.2.27(@angular/common@21.2.27(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2)))(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.2)(@types/node@20.19.9)(jiti@2.7.0)(less@4.5.1)(lightningcss@1.33.0)(ng-packagr@21.2.7(@angular/compiler-cli@21.2.27(@angular/compiler@21.2.27)(typescript@5.9.3))(tailwindcss@4.3.5)(tslib@2.9.1)(typescript@5.9.3))(postcss@8.5.34)(sass-embedded@1.108.2)(tailwindcss@4.3.5)(terser@5.51.4)(tslib@2.9.1)(typescript@5.9.3)(vitest@4.1.12(@types/node@20.19.9)(jsdom@27.4.0(@noble/hashes@1.8.0))(vite@8.4.1(@types/node@20.19.9)(esbuild@0.28.1)(jiti@2.7.0)(less@4.5.1)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.0)))(yaml@2.9.0)
+      '@angular/build': 21.2.31(@angular/compiler-cli@21.2.27(@angular/compiler@21.2.27)(typescript@5.9.3))(@angular/compiler@21.2.27)(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))(@angular/platform-browser@21.2.27(@angular/common@21.2.27(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2)))(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.2)(@types/node@20.19.9)(jiti@2.7.0)(less@4.5.1)(lightningcss@1.33.0)(ng-packagr@21.2.7(@angular/compiler-cli@21.2.27(@angular/compiler@21.2.27)(typescript@5.9.3))(tailwindcss@4.3.5)(tslib@2.9.1)(typescript@5.9.3))(postcss@8.5.34)(sass-embedded@1.108.2)(tailwindcss@4.3.5)(terser@5.51.4)(tslib@2.9.1)(tsx@4.23.15)(typescript@5.9.3)(vitest@4.1.12(@types/node@20.19.9)(jsdom@27.4.0(@noble/hashes@1.8.0))(vite@8.4.1(@types/node@20.19.9)(esbuild@0.28.1)(jiti@2.7.0)(less@4.5.1)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.0)))(yaml@2.9.0)
       ng-packagr: 21.2.7(@angular/compiler-cli@21.2.27(@angular/compiler@21.2.27)(typescript@5.9.3))(tailwindcss@4.3.5)(tslib@2.9.1)(typescript@5.9.3)
     transitivePeerDependencies:
       - '@babel/traverse'
@@ -11965,7 +11973,7 @@ snapshots:
       - webpack-cli
       - webpack-hot-middleware
 
-  '@nx/angular@22.7.5(cfec1f69184db681630c64320181e3d4)':
+  '@nx/angular@22.7.5(6e677387481629afc739bacb3bc0a0fa)':
     dependencies:
       '@angular-devkit/core': 21.2.31
       '@angular-devkit/schematics': 21.2.31
@@ -11989,7 +11997,7 @@ snapshots:
       tslib: 2.9.1
       webpack-merge: 5.10.0
     optionalDependencies:
-      '@angular/build': 21.2.31(@angular/compiler-cli@21.2.27(@angular/compiler@21.2.27)(typescript@5.9.3))(@angular/compiler@21.2.27)(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))(@angular/platform-browser@21.2.27(@angular/common@21.2.27(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2)))(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.2)(@types/node@20.19.9)(jiti@2.7.0)(less@4.5.1)(lightningcss@1.33.0)(ng-packagr@21.2.7(@angular/compiler-cli@21.2.27(@angular/compiler@21.2.27)(typescript@5.9.3))(tailwindcss@4.3.5)(tslib@2.9.1)(typescript@5.9.3))(postcss@8.5.34)(sass-embedded@1.108.2)(tailwindcss@4.3.5)(terser@5.51.4)(tslib@2.9.1)(typescript@5.9.3)(vitest@4.1.12(@types/node@20.19.9)(jsdom@27.4.0(@noble/hashes@1.8.0))(vite@8.4.1(@types/node@20.19.9)(esbuild@0.28.1)(jiti@2.7.0)(less@4.5.1)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.0)))(yaml@2.9.0)
+      '@angular/build': 21.2.31(@angular/compiler-cli@21.2.27(@angular/compiler@21.2.27)(typescript@5.9.3))(@angular/compiler@21.2.27)(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))(@angular/platform-browser@21.2.27(@angular/common@21.2.27(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2)))(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.2)(@types/node@20.19.9)(jiti@2.7.0)(less@4.5.1)(lightningcss@1.33.0)(ng-packagr@21.2.7(@angular/compiler-cli@21.2.27(@angular/compiler@21.2.27)(typescript@5.9.3))(tailwindcss@4.3.5)(tslib@2.9.1)(typescript@5.9.3))(postcss@8.5.34)(sass-embedded@1.108.2)(tailwindcss@4.3.5)(terser@5.51.4)(tslib@2.9.1)(tsx@4.23.15)(typescript@5.9.3)(vitest@4.1.12(@types/node@20.19.9)(jsdom@27.4.0(@noble/hashes@1.8.0))(vite@8.4.1(@types/node@20.19.9)(esbuild@0.28.1)(jiti@2.7.0)(less@4.5.1)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.0)))(yaml@2.9.0)
       ng-packagr: 21.2.7(@angular/compiler-cli@21.2.27(@angular/compiler@21.2.27)(typescript@5.9.3))(tailwindcss@4.3.5)(tslib@2.9.1)(typescript@5.9.3)
     transitivePeerDependencies:
       - '@babel/traverse'
@@ -13242,10 +13250,10 @@ snapshots:
       tslib: 2.9.1
       tw-animate-css: 1.4.0
 
-  '@spartan-ng/cli@0.0.1-alpha.720(9e0f1470370fd1fbfff7816a0f5f0767)':
+  '@spartan-ng/cli@0.0.1-alpha.720(f3d9b8d828d2613c4ab7993a9b76c68c)':
     dependencies:
       '@angular/core': 22.3.2(@angular/compiler@21.2.27)(rxjs@7.8.2)
-      '@nx/angular': 22.7.5(0eae0156db80d17f16c513382b7240cc)
+      '@nx/angular': 22.7.5(211f0a19376ecc3e4380713bed75a17a)
       '@nx/devkit': 22.7.5(nx@22.7.5(@swc-node/register@1.11.1(@swc/core@1.15.8(@swc/helpers@0.5.18))(@swc/types@0.1.28)(typescript@5.9.3))(@swc/core@1.15.8(@swc/helpers@0.5.18)))
       '@nx/js': 22.7.5(@babel/traverse@7.29.17)(@swc-node/register@1.11.1(@swc/core@1.15.8(@swc/helpers@0.5.18))(@swc/types@0.1.28)(typescript@5.9.3))(@swc/core@1.15.8(@swc/helpers@0.5.18))(nx@22.7.5(@swc-node/register@1.11.1(@swc/core@1.15.8(@swc/helpers@0.5.18))(@swc/types@0.1.28)(typescript@5.9.3))(@swc/core@1.15.8(@swc/helpers@0.5.18)))
       '@nx/workspace': 22.7.5(@swc-node/register@1.11.1(@swc/core@1.15.8(@swc/helpers@0.5.18))(@swc/types@0.1.28)(typescript@5.9.3))(@swc/core@1.15.8(@swc/helpers@0.5.18))
@@ -13470,12 +13478,12 @@ snapshots:
       postcss: 8.5.34
       tailwindcss: 4.3.5
 
-  '@tailwindcss/vite@4.3.5(vite@8.4.1(@types/node@20.19.9)(esbuild@0.28.1)(jiti@2.7.0)(less@4.5.1)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.0))':
+  '@tailwindcss/vite@4.3.5(vite@8.4.1(@types/node@20.19.9)(esbuild@0.28.1)(jiti@2.7.0)(less@4.5.1)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.0))':
     dependencies:
       '@tailwindcss/node': 4.3.5
       '@tailwindcss/oxide': 4.3.5
       tailwindcss: 4.3.5
-      vite: 8.4.1(@types/node@20.19.9)(esbuild@0.28.1)(jiti@2.7.0)(less@4.5.1)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.0)
+      vite: 8.4.1(@types/node@20.19.9)(esbuild@0.28.1)(jiti@2.7.0)(less@4.5.1)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.0)
 
   '@tokenizer/inflate@0.4.1':
     dependencies:
@@ -13968,9 +13976,9 @@ snapshots:
       d3-time-format: 4.1.0
       internmap: 2.0.3
 
-  '@vitejs/plugin-basic-ssl@2.1.4(vite@7.3.8(@types/node@20.19.9)(jiti@2.7.0)(less@4.5.1)(lightningcss@1.33.0)(sass-embedded@1.108.2)(sass@1.97.3)(terser@5.51.4)(yaml@2.9.0))':
+  '@vitejs/plugin-basic-ssl@2.1.4(vite@7.3.8(@types/node@20.19.9)(jiti@2.7.0)(less@4.5.1)(lightningcss@1.33.0)(sass-embedded@1.108.2)(sass@1.97.3)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.0))':
     dependencies:
-      vite: 7.3.8(@types/node@20.19.9)(jiti@2.7.0)(less@4.5.1)(lightningcss@1.33.0)(sass-embedded@1.108.2)(sass@1.97.3)(terser@5.51.4)(yaml@2.9.0)
+      vite: 7.3.8(@types/node@20.19.9)(jiti@2.7.0)(less@4.5.1)(lightningcss@1.33.0)(sass-embedded@1.108.2)(sass@1.97.3)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.0)
 
   '@vitest/expect@4.1.12':
     dependencies:
@@ -13981,13 +13989,13 @@ snapshots:
       chai: 6.3.0
       tinyrainbow: 3.2.0
 
-  '@vitest/mocker@4.1.12(vite@8.4.1(@types/node@20.19.9)(esbuild@0.28.1)(jiti@2.7.0)(less@4.5.1)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.0))':
+  '@vitest/mocker@4.1.12(vite@8.4.1(@types/node@20.19.9)(esbuild@0.28.1)(jiti@2.7.0)(less@4.5.1)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.0))':
     dependencies:
       '@vitest/spy': 4.1.12
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
-      vite: 8.4.1(@types/node@20.19.9)(esbuild@0.28.1)(jiti@2.7.0)(less@4.5.1)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.0)
+      vite: 8.4.1(@types/node@20.19.9)(esbuild@0.28.1)(jiti@2.7.0)(less@4.5.1)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.0)
 
   '@vitest/pretty-format@4.1.12':
     dependencies:
@@ -19254,6 +19262,12 @@ snapshots:
 
   tslib@2.9.1: {}
 
+  tsx@4.23.15:
+    dependencies:
+      esbuild: 0.28.1
+    optionalDependencies:
+      fsevents: 2.3.3
+
   tsyringe@4.10.0:
     dependencies:
       tslib: 1.14.1
@@ -19405,7 +19419,7 @@ snapshots:
 
   vazirmatn@33.0.3: {}
 
-  vite@7.3.8(@types/node@20.19.9)(jiti@2.7.0)(less@4.5.1)(lightningcss@1.33.0)(sass-embedded@1.108.2)(sass@1.97.3)(terser@5.51.4)(yaml@2.9.0):
+  vite@7.3.8(@types/node@20.19.9)(jiti@2.7.0)(less@4.5.1)(lightningcss@1.33.0)(sass-embedded@1.108.2)(sass@1.97.3)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.0):
     dependencies:
       esbuild: 0.28.1
       fdir: 6.5.0(picomatch@4.0.7)
@@ -19422,9 +19436,10 @@ snapshots:
       sass: 1.97.3
       sass-embedded: 1.108.2
       terser: 5.51.4
+      tsx: 4.23.15
       yaml: 2.9.0
 
-  vite@8.4.1(@types/node@20.19.9)(esbuild@0.28.1)(jiti@2.7.0)(less@4.5.1)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.0):
+  vite@8.4.1(@types/node@20.19.9)(esbuild@0.28.1)(jiti@2.7.0)(less@4.5.1)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.0):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -19441,12 +19456,13 @@ snapshots:
       sass: 1.108.2
       sass-embedded: 1.108.2
       terser: 5.51.4
+      tsx: 4.23.15
       yaml: 2.9.0
 
-  vitest@4.1.12(@types/node@20.19.9)(jsdom@27.4.0(@noble/hashes@1.8.0))(vite@8.4.1(@types/node@20.19.9)(esbuild@0.28.1)(jiti@2.7.0)(less@4.5.1)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.0)):
+  vitest@4.1.12(@types/node@20.19.9)(jsdom@27.4.0(@noble/hashes@1.8.0))(vite@8.4.1(@types/node@20.19.9)(esbuild@0.28.1)(jiti@2.7.0)(less@4.5.1)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.0)):
     dependencies:
       '@vitest/expect': 4.1.12
-      '@vitest/mocker': 4.1.12(vite@8.4.1(@types/node@20.19.9)(esbuild@0.28.1)(jiti@2.7.0)(less@4.5.1)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.0))
+      '@vitest/mocker': 4.1.12(vite@8.4.1(@types/node@20.19.9)(esbuild@0.28.1)(jiti@2.7.0)(less@4.5.1)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.0))
       '@vitest/pretty-format': 4.1.12
       '@vitest/runner': 4.1.12
       '@vitest/snapshot': 4.1.12
@@ -19463,7 +19479,7 @@ snapshots:
       tinyexec: 1.4.0
       tinyglobby: 0.2.17
       tinyrainbow: 3.2.0
-      vite: 8.4.1(@types/node@20.19.9)(esbuild@0.28.1)(jiti@2.7.0)(less@4.5.1)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.0)
+      vite: 8.4.1(@types/node@20.19.9)(esbuild@0.28.1)(jiti@2.7.0)(less@4.5.1)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.0)
       why-is-node-running: 2.3.0
     optionalDependencies:
       '@types/node': 20.19.9
