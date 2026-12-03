@@ -1,0 +1,364 @@
+<div class="landing">
+  <!-- ambient aurora -->
+  <div class="aurora" aria-hidden="true">
+    <span class="blob blob-a"></span>
+    <span class="blob blob-b"></span>
+    <span class="blob blob-c"></span>
+    <span class="grid-overlay"></span>
+  </div>
+
+  <!-- ============ NAV ============ -->
+  <header class="nav">
+    <div class="nav-inner">
+      <a routerLink="/" class="brand">
+        <span class="brand-mark"><app-icon name="lucideSchool" /></span>
+        <span class="brand-name">اسکولیوم</span>
+      </a>
+
+      <nav class="nav-links">
+        @for (l of navLinks; track l.href) {
+          <a [href]="l.href" class="nav-link">{{ l.label }}</a>
+        }
+      </nav>
+
+      <div class="nav-actions">
+        <a routerLink="/login" class="btn btn-ghost">ورود</a>
+        <a routerLink="/login" class="btn btn-primary">
+          درخواست سایت
+          <app-icon name="lucideArrowLeft" />
+        </a>
+        <button class="menu-toggle" (click)="toggleMenu()" aria-label="منو">
+          <app-icon [name]="menuOpen() ? 'lucideX' : 'lucideMenu'" />
+        </button>
+      </div>
+    </div>
+
+    @if (menuOpen()) {
+      <div class="mobile-panel glass">
+        @for (l of navLinks; track l.href) {
+          <a
+            [href]="l.href"
+            class="mobile-link"
+            (click)="menuOpen.set(false)"
+            >{{ l.label }}</a
+          >
+        }
+        <a routerLink="/login" class="btn btn-primary w-full"
+          >درخواست سایت مدرسه</a
+        >
+      </div>
+    }
+  </header>
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="container hero-inner">
+      <span class="pill glass">
+        <app-icon name="lucideSparkles" />
+        پلتفرم وب‌سایت و مدیریت مدارس
+      </span>
+
+      <h1 class="hero-title">
+        مدرسه‌ی خود را <span class="text-gradient">آنلاین</span> کنید
+        <br />
+        با یک وب‌سایت کامل و حرفه‌ای
+      </h1>
+
+      <p class="hero-sub">
+        اسکولیوم به مدارس امکان می‌دهد تنها با یک درخواست، وب‌سایت اختصاصی خود
+        را با تمام امکانات پلتفرم گام داشته باشند — از مدیریت کلاس و امتحان
+        آنلاین تا کارنامه و پنل مدیریتی مدرن، به‌صورت فارسی و راست‌به‌چپ.
+      </p>
+
+      <div class="hero-cta">
+        <a routerLink="/login" class="btn btn-primary btn-lg">
+          درخواست راه‌اندازی سایت
+          <app-icon name="lucideArrowLeft" />
+        </a>
+        <a href="#features" class="btn btn-glass btn-lg">
+          <app-icon name="lucideLayers" />
+          مشاهده امکانات
+        </a>
+      </div>
+
+      <div class="hero-stats">
+        @for (s of stats; track s.label) {
+          <div class="stat glass">
+            <div class="stat-value">{{ s.value }}</div>
+            <div class="stat-label">{{ s.label }}</div>
+          </div>
+        }
+      </div>
+
+      <!-- product mock -->
+      <div class="mock glass">
+        <div class="mock-bar">
+          <span class="dot dot-r"></span><span class="dot dot-y"></span
+          ><span class="dot dot-g"></span>
+          <span class="mock-url">my-school.schoolium.app</span>
+        </div>
+        <div class="mock-body">
+          <aside class="mock-side">
+            <div class="side-item active">
+              <app-icon name="lucideLayoutDashboard" /><span>داشبورد</span>
+            </div>
+            <div class="side-item">
+              <app-icon name="lucideUsers" /><span>کلاس‌ها</span>
+            </div>
+            <div class="side-item">
+              <app-icon name="lucideGraduationCap" /><span>دانش‌آموزان</span>
+            </div>
+            <div class="side-item">
+              <app-icon name="lucideClipboardList" /><span>امتحانات</span>
+            </div>
+          </aside>
+          <div class="mock-main">
+            <div class="mock-cards">
+              <div class="mini glass">
+                <span class="mini-k">دانش‌آموزان</span
+                ><span class="mini-v">۴۲۸</span>
+              </div>
+              <div class="mini glass">
+                <span class="mini-k">کلاس‌ها</span
+                ><span class="mini-v">۱۸</span>
+              </div>
+              <div class="mini glass">
+                <span class="mini-k">میانگین نمره</span
+                ><span class="mini-v">۱۷٫۴</span>
+              </div>
+            </div>
+            <div class="chart">
+              <div class="bar" style="height: 42%"></div>
+              <div class="bar" style="height: 68%"></div>
+              <div class="bar" style="height: 55%"></div>
+              <div class="bar" style="height: 82%"></div>
+              <div class="bar" style="height: 61%"></div>
+              <div class="bar" style="height: 94%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FEATURES ============ -->
+  <section id="features" class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">امکانات</span>
+        <h2 class="section-title">هر آنچه یک مدرسه نیاز دارد</h2>
+        <p class="section-lead">
+          مجموعه‌ای کامل از ابزارهای آموزشی و مدیریتی، یکپارچه در یک پلتفرم.
+        </p>
+      </div>
+
+      <div class="grid-features">
+        @for (f of features; track f.title) {
+          <article class="feature glass glass-hover">
+            <span class="feature-icon"><app-icon [name]="f.icon" /></span>
+            <h3 class="feature-title">{{ f.title }}</h3>
+            <p class="feature-desc">{{ f.desc }}</p>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HOW IT WORKS ============ -->
+  <section id="how" class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">نحوه کار</span>
+        <h2 class="section-title">از درخواست تا تحویل، در سه گام</h2>
+        <p class="section-lead">
+          سایت مدرسه‌ی شما بدون درگیری با فنی، سریع آماده می‌شود.
+        </p>
+      </div>
+
+      <div class="steps">
+        @for (s of steps; track s.title; let i = $index; let last = $last) {
+          <div class="step glass">
+            <div class="step-top">
+              <span class="step-num">{{ i + 1 }}</span>
+              <span class="step-icon"><app-icon [name]="s.icon" /></span>
+            </div>
+            <h3 class="step-title">{{ s.title }}</h3>
+            <p class="step-desc">{{ s.desc }}</p>
+          </div>
+          @if (!last) {
+            <div class="step-arrow"><app-icon name="lucideArrowLeft" /></div>
+          }
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PLATFORM / gam showcase ============ -->
+  <section id="platform" class="section">
+    <div class="container">
+      <div class="platform glass">
+        <div class="platform-intro">
+          <span class="eyebrow">قدرت‌گرفته از گام</span>
+          <h2 class="section-title">
+            تمام امکانات پلتفرم گام، برای مدرسه‌ی شما
+          </h2>
+          <p class="section-lead">
+            اسکولیوم روی پلتفرم گام ساخته شده؛ هر چیزی که گام دارد، در سایت
+            مدرسه‌ی شما هم فعال است.
+          </p>
+          <a routerLink="/login" class="btn btn-primary">
+            شروع کنید
+            <app-icon name="lucideRocket" />
+          </a>
+        </div>
+
+        <div class="modules">
+          @for (m of modules; track m.label) {
+            <div class="module glass">
+              <span class="module-icon"><app-icon [name]="m.icon" /></span>
+              <span class="module-label">{{ m.label }}</span>
+              <span class="module-check"><app-icon name="lucideCheck" /></span>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PRICING ============ -->
+  <section id="pricing" class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">تعرفه</span>
+        <h2 class="section-title">پلنی متناسب با مدرسه‌ی شما</h2>
+        <p class="section-lead">
+          بدون هزینه‌ی پنهان؛ هر زمان قابل ارتقا. (قیمت‌ها نمونه است)
+        </p>
+      </div>
+
+      <div class="plans">
+        @for (p of plans; track p.name) {
+          <div class="plan glass" [class.plan-highlight]="p.highlight">
+            @if (p.highlight) {
+              <span class="plan-badge"
+                ><app-icon name="lucideStar" /> محبوب‌ترین</span
+              >
+            }
+            <h3 class="plan-name">{{ p.name }}</h3>
+            <p class="plan-blurb">{{ p.blurb }}</p>
+            <div class="plan-price">
+              <span class="plan-amount">{{ p.price }}</span>
+              <span class="plan-period">{{ p.period }}</span>
+            </div>
+            <ul class="plan-list">
+              @for (ft of p.features; track ft) {
+                <li>
+                  <span class="plan-check"
+                    ><app-icon name="lucideCheckCircle2"
+                  /></span>
+                  {{ ft }}
+                </li>
+              }
+            </ul>
+            <a
+              routerLink="/login"
+              class="btn w-full"
+              [class.btn-primary]="p.highlight"
+              [class.btn-glass]="!p.highlight"
+            >
+              {{ p.cta }}
+            </a>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FAQ ============ -->
+  <section id="faq" class="section">
+    <div class="container container-narrow">
+      <div class="section-head">
+        <span class="eyebrow">پرسش‌های متداول</span>
+        <h2 class="section-title">سوالی دارید؟</h2>
+      </div>
+
+      <div class="faqs">
+        @for (f of faqs; track f.q; let i = $index) {
+          <div class="faq glass">
+            <button
+              class="faq-q"
+              (click)="toggleFaq(i)"
+              [attr.aria-expanded]="faqOpen() === i"
+            >
+              <span>{{ f.q }}</span>
+              <app-icon
+                class="faq-chev"
+                [class.open]="faqOpen() === i"
+                name="lucideChevronDown"
+              />
+            </button>
+            @if (faqOpen() === i) {
+              <p class="faq-a">{{ f.a }}</p>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CTA BAND ============ -->
+  <section class="section">
+    <div class="container">
+      <div class="cta-band glass">
+        <div>
+          <h2 class="cta-title">آماده‌اید مدرسه‌تان را آنلاین کنید؟</h2>
+          <p class="cta-sub">
+            همین حالا درخواست دهید؛ تیم اسکولیوم سایت کامل شما را راه‌اندازی
+            می‌کند.
+          </p>
+        </div>
+        <a routerLink="/login" class="btn btn-primary btn-lg">
+          درخواست سایت مدرسه
+          <app-icon name="lucideArrowLeft" />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a routerLink="/" class="brand">
+          <span class="brand-mark"><app-icon name="lucideSchool" /></span>
+          <span class="brand-name">اسکولیوم</span>
+        </a>
+        <p class="footer-tag">پلتفرم وب‌سایت و مدیریت مدارس، مبتنی بر گام.</p>
+      </div>
+
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h4>محصول</h4>
+          <a href="#features">امکانات</a>
+          <a href="#pricing">تعرفه</a>
+          <a href="#platform">پلتفرم گام</a>
+        </div>
+        <div class="footer-col">
+          <h4>شرکت</h4>
+          <a href="#how">درباره ما</a>
+          <a href="#faq">پرسش‌ها</a>
+          <a routerLink="/login">تماس با ما</a>
+        </div>
+        <div class="footer-col">
+          <h4>شروع</h4>
+          <a routerLink="/login">ورود</a>
+          <a routerLink="/login">درخواست سایت</a>
+        </div>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© ۱۴۰۴ اسکولیوم — تمام حقوق محفوظ است.</span>
+      <span class="footer-made">ساخته‌شده با دقت برای مدارس ایران</span>
+    </div>
+  </footer>
+</div>

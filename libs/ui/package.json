@@ -4,7 +4,9 @@
   "peerDependencies": {
     "@angular/common": "^21.2.0",
     "@angular/core": "^21.2.0",
-    "@spartan-ng/helm": "workspace:*"
+    "@spartan-ng/helm": "workspace:*",
+    "@ng-icons/core": "^33.4.0",
+    "@ng-icons/lucide": "^33.4.0"
   },
   "sideEffects": false
 }
