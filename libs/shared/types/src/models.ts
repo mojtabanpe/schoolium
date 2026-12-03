@@ -1,0 +1,54 @@
+/**
+ * Shared domain models exchanged between the NestJS API and the Angular applications.
+ * These are transport shapes (ISO date strings, string ids) — not Prisma entities.
+ */
+
+export interface School {
+  readonly id: string;
+  name: string;
+  code: string;
+  city?: string;
+  createdAt: string;
+}
+
+export interface Teacher {
+  readonly id: string;
+  schoolId: string;
+  fullName: string;
+  nationalId?: string;
+}
+
+export interface Student {
+  readonly id: string;
+  schoolId: string;
+  fullName: string;
+  gradeLevel?: string;
+}
+
+export interface SchoolClass {
+  readonly id: string;
+  schoolId: string;
+  name: string;
+  subject: string;
+  teacherId?: string;
+  capacity: number;
+  enrolledCount: number;
+  /** ISO 8601 start time of the class session. */
+  startsAt?: string;
+}
+
+export interface Enrollment {
+  readonly id: string;
+  classId: string;
+  studentId: string;
+  enrolledAt: string;
+}
+
+export interface Grade {
+  readonly id: string;
+  studentId: string;
+  classId: string;
+  /** Raw numeric score; format with the presentation layer for Persian digits. */
+  score: number;
+  weight: number;
+}

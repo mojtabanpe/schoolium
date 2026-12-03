@@ -1,0 +1,80 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "cjs"
+  importFileExtension = ""
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model School {
+  id        String   @id @default(uuid())
+  name      String
+  code      String   @unique
+  city      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  teachers Teacher[]
+  students Student[]
+  classes  SchoolClass[]
+}
+
+model Teacher {
+  id         String  @id @default(uuid())
+  schoolId   String
+  school     School  @relation(fields: [schoolId], references: [id])
+  fullName   String
+  nationalId String?
+
+  classes SchoolClass[]
+}
+
+model Student {
+  id         String  @id @default(uuid())
+  schoolId   String
+  school     School  @relation(fields: [schoolId], references: [id])
+  fullName   String
+  gradeLevel String?
+
+  enrollments Enrollment[]
+  grades      Grade[]
+}
+
+model SchoolClass {
+  id        String    @id @default(uuid())
+  schoolId  String
+  school    School    @relation(fields: [schoolId], references: [id])
+  teacherId String?
+  teacher   Teacher?  @relation(fields: [teacherId], references: [id])
+  name      String
+  subject   String
+  capacity  Int       @default(30)
+  startsAt  DateTime?
+
+  enrollments Enrollment[]
+  grades      Grade[]
+}
+
+model Enrollment {
+  id         String      @id @default(uuid())
+  classId    String
+  class      SchoolClass @relation(fields: [classId], references: [id])
+  studentId  String
+  student    Student     @relation(fields: [studentId], references: [id])
+  enrolledAt DateTime    @default(now())
+
+  @@unique([classId, studentId])
+}
+
+model Grade {
+  id        String      @id @default(uuid())
+  studentId String
+  student   Student     @relation(fields: [studentId], references: [id])
+  classId   String
+  class     SchoolClass @relation(fields: [classId], references: [id])
+  score     Float
+  weight    Float       @default(1)
+}
