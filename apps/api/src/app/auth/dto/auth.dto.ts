@@ -41,3 +41,9 @@ export class RegisterDto {
   @IsEnum(Role)
   role?: Role;
 }
+
+export class RefreshDto {
+  @IsString()
+  @MinLength(1)
+  refreshToken!: string;
+}

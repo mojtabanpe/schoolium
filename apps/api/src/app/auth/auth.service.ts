@@ -65,6 +65,29 @@ export class AuthService {
     return this.issueTokens(user);
   }
 
+  /**
+   * Exchanges a valid refresh token for a fresh access + refresh pair (rotation).
+   * The refresh token is signed with a separate secret, so access tokens cannot be
+   * redeemed here; the user is re-fetched so deactivation takes effect immediately.
+   */
+  async refresh(refreshToken: string): Promise<AuthResult> {
+    let payload: { sub: string };
+    try {
+      payload = await this.jwt.verifyAsync<{ sub: string }>(refreshToken, {
+        secret: this.config.getOrThrow<string>('JWT_REFRESH_SECRET'),
+      });
+    } catch {
+      throw new UnauthorizedException('توکن تمدید نامعتبر یا منقضی است');
+    }
+    const user = await this.prisma.user.findUnique({
+      where: { id: payload.sub },
+    });
+    if (!user || !user.isActive) {
+      throw new UnauthorizedException('توکن تمدید نامعتبر یا منقضی است');
+    }
+    return this.issueTokens(user);
+  }
+
   private async issueTokens(user: User): Promise<AuthResult> {
     const payload = { sub: user.id, username: user.username, role: user.role };
     const accessToken = await this.jwt.signAsync(payload, {

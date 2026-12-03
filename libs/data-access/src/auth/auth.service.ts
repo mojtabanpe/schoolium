@@ -4,7 +4,14 @@ import type {
   LoginPayload,
   RegisterPayload,
 } from '@schoolium/shared/types';
-import { map, tap } from 'rxjs';
+import {
+  finalize,
+  map,
+  type Observable,
+  shareReplay,
+  tap,
+  throwError,
+} from 'rxjs';
 import { ApiClient } from '../api-client';
 import { TokenStore } from './token-store';
 
@@ -12,6 +19,7 @@ import { TokenStore } from './token-store';
 export class AuthService {
   private readonly api = inject(ApiClient);
   private readonly tokens = inject(TokenStore);
+  private refreshInFlight: Observable<AuthResult> | null = null;
 
   readonly user = computed(() => this.tokens.session());
   readonly isAuthenticated = computed(() => !!this.tokens.accessToken);
@@ -38,6 +46,30 @@ export class AuthService {
     return this.api
       .get<{ id: string; username: string; role: string }>('/auth/me')
       .pipe(map(() => session));
+  }
+
+  /**
+   * Exchanges the stored refresh token for a new session (rotation). Concurrent callers
+   * share a single in-flight request; the new tokens are persisted before it completes.
+   */
+  refresh(): Observable<AuthResult> {
+    if (this.refreshInFlight) return this.refreshInFlight;
+    const refreshToken = this.tokens.refreshToken;
+    if (!refreshToken) {
+      return throwError(() => new Error('no refresh token available'));
+    }
+    this.refreshInFlight = this.api
+      .post<AuthResult, { refreshToken: string }>('/auth/refresh', {
+        refreshToken,
+      })
+      .pipe(
+        tap((session) => this.tokens.setSession(session)),
+        shareReplay({ bufferSize: 1, refCount: true }),
+        finalize(() => {
+          this.refreshInFlight = null;
+        }),
+      );
+    return this.refreshInFlight;
   }
 
   logout(): void {

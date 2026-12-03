@@ -17,6 +17,10 @@ export class TokenStore {
     return this._session()?.accessToken ?? null;
   }
 
+  get refreshToken(): string | null {
+    return this._session()?.refreshToken ?? null;
+  }
+
   setSession(session: AuthResult): void {
     this._session.set(session);
     this.write(session);
