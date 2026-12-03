@@ -3,9 +3,9 @@ import {
   provideBrowserGlobalErrorListeners,
   provideZonelessChangeDetection,
 } from '@angular/core';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
-import { provideApiUrl } from '@schoolium/data-access';
+import { authInterceptor, provideApiUrl } from '@schoolium/data-access';
 import { provideFaLocale } from '@schoolium/ui';
 import { environment } from '../environments/environment';
 import { appRoutes } from './app.routes';
@@ -15,7 +15,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideZonelessChangeDetection(),
     provideRouter(appRoutes),
-    provideHttpClient(),
+    provideHttpClient(withInterceptors([authInterceptor])),
     provideFaLocale(),
     provideApiUrl(environment.apiUrl),
   ],

@@ -52,3 +52,32 @@ export interface Grade {
   score: number;
   weight: number;
 }
+
+/** Mirrors the Prisma `Role` enum, shared between the API and the apps. */
+export type Role = 'SUPER_ADMIN' | 'ADMIN' | 'TEACHER' | 'STUDENT' | 'PARENT';
+
+export interface AuthUser {
+  readonly id: string;
+  username: string;
+  email: string;
+  displayName: string;
+  role: Role;
+}
+
+export interface AuthResult extends AuthUser {
+  accessToken: string;
+  refreshToken: string;
+}
+
+export interface LoginPayload {
+  identifier: string;
+  password: string;
+}
+
+export interface RegisterPayload {
+  username: string;
+  email: string;
+  password: string;
+  displayName: string;
+  role?: Role;
+}

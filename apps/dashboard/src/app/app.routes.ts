@@ -1,7 +1,24 @@
 import { Route } from '@angular/router';
+import { authGuard } from '@schoolium/data-access';
 import { ClassesComponent } from './pages/classes/classes.component';
+import { GradesComponent } from './pages/grades/grades.component';
+import { LoginComponent } from './pages/login/login.component';
+import { StudentsComponent } from './pages/students/students.component';
+import { TeachersComponent } from './pages/teachers/teachers.component';
+import { ShellComponent } from './shell/shell.component';
 
 export const appRoutes: Route[] = [
-  { path: '', pathMatch: 'full', redirectTo: 'classes' },
-  { path: 'classes', component: ClassesComponent },
+  { path: 'login', component: LoginComponent },
+  {
+    path: '',
+    component: ShellComponent,
+    canActivate: [authGuard],
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'classes' },
+      { path: 'classes', component: ClassesComponent },
+      { path: 'students', component: StudentsComponent },
+      { path: 'teachers', component: TeachersComponent },
+      { path: 'grades', component: GradesComponent },
+    ],
+  },
 ];
