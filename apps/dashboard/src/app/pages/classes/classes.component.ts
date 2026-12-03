@@ -51,7 +51,10 @@ function toRow(c: SchoolClass): ClassRow {
         <app-button>افزودن کلاس</app-button>
       </div>
 
-      <app-card title="فهرست کلاس‌ها" description="وضعیت ظرفیت و ثبت‌نام هر کلاس">
+      <app-card
+        title="فهرست کلاس‌ها"
+        description="وضعیت ظرفیت و ثبت‌نام هر کلاس"
+      >
         @if (loading()) {
           <p class="text-muted-foreground">در حال بارگذاری…</p>
         } @else if (error()) {
@@ -84,7 +87,9 @@ export class ClassesComponent implements OnInit {
     this.classes.list().subscribe({
       next: (data) => {
         this.rows.set(data.map(toRow));
-        this.totalEnrolled.set(data.reduce((sum, c) => sum + c.enrolledCount, 0));
+        this.totalEnrolled.set(
+          data.reduce((sum, c) => sum + c.enrolledCount, 0),
+        );
         this.loading.set(false);
       },
       error: () => {

@@ -8,7 +8,11 @@ describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter([]), provideHttpClient(), provideApiUrl('/api')],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideApiUrl('/api'),
+      ],
     }).compileComponents();
   });
 

@@ -36,7 +36,9 @@ export class AuthService {
       where: { OR: [{ email: dto.email }, { username: dto.username }] },
     });
     if (existing) {
-      throw new ConflictException('کاربری با این نام‌کاربری یا ایمیل از قبل وجود دارد');
+      throw new ConflictException(
+        'کاربری با این نام‌کاربری یا ایمیل از قبل وجود دارد',
+      );
     }
     const passwordHash = await bcrypt.hash(dto.password, 10);
     const user = await this.prisma.user.create({
@@ -55,7 +57,8 @@ export class AuthService {
     const user = await this.prisma.user.findFirst({
       where: { OR: [{ username: dto.identifier }, { email: dto.identifier }] },
     });
-    const valid = user && (await bcrypt.compare(dto.password, user.passwordHash));
+    const valid =
+      user && (await bcrypt.compare(dto.password, user.passwordHash));
     if (!user || !valid) {
       throw new UnauthorizedException('نام‌کاربری یا رمز عبور نادرست است');
     }

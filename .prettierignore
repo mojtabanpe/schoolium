@@ -5,3 +5,5 @@
 /.nx/workspace-data
 .nx/self-healing
 .angular
+apps/api/src/generated
+pnpm-lock.yaml

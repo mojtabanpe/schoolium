@@ -9,14 +9,18 @@ import { AppButton } from '@schoolium/ui';
   imports: [RouterLink, AppButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <header class="flex items-center justify-between border-b bg-card px-6 py-3">
+    <header
+      class="flex items-center justify-between border-b bg-card px-6 py-3"
+    >
       <a routerLink="/" class="text-lg font-bold">پلتفرم مدرسه</a>
       @if (auth.isAuthenticated()) {
         <div class="flex items-center gap-3">
           <span class="text-sm text-muted-foreground">
             {{ auth.user()?.displayName }}
           </span>
-          <app-button variant="outline" size="sm" (click)="logout()">خروج</app-button>
+          <app-button variant="outline" size="sm" (click)="logout()"
+            >خروج</app-button
+          >
         </div>
       } @else {
         <a routerLink="/login">

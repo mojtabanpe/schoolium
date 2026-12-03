@@ -4,16 +4,11 @@
   "projectType": "application",
   "prefix": "dash",
   "sourceRoot": "apps/dashboard/src",
-  "tags": [
-    "type:app",
-    "scope:dashboard"
-  ],
+  "tags": ["type:app", "scope:dashboard"],
   "targets": {
     "build": {
       "executor": "@angular/build:application",
-      "outputs": [
-        "{options.outputPath}"
-      ],
+      "outputs": ["{options.outputPath}"],
       "options": {
         "outputPath": "dist/apps/dashboard",
         "browser": "apps/dashboard/src/main.ts",
@@ -25,9 +20,7 @@
             "input": "apps/dashboard/public"
           }
         ],
-        "styles": [
-          "apps/dashboard/src/styles.scss"
-        ]
+        "styles": ["apps/dashboard/src/styles.scss"]
       },
       "configurations": {
         "production": {

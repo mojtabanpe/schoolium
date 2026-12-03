@@ -36,7 +36,9 @@ import { AppButton, AppCard, FaNumberPipe } from '@schoolium/ui';
         <div class="grid gap-4 sm:grid-cols-2">
           @for (school of schools(); track school.id) {
             <app-card [title]="school.name" [description]="school.code">
-              <p class="text-sm text-muted-foreground">{{ school.city || '—' }}</p>
+              <p class="text-sm text-muted-foreground">
+                {{ school.city || '—' }}
+              </p>
             </app-card>
           }
         </div>

@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  signal,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '@schoolium/data-access';
 import { AppButton, AppInput } from '@schoolium/ui';
@@ -13,10 +18,21 @@ import { AppButton, AppInput } from '@schoolium/ui';
       <form class="flex w-full max-w-sm flex-col gap-4" (ngSubmit)="submit()">
         <div class="flex flex-col gap-1">
           <h1 class="text-2xl font-bold">ورود به پنل</h1>
-          <p class="text-sm text-muted-foreground">با نام‌کاربری یا ایمیل وارد شوید.</p>
+          <p class="text-sm text-muted-foreground">
+            با نام‌کاربری یا ایمیل وارد شوید.
+          </p>
         </div>
-        <app-input label="نام‌کاربری یا ایمیل" id="identifier" [(value)]="identifier" />
-        <app-input label="رمز عبور" id="password" type="password" [(value)]="password" />
+        <app-input
+          label="نام‌کاربری یا ایمیل"
+          id="identifier"
+          [(value)]="identifier"
+        />
+        <app-input
+          label="رمز عبور"
+          id="password"
+          type="password"
+          [(value)]="password"
+        />
         @if (error()) {
           <p class="text-sm text-destructive">{{ error() }}</p>
         }

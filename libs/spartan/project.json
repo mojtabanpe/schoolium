@@ -4,15 +4,11 @@
   "sourceRoot": "libs/spartan/src",
   "prefix": "hlm",
   "projectType": "library",
-  "tags": [
-    "type:spartan"
-  ],
+  "tags": ["type:spartan"],
   "targets": {
     "build": {
       "executor": "@nx/angular:ng-packagr-lite",
-      "outputs": [
-        "{workspaceRoot}/dist/{projectRoot}"
-      ],
+      "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
       "options": {
         "project": "libs/spartan/ng-package.json",
         "tsConfig": "libs/spartan/tsconfig.lib.json"

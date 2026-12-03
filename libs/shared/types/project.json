@@ -4,10 +4,7 @@
   "sourceRoot": "libs/shared/types/src",
   "prefix": "lib",
   "projectType": "library",
-  "tags": [
-    "type:shared",
-    "scope:shared"
-  ],
+  "tags": ["type:shared", "scope:shared"],
   "targets": {
     "lint": {
       "executor": "@nx/eslint:lint"

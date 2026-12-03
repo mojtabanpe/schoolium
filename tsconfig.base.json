@@ -3,10 +3,7 @@
     "baseUrl": ".",
     "importHelpers": true,
     "isolatedModules": true,
-    "lib": [
-      "es2022",
-      "dom"
-    ],
+    "lib": ["es2022", "dom"],
     "module": "es2022",
     "moduleResolution": "bundler",
     "noFallthroughCasesInSwitch": true,
@@ -17,48 +14,20 @@
     "strict": true,
     "target": "es2022",
     "paths": {
-      "@schoolium/ui": [
-        "./libs/ui/src/index.ts"
-      ],
-      "@spartan-ng/helm": [
-        "./libs/spartan/src/index.ts"
-      ],
-      "@spartan-ng/helm/button": [
-        "./libs/spartan/button/src/index.ts"
-      ],
-      "@spartan-ng/helm/utils": [
-        "./libs/spartan/utils/src/index.ts"
-      ],
-      "@spartan-ng/helm/card": [
-        "./libs/spartan/card/src/index.ts"
-      ],
-      "@spartan-ng/helm/input": [
-        "./libs/spartan/input/src/index.ts"
-      ],
-      "@spartan-ng/helm/label": [
-        "./libs/spartan/label/src/index.ts"
-      ],
-      "@spartan-ng/helm/badge": [
-        "./libs/spartan/badge/src/index.ts"
-      ],
-      "@spartan-ng/helm/table": [
-        "./libs/spartan/table/src/index.ts"
-      ],
-      "@spartan-ng/helm/dialog": [
-        "./libs/spartan/dialog/src/index.ts"
-      ],
-      "@spartan-ng/helm/spinner": [
-        "./libs/spartan/spinner/src/index.ts"
-      ],
-      "@spartan-ng/helm/separator": [
-        "./libs/spartan/separator/src/index.ts"
-      ],
-      "@schoolium/shared/types": [
-        "./libs/shared/types/src/index.ts"
-      ],
-      "@schoolium/data-access": [
-        "./libs/data-access/src/index.ts"
-      ]
+      "@schoolium/ui": ["./libs/ui/src/index.ts"],
+      "@spartan-ng/helm": ["./libs/spartan/src/index.ts"],
+      "@spartan-ng/helm/button": ["./libs/spartan/button/src/index.ts"],
+      "@spartan-ng/helm/utils": ["./libs/spartan/utils/src/index.ts"],
+      "@spartan-ng/helm/card": ["./libs/spartan/card/src/index.ts"],
+      "@spartan-ng/helm/input": ["./libs/spartan/input/src/index.ts"],
+      "@spartan-ng/helm/label": ["./libs/spartan/label/src/index.ts"],
+      "@spartan-ng/helm/badge": ["./libs/spartan/badge/src/index.ts"],
+      "@spartan-ng/helm/table": ["./libs/spartan/table/src/index.ts"],
+      "@spartan-ng/helm/dialog": ["./libs/spartan/dialog/src/index.ts"],
+      "@spartan-ng/helm/spinner": ["./libs/spartan/spinner/src/index.ts"],
+      "@spartan-ng/helm/separator": ["./libs/spartan/separator/src/index.ts"],
+      "@schoolium/shared/types": ["./libs/shared/types/src/index.ts"],
+      "@schoolium/data-access": ["./libs/data-access/src/index.ts"]
     }
   },
   "angularCompilerOptions": {

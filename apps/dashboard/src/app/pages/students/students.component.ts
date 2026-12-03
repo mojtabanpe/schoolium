@@ -52,7 +52,10 @@ export class StudentsComponent implements OnInit {
     this.service.list().subscribe({
       next: (data: Student[]) => {
         this.rows.set(
-          data.map((s) => ({ name: s.fullName, gradeLevel: s.gradeLevel ?? '—' })),
+          data.map((s) => ({
+            name: s.fullName,
+            gradeLevel: s.gradeLevel ?? '—',
+          })),
         );
         this.loading.set(false);
       },

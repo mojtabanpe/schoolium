@@ -42,18 +42,16 @@ export class ClassesService {
     return this.toView(created);
   }
 
-  private toView(
-    row: {
-      id: string;
-      schoolId: string;
-      name: string;
-      subject: string;
-      teacherId: string | null;
-      capacity: number;
-      startsAt: Date | null;
-      _count: { enrollments: number };
-    },
-  ): ClassView {
+  private toView(row: {
+    id: string;
+    schoolId: string;
+    name: string;
+    subject: string;
+    teacherId: string | null;
+    capacity: number;
+    startsAt: Date | null;
+    _count: { enrollments: number };
+  }): ClassView {
     return {
       id: row.id,
       schoolId: row.schoolId,

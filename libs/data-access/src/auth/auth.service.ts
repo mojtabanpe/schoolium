@@ -1,5 +1,9 @@
 import { computed, inject, Injectable } from '@angular/core';
-import type { AuthResult, LoginPayload, RegisterPayload } from '@schoolium/shared/types';
+import type {
+  AuthResult,
+  LoginPayload,
+  RegisterPayload,
+} from '@schoolium/shared/types';
 import { map, tap } from 'rxjs';
 import { ApiClient } from '../api-client';
 import { TokenStore } from './token-store';
@@ -31,9 +35,9 @@ export class AuthService {
       return this.api.get<AuthResult>('/auth/me');
     }
     // Avoid an extra round-trip when we already hold a session.
-    return this.api.get<{ id: string; username: string; role: string }>('/auth/me').pipe(
-      map(() => session),
-    );
+    return this.api
+      .get<{ id: string; username: string; role: string }>('/auth/me')
+      .pipe(map(() => session));
   }
 
   logout(): void {

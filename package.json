@@ -3,7 +3,19 @@
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
-    "serve": "nx run-many -t serve -p api client dashboard"
+    "serve": "nx run-many -t serve -p api client dashboard",
+    "format": "prettier --write \"**/*.{ts,js,mjs,cjs,html,scss,css,json,md}\"",
+    "format:check": "prettier --check \"**/*.{ts,js,mjs,cjs,html,scss,css,json,md}\"",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.{ts,js,mjs,cjs}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{html,scss,css,json,md}": [
+      "prettier --write"
+    ]
   },
   "private": true,
   "devDependencies": {
@@ -41,11 +53,13 @@
     "autoprefixer": "^10.4.0",
     "eslint": "~9.39.5",
     "eslint-config-prettier": "^10.1.9",
+    "husky": "^9.1.7",
     "jest": "~30.3.0",
     "jest-environment-node": "~30.3.0",
     "jest-util": "~30.3.0",
     "jsdom": "^27.1.0",
     "jsonc-eslint-parser": "^2.1.0",
+    "lint-staged": "^16.4.0",
     "ng-packagr": "~21.2.0",
     "nx": "22.7.5",
     "postcss": "^8.4.5",

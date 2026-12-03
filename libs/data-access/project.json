@@ -4,10 +4,7 @@
   "sourceRoot": "libs/data-access/src",
   "prefix": "lib",
   "projectType": "library",
-  "tags": [
-    "type:data-access",
-    "scope:shared"
-  ],
+  "tags": ["type:data-access", "scope:shared"],
   "targets": {
     "lint": {
       "executor": "@nx/eslint:lint"

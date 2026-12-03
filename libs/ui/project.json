@@ -4,15 +4,11 @@
   "sourceRoot": "libs/ui/src",
   "prefix": "app",
   "projectType": "library",
-  "tags": [
-    "type:ui"
-  ],
+  "tags": ["type:ui"],
   "targets": {
     "build": {
       "executor": "@nx/angular:ng-packagr-lite",
-      "outputs": [
-        "{workspaceRoot}/dist/{projectRoot}"
-      ],
+      "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
       "options": {
         "project": "libs/ui/ng-package.json",
         "tsConfig": "libs/ui/tsconfig.lib.json"

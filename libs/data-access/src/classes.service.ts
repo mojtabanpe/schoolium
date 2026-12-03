@@ -12,6 +12,9 @@ export class ClassesService {
   }
 
   create(payload: Omit<SchoolClass, 'id'>) {
-    return this.api.post<SchoolClass, Omit<SchoolClass, 'id'>>('/classes', payload);
+    return this.api.post<SchoolClass, Omit<SchoolClass, 'id'>>(
+      '/classes',
+      payload,
+    );
   }
 }

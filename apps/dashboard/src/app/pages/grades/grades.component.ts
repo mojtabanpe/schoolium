@@ -7,7 +7,12 @@ import {
 } from '@angular/core';
 import { GradesService } from '@schoolium/data-access';
 import type { Grade } from '@schoolium/shared/types';
-import { AppCard, AppTable, formatFaNumber, type TableColumn } from '@schoolium/ui';
+import {
+  AppCard,
+  AppTable,
+  formatFaNumber,
+  type TableColumn,
+} from '@schoolium/ui';
 
 interface Row {
   student: string;
@@ -24,7 +29,10 @@ interface Row {
   template: `
     <section class="mx-auto flex max-w-5xl flex-col gap-4 p-6">
       <h1 class="text-2xl font-bold">نمرات</h1>
-      <app-card title="فهرست نمرات" description="نمرات به رقم فارسی نمایش داده می‌شوند">
+      <app-card
+        title="فهرست نمرات"
+        description="نمرات به رقم فارسی نمایش داده می‌شوند"
+      >
         @if (loading()) {
           <p class="text-muted-foreground">در حال بارگذاری…</p>
         } @else if (error()) {
