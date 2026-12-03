@@ -7,7 +7,7 @@ const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
 });
 
-async function main() {
+async function seedAdmin() {
   const password = process.env.SEED_ADMIN_PASSWORD;
   if (!password) {
     console.log('SEED_ADMIN_PASSWORD is not set — skipping admin seed.');
@@ -27,6 +27,189 @@ async function main() {
     },
   });
   console.log(`Seeded super admin "${username}".`);
+}
+
+interface SampleSchool {
+  code: string;
+  name: string;
+  city: string;
+  teachers: { fullName: string; nationalId: string }[];
+  classes: { name: string; subject: string; capacity: number }[];
+  students: { fullName: string; gradeLevel: string }[];
+}
+
+const SAMPLE_SCHOOLS: SampleSchool[] = [
+  {
+    code: 'SCH-001',
+    name: 'دبستان شهید رجایی',
+    city: 'تهران',
+    teachers: [
+      { fullName: 'مریم احمدی', nationalId: '0012345678' },
+      { fullName: 'رضا کریمی', nationalId: '0087654321' },
+    ],
+    classes: [
+      { name: 'کلاس ۵/الف', subject: 'ریاضی', capacity: 28 },
+      { name: 'کلاس ۵/ب', subject: 'علوم', capacity: 26 },
+      { name: 'کلاس ۶/الف', subject: 'فارسی', capacity: 30 },
+    ],
+    students: [
+      { fullName: 'علی رضایی', gradeLevel: 'پایه پنجم' },
+      { fullName: 'زهرا حسینی', gradeLevel: 'پایه پنجم' },
+      { fullName: 'محمد نادری', gradeLevel: 'پایه پنجم' },
+      { fullName: 'فاطمه قاسمی', gradeLevel: 'پایه ششم' },
+      { fullName: 'امیر یوسفی', gradeLevel: 'پایه ششم' },
+      { fullName: 'سارا موسوی', gradeLevel: 'پایه ششم' },
+    ],
+  },
+  {
+    code: 'SCH-002',
+    name: 'دبیرستان فرزانگان',
+    city: 'اصفهان',
+    teachers: [
+      { fullName: 'سمیرا موسوی', nationalId: '0112233445' },
+      { fullName: 'حسین تهرانی', nationalId: '0199887766' },
+    ],
+    classes: [
+      { name: 'کلاس ۷/الف', subject: 'ریاضی', capacity: 32 },
+      { name: 'کلاس ۷/ب', subject: 'علوم', capacity: 30 },
+      { name: 'کلاس ۸/الف', subject: 'فیزیک', capacity: 28 },
+    ],
+    students: [
+      { fullName: 'پارسا کریمی', gradeLevel: 'پایه هفتم' },
+      { fullName: 'ریحانه صادقی', gradeLevel: 'پایه هفتم' },
+      { fullName: 'نیما اکبری', gradeLevel: 'پایه هفتم' },
+      { fullName: 'هدیه مرادی', gradeLevel: 'پایه هشتم' },
+      { fullName: 'سینا جعفری', gradeLevel: 'پایه هشتم' },
+      { fullName: 'مانلی رضوی', gradeLevel: 'پایه هشتم' },
+    ],
+  },
+  {
+    code: 'SCH-003',
+    name: 'مدارس نمونه دولتی علامه',
+    city: 'شیراز',
+    teachers: [
+      { fullName: 'الهام صادقی', nationalId: '0223344556' },
+      { fullName: 'کامران رستمی', nationalId: '0266554433' },
+    ],
+    classes: [
+      { name: 'کلاس ۹/الف', subject: 'ریاضی', capacity: 24 },
+      { name: 'کلاس ۱۰/ب', subject: 'آمار و احتمال', capacity: 22 },
+    ],
+    students: [
+      { fullName: 'آرش نیکو', gradeLevel: 'پایه نهم' },
+      { fullName: 'ترانه سلطانی', gradeLevel: 'پایه نهم' },
+      { fullName: 'بهرام تقوی', gradeLevel: 'پایه دهم' },
+      { fullName: 'درسا کاظمی', gradeLevel: 'پایه دهم' },
+      { fullName: 'رضا بهرامی', gradeLevel: 'پایه دهم' },
+    ],
+  },
+];
+
+async function seedSampleData() {
+  const startsAt = new Date('2025-09-23T07:30:00.000Z');
+  for (const s of SAMPLE_SCHOOLS) {
+    const school = await prisma.school.upsert({
+      where: { code: s.code },
+      update: { name: s.name, city: s.city },
+      create: { code: s.code, name: s.name, city: s.city },
+    });
+
+    const existingClasses = await prisma.schoolClass.count({
+      where: { schoolId: school.id },
+    });
+    if (existingClasses > 0) {
+      console.log(`Sample data for ${s.code} already present — skipping.`);
+      continue;
+    }
+
+    const teachers = [];
+    for (const t of s.teachers) {
+      teachers.push(
+        await prisma.teacher.create({
+          data: {
+            schoolId: school.id,
+            fullName: t.fullName,
+            nationalId: t.nationalId,
+          },
+        }),
+      );
+    }
+
+    const students = [];
+    for (const st of s.students) {
+      students.push(
+        await prisma.student.create({
+          data: {
+            schoolId: school.id,
+            fullName: st.fullName,
+            gradeLevel: st.gradeLevel,
+          },
+        }),
+      );
+    }
+
+    const classes = [];
+    for (let i = 0; i < s.classes.length; i++) {
+      const c = s.classes[i];
+      classes.push(
+        await prisma.schoolClass.create({
+          data: {
+            schoolId: school.id,
+            teacherId: teachers[i % teachers.length].id,
+            name: c.name,
+            subject: c.subject,
+            capacity: c.capacity,
+            startsAt,
+          },
+        }),
+      );
+    }
+
+    // Deterministic enrollment: skip a student in a class when (i + j) % 3 === 0.
+    let enrollmentCount = 0;
+    for (let ci = 0; ci < classes.length; ci++) {
+      for (let si = 0; si < students.length; si++) {
+        if ((ci + si) % 3 === 0) continue;
+        await prisma.enrollment.create({
+          data: { classId: classes[ci].id, studentId: students[si].id },
+        });
+        enrollmentCount++;
+      }
+    }
+
+    // Grades: two scores (weights 1 and 2) for every enrolled student in every class.
+    const enrollments = await prisma.enrollment.findMany({
+      where: { classId: { in: classes.map((c) => c.id) } },
+    });
+    let gradeCount = 0;
+    for (const e of enrollments) {
+      const scores: { score: number; weight: number }[] = [
+        { score: 15 + ((e.studentId.charCodeAt(0) % 5) + 1), weight: 1 },
+        { score: 12 + ((e.studentId.charCodeAt(1) % 7) + 1), weight: 2 },
+      ];
+      for (const g of scores) {
+        await prisma.grade.create({
+          data: {
+            studentId: e.studentId,
+            classId: e.classId,
+            score: Math.min(20, Number(g.score.toFixed(2))),
+            weight: g.weight,
+          },
+        });
+        gradeCount++;
+      }
+    }
+
+    console.log(
+      `Seeded ${s.code}: ${teachers.length} teachers, ${students.length} students, ` +
+        `${classes.length} classes, ${enrollmentCount} enrollments, ${gradeCount} grades.`,
+    );
+  }
+}
+
+async function main() {
+  await seedAdmin();
+  await seedSampleData();
 }
 
 main()
