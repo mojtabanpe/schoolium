@@ -1,9 +1,8 @@
-@layer theme, base, components, utilities;
-@import 'tailwindcss/theme.css' layer(theme);
-@import 'tailwindcss/preflight.css' layer(base);
-@import 'tailwindcss/utilities.css';
-
+@import 'tailwindcss';
 @import '@spartan-ng/brain/hlm-tailwind-preset.css';
+
+/* Tailwind v4 auto-detects this app's sources; add the shared libraries that carry class names. */
+@source '../../../libs';
 
 /* Persian typography: Vazirmatn is the default font, self-hosted from public/fonts. */
 @font-face {
