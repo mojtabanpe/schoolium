@@ -37,6 +37,7 @@ export class RegisterDto {
   @MaxLength(120)
   displayName!: string;
 
+  /** Accepted for backward compatibility but IGNORED: registration always creates a STUDENT. */
   @IsOptional()
   @IsEnum(Role)
   role?: Role;

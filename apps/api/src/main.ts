@@ -2,6 +2,7 @@ import { Logger, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app/app.module';
+import { corsOptionsFromEnv } from './app/cors';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -10,14 +11,8 @@ async function bootstrap() {
   const globalPrefix = 'api';
   app.setGlobalPrefix(globalPrefix);
 
-  const corsOrigins = (config.get<string>('API_CORS_ORIGINS') ?? '')
-    .split(',')
-    .map((origin) => origin.trim())
-    .filter(Boolean);
-  app.enableCors({
-    origin: corsOrigins.length > 0 ? corsOrigins : true,
-    credentials: true,
-  });
+  // Fail-closed: no API_CORS_ORIGINS → no origin allowed (no CORS headers).
+  app.enableCors(corsOptionsFromEnv(config.get<string>('API_CORS_ORIGINS')));
 
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
 

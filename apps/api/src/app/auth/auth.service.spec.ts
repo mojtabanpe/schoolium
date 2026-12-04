@@ -13,7 +13,11 @@ interface PrismaMock {
     updateMany: jest.Mock;
     create: jest.Mock;
   };
-  user: { findUnique: jest.Mock };
+  user: {
+    findUnique: jest.Mock;
+    findFirst: jest.Mock;
+    create: jest.Mock;
+  };
 }
 
 function setup() {
@@ -24,7 +28,11 @@ function setup() {
       updateMany: jest.fn(),
       create: jest.fn(),
     },
-    user: { findUnique: jest.fn() },
+    user: {
+      findUnique: jest.fn(),
+      findFirst: jest.fn(),
+      create: jest.fn(),
+    },
   };
   const jwt = { signAsync: jest.fn().mockResolvedValue('jwt-access') };
   const config = {
@@ -152,5 +160,50 @@ describe('AuthService.demo (one-click public demo)', () => {
     expect(result.isDemo).toBe(true);
     expect(result.accessToken).toBe('jwt-access');
     expect(typeof result.refreshToken).toBe('string');
+  });
+});
+
+describe('AuthService.register (no role escalation)', () => {
+  const dto = {
+    username: 'newuser',
+    email: 'new@example.com',
+    password: 'a-strong-password',
+    displayName: 'کاربر تازه',
+  };
+
+  function setupRegister() {
+    const ctx = setup();
+    ctx.prisma.user.findFirst.mockResolvedValue(null);
+    ctx.prisma.user.create.mockImplementation(
+      ({ data }: { data: Record<string, unknown> }) =>
+        Promise.resolve({ id: 'u-new', isActive: true, ...data }),
+    );
+    ctx.prisma.refreshToken.create.mockResolvedValue({});
+    return ctx;
+  }
+
+  it.each(['SUPER_ADMIN', 'ADMIN', 'TEACHER', 'PARENT'] as const)(
+    'ignores a submitted %s role and always creates a STUDENT',
+    async (role) => {
+      const { service, prisma } = setupRegister();
+
+      const result = await service.register({ ...dto, role });
+
+      expect(prisma.user.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({ role: 'STUDENT' }),
+      });
+      expect(result.role).toBe('STUDENT');
+    },
+  );
+
+  it('creates a STUDENT when no role is submitted', async () => {
+    const { service, prisma } = setupRegister();
+
+    const result = await service.register({ ...dto });
+
+    expect(prisma.user.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ role: 'STUDENT' }),
+    });
+    expect(result.role).toBe('STUDENT');
   });
 });

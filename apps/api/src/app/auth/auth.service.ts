@@ -7,7 +7,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { JwtService, type JwtSignOptions } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
-import type { Role, User } from '../../generated/prisma/client';
+import { Role, type User } from '../../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { LoginDto, RegisterDto } from './dto/auth.dto';
 import { hashToken, newFamilyId, randomToken } from './token.util';
@@ -46,13 +46,16 @@ export class AuthService {
       );
     }
     const passwordHash = await bcrypt.hash(dto.password, 10);
+    // Public registration never grants a privileged role: the submitted `role`
+    // is ignored and every self-registered user is a STUDENT. Higher roles are
+    // set only by a platform SUPER_ADMIN (PATCH /admin/users/:id/role) or seed.
     const user = await this.prisma.user.create({
       data: {
         username: dto.username,
         email: dto.email,
         displayName: dto.displayName,
         passwordHash,
-        role: dto.role,
+        role: Role.STUDENT,
       },
     });
     return this.issueTokens(user, newFamilyId());
