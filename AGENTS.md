@@ -24,7 +24,7 @@
 
 # Schoolium conventions
 
-- **Stack is pinned to the `gam-monorepo` toolchain**: Nx 22.7.5, Angular 21.2, NestJS 11,
+- **Stack is pinned**: Nx 22.7.5, Angular 21.2, NestJS 11,
   Prisma 7.9 + PostgreSQL, Spartan (Brain + Helm) alpha, Tailwind 4, pnpm. Do not upgrade
   versions casually; keep generators compatible with the installed Nx.
 - **UI ownership**: apps import reusable primitives only from `@schoolium/ui`. `@schoolium/ui` is

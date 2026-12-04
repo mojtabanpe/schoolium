@@ -3,7 +3,7 @@
 An Nx monorepo for a Persian (fa-IR) school platform: two independent Angular apps, a
 NestJS API, PostgreSQL via Prisma, and a governed Spartan UI layer.
 
-> Stack mirrors the proven `gam-monorepo` toolchain: **Nx 22.7.5 · Angular 21.2 · NestJS 11 ·
+> Stack: **Nx 22.7.5 · Angular 21.2 · NestJS 11 ·
 > Prisma 7.9 · PostgreSQL · Spartan (Brain + Helm) · Tailwind 4 · pnpm 11.5**.
 
 ## Workspace layout
