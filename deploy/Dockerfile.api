@@ -1,6 +1,6 @@
 # Schoolium API — self-contained image (the host has no Node). Build context = repo root.
 # docker build -f deploy/Dockerfile.api .
-FROM node:22-bookworm AS build
+FROM docker.arvancloud.ir/library/node:22-bookworm AS build
 WORKDIR /repo
 ENV CI=1
 RUN corepack enable && corepack prepare pnpm@11.5.1 --activate
@@ -10,7 +10,7 @@ RUN pnpm install --frozen-lockfile
 ENV DATABASE_URL=postgresql://build:build@localhost:5432/build?schema=public
 RUN pnpm exec nx build api --skip-nx-cache
 
-FROM node:22-bookworm AS runtime
+FROM docker.arvancloud.ir/library/node:22-bookworm AS runtime
 WORKDIR /repo
 ENV NODE_ENV=production
 # Keep the full workspace (node_modules + generated Prisma client + dist) for a reliable runtime.
