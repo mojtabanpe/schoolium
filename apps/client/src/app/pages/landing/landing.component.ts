@@ -73,10 +73,11 @@ export class LandingComponent {
     { label: 'پرسش‌ها', href: '#faq' },
   ];
 
+  /** Real, owner-approved statements only — no unverified numbers. */
   readonly stats: { value: string; label: string }[] = [
-    { value: '۱۰۰+', label: 'مدرسه‌ی فعال' },
     { value: '۳ روز', label: 'تحویل سایت و پنل' },
-    { value: '۹۹.۹٪', label: 'در دسترس بودن' },
+    { value: 'اختصاصی', label: 'سایت و دامنه‌ی هر مدرسه' },
+    { value: 'فارسی', label: 'رابط کاربری راست‌به‌چپ' },
   ];
 
   readonly features: Feature[] = [
@@ -97,8 +98,8 @@ export class LandingComponent {
     },
     {
       icon: 'lucideClipboardList',
-      title: 'امتحان و نمره',
-      desc: 'آزمون آنلاین، ثبت نمرات و صدور کارنامه با اعداد فارسی.',
+      title: 'نمرات و کارنامه',
+      desc: 'ثبت و مشاهدهٔ نمرات دانش‌آموزان به تفکیک کلاس، با اعداد فارسی.',
     },
     {
       icon: 'lucideShieldCheck',
@@ -134,15 +135,12 @@ export class LandingComponent {
     { icon: 'lucideBuilding2', label: 'مدیریت چند-مدرسه‌ای' },
     { icon: 'lucideUsers', label: 'کلاس و ثبت‌نام دانش‌آموز' },
     { icon: 'lucideGraduationCap', label: 'پروفایل معلمان' },
-    { icon: 'lucideClipboardList', label: 'امتحان آنلاین' },
     { icon: 'lucideBarChart3', label: 'نمرات و کارنامه' },
-    { icon: 'lucideLayoutDashboard', label: 'داشبورد تحلیلی' },
     { icon: 'lucideClock', label: 'تقویم و زمان تهران' },
     { icon: 'lucideShieldCheck', label: 'احراز هویت JWT + نقش‌ها' },
     { icon: 'lucideLock', label: 'رفرش‌توکن قابل‌ابطال' },
     { icon: 'lucidePalette', label: 'رابط فارسی و RTL' },
     { icon: 'lucideMonitorSmartphone', label: 'طراحی واکنش‌گرا' },
-    { icon: 'lucideBell', label: 'اعلان و پیام‌رسان' },
   ];
 
   readonly plans: Plan[] = [
@@ -167,7 +165,7 @@ export class LandingComponent {
       features: [
         'همه‌ی امکانات پایه',
         'پنل مدیریت کلاس و دانش‌آموز',
-        'امتحان آنلاین و کارنامه',
+        'نمرات و کارنامه',
         'نقش‌های کاربری چندسطحی',
         'پشتیبانی اولویت‌دار',
       ],
@@ -200,7 +198,7 @@ export class LandingComponent {
     },
     {
       q: 'پنل مدیریت چه امکاناتی دارد؟',
-      a: 'مدیریت مدارس، کلاس‌ها، معلمان، دانش‌آموزان، امتحان آنلاین، نمرات و کارنامه، داشبورد تحلیلی و نقش‌های کاربری — همه به‌صورت یکپارچه در اختیار مدرسه قرار می‌گیرد.',
+      a: 'مدیریت مدارس، کلاس‌ها، معلمان، دانش‌آموزان، نمرات و کارنامه و نقش‌های کاربری — همه به‌صورت یکپارچه در اختیار مدرسه قرار می‌گیرد.',
     },
     {
       q: 'داده‌ها امن هستند؟',
