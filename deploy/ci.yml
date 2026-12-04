@@ -1,0 +1,40 @@
+# GitHub Actions CI (Nx affected).
+#
+# Kept OUTSIDE .github/workflows/ on purpose: the git push token lacks the
+# `workflow` scope, so GitHub refuses to push files under .github/workflows/.
+# To enable CI: re-auth with a workflow-scoped token (`gh auth login`) and run
+#   mkdir -p .github/workflows && git mv deploy/ci.yml .github/workflows/ci.yml
+# then push.
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  affected:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.5.1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run affected tasks (lint, test, build)
+        run: pnpm exec nx affected -t lint test build
+        env:
+          # prisma-generate only needs a URL string (no DB connection); provide a placeholder.
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+          CI: true
