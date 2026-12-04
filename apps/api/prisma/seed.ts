@@ -2,7 +2,7 @@ import 'dotenv/config';
 import { randomUUID } from 'node:crypto';
 import { PrismaPg } from '@prisma/adapter-pg';
 import bcrypt from 'bcryptjs';
-import { PrismaClient, Role } from '../src/generated/prisma/client';
+import { PrismaClient, Role, SchoolRole } from '../src/generated/prisma/client';
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
@@ -230,10 +230,83 @@ async function seedSampleData() {
   }
 }
 
+/**
+ * Tenant memberships (idempotent):
+ * - the demo user becomes an ADMIN member of the demo school, so the
+ *   membership-based tenancy layer and the demo pin agree;
+ * - optionally (SEED_SCHOOL_ADMIN_PASSWORD) a school-level admin for SCH-001:
+ *   platform role ADMIN, member of exactly one school — useful for QA of
+ *   cross-school isolation. The platform super admin needs no membership.
+ */
+async function seedMemberships() {
+  const demoSchoolCode = process.env.DEMO_SCHOOL_CODE ?? 'SCH-001';
+  const demoSchool = await prisma.school.findUnique({
+    where: { code: demoSchoolCode },
+  });
+  if (!demoSchool) {
+    console.log(
+      `Demo school ${demoSchoolCode} not found — skipping memberships.`,
+    );
+    return;
+  }
+  const demoUsername = process.env.DEMO_USERNAME ?? 'demo';
+  const demoUser = await prisma.user.findUnique({
+    where: { username: demoUsername },
+  });
+  if (demoUser) {
+    await prisma.schoolMembership.upsert({
+      where: {
+        userId_schoolId: { userId: demoUser.id, schoolId: demoSchool.id },
+      },
+      update: { schoolRole: SchoolRole.ADMIN },
+      create: {
+        userId: demoUser.id,
+        schoolId: demoSchool.id,
+        schoolRole: SchoolRole.ADMIN,
+      },
+    });
+    console.log(`Membership: "${demoUsername}" → ${demoSchoolCode} (ADMIN).`);
+  }
+
+  const password = process.env.SEED_SCHOOL_ADMIN_PASSWORD;
+  if (!password) {
+    console.log(
+      'SEED_SCHOOL_ADMIN_PASSWORD is not set — skipping school admin seed.',
+    );
+    return;
+  }
+  const username = process.env.SEED_SCHOOL_ADMIN_USERNAME ?? 'schadmin';
+  const passwordHash = await bcrypt.hash(password, 10);
+  const schoolAdmin = await prisma.user.upsert({
+    where: { username },
+    update: { role: Role.ADMIN, isActive: true },
+    create: {
+      username,
+      email: process.env.SEED_SCHOOL_ADMIN_EMAIL ?? `${username}@example.com`,
+      displayName: process.env.SEED_SCHOOL_ADMIN_NAME ?? 'مدیر مدرسه',
+      passwordHash,
+      role: Role.ADMIN,
+    },
+  });
+  await prisma.schoolMembership.upsert({
+    where: {
+      userId_schoolId: { userId: schoolAdmin.id, schoolId: demoSchool.id },
+    },
+    update: { schoolRole: SchoolRole.ADMIN },
+    create: {
+      userId: schoolAdmin.id,
+      schoolId: demoSchool.id,
+      schoolRole: SchoolRole.ADMIN,
+    },
+  });
+  console.log(`Seeded school admin "${username}" → ${demoSchoolCode} (ADMIN).`);
+}
+
 async function main() {
   await seedAdmin();
   await seedDemoUser();
   await seedSampleData();
+  await seedMemberships();
 }
 
 main()

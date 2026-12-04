@@ -1,5 +1,9 @@
 import { Route } from '@angular/router';
-import { authGuard, blockDemoGuard } from '@schoolium/data-access';
+import {
+  authGuard,
+  blockDemoGuard,
+  platformGuard,
+} from '@schoolium/data-access';
 import { ClassesComponent } from './pages/classes/classes.component';
 import { DemoComponent } from './pages/demo/demo.component';
 import { GradesComponent } from './pages/grades/grades.component';
@@ -25,7 +29,7 @@ export const appRoutes: Route[] = [
       {
         path: 'requests',
         component: RequestsComponent,
-        canActivate: [blockDemoGuard],
+        canActivate: [blockDemoGuard, platformGuard],
       },
     ],
   },

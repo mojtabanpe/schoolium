@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import type { SchoolScope } from '../tenancy/tenancy.service';
 import { CreateSchoolDto, UpdateSchoolDto } from './dto/school.dto';
 
 @Injectable()
@@ -10,8 +11,11 @@ export class SchoolsService {
     return this.prisma.school.create({ data: dto });
   }
 
-  findAll() {
-    return this.prisma.school.findMany({ orderBy: { createdAt: 'desc' } });
+  findAll(scope: SchoolScope) {
+    return this.prisma.school.findMany({
+      where: scope ? { id: { in: scope } } : undefined,
+      orderBy: { createdAt: 'desc' },
+    });
   }
 
   findOne(id: string) {

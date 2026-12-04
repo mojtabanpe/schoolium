@@ -86,7 +86,7 @@ export class ShellComponent {
     return role ? ROLE_LABELS[role] : '';
   });
 
-  /** The demo user never sees the site-requests area (also blocked by the API). */
+  /** Site requests are platform-operator data: only SUPER_ADMIN sees the area. */
   readonly links = computed<NavItem[]>(() => {
     const all: NavItem[] = [
       { to: '/classes', label: 'کلاس‌ها' },
@@ -95,7 +95,9 @@ export class ShellComponent {
       { to: '/grades', label: 'نمرات' },
       { to: '/requests', label: 'درخواست‌ها' },
     ];
-    return this.isDemo() ? all.filter((l) => l.to !== '/requests') : all;
+    return this.user()?.role === 'SUPER_ADMIN'
+      ? all
+      : all.filter((l) => l.to !== '/requests');
   });
 
   logout(): void {

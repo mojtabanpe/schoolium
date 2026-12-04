@@ -2,7 +2,7 @@ import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
 import { Role } from '../../generated/prisma/client';
 import { CurrentUser, Roles, type AuthUser } from '../auth/auth.decorators';
 import { JwtAuthGuard, RolesGuard } from '../auth/auth.guards';
-import { DemoService } from '../demo/demo.service';
+import { TenancyService } from '../tenancy/tenancy.service';
 import { CreateTeacherDto } from './dto/teacher.dto';
 import { TeachersService } from './teachers.service';
 
@@ -12,7 +12,7 @@ import { TeachersService } from './teachers.service';
 export class TeachersController {
   constructor(
     private readonly teachers: TeachersService,
-    private readonly demo: DemoService,
+    private readonly tenancy: TenancyService,
   ) {}
 
   @Get()
@@ -20,11 +20,12 @@ export class TeachersController {
     @Query('schoolId') schoolId?: string,
     @CurrentUser() user?: AuthUser,
   ) {
-    return this.teachers.list(await this.demo.scopedSchoolId(user, schoolId));
+    return this.teachers.list(await this.tenancy.readScope(user, schoolId));
   }
 
   @Post()
-  create(@Body() dto: CreateTeacherDto) {
+  async create(@Body() dto: CreateTeacherDto, @CurrentUser() user?: AuthUser) {
+    await this.tenancy.assertWrite(user, dto.schoolId);
     return this.teachers.create(dto);
   }
 }

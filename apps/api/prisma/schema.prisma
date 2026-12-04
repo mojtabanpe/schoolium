@@ -17,6 +17,14 @@ enum Role {
   PARENT
 }
 
+/** School-level role carried by a membership; distinct from the platform Role. */
+enum SchoolRole {
+  ADMIN
+  TEACHER
+  STUDENT
+  PARENT
+}
+
 model User {
   id           String   @id @default(uuid())
   email        String   @unique
@@ -29,6 +37,7 @@ model User {
   updatedAt    DateTime @updatedAt
 
   refreshTokens RefreshToken[]
+  memberships   SchoolMembership[]
 }
 
 model RefreshToken {
@@ -54,9 +63,27 @@ model School {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  teachers Teacher[]
-  students Student[]
-  classes  SchoolClass[]
+  teachers    Teacher[]
+  students    Student[]
+  classes     SchoolClass[]
+  memberships SchoolMembership[]
+}
+
+/**
+ * Tenant membership: the authoritative User↔School link. A non-platform user
+ * (anyone but SUPER_ADMIN) may only read/write data of schools listed here.
+ */
+model SchoolMembership {
+  id         String     @id @default(uuid())
+  userId     String
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  schoolId   String
+  school     School     @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  schoolRole SchoolRole @default(STUDENT)
+  createdAt  DateTime   @default(now())
+
+  @@unique([userId, schoolId])
+  @@index([schoolId])
 }
 
 model Teacher {

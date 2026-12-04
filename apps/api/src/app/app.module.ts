@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
+import { AdminModule } from './admin/admin.module';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
@@ -13,6 +14,7 @@ import { RequestsModule } from './requests/requests.module';
 import { SchoolsModule } from './schools/schools.module';
 import { StudentsModule } from './students/students.module';
 import { TeachersModule } from './teachers/teachers.module';
+import { TenancyModule } from './tenancy/tenancy.module';
 
 @Module({
   imports: [
@@ -23,6 +25,8 @@ import { TeachersModule } from './teachers/teachers.module';
     PrismaModule,
     AuthModule,
     DemoModule,
+    TenancyModule,
+    AdminModule,
     SchoolsModule,
     ClassesModule,
     StudentsModule,

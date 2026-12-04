@@ -23,9 +23,9 @@ export class RequestsController {
     return this.requests.create(dto);
   }
 
-  /** Admin-only: list the submitted requests. */
+  /** Platform-operator only: site requests are sales leads (PII), not tenant data. */
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.ADMIN, Role.SUPER_ADMIN)
+  @Roles(Role.SUPER_ADMIN)
   @Get()
   list() {
     return this.requests.list();

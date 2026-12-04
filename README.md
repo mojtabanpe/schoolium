@@ -46,17 +46,47 @@ Reusable visual primitives live in `libs/ui`; app/feature-specific components st
 
 ## API, PostgreSQL & Prisma
 
-- Prisma schema: `apps/api/prisma/schema.prisma` (School, Teacher, Student, SchoolClass, Enrollment, Grade).
+- Prisma schema: `apps/api/prisma/schema.prisma` (School, Teacher, Student, SchoolClass, Enrollment, Grade, SchoolMembership).
 - `PrismaService` (adapter `@prisma/adapter-pg`) + global `PrismaModule`; the DB client is never exposed to Angular.
 - DB is configured **only** through `DATABASE_URL`. Copy `.env.example` → `apps/api/.env` (gitignored).
 - Local Postgres: `docker compose up -d` (needs Docker; not started here).
 
 Targets on `api`: `prisma-generate`, `db-validate`, `db-migrate` (`migrate deploy`), `db-seed`.
 
+## Multi-tenancy & roles
+
+- **Platform vs school**: `User.role = SUPER_ADMIN` is the platform operator (cross-school,
+  not membership-bound). Every other user is scoped by `SchoolMembership` (User↔School with
+  a school-level `SchoolRole`: ADMIN/TEACHER/STUDENT/PARENT), resolved server-side per request —
+  revoking a membership takes effect immediately (no membership claims in the JWT).
+- **Registration**: `POST /auth/register` always creates a `STUDENT`; a submitted `role` is
+  accepted for compatibility but ignored. Privileged roles are granted only by a SUPER_ADMIN
+  via `PATCH /api/admin/users/:id/role` or by the seed. Memberships are managed via
+  `GET/POST /api/admin/schools/:id/members` and `DELETE /api/admin/schools/:id/members/:userId`.
+- **Scoping**: list endpoints intersect with the caller's member schools; a client-supplied
+  `schoolId` is never trusted (403 when outside the memberships). Single-record reads outside
+  the caller's schools return 404 (no existence leak); writes return 403. `POST /schools` and
+  `GET /requests` are SUPER_ADMIN-only; `PATCH /schools/:id` also allows an ADMIN member of
+  that school. The public school directory (`GET /schools`, anonymous) is unchanged; authenticated
+  school users see only their own schools there.
+- **Demo**: the fixed demo user is an ADMIN member of `DEMO_SCHOOL_CODE` (seeded), stays
+  read-only via the global `DemoReadOnlyGuard` and pinned to that school.
+- **CORS is fail-closed**: only origins listed in `API_CORS_ORIGINS` are allowed; unset/empty
+  means no origin is allowed (no CORS headers). There is no permissive fallback.
+
+### Applying schema changes
+
+Migrations are additive Prisma migrations under `apps/api/prisma/migrations`. On an existing
+database run `pnpm nx run api:db-migrate` (`prisma migrate deploy`) then `pnpm nx run api:db-seed`
+(idempotent; creates the demo membership and, when `SEED_SCHOOL_ADMIN_PASSWORD` is set, a
+school-level admin). Never edit the database by hand.
+
 ## Environment variables
 
 Copy `.env.example` to `apps/api/.env`. Key values: `DATABASE_URL`, `PORT`, `API_CORS_ORIGINS`
-(comma-separated app origins), `SCHOOL_TIMEZONE`. No secrets are committed.
+(comma-separated app origins; **fail-closed** — unset means no origin is allowed),
+`SCHOOL_TIMEZONE`, `SEED_ADMIN_PASSWORD` (platform super admin) and the optional
+`SEED_SCHOOL_ADMIN_PASSWORD` (school-level admin for cross-school QA). No secrets are committed.
 
 ## Getting started
 

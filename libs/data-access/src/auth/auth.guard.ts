@@ -15,3 +15,12 @@ export const blockDemoGuard: CanActivateFn = () => {
   const router = inject(Router);
   return auth.isDemo() ? router.createUrlTree(['/classes']) : true;
 };
+
+/** Platform-operator areas (site requests): SUPER_ADMIN only, mirroring the API. */
+export const platformGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  return auth.user()?.role === 'SUPER_ADMIN'
+    ? true
+    : router.createUrlTree(['/classes']);
+};

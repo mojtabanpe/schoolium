@@ -4,9 +4,10 @@ import type { AuthUser } from '../auth/auth.decorators';
 import { PrismaService } from '../prisma/prisma.service';
 
 /**
- * Demo-only access layer (deliberately small — not the full multi-tenancy work):
- * the fixed demo user reads exactly one school, DEMO_SCHOOL_CODE (default SCH-001).
- * Writes are rejected globally by DemoReadOnlyGuard.
+ * Demo identity layer: the fixed demo user reads exactly one school,
+ * DEMO_SCHOOL_CODE (default SCH-001). Writes are rejected globally by
+ * DemoReadOnlyGuard; school scoping is applied by TenancyService, which
+ * delegates the demo pin to this service.
  */
 @Injectable()
 export class DemoService {
@@ -44,23 +45,5 @@ export class DemoService {
         });
     }
     return this.schoolIdPromise;
-  }
-
-  /** List queries: the demo user always sees the demo school, whatever was requested. */
-  async scopedSchoolId(
-    user: AuthUser | undefined,
-    requested?: string,
-  ): Promise<string | undefined> {
-    return this.isDemo(user) ? this.schoolId() : requested;
-  }
-
-  /** Single-record reads: rows outside the demo school are hidden (404, no existence leak). */
-  async assertReadAccess(
-    user: AuthUser | undefined,
-    schoolId?: string | null,
-  ): Promise<void> {
-    if (this.isDemo(user) && schoolId !== (await this.schoolId())) {
-      throw new NotFoundException('موردی یافت نشد');
-    }
   }
 }

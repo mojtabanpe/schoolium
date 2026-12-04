@@ -1,5 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import type { SchoolScope } from '../tenancy/tenancy.service';
 import { CreateClassDto } from './dto/class.dto';
 
 /** Public shape returned to the Angular apps — matches `SchoolClass` in @schoolium/shared/types. */
@@ -18,9 +23,9 @@ export interface ClassView {
 export class ClassesService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async list(schoolId?: string): Promise<ClassView[]> {
+  async list(scope: SchoolScope): Promise<ClassView[]> {
     const rows = await this.prisma.schoolClass.findMany({
-      where: schoolId ? { schoolId } : undefined,
+      where: scope ? { schoolId: { in: scope } } : undefined,
       include: { _count: { select: { enrollments: true } } },
       orderBy: { name: 'asc' },
     });
@@ -28,6 +33,16 @@ export class ClassesService {
   }
 
   async create(dto: CreateClassDto): Promise<ClassView> {
+    // A class may only reference a teacher of its own school.
+    if (dto.teacherId) {
+      const teacher = await this.prisma.teacher.findUnique({
+        where: { id: dto.teacherId },
+      });
+      if (!teacher) throw new NotFoundException('معلم یافت نشد');
+      if (teacher.schoolId !== dto.schoolId) {
+        throw new BadRequestException('معلم به این مدرسه تعلق ندارد');
+      }
+    }
     const created = await this.prisma.schoolClass.create({
       data: {
         schoolId: dto.schoolId,
