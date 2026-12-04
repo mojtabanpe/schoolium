@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  NotFoundException,
   Param,
   Patch,
   Post,
@@ -34,7 +35,10 @@ export class StudentsController {
   @Get(':id')
   async findOne(@Param('id') id: string, @CurrentUser() user?: AuthUser) {
     const student = await this.students.findOne(id);
-    await this.demo.assertReadAccess(user, student?.schoolId);
+    if (!student) {
+      throw new NotFoundException('دانش‌آموز یافت نشد');
+    }
+    await this.demo.assertReadAccess(user, student.schoolId);
     return student;
   }
 

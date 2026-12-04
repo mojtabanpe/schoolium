@@ -88,4 +88,35 @@ describe('DemoReadOnlyGuard', () => {
       ).rejects.toThrow(ForbiddenException);
     },
   );
+
+  // Regression: Express/Nest routing is case-insensitive, so mixed-case paths
+  // reach the same controllers and must hit the same demo rules.
+  it.each([
+    '/api/REQUESTS',
+    '/api/Requests',
+    '/api/rEqUeStS',
+    '/api/REQUESTS/123',
+  ])('still hides the requests area from demo for %s', async (path) => {
+    const { guard } = setup({ username: 'demo' });
+    await expect(guard.canActivate(context('GET', path, 't'))).rejects.toThrow(
+      ForbiddenException,
+    );
+  });
+
+  it.each(['/api/AUTH/DEMO', '/api/Auth/Refresh', '/api/aUtH/LoGoUt'])(
+    'still allows the demo session POST %s (no over-block)',
+    async (path) => {
+      const { guard } = setup({ username: 'demo' });
+      await expect(guard.canActivate(context('POST', path, 't'))).resolves.toBe(
+        true,
+      );
+    },
+  );
+
+  it('still rejects mixed-case demo writes outside the allowlist', async () => {
+    const { guard } = setup({ username: 'demo' });
+    await expect(
+      guard.canActivate(context('POST', '/api/STUDENTS', 't')),
+    ).rejects.toThrow(ForbiddenException);
+  });
 });

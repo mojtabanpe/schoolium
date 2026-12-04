@@ -52,8 +52,11 @@ export class DemoReadOnlyGuard implements CanActivate {
     const demoUsername = this.config.get<string>('DEMO_USERNAME') ?? 'demo';
     if (payload.username !== demoUsername) return true;
 
-    // Strip the global /api prefix so paths match controller routes.
-    const path = req.path.replace(/^\/api(?=\/|$)/, '');
+    // Strip the global /api prefix so paths match controller routes, then
+    // lowercase: Express/Nest route matching is case-insensitive by default,
+    // so /REQUESTS reaches the same controller as /requests and must be
+    // blocked (and allowed auth POSTs must not be over-blocked) the same way.
+    const path = req.path.replace(/^\/api(?=\/|$)/, '').toLowerCase();
     if (path === '/requests' || path.startsWith('/requests/')) {
       throw new ForbiddenException('این بخش در حالت دمو در دسترس نیست');
     }
