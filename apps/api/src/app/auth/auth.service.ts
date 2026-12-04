@@ -1,6 +1,7 @@
 import {
   ConflictException,
   Injectable,
+  ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -17,6 +18,7 @@ export interface PublicUser {
   email: string;
   displayName: string;
   role: Role;
+  isDemo: boolean;
 }
 
 export interface AuthResult extends PublicUser {
@@ -66,6 +68,25 @@ export class AuthService {
       throw new UnauthorizedException('نام‌کاربری یا رمز عبور نادرست است');
     }
     return this.issueTokens(user, newFamilyId());
+  }
+
+  /**
+   * Public one-click demo login. Issues tokens only for the fixed demo user
+   * (DEMO_USERNAME, seeded with role ADMIN) — no credentials, no role choice,
+   * so there is no escalation path. Writes are blocked by DemoReadOnlyGuard.
+   */
+  async demo(): Promise<AuthResult> {
+    const user = await this.prisma.user.findUnique({
+      where: { username: this.demoUsername },
+    });
+    if (!user || !user.isActive) {
+      throw new ServiceUnavailableException('دمو در حال حاضر فعال نیست');
+    }
+    return this.issueTokens(user, newFamilyId());
+  }
+
+  private get demoUsername(): string {
+    return this.config.get<string>('DEMO_USERNAME') ?? 'demo';
   }
 
   /**
@@ -150,6 +171,7 @@ export class AuthService {
       email: user.email,
       displayName: user.displayName,
       role: user.role,
+      isDemo: user.username === this.demoUsername,
       accessToken,
       refreshToken,
     };

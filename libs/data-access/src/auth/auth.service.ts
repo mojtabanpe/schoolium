@@ -23,10 +23,19 @@ export class AuthService {
 
   readonly user = computed(() => this.tokens.session());
   readonly isAuthenticated = computed(() => !!this.tokens.accessToken);
+  /** True when the session belongs to the fixed read-only demo user. */
+  readonly isDemo = computed(() => !!this.tokens.session()?.isDemo);
 
   login(payload: LoginPayload) {
     return this.api
       .post<AuthResult, LoginPayload>('/auth/login', payload)
+      .pipe(tap((session) => this.tokens.setSession(session)));
+  }
+
+  /** One-click public demo login: no credentials; the API issues tokens for the fixed demo user only. */
+  demo() {
+    return this.api
+      .post<AuthResult, Record<string, never>>('/auth/demo', {})
       .pipe(tap((session) => this.tokens.setSession(session)));
   }
 

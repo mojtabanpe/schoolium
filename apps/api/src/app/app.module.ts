@@ -1,9 +1,12 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { APP_GUARD } from '@nestjs/core';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
 import { ClassesModule } from './classes/classes.module';
+import { DemoModule } from './demo/demo.module';
+import { DemoReadOnlyGuard } from './demo/demo.guard';
 import { GradesModule } from './grades/grades.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { RequestsModule } from './requests/requests.module';
@@ -19,6 +22,7 @@ import { TeachersModule } from './teachers/teachers.module';
     }),
     PrismaModule,
     AuthModule,
+    DemoModule,
     SchoolsModule,
     ClassesModule,
     StudentsModule,
@@ -27,6 +31,9 @@ import { TeachersModule } from './teachers/teachers.module';
     RequestsModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    { provide: APP_GUARD, useExisting: DemoReadOnlyGuard },
+  ],
 })
 export class AppModule {}

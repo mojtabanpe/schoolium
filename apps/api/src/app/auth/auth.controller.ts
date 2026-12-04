@@ -25,6 +25,12 @@ export class AuthController {
     return this.auth.login(dto);
   }
 
+  /** Public one-click demo: tokens for the fixed read-only demo user only. */
+  @Post('demo')
+  demo() {
+    return this.auth.demo();
+  }
+
   @Post('refresh')
   refresh(@Body() dto: RefreshDto) {
     return this.auth.refresh(dto.refreshToken);

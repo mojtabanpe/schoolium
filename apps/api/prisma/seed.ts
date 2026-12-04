@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { randomUUID } from 'node:crypto';
 import { PrismaPg } from '@prisma/adapter-pg';
 import bcrypt from 'bcryptjs';
 import { PrismaClient, Role } from '../src/generated/prisma/client';
@@ -27,6 +28,28 @@ async function seedAdmin() {
     },
   });
   console.log(`Seeded super admin "${username}".`);
+}
+
+/**
+ * Fixed public demo user (role ADMIN, never SUPER_ADMIN). The password is random and
+ * never disclosed: sign-in happens only through POST /auth/demo, and the API's demo
+ * guard keeps this user read-only and scoped to DEMO_SCHOOL_CODE.
+ */
+async function seedDemoUser() {
+  const username = process.env.DEMO_USERNAME ?? 'demo';
+  const passwordHash = await bcrypt.hash(randomUUID(), 10);
+  await prisma.user.upsert({
+    where: { username },
+    update: { role: Role.ADMIN, isActive: true },
+    create: {
+      username,
+      email: `${username}@example.com`,
+      displayName: 'کاربر دمو',
+      passwordHash,
+      role: Role.ADMIN,
+    },
+  });
+  console.log(`Seeded demo user "${username}" (ADMIN, read-only).`);
 }
 
 interface SampleSchool {
@@ -209,6 +232,7 @@ async function seedSampleData() {
 
 async function main() {
   await seedAdmin();
+  await seedDemoUser();
   await seedSampleData();
 }
 

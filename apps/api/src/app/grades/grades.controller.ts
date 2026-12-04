@@ -9,22 +9,28 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { Role } from '../../generated/prisma/client';
-import { Roles } from '../auth/auth.decorators';
+import { CurrentUser, Roles, type AuthUser } from '../auth/auth.decorators';
 import { JwtAuthGuard, RolesGuard } from '../auth/auth.guards';
+import { DemoService } from '../demo/demo.service';
 import { GradesService } from './grades.service';
 import { CreateGradeDto, UpdateGradeDto } from './dto/grade.dto';
 
 @Controller('grades')
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class GradesController {
-  constructor(private readonly grades: GradesService) {}
+  constructor(
+    private readonly grades: GradesService,
+    private readonly demo: DemoService,
+  ) {}
 
   @Get()
-  list(
+  async list(
     @Query('classId') classId?: string,
     @Query('studentId') studentId?: string,
+    @CurrentUser() user?: AuthUser,
   ) {
-    return this.grades.list({ classId, studentId });
+    const schoolId = await this.demo.scopedSchoolId(user);
+    return this.grades.list({ classId, studentId, schoolId });
   }
 
   @Roles(Role.ADMIN, Role.SUPER_ADMIN, Role.TEACHER)

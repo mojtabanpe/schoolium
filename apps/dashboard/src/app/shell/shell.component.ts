@@ -45,7 +45,7 @@ const ROLE_LABELS: Record<Role, string> = {
           }
         </div>
 
-        @for (link of links; track link.to) {
+        @for (link of links(); track link.to) {
           <a
             [routerLink]="link.to"
             routerLinkActive="bg-accent text-accent-foreground"
@@ -62,6 +62,14 @@ const ROLE_LABELS: Record<Role, string> = {
       </aside>
 
       <main class="flex-1 overflow-x-auto">
+        @if (isDemo()) {
+          <div
+            class="border-b border-amber-200 bg-amber-50 px-6 py-3 text-sm text-amber-900"
+          >
+            <strong>حالت دمو — فقط مشاهده.</strong>
+            داده‌های مدرسهٔ نمونهٔ پیش‌فرض؛ امکان ایجاد، ویرایش یا حذف وجود ندارد.
+          </div>
+        }
         <router-outlet />
       </main>
     </div>
@@ -72,18 +80,23 @@ export class ShellComponent {
   private readonly router = inject(Router);
 
   readonly user = this.auth.user;
+  readonly isDemo = this.auth.isDemo;
   readonly roleLabel = computed(() => {
     const role = this.user()?.role;
     return role ? ROLE_LABELS[role] : '';
   });
 
-  readonly links: NavItem[] = [
-    { to: '/classes', label: 'کلاس‌ها' },
-    { to: '/students', label: 'دانش‌آموزان' },
-    { to: '/teachers', label: 'معلمان' },
-    { to: '/grades', label: 'نمرات' },
-    { to: '/requests', label: 'درخواست‌ها' },
-  ];
+  /** The demo user never sees the site-requests area (also blocked by the API). */
+  readonly links = computed<NavItem[]>(() => {
+    const all: NavItem[] = [
+      { to: '/classes', label: 'کلاس‌ها' },
+      { to: '/students', label: 'دانش‌آموزان' },
+      { to: '/teachers', label: 'معلمان' },
+      { to: '/grades', label: 'نمرات' },
+      { to: '/requests', label: 'درخواست‌ها' },
+    ];
+    return this.isDemo() ? all.filter((l) => l.to !== '/requests') : all;
+  });
 
   logout(): void {
     this.auth.logout();

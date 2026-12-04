@@ -65,6 +65,8 @@ export interface AuthUser {
   email: string;
   displayName: string;
   role: Role;
+  /** True for the fixed read-only demo user (one-click login via POST /auth/demo). */
+  isDemo?: boolean;
 }
 
 export interface AuthResult extends AuthUser {

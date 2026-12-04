@@ -5,7 +5,7 @@ import {
   type OnInit,
   signal,
 } from '@angular/core';
-import { ClassesService } from '@schoolium/data-access';
+import { AuthService, ClassesService } from '@schoolium/data-access';
 import type { SchoolClass } from '@schoolium/shared/types';
 import {
   AppButton,
@@ -48,7 +48,9 @@ function toRow(c: SchoolClass): ClassRow {
             مجموع ثبت‌نام‌ها: {{ totalEnrolled() | faNumber }} دانش‌آموز
           </p>
         </div>
-        <app-button>افزودن کلاس</app-button>
+        @if (!isDemo()) {
+          <app-button>افزودن کلاس</app-button>
+        }
       </div>
 
       <app-card
@@ -70,6 +72,7 @@ function toRow(c: SchoolClass): ClassRow {
 })
 export class ClassesComponent implements OnInit {
   private readonly classes = inject(ClassesService);
+  readonly isDemo = inject(AuthService).isDemo;
 
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);

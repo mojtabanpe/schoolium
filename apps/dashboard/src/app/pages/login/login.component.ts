@@ -39,6 +39,9 @@ import { AppButton, AppInput } from '@schoolium/ui';
         <app-button type="submit" [disabled]="loading()">
           {{ loading() ? 'در حال ورود…' : 'ورود' }}
         </app-button>
+        <app-button variant="outline" (click)="enterDemo()">
+          ورود یک‌کلیکی به دمو (فقط مشاهده)
+        </app-button>
       </form>
     </main>
   `,
@@ -64,5 +67,9 @@ export class LoginComponent {
           this.error.set(e?.error?.message ?? 'ورود ناموفق بود');
         },
       });
+  }
+
+  enterDemo(): void {
+    this.router.navigate(['/demo']);
   }
 }

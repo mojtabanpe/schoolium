@@ -1,4 +1,7 @@
-import { UnauthorizedException } from '@nestjs/common';
+import {
+  ServiceUnavailableException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { AuthService } from './auth.service';
 import { hashToken } from './token.util';
@@ -118,5 +121,36 @@ describe('AuthService.refresh (rotation + reuse detection)', () => {
       UnauthorizedException,
     );
     expect(prisma.refreshToken.updateMany).toHaveBeenCalled();
+  });
+});
+
+describe('AuthService.demo (one-click public demo)', () => {
+  it('rejects when the fixed demo user does not exist', async () => {
+    const { service, prisma } = setup();
+    prisma.user.findUnique.mockResolvedValue(null);
+    await expect(service.demo()).rejects.toThrow(ServiceUnavailableException);
+    expect(prisma.user.findUnique).toHaveBeenCalledWith({
+      where: { username: 'demo' },
+    });
+  });
+
+  it('issues tokens only for the fixed demo user, flagged isDemo', async () => {
+    const { service, prisma } = setup();
+    prisma.user.findUnique.mockResolvedValue({
+      id: 'u-demo',
+      username: 'demo',
+      email: 'demo@example.com',
+      displayName: 'کاربر دمو',
+      role: 'ADMIN',
+      isActive: true,
+    });
+    prisma.refreshToken.create.mockResolvedValue({});
+
+    const result = await service.demo();
+
+    expect(result.role).toBe('ADMIN');
+    expect(result.isDemo).toBe(true);
+    expect(result.accessToken).toBe('jwt-access');
+    expect(typeof result.refreshToken).toBe('string');
   });
 });

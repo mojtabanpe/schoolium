@@ -7,6 +7,7 @@ import {
   viewChild,
 } from '@angular/core';
 import {
+  AuthService,
   ClassesService,
   GradesService,
   StudentsService,
@@ -43,12 +44,18 @@ interface Row {
     <section class="mx-auto flex max-w-5xl flex-col gap-4 p-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <h1 class="text-2xl font-bold">نمرات</h1>
-        <app-button (click)="openAdd()">افزودن نمره</app-button>
+        @if (!isDemo()) {
+          <app-button (click)="openAdd()">افزودن نمره</app-button>
+        }
       </div>
 
       <app-card
         title="فهرست نمرات"
-        description="نمرات به رقم فارسی نمایش داده می‌شوند؛ برای ویرایش روی ردیف کلیک کنید"
+        [description]="
+          isDemo()
+            ? 'نمرات مدرسهٔ نمونه — فقط مشاهده؛ اعداد فارسی'
+            : 'نمرات به رقم فارسی نمایش داده می‌شوند؛ برای ویرایش روی ردیف کلیک کنید'
+        "
       >
         @if (loading()) {
           <p class="text-muted-foreground">در حال بارگذاری…</p>
@@ -131,6 +138,7 @@ export class GradesComponent implements OnInit {
   private readonly service = inject(GradesService);
   private readonly studentsService = inject(StudentsService);
   private readonly classesService = inject(ClassesService);
+  readonly isDemo = inject(AuthService).isDemo;
 
   private readonly dlg = viewChild.required(AppDialog);
 
@@ -201,6 +209,7 @@ export class GradesComponent implements OnInit {
   }
 
   openAdd(): void {
+    if (this.isDemo()) return;
     this.editingId.set(null);
     this.formScore.set('');
     this.formWeight.set('1');
@@ -217,6 +226,7 @@ export class GradesComponent implements OnInit {
   }
 
   openEdit(row: Row): void {
+    if (this.isDemo()) return;
     this.editingId.set(row.id);
     this.formStudent.set(row.studentId);
     this.formClass.set(row.classId);

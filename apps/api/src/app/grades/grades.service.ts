@@ -6,11 +6,16 @@ import { CreateGradeDto, UpdateGradeDto } from './dto/grade.dto';
 export class GradesService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async list(filter: { classId?: string; studentId?: string }) {
+  async list(filter: {
+    classId?: string;
+    studentId?: string;
+    schoolId?: string;
+  }) {
     const grades = await this.prisma.grade.findMany({
       where: {
         classId: filter.classId,
         studentId: filter.studentId,
+        class: filter.schoolId ? { schoolId: filter.schoolId } : undefined,
       },
       orderBy: { id: 'asc' },
       include: {

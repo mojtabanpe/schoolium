@@ -6,7 +6,11 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { SchoolsService, StudentsService } from '@schoolium/data-access';
+import {
+  AuthService,
+  SchoolsService,
+  StudentsService,
+} from '@schoolium/data-access';
 import type { School, Student } from '@schoolium/shared/types';
 import {
   AppButton,
@@ -32,12 +36,18 @@ interface Row {
     <section class="mx-auto flex max-w-5xl flex-col gap-4 p-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <h1 class="text-2xl font-bold">دانش‌آموزان</h1>
-        <app-button (click)="openAdd()">افزودن دانش‌آموز</app-button>
+        @if (!isDemo()) {
+          <app-button (click)="openAdd()">افزودن دانش‌آموز</app-button>
+        }
       </div>
 
       <app-card
         title="فهرست دانش‌آموزان"
-        description="برای ویرایش روی هر ردیف کلیک کنید"
+        [description]="
+          isDemo()
+            ? 'دانش‌آموزان مدرسهٔ نمونه — فقط مشاهده'
+            : 'برای ویرایش روی هر ردیف کلیک کنید'
+        "
       >
         @if (loading()) {
           <p class="text-muted-foreground">در حال بارگذاری…</p>
@@ -102,6 +112,7 @@ interface Row {
 export class StudentsComponent implements OnInit {
   private readonly service = inject(StudentsService);
   private readonly schoolsService = inject(SchoolsService);
+  readonly isDemo = inject(AuthService).isDemo;
 
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
@@ -155,6 +166,7 @@ export class StudentsComponent implements OnInit {
   }
 
   openAdd(): void {
+    if (this.isDemo()) return;
     this.editingId.set(null);
     this.formName.set('');
     this.formLevel.set('');
@@ -167,6 +179,7 @@ export class StudentsComponent implements OnInit {
   }
 
   openEdit(row: Row): void {
+    if (this.isDemo()) return;
     this.editingId.set(row.id);
     this.formName.set(row.name);
     this.formLevel.set(row.gradeLevel === '—' ? '' : row.gradeLevel);

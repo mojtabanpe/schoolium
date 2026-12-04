@@ -14,6 +14,7 @@ export interface AuthUser {
   id: string;
   username: string;
   role: Role;
+  isDemo?: boolean;
 }
 
 /** Extracts the authenticated user attached by JwtStrategy onto `request.user`. */

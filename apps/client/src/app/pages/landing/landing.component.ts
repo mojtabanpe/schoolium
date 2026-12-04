@@ -8,6 +8,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { RequestService } from '@schoolium/data-access';
 import { AppDialog, AppIcon, AppInput } from '@schoolium/ui';
+import { environment } from '../../../environments/environment';
 
 interface Feature {
   icon: string;
@@ -48,6 +49,9 @@ interface Faq {
 export class LandingComponent {
   private readonly requests = inject(RequestService);
   private readonly reqDialog = viewChild.required(AppDialog);
+
+  /** One-click admin-panel demo (read-only) on the dashboard app. */
+  readonly demoUrl = `${environment.dashboardUrl}/demo`;
 
   readonly menuOpen = signal(false);
   readonly faqOpen = signal<number | null>(0);
