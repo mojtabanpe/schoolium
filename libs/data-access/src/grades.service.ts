@@ -22,4 +22,11 @@ export class GradesService {
   create(payload: Omit<Grade, 'id'>) {
     return this.api.post<Grade, Omit<Grade, 'id'>>('/grades', payload);
   }
+
+  update(id: string, payload: Partial<Omit<Grade, 'id'>>) {
+    return this.api.patch<Grade, Partial<Omit<Grade, 'id'>>>(
+      `/grades/${id}`,
+      payload,
+    );
+  }
 }

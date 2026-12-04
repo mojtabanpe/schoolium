@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  output,
+} from '@angular/core';
 import {
   HlmTable,
   HlmTableContainer,
@@ -17,6 +22,7 @@ export interface TableColumn<T> {
 /**
  * Product data table. Renders a list of rows against a column definition using the Spartan
  * Helm table parts. Keep cell content presentational (format numbers/dates before passing in).
+ * Emits `rowClick` so a host can open an editor for the clicked row.
  */
 @Component({
   selector: 'app-table',
@@ -43,7 +49,11 @@ export interface TableColumn<T> {
         </thead>
         <tbody hlmTBody>
           @for (row of rows(); track $index) {
-            <tr hlmTr>
+            <tr
+              hlmTr
+              class="cursor-pointer transition-colors hover:bg-muted/50"
+              (click)="rowClick.emit(row)"
+            >
               @for (col of columns(); track col.key) {
                 <td hlmTd>{{ row[col.key] }}</td>
               }
@@ -57,4 +67,5 @@ export interface TableColumn<T> {
 export class AppTable<T extends object> {
   readonly columns = input<TableColumn<T>[]>([]);
   readonly rows = input<T[]>([]);
+  readonly rowClick = output<T>();
 }

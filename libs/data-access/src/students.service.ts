@@ -14,4 +14,11 @@ export class StudentsService {
   create(payload: Omit<Student, 'id'>) {
     return this.api.post<Student, Omit<Student, 'id'>>('/students', payload);
   }
+
+  update(id: string, payload: Partial<Omit<Student, 'id'>>) {
+    return this.api.patch<Student, Partial<Omit<Student, 'id'>>>(
+      `/students/${id}`,
+      payload,
+    );
+  }
 }

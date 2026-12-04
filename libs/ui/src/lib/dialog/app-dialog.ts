@@ -1,10 +1,16 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { HlmDialogImports } from '@spartan-ng/helm/dialog';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  output,
+  viewChild,
+} from '@angular/core';
+import { HlmDialog, HlmDialogImports } from '@spartan-ng/helm/dialog';
 
 /**
  * Product dialog. Composes the Spartan Helm dialog (overlay, portal, header, body, footer)
- * behind a small API. Provide a trigger via `[appDialogTrigger]` and optional actions via
- * `[appDialogFooter]`.
+ * behind a small API. Provide a trigger via `[appDialogTrigger]`, or open/close it
+ * imperatively (e.g. to prefill an edit form) via the `open()` / `close()` methods.
  */
 @Component({
   selector: 'app-dialog',
@@ -12,7 +18,7 @@ import { HlmDialogImports } from '@spartan-ng/helm/dialog';
   imports: [HlmDialogImports],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <hlm-dialog>
+    <hlm-dialog (closed)="closed.emit()">
       <ng-content select="[appDialogTrigger]" />
       <hlm-dialog-content *hlmDialogPortal="let state">
         <div hlmDialogHeader>
@@ -32,4 +38,15 @@ import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 export class AppDialog {
   readonly title = input<string>('');
   readonly description = input<string>();
+  readonly closed = output<void>();
+
+  private readonly _dialog = viewChild.required(HlmDialog);
+
+  open(): void {
+    this._dialog().open();
+  }
+
+  close(): void {
+    this._dialog().close();
+  }
 }

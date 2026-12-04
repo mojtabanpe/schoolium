@@ -1,9 +1,18 @@
-import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { Role } from '../../generated/prisma/client';
 import { Roles } from '../auth/auth.decorators';
 import { JwtAuthGuard, RolesGuard } from '../auth/auth.guards';
 import { GradesService } from './grades.service';
-import { CreateGradeDto } from './dto/grade.dto';
+import { CreateGradeDto, UpdateGradeDto } from './dto/grade.dto';
 
 @Controller('grades')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -22,5 +31,11 @@ export class GradesController {
   @Post()
   create(@Body() dto: CreateGradeDto) {
     return this.grades.create(dto);
+  }
+
+  @Roles(Role.ADMIN, Role.SUPER_ADMIN, Role.TEACHER)
+  @Patch(':id')
+  update(@Param('id') id: string, @Body() dto: UpdateGradeDto) {
+    return this.grades.update(id, dto);
   }
 }

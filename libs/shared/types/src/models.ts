@@ -51,6 +51,9 @@ export interface Grade {
   /** Raw numeric score; format with the presentation layer for Persian digits. */
   score: number;
   weight: number;
+  /** Denormalized display names returned by the list endpoint (join on read). */
+  studentName?: string;
+  className?: string;
 }
 
 /** Mirrors the Prisma `Role` enum, shared between the API and the apps. */
