@@ -1,19 +1,16 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { MailService } from './mail.service';
 import { CreateRequestDto } from './dto/request.dto';
 
 @Injectable()
 export class RequestsService {
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly mail: MailService,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
-  async create(dto: CreateRequestDto) {
-    const created = await this.prisma.siteRequest.create({ data: dto });
-    // Best-effort: never fail the request because email delivery hiccuped.
-    void this.mail.sendRequestNotice(dto).catch(() => undefined);
-    return { id: created.id };
+  create(dto: CreateRequestDto) {
+    return this.prisma.siteRequest.create({ data: dto });
+  }
+
+  list() {
+    return this.prisma.siteRequest.findMany({ orderBy: { createdAt: 'desc' } });
   }
 }

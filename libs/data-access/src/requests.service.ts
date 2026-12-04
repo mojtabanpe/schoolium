@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import type { SiteRequestInput } from '@schoolium/shared/types';
+import type { SiteRequest, SiteRequestInput } from '@schoolium/shared/types';
 import { ApiClient } from './api-client';
 
 @Injectable({ providedIn: 'root' })
@@ -11,5 +11,9 @@ export class RequestService {
       '/requests',
       payload,
     );
+  }
+
+  list() {
+    return this.api.get<SiteRequest[]>('/requests');
   }
 }

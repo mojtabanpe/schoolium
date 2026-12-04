@@ -93,3 +93,10 @@ export interface SiteRequestInput {
   plan?: string;
   message?: string;
 }
+
+/** A stored site request (returned to admins). */
+export interface SiteRequest extends SiteRequestInput {
+  readonly id: string;
+  status: string;
+  createdAt: string;
+}

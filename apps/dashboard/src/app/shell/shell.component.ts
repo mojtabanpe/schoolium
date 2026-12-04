@@ -82,6 +82,7 @@ export class ShellComponent {
     { to: '/students', label: 'دانش‌آموزان' },
     { to: '/teachers', label: 'معلمان' },
     { to: '/grades', label: 'نمرات' },
+    { to: '/requests', label: 'درخواست‌ها' },
   ];
 
   logout(): void {

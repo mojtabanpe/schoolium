@@ -3,6 +3,7 @@ import { authGuard } from '@schoolium/data-access';
 import { ClassesComponent } from './pages/classes/classes.component';
 import { GradesComponent } from './pages/grades/grades.component';
 import { LoginComponent } from './pages/login/login.component';
+import { RequestsComponent } from './pages/requests/requests.component';
 import { StudentsComponent } from './pages/students/students.component';
 import { TeachersComponent } from './pages/teachers/teachers.component';
 import { ShellComponent } from './shell/shell.component';
@@ -19,6 +20,7 @@ export const appRoutes: Route[] = [
       { path: 'students', component: StudentsComponent },
       { path: 'teachers', component: TeachersComponent },
       { path: 'grades', component: GradesComponent },
+      { path: 'requests', component: RequestsComponent },
     ],
   },
 ];
