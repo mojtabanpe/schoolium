@@ -23,10 +23,10 @@
 
       <div class="nav-actions">
         <a routerLink="/login" class="btn btn-ghost">ورود</a>
-        <a routerLink="/login" class="btn btn-primary">
+        <button type="button" (click)="openRequest()" class="btn btn-primary">
           درخواست سایت
           <app-icon name="lucideArrowLeft" />
-        </a>
+        </button>
         <button class="menu-toggle" (click)="toggleMenu()" aria-label="منو">
           <app-icon [name]="menuOpen() ? 'lucideX' : 'lucideMenu'" />
         </button>
@@ -43,9 +43,13 @@
             >{{ l.label }}</a
           >
         }
-        <a routerLink="/login" class="btn btn-primary w-full"
-          >درخواست سایت مدرسه</a
+        <button
+          type="button"
+          (click)="openRequest()"
+          class="btn btn-primary w-full"
         >
+          درخواست سایت مدرسه
+        </button>
       </div>
     }
   </header>
@@ -71,10 +75,14 @@
       </p>
 
       <div class="hero-cta">
-        <a routerLink="/login" class="btn btn-primary btn-lg">
+        <button
+          type="button"
+          (click)="openRequest()"
+          class="btn btn-primary btn-lg"
+        >
           درخواست راه‌اندازی سایت
           <app-icon name="lucideArrowLeft" />
-        </a>
+        </button>
         <a href="#features" class="btn btn-glass btn-lg">
           <app-icon name="lucideLayers" />
           مشاهده امکانات
@@ -204,10 +212,10 @@
             اسکولیوم تمام ابزارهای موردنیاز یک مدرسه را به‌صورت یکپارچه، فارسی و
             راست‌به‌چپ ارائه می‌دهد.
           </p>
-          <a routerLink="/login" class="btn btn-primary">
+          <button type="button" (click)="openRequest()" class="btn btn-primary">
             شروع کنید
             <app-icon name="lucideRocket" />
-          </a>
+          </button>
         </div>
 
         <div class="modules">
@@ -258,14 +266,15 @@
                 </li>
               }
             </ul>
-            <a
-              routerLink="/login"
+            <button
+              type="button"
+              (click)="openRequest(p.name)"
               class="btn w-full"
               [class.btn-primary]="p.highlight"
               [class.btn-glass]="!p.highlight"
             >
               {{ p.cta }}
-            </a>
+            </button>
           </div>
         }
       </div>
@@ -315,10 +324,14 @@
             می‌کند.
           </p>
         </div>
-        <a routerLink="/login" class="btn btn-primary btn-lg">
+        <button
+          type="button"
+          (click)="openRequest()"
+          class="btn btn-primary btn-lg"
+        >
           درخواست سایت مدرسه
           <app-icon name="lucideArrowLeft" />
-        </a>
+        </button>
       </div>
     </div>
   </section>
@@ -345,12 +358,12 @@
           <h4>شرکت</h4>
           <a href="#how">درباره ما</a>
           <a href="#faq">پرسش‌ها</a>
-          <a routerLink="/login">تماس با ما</a>
+          <a (click)="openRequest()" role="button" tabindex="0">تماس با ما</a>
         </div>
         <div class="footer-col">
           <h4>شروع</h4>
           <a routerLink="/login">ورود</a>
-          <a routerLink="/login">درخواست سایت</a>
+          <a (click)="openRequest()" role="button" tabindex="0">درخواست سایت</a>
         </div>
       </div>
     </div>
@@ -359,4 +372,75 @@
       <span class="footer-made">ساخته‌شده با دقت برای مدارس ایران</span>
     </div>
   </footer>
+
+  <!-- ============ REQUEST DIALOG ============ -->
+  <app-dialog
+    #req
+    [title]="
+      formPlan()
+        ? 'درخواست سایت — پلن ' + formPlan()
+        : 'درخواست راه‌اندازی سایت'
+    "
+    description="اطلاعاتتان را بگذارید؛ با شما تماس می‌گیریم."
+  >
+    @if (submitted()) {
+      <div class="flex flex-col items-center gap-3 py-6 text-center">
+        <app-icon name="lucideCheckCircle2" size="56" color="#10b981" />
+        <p class="text-base font-bold text-slate-800">درخواست شما ثبت شد</p>
+        <p class="text-sm text-slate-500">
+          به‌زودی برای راه‌اندازی سایت با شما تماس می‌گیریم.
+        </p>
+      </div>
+    } @else {
+      <div class="flex flex-col gap-3.5 py-1">
+        <app-input
+          label="نام و نام خانوادگی"
+          placeholder="مثلاً علی رضایی"
+          [(value)]="formName"
+        />
+        <app-input
+          label="راه تماس (موبایل یا ایمیل)"
+          placeholder="۰۹xxxxxxxxx"
+          [(value)]="formContact"
+        />
+        <app-input
+          label="نام مدرسه (اختیاری)"
+          placeholder="مثلاً دبستان …"
+          [(value)]="formSchool"
+        />
+        <label class="flex flex-col gap-1.5 text-sm">
+          <span class="font-medium text-slate-700">توضیحات (اختیاری)</span>
+          <textarea
+            class="min-h-[84px] w-full rounded-md border border-input bg-white/70 px-3 py-2 text-sm text-slate-800 outline-none focus-visible:ring-2 focus-visible:ring-pink-300"
+            placeholder="چه امکاناتی مدنظر دارید؟"
+            [value]="formMessage()"
+            (input)="formMessage.set($any($event.target).value)"
+          ></textarea>
+        </label>
+        @if (formError()) {
+          <p class="text-sm text-rose-600">{{ formError() }}</p>
+        }
+      </div>
+    }
+
+    <div appDialogFooter class="flex w-full justify-end gap-2">
+      @if (submitted()) {
+        <button type="button" class="btn btn-primary" (click)="req.close()">
+          باشه
+        </button>
+      } @else {
+        <button type="button" class="btn btn-glass" (click)="req.close()">
+          انصراف
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary"
+          (click)="submitRequest()"
+          [disabled]="submitting()"
+        >
+          {{ submitting() ? 'در حال ارسال…' : 'ارسال درخواست' }}
+        </button>
+      }
+    </div>
+  </app-dialog>
 </div>

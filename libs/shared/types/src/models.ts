@@ -84,3 +84,12 @@ export interface RegisterPayload {
   displayName: string;
   role?: Role;
 }
+
+/** Payload for the public "request a site" form. */
+export interface SiteRequestInput {
+  fullName: string;
+  contact: string;
+  schoolName?: string;
+  plan?: string;
+  message?: string;
+}

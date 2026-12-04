@@ -115,3 +115,15 @@ model Grade {
   score     Float
   weight    Float       @default(1)
 }
+
+model SiteRequest {
+  id         String   @id @default(uuid())
+  fullName   String
+  contact    String
+  schoolName String?
+  plan       String?
+  message    String?
+  status     String   @default("NEW")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}

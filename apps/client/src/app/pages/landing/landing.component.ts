@@ -1,6 +1,13 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { AppIcon } from '@schoolium/ui';
+import { RequestService } from '@schoolium/data-access';
+import { AppDialog, AppIcon, AppInput } from '@schoolium/ui';
 
 interface Feature {
   icon: string;
@@ -33,14 +40,26 @@ interface Faq {
 @Component({
   selector: 'app-landing',
   standalone: true,
-  imports: [RouterLink, AppIcon],
+  imports: [RouterLink, AppIcon, AppDialog, AppInput],
   templateUrl: './landing.component.html',
   styleUrl: './landing.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LandingComponent {
+  private readonly requests = inject(RequestService);
+  private readonly reqDialog = viewChild.required(AppDialog);
+
   readonly menuOpen = signal(false);
   readonly faqOpen = signal<number | null>(0);
+
+  readonly formName = signal('');
+  readonly formContact = signal('');
+  readonly formSchool = signal('');
+  readonly formMessage = signal('');
+  readonly formPlan = signal<string | null>(null);
+  readonly submitting = signal(false);
+  readonly submitted = signal(false);
+  readonly formError = signal<string | null>(null);
 
   readonly navLinks: { label: string; href: string }[] = [
     { label: 'امکانات', href: '#features' },
@@ -195,5 +214,46 @@ export class LandingComponent {
 
   toggleFaq(index: number): void {
     this.faqOpen.update((open) => (open === index ? null : index));
+  }
+
+  openRequest(plan?: string): void {
+    this.submitted.set(false);
+    this.formError.set(null);
+    this.formPlan.set(plan ?? null);
+    this.reqDialog().open();
+  }
+
+  submitRequest(): void {
+    const fullName = this.formName().trim();
+    const contact = this.formContact().trim();
+    if (!fullName || !contact) {
+      this.formError.set('نام و راه تماس الزامی است.');
+      return;
+    }
+    this.submitting.set(true);
+    this.formError.set(null);
+    this.requests
+      .submit({
+        fullName,
+        contact,
+        schoolName: this.formSchool().trim() || undefined,
+        plan: this.formPlan() ?? undefined,
+        message: this.formMessage().trim() || undefined,
+      })
+      .subscribe({
+        next: () => {
+          this.submitting.set(false);
+          this.submitted.set(true);
+          this.formName.set('');
+          this.formContact.set('');
+          this.formSchool.set('');
+          this.formMessage.set('');
+          this.formPlan.set(null);
+        },
+        error: () => {
+          this.submitting.set(false);
+          this.formError.set('ارسال ناموفق بود. لطفاً دوباره تلاش کنید.');
+        },
+      });
   }
 }
