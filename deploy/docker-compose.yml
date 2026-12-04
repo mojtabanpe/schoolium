@@ -1,0 +1,43 @@
+name: schoolium
+
+services:
+  schoolium-postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: schoolium
+      POSTGRES_USER: schoolium
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - schoolium_pgdata:/var/lib/postgresql/data
+    networks: [schoolium]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U schoolium -d schoolium']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  schoolium-api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.api
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://schoolium:${POSTGRES_PASSWORD}@schoolium-postgres:5432/schoolium?schema=public
+      PORT: '3000'
+      # Same-origin behind nginx; keep explicit anyway.
+      API_CORS_ORIGINS: https://schoolium.ir,https://www.schoolium.ir,https://dashboard.schoolium.ir
+      SCHOOL_TIMEZONE: Asia/Tehran
+    ports:
+      - '127.0.0.1:3005:3000'
+    depends_on:
+      schoolium-postgres:
+        condition: service_healthy
+    networks: [schoolium]
+
+volumes:
+  schoolium_pgdata:
+
+networks:
+  schoolium:
