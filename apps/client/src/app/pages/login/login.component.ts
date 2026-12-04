@@ -4,6 +4,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '@schoolium/data-access';
 import { AppButton, AppInput } from '@schoolium/ui';
@@ -11,7 +12,7 @@ import { AppButton, AppInput } from '@schoolium/ui';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [AppButton, AppInput],
+  imports: [FormsModule, AppButton, AppInput],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="flex min-h-[60vh] items-center justify-center p-6">
