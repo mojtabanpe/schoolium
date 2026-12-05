@@ -261,24 +261,10 @@
   text-decoration: none;
   color: #0f172a;
 }
-.brand-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 14px;
-  background: linear-gradient(140deg, #fb7185, #a78bfa);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.7),
-    0 10px 22px -8px rgba(167, 139, 250, 0.8);
-  font-size: 23px;
-  color: #fff;
-}
-.brand-name {
-  font-weight: 800;
-  font-size: 1.2rem;
-  letter-spacing: -0.01em;
+.brand-logo {
+  display: block;
+  height: 34px;
+  width: auto;
 }
 .nav-links {
   display: flex;
@@ -885,6 +871,9 @@
 }
 .footer-brand .brand {
   margin-bottom: 0.8rem;
+}
+.footer-brand .brand-logo {
+  height: 30px;
 }
 .footer-tag {
   color: #64748b;

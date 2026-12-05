@@ -50,8 +50,7 @@ const ROLE_LABELS: Record<Role, string> = {
         class="sticky top-0 z-30 flex items-center justify-between border-b bg-card/95 px-4 py-2.5 backdrop-blur lg:hidden"
       >
         <div class="flex items-center gap-2">
-          <img src="/favicon.svg" alt="" class="h-7 w-7 rounded-md" />
-          <span class="font-bold">اسکولیوم</span>
+          <img src="/logo.svg" alt="اسکولیوم" class="h-6 w-auto" />
           @if (isDemo()) {
             <span
               class="rounded-full bg-accent px-2 py-0.5 text-xs text-accent-foreground"
@@ -116,10 +115,7 @@ const ROLE_LABELS: Record<Role, string> = {
 
     <ng-template #sidebar>
       <div class="mb-4 flex flex-col gap-1 px-2">
-        <div class="flex items-center gap-2">
-          <img src="/favicon.svg" alt="" class="h-7 w-7 rounded-md" />
-          <h2 class="font-bold">اسکولیوم</h2>
-        </div>
+        <img src="/logo.svg" alt="اسکولیوم" class="h-7 w-auto self-start" />
         @if (user()) {
           <p class="text-xs text-muted-foreground">
             {{ user()!.displayName }} · {{ roleLabel() }}

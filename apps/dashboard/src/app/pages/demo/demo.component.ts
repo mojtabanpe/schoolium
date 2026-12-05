@@ -21,7 +21,7 @@ import { AppButton } from '@schoolium/ui';
   template: `
     <main class="flex min-h-screen items-center justify-center p-6">
       <div class="flex w-full max-w-sm flex-col items-center gap-4">
-        <img src="/favicon.svg" alt="" class="h-10 w-10" />
+        <img src="/logo.svg" alt="اسکولیوم" class="h-8 w-auto" />
         <div
           class="flex w-full flex-col items-center gap-4 rounded-xl border border-border bg-card p-6 text-center shadow-sm"
         >
