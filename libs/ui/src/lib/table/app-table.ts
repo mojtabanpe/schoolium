@@ -43,7 +43,13 @@ export interface TableColumn<T> {
         <thead hlmTHead>
           <tr hlmTr>
             @for (col of columns(); track col.key) {
-              <th hlmTh scope="col">{{ col.header }}</th>
+              <th
+                hlmTh
+                scope="col"
+                class="bg-muted/60 text-xs font-medium text-muted-foreground"
+              >
+                {{ col.header }}
+              </th>
             }
           </tr>
         </thead>
@@ -51,7 +57,8 @@ export interface TableColumn<T> {
           @for (row of rows(); track $index) {
             <tr
               hlmTr
-              class="cursor-pointer transition-colors hover:bg-muted/50"
+              class="border-b border-border/60 transition-colors duration-150 hover:bg-accent/40"
+              [class.cursor-pointer]="clickable()"
               (click)="rowClick.emit(row)"
             >
               @for (col of columns(); track col.key) {
@@ -68,4 +75,10 @@ export class AppTable<T extends object> {
   readonly columns = input<TableColumn<T>[]>([]);
   readonly rows = input<T[]>([]);
   readonly rowClick = output<T>();
+  /**
+   * Whether clicking a row does something in the host (e.g. opens an editor).
+   * Hosts without a row action — or with a disabled one, like read-only demo
+   * mode — pass false so rows don't advertise a pointer cursor.
+   */
+  readonly clickable = input(true);
 }

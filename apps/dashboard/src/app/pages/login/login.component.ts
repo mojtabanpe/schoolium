@@ -16,34 +16,40 @@ import { AppButton, AppInput } from '@schoolium/ui';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="flex min-h-screen items-center justify-center p-6">
-      <form class="flex w-full max-w-sm flex-col gap-4" (ngSubmit)="submit()">
-        <div class="flex flex-col gap-1">
-          <h1 class="text-2xl font-bold">ورود به پنل</h1>
+      <div class="flex w-full max-w-sm flex-col items-center gap-4">
+        <img src="/favicon.svg" alt="" class="h-10 w-10" />
+        <div class="flex flex-col items-center gap-1 text-center">
+          <h1 class="text-xl font-bold">ورود به پنل</h1>
           <p class="text-sm text-muted-foreground">
             با نام‌کاربری یا ایمیل وارد شوید.
           </p>
         </div>
-        <app-input
-          label="نام‌کاربری یا ایمیل"
-          id="identifier"
-          [(value)]="identifier"
-        />
-        <app-input
-          label="رمز عبور"
-          id="password"
-          type="password"
-          [(value)]="password"
-        />
-        @if (error()) {
-          <p class="text-sm text-destructive">{{ error() }}</p>
-        }
-        <app-button type="submit" [disabled]="loading()">
-          {{ loading() ? 'در حال ورود…' : 'ورود' }}
-        </app-button>
-        <app-button variant="outline" (click)="enterDemo()">
-          ورود یک‌کلیکی به دمو (فقط مشاهده)
-        </app-button>
-      </form>
+        <form
+          class="flex w-full flex-col gap-4 rounded-xl border border-border bg-card p-6 shadow-sm [&_button]:w-full"
+          (ngSubmit)="submit()"
+        >
+          <app-input
+            label="نام‌کاربری یا ایمیل"
+            id="identifier"
+            [(value)]="identifier"
+          />
+          <app-input
+            label="رمز عبور"
+            id="password"
+            type="password"
+            [(value)]="password"
+          />
+          @if (error()) {
+            <p class="text-sm text-destructive">{{ error() }}</p>
+          }
+          <app-button type="submit" [disabled]="loading()">
+            {{ loading() ? 'در حال ورود…' : 'ورود' }}
+          </app-button>
+          <app-button variant="outline" (click)="enterDemo()">
+            ورود یک‌کلیکی به دمو (فقط مشاهده)
+          </app-button>
+        </form>
+      </div>
     </main>
   `,
 })

@@ -7,7 +7,7 @@ import {
 } from '@angular/core';
 import { RequestService } from '@schoolium/data-access';
 import type { SiteRequest } from '@schoolium/shared/types';
-import { AppCard, AppTable, type TableColumn } from '@schoolium/ui';
+import { AppCard, AppIcon, AppTable, type TableColumn } from '@schoolium/ui';
 
 interface Row {
   name: string;
@@ -21,10 +21,10 @@ interface Row {
 @Component({
   selector: 'dash-requests',
   standalone: true,
-  imports: [AppCard, AppTable],
+  imports: [AppCard, AppIcon, AppTable],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="mx-auto flex max-w-6xl flex-col gap-4 p-6">
+    <section class="mx-auto flex max-w-5xl flex-col gap-4 p-4 lg:p-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <h1 class="text-2xl font-bold">درخواست‌های سایت</h1>
         <span class="text-sm text-muted-foreground"
@@ -41,9 +41,14 @@ interface Row {
         } @else if (error()) {
           <p class="text-destructive">{{ error() }}</p>
         } @else if (rows().length === 0) {
-          <p class="text-muted-foreground">هنوز درخواستی ثبت نشده است.</p>
+          <div
+            class="flex flex-col items-center gap-2 py-6 text-muted-foreground"
+          >
+            <app-icon name="lucideFileText" size="24" />
+            <p class="text-muted-foreground">هنوز درخواستی ثبت نشده است.</p>
+          </div>
         } @else {
-          <app-table [columns]="columns" [rows]="rows()" />
+          <app-table [columns]="columns" [rows]="rows()" [clickable]="false" />
         }
       </app-card>
     </section>

@@ -62,3 +62,6 @@ Thumbs.db
 .angular
 
 __screenshots__/
+
+# design-skill local state
+.taste-skill/

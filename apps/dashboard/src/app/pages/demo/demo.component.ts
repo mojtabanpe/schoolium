@@ -20,17 +20,22 @@ import { AppButton } from '@schoolium/ui';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="flex min-h-screen items-center justify-center p-6">
-      <div class="flex w-full max-w-sm flex-col items-center gap-4 text-center">
-        @if (error()) {
-          <h1 class="text-xl font-bold">ورود به دمو ناموفق بود</h1>
-          <p class="text-sm text-muted-foreground">{{ error() }}</p>
-          <app-button (click)="enter()">تلاش دوباره</app-button>
-        } @else {
-          <h1 class="text-xl font-bold">در حال ورود به دمو…</h1>
-          <p class="text-sm text-muted-foreground">
-            پنل مدیریت مدرسهٔ نمونه — فقط مشاهده، بدون نیاز به رمز.
-          </p>
-        }
+      <div class="flex w-full max-w-sm flex-col items-center gap-4">
+        <img src="/favicon.svg" alt="" class="h-10 w-10" />
+        <div
+          class="flex w-full flex-col items-center gap-4 rounded-xl border border-border bg-card p-6 text-center shadow-sm"
+        >
+          @if (error()) {
+            <h1 class="text-xl font-bold">ورود به دمو ناموفق بود</h1>
+            <p class="text-sm text-muted-foreground">{{ error() }}</p>
+            <app-button (click)="enter()">تلاش دوباره</app-button>
+          } @else {
+            <h1 class="text-xl font-bold">در حال ورود به دمو…</h1>
+            <p class="text-sm text-muted-foreground">
+              پنل مدیریت مدرسهٔ نمونه — فقط مشاهده، بدون نیاز به رمز.
+            </p>
+          }
+        </div>
       </div>
     </main>
   `,

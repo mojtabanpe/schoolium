@@ -10,6 +10,7 @@ import type { SchoolClass } from '@schoolium/shared/types';
 import {
   AppButton,
   AppCard,
+  AppIcon,
   AppTable,
   FaNumberPipe,
   formatFaNumber,
@@ -37,10 +38,10 @@ function toRow(c: SchoolClass): ClassRow {
 @Component({
   selector: 'dash-classes',
   standalone: true,
-  imports: [AppCard, AppTable, AppButton, FaNumberPipe],
+  imports: [AppCard, AppIcon, AppTable, AppButton, FaNumberPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="mx-auto flex max-w-5xl flex-col gap-4 p-6">
+    <section class="mx-auto flex max-w-5xl flex-col gap-4 p-4 lg:p-6">
       <div class="flex items-center justify-between">
         <div>
           <h1 class="text-2xl font-bold">کلاس‌ها</h1>
@@ -62,9 +63,14 @@ function toRow(c: SchoolClass): ClassRow {
         } @else if (error()) {
           <p class="text-destructive">{{ error() }}</p>
         } @else if (rows().length === 0) {
-          <p class="text-muted-foreground">هنوز کلاسی ثبت نشده است.</p>
+          <div
+            class="flex flex-col items-center gap-2 py-6 text-muted-foreground"
+          >
+            <app-icon name="lucideSchool" size="24" />
+            <p class="text-muted-foreground">هنوز کلاسی ثبت نشده است.</p>
+          </div>
         } @else {
-          <app-table [columns]="columns" [rows]="rows()" />
+          <app-table [columns]="columns" [rows]="rows()" [clickable]="false" />
         }
       </app-card>
     </section>

@@ -7,7 +7,7 @@ import {
 } from '@angular/core';
 import { TeachersService } from '@schoolium/data-access';
 import type { Teacher } from '@schoolium/shared/types';
-import { AppCard, AppTable, type TableColumn } from '@schoolium/ui';
+import { AppCard, AppIcon, AppTable, type TableColumn } from '@schoolium/ui';
 
 interface Row {
   name: string;
@@ -17,10 +17,10 @@ interface Row {
 @Component({
   selector: 'dash-teachers',
   standalone: true,
-  imports: [AppCard, AppTable],
+  imports: [AppCard, AppIcon, AppTable],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="mx-auto flex max-w-5xl flex-col gap-4 p-6">
+    <section class="mx-auto flex max-w-5xl flex-col gap-4 p-4 lg:p-6">
       <h1 class="text-2xl font-bold">معلمان</h1>
       <app-card title="فهرست معلمان">
         @if (loading()) {
@@ -28,9 +28,14 @@ interface Row {
         } @else if (error()) {
           <p class="text-destructive">{{ error() }}</p>
         } @else if (rows().length === 0) {
-          <p class="text-muted-foreground">موردی یافت نشد.</p>
+          <div
+            class="flex flex-col items-center gap-2 py-6 text-muted-foreground"
+          >
+            <app-icon name="lucideGraduationCap" size="24" />
+            <p class="text-muted-foreground">موردی یافت نشد.</p>
+          </div>
         } @else {
-          <app-table [columns]="columns" [rows]="rows()" />
+          <app-table [columns]="columns" [rows]="rows()" [clickable]="false" />
         }
       </app-card>
     </section>

@@ -17,6 +17,7 @@ import {
   AppButton,
   AppCard,
   AppDialog,
+  AppIcon,
   AppInput,
   AppTable,
   formatFaNumber,
@@ -38,10 +39,10 @@ interface Row {
 @Component({
   selector: 'dash-grades',
   standalone: true,
-  imports: [AppButton, AppCard, AppDialog, AppInput, AppTable],
+  imports: [AppButton, AppCard, AppDialog, AppIcon, AppInput, AppTable],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="mx-auto flex max-w-5xl flex-col gap-4 p-6">
+    <section class="mx-auto flex max-w-5xl flex-col gap-4 p-4 lg:p-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <h1 class="text-2xl font-bold">نمرات</h1>
         @if (!isDemo()) {
@@ -62,11 +63,17 @@ interface Row {
         } @else if (error()) {
           <p class="text-destructive">{{ error() }}</p>
         } @else if (rows().length === 0) {
-          <p class="text-muted-foreground">موردی یافت نشد.</p>
+          <div
+            class="flex flex-col items-center gap-2 py-6 text-muted-foreground"
+          >
+            <app-icon name="lucideClipboardList" size="24" />
+            <p class="text-muted-foreground">موردی یافت نشد.</p>
+          </div>
         } @else {
           <app-table
             [columns]="columns"
             [rows]="rows()"
+            [clickable]="!isDemo()"
             (rowClick)="openEdit($event)"
           />
         }
