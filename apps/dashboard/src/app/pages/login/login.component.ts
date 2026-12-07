@@ -17,7 +17,7 @@ import { AppButton, AppInput } from '@schoolium/ui';
   template: `
     <main class="flex min-h-screen items-center justify-center p-6">
       <div class="flex w-full max-w-sm flex-col items-center gap-4">
-        <img src="/logo.svg?v=2" alt="اسکولیوم" class="h-8 w-auto" />
+        <img src="/logo.svg?v=3" alt="اسکولیوم" class="h-8 w-auto" />
         <div class="flex flex-col items-center gap-1 text-center">
           <h1 class="text-xl font-bold">ورود به پنل</h1>
           <p class="text-sm text-muted-foreground">
