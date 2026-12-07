@@ -686,7 +686,7 @@ export class DataService {
             ],
           },
           role: Role.STUDENT,
-          ...(schoolId ? { schoolMemberships: { some: { schoolId } } } : {}),
+          memberships: { some: { schoolId: resolvedSchoolId } },
         },
         select: { id: true, classId: true },
       }),
