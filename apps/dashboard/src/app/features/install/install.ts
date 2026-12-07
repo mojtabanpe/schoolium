@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HlmButton } from '@schoolium/button';
+import { AppIcon } from '@schoolium/ui';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
@@ -16,19 +17,27 @@ interface BeforeInstallPromptEvent extends Event {
 
 @Component({
   selector: 'gam-install',
-  imports: [CommonModule, HlmButton],
+  imports: [CommonModule, HlmButton, AppIcon],
   templateUrl: './install.html',
 })
 export class Install implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly activeTab = signal<'android' | 'ios' | 'desktop'>('android');
-  protected readonly deferredPrompt = signal<BeforeInstallPromptEvent | null>(null);
+  protected readonly activeTab = signal<'android' | 'ios' | 'desktop'>(
+    'android',
+  );
+  protected readonly deferredPrompt = signal<BeforeInstallPromptEvent | null>(
+    null,
+  );
   protected readonly isInstalled = signal(false);
   protected readonly linkCopied = signal(false);
 
   protected readonly isStandalone = computed(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+    if (
+      typeof window === 'undefined' ||
+      typeof window.matchMedia !== 'function'
+    )
+      return false;
     return (
       window.matchMedia('(display-mode: standalone)').matches ||
       (navigator as unknown as { standalone?: boolean }).standalone === true

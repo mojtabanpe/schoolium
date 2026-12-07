@@ -6,12 +6,17 @@ import { map } from 'rxjs';
 import { HlmButton } from '@schoolium/button';
 import { HlmInput } from '@schoolium/input';
 import { HlmLabel } from '@schoolium/label';
+import { AppIcon } from '@schoolium/ui';
 import type { Class, Subject } from '@schoolium/models';
 import { AuthService } from '../../core/services/auth';
 import { DatabaseService } from '../../core/services/database.service';
 import { ClassSubjectsService } from '../../shared/class-subjects';
 import { SkeletonRows } from '../../shared/components/skeleton-rows/skeleton-rows';
-import type { CourseMaterial, MaterialAttachment, MaterialAudience } from './materials-api';
+import type {
+  CourseMaterial,
+  MaterialAttachment,
+  MaterialAudience,
+} from './materials-api';
 import { MaterialsApi } from './materials-api';
 
 const MAX_FILE_BYTES = 100 * 1024 * 1024;
@@ -59,7 +64,7 @@ const AUDIENCE_LABELS: Record<MaterialAudience, string> = {
  */
 @Component({
   selector: 'gam-materials',
-  imports: [FormsModule, HlmInput, HlmButton, HlmLabel, SkeletonRows],
+  imports: [FormsModule, HlmInput, HlmButton, HlmLabel, SkeletonRows, AppIcon],
   templateUrl: './materials.html',
 })
 export class Materials implements OnInit {
@@ -127,7 +132,13 @@ export class Materials implements OnInit {
     subjectId: string;
     classIds: string[];
     audience: MaterialAudience;
-  } = { title: '', description: '', subjectId: '', classIds: [], audience: 'PUBLIC' };
+  } = {
+    title: '',
+    description: '',
+    subjectId: '',
+    classIds: [],
+    audience: 'PUBLIC',
+  };
   protected readonly fileKinds = FILE_KINDS;
   /** P14-1. One picked file per kind in the form: a chapter's درسنامه and its questions. */
   private pickedFiles = new Map<string, File>();
@@ -137,7 +148,9 @@ export class Materials implements OnInit {
   protected readonly moving = signal<MaterialAttachment | null>(null);
   protected moveForm = { targetId: '', label: '', deleteSource: false };
 
-  protected readonly canManage = computed(() => this.auth.hasPermission('manage_materials'));
+  protected readonly canManage = computed(() =>
+    this.auth.hasPermission('manage_materials'),
+  );
 
   /**
    * P14-5. Subjects a manager took off the shelf because they have no use for a
@@ -172,7 +185,12 @@ export class Materials implements OnInit {
       const hidden = this.hiddenSubjectIds();
       for (const subject of this.filterSubjects() ?? this.subjects()) {
         if (hidden.has(subject.id)) continue;
-        byKey.set(subject.id, { key: subject.id, name: subject.name, materials: 0, files: 0 });
+        byKey.set(subject.id, {
+          key: subject.id,
+          name: subject.name,
+          materials: 0,
+          files: 0,
+        });
       }
     }
     for (const item of this.scoped()) {
@@ -215,7 +233,9 @@ export class Materials implements OnInit {
       (folder) =>
         folder.name.toLowerCase().includes(term) ||
         this.scoped().some(
-          (item) => (item.subjectId ?? NO_SUBJECT) === folder.key && this.matches(item, term),
+          (item) =>
+            (item.subjectId ?? NO_SUBJECT) === folder.key &&
+            this.matches(item, term),
         ),
     );
   });
@@ -225,7 +245,9 @@ export class Materials implements OnInit {
     const key = this.openKey();
     const term = this.searchTerm().trim().toLowerCase();
     return this.scoped().filter(
-      (item) => (item.subjectId ?? NO_SUBJECT) === key && (!term || this.matches(item, term)),
+      (item) =>
+        (item.subjectId ?? NO_SUBJECT) === key &&
+        (!term || this.matches(item, term)),
     );
   });
 
@@ -246,7 +268,8 @@ export class Materials implements OnInit {
       files: files.filter((file) => file.label === kind.label),
     }));
     const other = files.filter((file) => !file.label || !known.has(file.label));
-    if (other.length) sections.push({ label: null, title: OTHER_TITLE, files: other });
+    if (other.length)
+      sections.push({ label: null, title: OTHER_TITLE, files: other });
     return sections;
   }
 
@@ -256,7 +279,9 @@ export class Materials implements OnInit {
     const parts: string[] = [];
     let counted = 0;
     for (const kind of FILE_KINDS) {
-      const count = item.attachments.filter((file) => file.label === kind.label).length;
+      const count = item.attachments.filter(
+        (file) => file.label === kind.label,
+      ).length;
       counted += count;
       if (count) parts.push(`${count} ${kind.label}`);
     }
@@ -268,27 +293,40 @@ export class Materials implements OnInit {
   /** The chapters a file can move to: the other materials of the same subject. */
   protected moveTargets(): CourseMaterial[] {
     const file = this.moving();
-    const source = this.items().find((item) => item.attachments.some((a) => a.id === file?.id));
+    const source = this.items().find((item) =>
+      item.attachments.some((a) => a.id === file?.id),
+    );
     if (!source) return [];
     return this.items()
-      .filter((item) => item.id !== source.id && item.subjectId === source.subjectId)
+      .filter(
+        (item) => item.id !== source.id && item.subjectId === source.subjectId,
+      )
       .sort((a, b) => a.title.localeCompare(b.title, 'fa', { numeric: true }));
   }
 
   /** The material the moving file sits in. */
   protected moveSource(): CourseMaterial | null {
     const file = this.moving();
-    return this.items().find((item) => item.attachments.some((a) => a.id === file?.id)) ?? null;
+    return (
+      this.items().find((item) =>
+        item.attachments.some((a) => a.id === file?.id),
+      ) ?? null
+    );
   }
 
   protected startMove(file: MaterialAttachment) {
-    const source = this.items().find((item) => item.attachments.some((a) => a.id === file.id));
+    const source = this.items().find((item) =>
+      item.attachments.some((a) => a.id === file.id),
+    );
     // A file filed before kinds existed: guess its kind from the folder it was filed as,
     // which is how «درسنامه درس ۱» came to be a material of its own.
     const guess =
       file.label ??
-      FILE_KINDS.find((kind) => source?.title.includes(kind.label) || file.fileName.includes(kind.label))
-        ?.label ??
+      FILE_KINDS.find(
+        (kind) =>
+          source?.title.includes(kind.label) ||
+          file.fileName.includes(kind.label),
+      )?.label ??
       '';
     this.moveForm = { targetId: '', label: guess, deleteSource: false };
     this.modalError.set(null);
@@ -312,21 +350,32 @@ export class Materials implements OnInit {
         label: this.moveForm.label || null,
         ...(target ? { ownerId: target } : {}),
       });
-      if (target && source && this.moveForm.deleteSource && source.attachments.length === 1) {
+      if (
+        target &&
+        source &&
+        this.moveForm.deleteSource &&
+        source.attachments.length === 1
+      ) {
         await this.api.remove(source.id);
         if (this.openMaterialKey() === source.id) this.enterMaterial(target);
       }
       this.moving.set(null);
       await this.load();
     } catch (e: unknown) {
-      this.modalError.set(e instanceof Error ? e.message : 'انتقال فایل ناموفق بود');
+      this.modalError.set(
+        e instanceof Error ? e.message : 'انتقال فایل ناموفق بود',
+      );
     } finally {
       this.saving.set(false);
     }
   }
 
   /** P14-1. Add a file of one kind straight into the open chapter, no form. */
-  protected async addFile(item: CourseMaterial, label: string | null, event: Event) {
+  protected async addFile(
+    item: CourseMaterial,
+    label: string | null,
+    event: Event,
+  ) {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
     input.value = '';
@@ -341,7 +390,9 @@ export class Materials implements OnInit {
       await this.api.upload(item.id, file, label);
       await this.load();
     } catch (e: unknown) {
-      this.error.set(e instanceof Error ? e.message : 'بارگذاری فایل ناموفق بود');
+      this.error.set(
+        e instanceof Error ? e.message : 'بارگذاری فایل ناموفق بود',
+      );
     } finally {
       this.saving.set(false);
     }
@@ -351,14 +402,18 @@ export class Materials implements OnInit {
   protected visibleFiles(item: CourseMaterial): MaterialAttachment[] {
     const term = this.searchTerm().trim().toLowerCase();
     if (!term) return item.attachments;
-    return item.attachments.filter((file) => file.fileName.toLowerCase().includes(term));
+    return item.attachments.filter((file) =>
+      file.fileName.toLowerCase().includes(term),
+    );
   }
 
   private matches(item: CourseMaterial, term: string): boolean {
     return (
       item.title.toLowerCase().includes(term) ||
       (item.description ?? '').toLowerCase().includes(term) ||
-      item.attachments.some((file) => file.fileName.toLowerCase().includes(term))
+      item.attachments.some((file) =>
+        file.fileName.toLowerCase().includes(term),
+      )
     );
   }
 
@@ -376,17 +431,27 @@ export class Materials implements OnInit {
     const rows = await this.classSubjects.rows(classId);
     // Another class may have been picked while the curriculum loaded.
     if (this.classFilter() !== classId) return;
-    const byId = new Map(this.subjects().map((subject) => [subject.id, subject]));
+    const byId = new Map(
+      this.subjects().map((subject) => [subject.id, subject]),
+    );
     this.filterSubjects.set(
       rows.map(
-        (row) => byId.get(row.subjectId) ?? { id: row.subjectId, name: row.subjectName ?? row.subjectId, code: null },
+        (row) =>
+          byId.get(row.subjectId) ?? {
+            id: row.subjectId,
+            name: row.subjectName ?? row.subjectId,
+            code: null,
+          },
       ),
     );
   }
 
   protected enterFolder(key: string) {
     this.searchTerm.set('');
-    void this.router.navigate([], { relativeTo: this.route, queryParams: { subject: key } });
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { subject: key },
+    });
   }
 
   protected leaveFolder() {
@@ -441,7 +506,9 @@ export class Materials implements OnInit {
       this.hiddenSubjectIds.update((ids) => new Set(ids).add(folder.key));
       this.hidingFolder.set(null);
     } catch (e: unknown) {
-      this.error.set(e instanceof Error ? e.message : 'حذف درس از مخزن ناموفق بود');
+      this.error.set(
+        e instanceof Error ? e.message : 'حذف درس از مخزن ناموفق بود',
+      );
       this.hidingFolder.set(null);
     } finally {
       this.saving.set(false);
@@ -459,7 +526,9 @@ export class Materials implements OnInit {
       });
       if (!this.hiddenSubjects().length) this.showHiddenList.set(false);
     } catch (e: unknown) {
-      this.error.set(e instanceof Error ? e.message : 'بازگرداندن درس ناموفق بود');
+      this.error.set(
+        e instanceof Error ? e.message : 'بازگرداندن درس ناموفق بود',
+      );
     } finally {
       this.saving.set(false);
     }
@@ -471,13 +540,16 @@ export class Materials implements OnInit {
       this.database.client.from('classes').select('*').order('name'),
     ]);
     this.subjects.set((subjects.data ?? []) as Subject[]);
-    if (this.canManage()) this.hiddenSubjectIds.set(new Set(await this.api.hiddenSubjects()));
+    if (this.canManage())
+      this.hiddenSubjectIds.set(new Set(await this.api.hiddenSubjects()));
     this.classes.set((classes.data ?? []) as Class[]);
   }
 
   protected classNames(classIds: string[]): string {
     if (!classIds.length) return '—';
-    return classIds.map((id) => this.classes().find((item) => item.id === id)?.name ?? id).join('، ');
+    return classIds
+      .map((id) => this.classes().find((item) => item.id === id)?.name ?? id)
+      .join('، ');
   }
 
   protected fileSize(bytes: number | null): string {
@@ -502,7 +574,13 @@ export class Materials implements OnInit {
     // Filed from inside a folder, the new material belongs to that subject.
     const key = this.openKey();
     const subjectId = key && key !== NO_SUBJECT ? key : '';
-    this.mForm = { title: '', description: '', subjectId, classIds: [], audience: 'PUBLIC' };
+    this.mForm = {
+      title: '',
+      description: '',
+      subjectId,
+      classIds: [],
+      audience: 'PUBLIC',
+    };
     this.clearPick();
     this.modalError.set(null);
     this.showModal.set(true);
@@ -522,11 +600,18 @@ export class Materials implements OnInit {
       this.formSubjects.set(this.subjects());
       return;
     }
-    const { subjects } = await this.classSubjects.subjectsFor(ids[0], this.subjects());
+    const { subjects } = await this.classSubjects.subjectsFor(
+      ids[0],
+      this.subjects(),
+    );
     // Another box may have been ticked while the curriculum loaded.
-    if (this.mForm.classIds.length !== 1 || this.mForm.classIds[0] !== ids[0]) return;
+    if (this.mForm.classIds.length !== 1 || this.mForm.classIds[0] !== ids[0])
+      return;
     this.formSubjects.set(subjects);
-    if (this.mForm.subjectId && !subjects.some((item) => item.id === this.mForm.subjectId)) {
+    if (
+      this.mForm.subjectId &&
+      !subjects.some((item) => item.id === this.mForm.subjectId)
+    ) {
       this.mForm.subjectId = '';
     }
   }
@@ -621,7 +706,9 @@ export class Materials implements OnInit {
         audience: this.mForm.audience,
       };
       const id = this.editingId();
-      const saved = id ? await this.api.update(id, body) : await this.api.create(body);
+      const saved = id
+        ? await this.api.update(id, body)
+        : await this.api.create(body);
 
       if (this.pickedFiles.size) {
         try {

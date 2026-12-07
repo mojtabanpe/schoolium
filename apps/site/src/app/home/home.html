@@ -1,17 +1,43 @@
 <gam-navbar />
-<main class="schoolium-main">
+<main class="schoolium-editorial">
   <gam-hero />
-  <gam-stats />
-  <gam-levels />
   <gam-slider />
   <gam-news />
-  <gam-why />
-  <gam-facilities />
   <gam-timeline />
+  <gam-levels />
+  <gam-facilities />
+  <gam-why />
   <gam-honors />
   <gam-staff />
   <gam-articles />
   <gam-showreel />
+
+  <!-- Editorial Pre-registration Callout Strip -->
+  <section
+    class="py-14 px-4 bg-[var(--brand-soft)] border-y border-[var(--brand-border)]"
+  >
+    <div
+      class="max-w-5xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
+    >
+      <div>
+        <span class="text-xs font-bold text-[var(--brand)] tracking-wide"
+          >پذیرش سال تحصیلی ۱۴۰۵–۱۴۰۶</span
+        >
+        <h2 class="text-xl sm:text-2xl font-black text-[var(--ink)] mt-1 mb-2">
+          درخواست پیش‌ثبت‌نام آنلاین دانش‌آموزان
+        </h2>
+        <p class="text-sm text-[var(--ink-secondary)] m-0 max-w-2xl leading-7">
+          فرم پیش‌ثبت‌نام را به‌صورت آنلاین تکمیل کنید تا درخواست شما مستقیماً در
+          پنل پذیرش مدرسه ثبت و بررسی شود (نسخهٔ دمو).
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-3 shrink-0">
+        <a routerLink="/preregister" class="btn-primary">شروع پیش‌ثبت‌نام</a>
+        <a routerLink="/join-us" class="btn-ghost">همکاری با مدرسه</a>
+      </div>
+    </div>
+  </section>
+
   <gam-contact />
 </main>
 <gam-footer />

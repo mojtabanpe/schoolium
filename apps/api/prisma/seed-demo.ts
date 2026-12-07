@@ -511,71 +511,84 @@ async function main() {
 
     await upsertRecord(prisma, 'study_fields', IDS.field1, {
       slug: 'math-physics-demo',
-      name: 'ریاضی و فیزیک (نمونه دمو)',
-      level: 'متوسطه دوم',
-      short_description:
-        'توضیح آزمایشی رشتهٔ ریاضی و فیزیک در مدرسه نمونه اسکولیوم.',
+      title: 'ریاضی و فیزیک (نمونه دمو)',
+      category: 'high',
+      image_url: null,
       description:
         'این متن یک نمونهٔ آزمایشی برای نمایش صفحهٔ جزئیات رشته در قالب عمومی اسکولیوم است.',
       sort_order: 1,
       is_active: true,
       created_at: nowIso,
+      updated_at: nowIso,
     });
     await upsertRecord(prisma, 'study_fields', IDS.field2, {
       slug: 'experimental-science-demo',
-      name: 'علوم تجربی (نمونه دمو)',
-      level: 'متوسطه دوم',
-      short_description:
-        'توضیح آزمایشی رشتهٔ علوم تجربی با آزمایشگاه‌های شبیه‌سازی‌شده.',
+      title: 'علوم تجربی (نمونه دمو)',
+      category: 'high',
+      image_url: null,
       description:
         'این متن یک نمونهٔ آزمایشی برای نمایش صفحهٔ جزئیات رشتهٔ علوم تجربی است.',
       sort_order: 2,
       is_active: true,
       created_at: nowIso,
+      updated_at: nowIso,
     });
     await upsertRecord(prisma, 'study_fields', IDS.field3, {
       slug: 'computer-network-demo',
-      name: 'شبکه و نرم‌افزار رایانه (نمونه دمو)',
-      level: 'هنرستان فنی',
-      short_description: 'توضیح آزمایشی رشتهٔ کامپیوتر و برنامه‌نویسی برای دمو.',
+      title: 'شبکه و نرم‌افزار رایانه (نمونه دمو)',
+      category: 'vocational',
+      image_url: null,
       description:
         'این متن یک نمونهٔ آزمایشی برای نمایش صفحهٔ جزئیات رشتهٔ کامپیوتر است.',
       sort_order: 3,
       is_active: true,
       created_at: nowIso,
+      updated_at: nowIso,
     });
 
     await upsertRecord(prisma, 'facilities', IDS.fac1, {
+      parent_id: null,
       slug: 'science-lab-demo',
       title: 'آزمایشگاه علوم (نمونه دمو)',
-      short_description:
+      icon_url: null,
+      icon_path: null,
+      summary:
         'فضای آزمایشگاهی استاندارد برای دروس فیزیک، شیمی و زیست (دادهٔ آزمایشی).',
-      description:
-        'شرح کامل امکانات آزمایشگاه در نسخهٔ واقعی توسط مدیر مدرسه وارد می‌شود.',
+      content:
+        '<p>شرح کامل امکانات آزمایشگاه در نسخهٔ واقعی توسط مدیر مدرسه وارد می‌شود.</p>',
       sort_order: 1,
       is_active: true,
       created_at: nowIso,
+      updated_at: nowIso,
     });
     await upsertRecord(prisma, 'facilities', IDS.fac2, {
+      parent_id: null,
       slug: 'computer-lab-demo',
       title: 'کارگاه کامپیوتر و رباتیک (نمونه دمو)',
-      short_description:
+      icon_url: null,
+      icon_path: null,
+      summary:
         'تجهیزات کارگاهی برای آموزش عملی برنامه‌نویسی و فناوری (دادهٔ آزمایشی).',
-      description:
-        'شرح کامل کارگاه کامپیوتر در نسخهٔ واقعی توسط مدیر مدرسه وارد می‌شود.',
+      content:
+        '<p>شرح کامل کارگاه کامپیوتر در نسخهٔ واقعی توسط مدیر مدرسه وارد می‌شود.</p>',
       sort_order: 2,
       is_active: true,
       created_at: nowIso,
+      updated_at: nowIso,
     });
     await upsertRecord(prisma, 'facilities', IDS.fac3, {
+      parent_id: null,
       slug: 'library-demo',
       title: 'کتابخانه و سالن مطالعه (نمونه دمو)',
-      short_description: 'محیط آرام مطالعه و منابع کمک‌آموزشی (دادهٔ آزمایشی).',
-      description:
-        'شرح کامل کتابخانه در نسخهٔ واقعی توسط مدیر مدرسه وارد می‌شود.',
+      icon_url: null,
+      icon_path: null,
+      summary: 'محیط آرام مطالعه و منابع کمک‌آموزشی (دادهٔ آزمایشی).',
+      content:
+        '<p>شرح کامل کتابخانه در نسخهٔ واقعی توسط مدیر مدرسه وارد می‌شود.</p>',
       sort_order: 3,
       is_active: true,
       created_at: nowIso,
+      updated_at: nowIso,
     });
 
     await upsertRecord(prisma, 'site_honors', IDS.honor1, {
@@ -598,28 +611,37 @@ async function main() {
     });
 
     await upsertRecord(prisma, 'site_staff', IDS.staffCard1, {
-      name: 'دکتر الف. نمونه (دمو)',
-      role: 'مدیر مدرسه (نمونه)',
-      bio: 'معرفی آزمایشی کادر مدیریت در وب‌سایت نمونه اسکولیوم.',
+      full_name: 'دکتر الف. نمونه (دمو)',
+      role_title: 'مدیر مدرسه (نمونه)',
+      credentials: 'معرفی آزمایشی کادر مدیریت در وب‌سایت نمونه اسکولیوم.',
+      photo_url: '',
+      photo_path: null,
       sort_order: 1,
       is_active: true,
       created_at: nowIso,
+      updated_at: nowIso,
     });
     await upsertRecord(prisma, 'site_staff', IDS.staffCard2, {
-      name: 'مریم آموزشی (دمو)',
-      role: 'معاون آموزشی (نمونه)',
-      bio: 'معرفی آزمایشی کادر آموزشی در وب‌سایت نمونه اسکولیوم.',
+      full_name: 'مریم آموزشی (دمو)',
+      role_title: 'معاون آموزشی (نمونه)',
+      credentials: 'معرفی آزمایشی کادر آموزشی در وب‌سایت نمونه اسکولیوم.',
+      photo_url: '',
+      photo_path: null,
       sort_order: 2,
       is_active: true,
       created_at: nowIso,
+      updated_at: nowIso,
     });
     await upsertRecord(prisma, 'site_staff', IDS.staffCard3, {
-      name: 'رضا علمی (دمو)',
-      role: 'مشاور تحصیلی (نمونه)',
-      bio: 'معرفی آزمایشی بخش مشاوره در وب‌سایت نمونه اسکولیوم.',
+      full_name: 'رضا علمی (دمو)',
+      role_title: 'مشاور تحصیلی (نمونه)',
+      credentials: 'معرفی آزمایشی بخش مشاوره در وب‌سایت نمونه اسکولیوم.',
+      photo_url: '',
+      photo_path: null,
       sort_order: 3,
       is_active: true,
       created_at: nowIso,
+      updated_at: nowIso,
     });
 
     await upsertRecord(prisma, 'articles', IDS.article1, {

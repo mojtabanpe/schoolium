@@ -1,14 +1,14 @@
-<footer class="sc-footer pt-14 pb-8 px-4">
-  <div class="max-w-6xl mx-auto">
+<footer class="sc-footer pt-12 pb-8 px-4">
+  <div class="max-w-5xl mx-auto">
     <div
-      class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-white/10"
+      class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-[var(--line)]"
     >
-      <!-- Brand & Summary -->
+      <!-- Brand & Colophon -->
       <div class="md:col-span-5">
         <div class="flex items-center gap-3 mb-4">
-          <img class="h-8 w-auto" src="/logo-white.svg" alt="اسکولیوم" />
+          <img class="h-8 w-auto" src="/logo.svg" alt="اسکولیوم" />
         </div>
-        <p class="text-sm leading-7 text-slate-300 m-0">
+        <p class="text-sm leading-7 text-[var(--muted)] m-0">
           این وب‌سایت نسخهٔ دموی قالب اختصاصی مدرسه در زیرساخت اسکولیوم است. هر
           مدرسه می‌تواند محتوا، اخبار، رشته‌ها، امکانات، کادر آموزشی و رنگ برند
           خود را به‌صورت مستقل از پنل مدیریت ویرایش و منتشر کند.
@@ -85,9 +85,11 @@
         }
       </div>
 
-      <!-- Quick Links -->
+      <!-- Links -->
       <div class="md:col-span-3">
-        <h4 class="font-bold text-sm text-white mb-4">دسترسی سریع</h4>
+        <h4 class="font-extrabold text-sm text-[var(--ink)] mb-4">
+          صفحات مدرسه
+        </h4>
         <ul class="grid grid-cols-2 md:grid-cols-1 gap-2.5 list-none p-0 m-0">
           @for (link of pageLinks; track link.path) {
           <li>
@@ -95,23 +97,21 @@
               {{ link.label }}
             </a>
           </li>
-          } @for (link of quickLinks.slice(0, 6); track link.target) {
-          <li>
-            <button
-              (click)="scrollTo(link.target)"
-              class="sc-footer-link bg-transparent border-none cursor-pointer p-0"
-            >
-              {{ link.label }}
-            </button>
-          </li>
           }
+          <li>
+            <a routerLink="/news" class="sc-footer-link no-underline"
+              >آرشیو اخبار</a
+            >
+          </li>
         </ul>
       </div>
 
       <!-- Newsletter & Contact -->
       <div class="md:col-span-4">
-        <h4 class="font-bold text-sm text-white mb-4">خبرنامه و تماس</h4>
-        <p class="text-xs text-slate-400 mb-3">
+        <h4 class="font-extrabold text-sm text-[var(--ink)] mb-4">
+          خبرنامه و تماس
+        </h4>
+        <p class="text-xs text-[var(--muted)] mb-3">
           برای دریافت آخرین اطلاعیه‌های مدرسه ایمیل خود را ثبت کنید.
         </p>
         @if (!newsletterDone()) {
@@ -135,12 +135,12 @@
           </button>
         </form>
         @if (newsletterError()) {
-        <p class="text-xs mt-2 m-0 text-rose-400">{{ newsletterError() }}</p>
+        <p class="text-xs mt-2 m-0 text-rose-600">{{ newsletterError() }}</p>
         } } @else {
         <div class="sc-newsletter-done">عضویت شما ثبت شد.</div>
         }
 
-        <div class="mt-5 space-y-1.5 text-xs text-slate-300">
+        <div class="mt-5 space-y-1.5 text-xs text-[var(--muted)]">
           <div>{{ settings().address }}</div>
           <div dir="ltr" class="text-right">{{ settings().phone }}</div>
           <div dir="ltr" class="text-right">{{ settings().email }}</div>
@@ -149,7 +149,7 @@
     </div>
 
     <div
-      class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400"
+      class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[var(--muted)]"
     >
       <p class="m-0">
         مدرسه نمونه اسکولیوم (نسخهٔ دمو) · زیرساخت وب‌سایت و مدیریت مدارس

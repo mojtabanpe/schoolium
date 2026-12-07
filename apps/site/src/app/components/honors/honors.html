@@ -50,7 +50,28 @@
         @for (honor of honors(); track honor.id) {
         <figure class="honor-slide">
           <div class="honor-frame">
+            @if (honor.image_url) {
             <img [src]="honor.image_url" [alt]="honor.title" loading="lazy" />
+            } @else {
+            <div
+              class="w-full h-full min-h-[140px] rounded-xl bg-[var(--brand-soft)] border border-[var(--brand-border)] flex items-center justify-center text-[var(--brand)]"
+            >
+              <svg
+                class="w-10 h-10"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M8 21h8m-4-4v4m-5-9a5 5 0 0010 0V4H7v8zm10-6h2a2 2 0 010 4h-2M7 6H5a2 2 0 000 4h2"
+                />
+              </svg>
+            </div>
+            }
           </div>
           <figcaption class="honor-caption">
             <span class="honor-title">{{ honor.title }}</span>

@@ -52,7 +52,7 @@
       (click)="promptInstallPwa()"
       class="bg-white text-blue-700 hover:bg-blue-50 font-bold px-6 py-2.5 rounded-xl shadow transition-all flex items-center gap-2 whitespace-nowrap"
     >
-      <span>📲</span>
+      <app-icon name="lucideMonitorSmartphone" size="18" />
       <span>نصب آنی اپلیکیشن</span>
     </button>
   </div>
@@ -150,7 +150,7 @@
           download="Schoolium.apk"
           class="w-full inline-flex justify-center items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl shadow transition-colors text-sm"
         >
-          <span class="text-base">⬇️</span>
+          <app-icon name="lucideArrowLeft" size="16" />
           <span>دانلود مستقیم فایل APK</span>
         </a>
         <p class="text-[11px] text-gray-400 text-center mt-2">
@@ -166,7 +166,7 @@
     >
       <div class="space-y-3">
         <div class="flex items-center justify-between">
-          <span class="text-2xl">🌐</span>
+          <app-icon name="lucideGlobe" size="22" class="text-[#1f6b3a]" />
           <span
             class="text-xs bg-blue-50 text-blue-700 font-medium px-2.5 py-1 rounded-full border border-blue-200"
           >
@@ -201,7 +201,7 @@
           (click)="promptInstallPwa()"
           class="w-full inline-flex justify-center items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl shadow transition-colors text-sm"
         >
-          <span>📲</span>
+          <app-icon name="lucideMonitorSmartphone" size="18" />
           <span>نصب آنی در مرورگر</span>
         </button>
         } @else {
@@ -209,7 +209,11 @@
           disabled
           class="w-full inline-flex justify-center items-center gap-2 bg-gray-100 text-gray-500 font-medium py-3 px-4 rounded-xl text-xs cursor-default"
         >
-          <span>ℹ️</span>
+          <app-icon
+            name="lucideCheckCircle2"
+            size="16"
+            class="text-[#1f6b3a]"
+          />
           <span>از منوی مرورگر خود طبق مراحل بالا نصب کنید</span>
         </button>
         }

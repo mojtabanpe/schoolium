@@ -1,10 +1,9 @@
 import { Component, afterNextRender, inject } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { NavbarComponent } from '../components/navbar/navbar';
 import { SliderComponent } from '../components/slider/slider';
 import { HeroComponent } from '../components/hero/hero';
-import { StatsComponent } from '../components/stats/stats';
 import { ShowreelComponent } from '../components/showreel/showreel';
 import { LevelsComponent } from '../components/levels/levels';
 import { FacilitiesComponent } from '../components/facilities/facilities';
@@ -21,19 +20,19 @@ import { FooterComponent } from '../components/footer/footer';
   selector: 'gam-home',
   templateUrl: './home.html',
   imports: [
+    RouterLink,
     NavbarComponent,
-    SliderComponent,
     HeroComponent,
-    StatsComponent,
-    ShowreelComponent,
+    SliderComponent,
+    NewsComponent,
+    TimelineComponent,
     LevelsComponent,
     FacilitiesComponent,
     WhyComponent,
-    StaffComponent,
-    TimelineComponent,
-    NewsComponent,
     HonorsComponent,
+    StaffComponent,
     ArticlesComponent,
+    ShowreelComponent,
     ContactComponent,
     FooterComponent,
   ],
@@ -45,7 +44,6 @@ export class HomeComponent {
     afterNextRender(() => {
       const fragment = route.snapshot.fragment;
       if (fragment) {
-        // wait a tick so sections are rendered before scrolling
         setTimeout(() => {
           doc.getElementById(fragment)?.scrollIntoView({ behavior: 'smooth' });
         }, 150);

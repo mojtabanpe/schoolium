@@ -1,33 +1,24 @@
+@if (videoUrl(); as src) {
 <section
   id="showreel"
-  class="relative py-20 px-4 overflow-hidden"
-  style="background: var(--bg-soft)"
+  class="py-14 px-4 border-t border-[var(--line)] bg-[var(--surface)]"
 >
-  <div class="max-w-5xl mx-auto relative z-10">
-    <div class="animate-on-scroll">
+  <div class="max-w-5xl mx-auto">
+    <div class="mb-6">
       <h2 class="section-title">ویدیوی معرفی مدرسه</h2>
       <div class="section-bar"></div>
-      <p class="text-center mt-4 mb-12" style="color: var(--muted)">
-        جایگاه ویدیوی معرفی اختصاصی هر مدرسه (در نسخهٔ دمو فایل ویدیویی واقعی
-        بارگذاری نشده است)
-      </p>
     </div>
-
     <div
-      class="animate-on-scroll reel-frame flex flex-col items-center justify-center p-10 text-center rounded-2xl"
-      style="
-        background: linear-gradient(135deg, #0f2f1c 0%, #1f6b3a 100%);
-        min-height: 260px;
-      "
+      class="reel-frame rounded-2xl overflow-hidden border border-[var(--line)] bg-black"
     >
-      <img src="/logo-white.svg" alt="اسکولیوم" class="h-12 w-auto mb-4" />
-      <p class="text-white font-bold text-lg m-0 mb-2">
-        جایگاه ویدیوی معرفی مدرسه نمونه
-      </p>
-      <p class="text-sm m-0 max-w-md" style="color: rgba(255, 255, 255, 0.82)">
-        مدارس می‌توانند ویدیوی معرفی فضای آموزشی، آزمایشگاه‌ها و رشته‌های خود را
-        در این بخش نمایش دهند.
-      </p>
+      <video
+        #player
+        class="w-full aspect-video block"
+        [src]="src"
+        [controls]="started()"
+        (ended)="onEnded()"
+      ></video>
     </div>
   </div>
 </section>
+}

@@ -1,10 +1,18 @@
-import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth';
 import { DatabaseService } from '../../core/services/database.service';
 import { AcademicsApi, type Upcoming } from '../academics/academics-api';
 import { PersianCountPipe } from '@schoolium/numerals-ui';
 import { JalaliDatePipe } from '@schoolium/date-input';
+import { AppIcon } from '@schoolium/ui';
 import type { MeetingAttendanceReport } from '@schoolium/models';
 import { RoomkitService } from '../../core/services/roomkit.service';
 
@@ -39,11 +47,20 @@ interface QuickAction {
   permission?: string;
 }
 
-const HONORIFICS = new Set(['جناب', 'آقای', 'آقا', 'خانم', 'سرکار', 'دکتر', 'استاد', 'مهندس']);
+const HONORIFICS = new Set([
+  'جناب',
+  'آقای',
+  'آقا',
+  'خانم',
+  'سرکار',
+  'دکتر',
+  'استاد',
+  'مهندس',
+]);
 
 @Component({
   selector: 'gam-dashboard',
-  imports: [RouterLink, PersianCountPipe, JalaliDatePipe],
+  imports: [RouterLink, PersianCountPipe, JalaliDatePipe, AppIcon],
   templateUrl: './dashboard.html',
 })
 export class Dashboard implements OnInit {
@@ -67,21 +84,37 @@ export class Dashboard implements OnInit {
         .includes(query),
     );
   });
-  protected readonly showsOnlineClasses = computed(() =>
-    this.auth.isTeacher() || this.auth.isStaff() || this.auth.role() === 'student' || this.auth.role() === 'parent');
-  protected readonly showsClassReports = computed(() =>
-    this.auth.isTeacher() || this.auth.isStaff());
-  protected readonly classReports = signal<MeetingAttendanceReport[] | null>(null);
-  protected readonly activeReport = signal<MeetingAttendanceReport | null>(null);
+  protected readonly showsOnlineClasses = computed(
+    () =>
+      this.auth.isTeacher() ||
+      this.auth.isStaff() ||
+      this.auth.role() === 'student' ||
+      this.auth.role() === 'parent',
+  );
+  protected readonly showsClassReports = computed(
+    () => this.auth.isTeacher() || this.auth.isStaff(),
+  );
+  protected readonly classReports = signal<MeetingAttendanceReport[] | null>(
+    null,
+  );
+  protected readonly activeReport = signal<MeetingAttendanceReport | null>(
+    null,
+  );
   protected readonly onlineTitle = computed(() =>
-    this.auth.isTeacher() || this.auth.isStaff() ? 'کلاس‌ها و جلسه‌های آنلاین' : this.auth.role() === 'parent' ? 'جلسه‌های آنلاین اولیا' : 'کلاس‌های آنلاین');
+    this.auth.isTeacher() || this.auth.isStaff()
+      ? 'کلاس‌ها و جلسه‌های آنلاین'
+      : this.auth.role() === 'parent'
+        ? 'جلسه‌های آنلاین اولیا'
+        : 'کلاس‌های آنلاین',
+  );
 
   protected roomUrl(slug: string): string {
     return this.roomkit.inviteUrl(slug);
   }
 
   private async loadOnlineClasses() {
-    const { data, error } = await this.database.client.request<OnlineClass[]>('/meetings/mine');
+    const { data, error } =
+      await this.database.client.request<OnlineClass[]>('/meetings/mine');
     this.onlineClasses.set(error ? null : (data ?? []));
   }
 
@@ -98,10 +131,34 @@ export class Dashboard implements OnInit {
 
   protected readonly statsLoading = signal(true);
   protected readonly stats = signal<StatCard[]>([
-    { label: 'دانش‌آموزان', count: 0, icon: '👨‍🎓', color: 'border-blue-500', link: '/students' },
-    { label: 'معلمان', count: 0, icon: '👨‍🏫', color: 'border-green-500', link: '/teachers' },
-    { label: 'کلاس‌ها', count: 0, icon: '🏫', color: 'border-purple-500', link: '/classes' },
-    { label: 'تکالیف فعال', count: 0, icon: '📝', color: 'border-orange-500', link: '/assignments' },
+    {
+      label: 'دانش‌آموزان',
+      count: 0,
+      icon: 'lucideGraduationCap',
+      color: '',
+      link: '/students',
+    },
+    {
+      label: 'معلمان',
+      count: 0,
+      icon: 'lucideAward',
+      color: '',
+      link: '/teachers',
+    },
+    {
+      label: 'کلاس‌ها',
+      count: 0,
+      icon: 'lucideSchool',
+      color: '',
+      link: '/classes',
+    },
+    {
+      label: 'تکالیف فعال',
+      count: 0,
+      icon: 'lucideFileText',
+      color: '',
+      link: '/assignments',
+    },
   ]);
 
   /** «جناب آقای ناصر فتحی» → «ن»: the title is not the person. */
@@ -141,46 +198,54 @@ export class Dashboard implements OnInit {
   protected readonly quickActions = computed((): QuickAction[] => {
     const role = this.auth.role();
     const base: QuickAction[] = [
-      { label: 'نمرات', icon: '📊', link: '/grades' },
-      { label: 'حضور و غیاب', icon: '📋', link: '/attendance' },
-      { label: 'تکالیف', icon: '📝', link: '/assignments' },
-      { label: 'اعلانات', icon: '📢', link: '/announcements' },
-      { label: 'پیام‌ها', icon: '💬', link: '/messages' },
+      { label: 'نمرات', icon: 'lucideBarChart3', link: '/grades' },
+      {
+        label: 'حضور و غیاب',
+        icon: 'lucideClipboardList',
+        link: '/attendance',
+      },
+      { label: 'تکالیف', icon: 'lucideFileText', link: '/assignments' },
+      { label: 'اعلانات', icon: 'lucideMegaphone', link: '/announcements' },
+      { label: 'پیام‌ها', icon: 'lucideMessageSquare', link: '/messages' },
     ];
-    // A student's shortcuts are the four screens they open every day. Announcements
-    // and messages sit in the sidebar and were asked to make room for the lesson
-    // repository and the exams list.
     if (role === 'student') {
       return [
-        { label: 'نمرات', icon: '📊', link: '/grades' },
-        { label: 'حضور و غیاب', icon: '📋', link: '/attendance' },
-        { label: 'تکالیف', icon: '📝', link: '/assignments' },
-        { label: 'مخزن درسی', icon: '📂', link: '/materials' },
-        { label: 'آزمون‌ها', icon: '🧪', link: '/exams' },
+        { label: 'نمرات', icon: 'lucideBarChart3', link: '/grades' },
+        {
+          label: 'حضور و غیاب',
+          icon: 'lucideClipboardList',
+          link: '/attendance',
+        },
+        { label: 'تکالیف', icon: 'lucideFileText', link: '/assignments' },
+        { label: 'مخزن درسی', icon: 'lucideFolderOpen', link: '/materials' },
+        { label: 'آزمون‌ها', icon: 'lucideBookOpen', link: '/exams' },
       ];
     }
-    /**
-     * P13-3. A teacher's day is marking and the repository, not the noticeboard:
-     * «اعلانات» makes room for «آزمون‌ها» and «مخزن درسی», as it did for a student
-     * in P12-4. Messages stay — a teacher is written to.
-     */
     if (role === 'teacher') {
       return [
-        { label: 'نمرات', icon: '📊', link: '/grades' },
-        { label: 'حضور و غیاب', icon: '📋', link: '/attendance' },
-        { label: 'تکالیف', icon: '📝', link: '/assignments' },
-        { label: 'آزمون‌ها', icon: '🧪', link: '/exams' },
-        { label: 'مخزن درسی', icon: '📂', link: '/materials' },
-        { label: 'پیام‌ها', icon: '💬', link: '/messages' },
+        { label: 'نمرات', icon: 'lucideBarChart3', link: '/grades' },
+        {
+          label: 'حضور و غیاب',
+          icon: 'lucideClipboardList',
+          link: '/attendance',
+        },
+        { label: 'تکالیف', icon: 'lucideFileText', link: '/assignments' },
+        { label: 'آزمون‌ها', icon: 'lucideBookOpen', link: '/exams' },
+        { label: 'مخزن درسی', icon: 'lucideFolderOpen', link: '/materials' },
+        { label: 'پیام‌ها', icon: 'lucideMessageSquare', link: '/messages' },
       ];
     }
     if (role === 'super_admin' || role === 'admin') {
       return [
-        { label: 'دانش‌آموزان', icon: '👨‍🎓', link: '/students' },
-        { label: 'معلمان', icon: '👨‍🏫', link: '/teachers' },
-        { label: 'کلاس‌ها', icon: '🏫', link: '/classes' },
+        {
+          label: 'دانش‌آموزان',
+          icon: 'lucideGraduationCap',
+          link: '/students',
+        },
+        { label: 'معلمان', icon: 'lucideAward', link: '/teachers' },
+        { label: 'کلاس‌ها', icon: 'lucideSchool', link: '/classes' },
         ...base,
-        { label: 'گزارش‌ها', icon: '📈', link: '/reports' },
+        { label: 'گزارش‌ها', icon: 'lucideGauge', link: '/reports' },
       ];
     }
     return base;
@@ -211,16 +276,46 @@ export class Dashboard implements OnInit {
     this.statsLoading.set(true);
     const client = this.database.client;
     const [students, teachers, classes, assignments] = await Promise.all([
-      client.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'student'),
-      client.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'teacher'),
+      client
+        .from('profiles')
+        .select('id', { count: 'exact', head: true })
+        .eq('role', 'student'),
+      client
+        .from('profiles')
+        .select('id', { count: 'exact', head: true })
+        .eq('role', 'teacher'),
       client.from('classes').select('id', { count: 'exact', head: true }),
       client.from('assignments').select('id', { count: 'exact', head: true }),
     ]);
     this.stats.set([
-      { label: 'دانش‌آموزان', count: students.count ?? 0, icon: '👨‍🎓', color: 'border-blue-500', link: '/students' },
-      { label: 'معلمان', count: teachers.count ?? 0, icon: '👨‍🏫', color: 'border-green-500', link: '/teachers' },
-      { label: 'کلاس‌ها', count: classes.count ?? 0, icon: '🏫', color: 'border-purple-500', link: '/classes' },
-      { label: 'تکالیف فعال', count: assignments.count ?? 0, icon: '📝', color: 'border-orange-500', link: '/assignments' },
+      {
+        label: 'دانش‌آموزان',
+        count: students.count ?? 0,
+        icon: 'lucideGraduationCap',
+        color: '',
+        link: '/students',
+      },
+      {
+        label: 'معلمان',
+        count: teachers.count ?? 0,
+        icon: 'lucideAward',
+        color: '',
+        link: '/teachers',
+      },
+      {
+        label: 'کلاس‌ها',
+        count: classes.count ?? 0,
+        icon: 'lucideSchool',
+        color: '',
+        link: '/classes',
+      },
+      {
+        label: 'تکالیف فعال',
+        count: assignments.count ?? 0,
+        icon: 'lucideFileText',
+        color: '',
+        link: '/assignments',
+      },
     ]);
     this.statsLoading.set(false);
   }

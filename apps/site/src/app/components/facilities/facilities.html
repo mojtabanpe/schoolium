@@ -1,57 +1,82 @@
 <section
   id="facilities"
-  class="relative py-20 px-4 overflow-hidden"
-  style="background: #fff"
+  class="py-16 px-4 bg-[var(--bg)] border-t border-[var(--line)]"
 >
-  <div class="max-w-6xl mx-auto relative z-10">
-    <div class="animate-on-scroll">
-      <h2 class="section-title">امکانات</h2>
+  <div class="max-w-5xl mx-auto">
+    <div class="mb-8">
+      <h2 class="section-title">امکانات و فضاهای آموزشی</h2>
       <div class="section-bar"></div>
-      <p class="text-center mt-4 mb-12" style="color: var(--muted)">
-        فضاها و امکاناتی که برای یادگیری، رشد و نشاط دانش‌آموزان فراهم کرده‌ایم
+      <p class="mt-3 text-sm text-[var(--muted)] max-w-2xl">
+        آزمایشگاه‌ها، کارگاه‌ها و فضاهای یادگیری مدرسه (محتوای نمونهٔ دمو؛ قابل
+        ویرایش از پنل مدیریت).
       </p>
     </div>
 
     @if (loading()) {
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
-      @for (s of skeletons; track s) {
-      <div class="card fac-card fac-skeleton"></div>
-      }
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+      <div class="md:col-span-7 card p-6 h-48 skeleton"></div>
+      <div class="md:col-span-5 card p-6 h-48 skeleton"></div>
     </div>
     } @else {
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
+    <!-- Asymmetric editorial grid: first item featured wide, others compact -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
       @for (f of facilities(); track f.id; let i = $index) {
       <a
-        class="animate-on-scroll card card-hover fac-card"
-        [style.transition-delay]="(i * 0.06) + 's'"
         [routerLink]="['/facilities', f.slug]"
+        class="card card-hover p-6 flex flex-col justify-between gap-4 no-underline"
+        [class.md:col-span-7]="i === 0"
+        [class.md:col-span-5]="i === 1"
+        [class.md:col-span-6]="i > 1"
       >
-        <span
-          class="fac-icon"
-          [class.fac-icon-plain]="!!f.icon_url"
-          aria-hidden="true"
-        >
-          @if (f.icon_url) {
-          <img [src]="f.icon_url" [alt]="f.title" loading="lazy" />
-          } @else {
-          <svg
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.6"
-            viewBox="0 0 24 24"
+        <div class="flex items-start gap-4">
+          <div
+            class="w-11 h-11 rounded-xl bg-[var(--brand-soft)] text-[var(--brand)] flex items-center justify-center shrink-0"
           >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6"
+            @if (f.icon_url) {
+            <img
+              [src]="f.icon_url"
+              [alt]="f.title"
+              class="w-6 h-6 object-contain"
+              loading="lazy"
             />
-          </svg>
-          }
-        </span>
-        <h3 class="fac-title">{{ f.title }}</h3>
-        @if (f.summary) {
-        <p class="fac-summary">{{ f.summary }}</p>
-        }
+            } @else {
+            <svg
+              class="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6"
+              />
+            </svg>
+            }
+          </div>
+          <div class="min-w-0">
+            @if (i === 0) {
+            <span
+              class="inline-block text-[11px] font-bold text-[var(--accent)] bg-[var(--accent-soft)] px-2 py-0.5 rounded mb-1.5"
+              >فضای ویژه</span
+            >
+            }
+            <h3
+              class="m-0 text-base sm:text-lg font-extrabold text-[var(--ink)]"
+            >
+              {{ f.title }}
+            </h3>
+            @if (f.summary) {
+            <p class="mt-2 mb-0 text-sm leading-7 text-[var(--muted)]">
+              {{ f.summary }}
+            </p>
+            }
+          </div>
+        </div>
+        <span class="text-xs font-bold text-[var(--brand)] self-end"
+          >جزئیات بیشتر ←</span
+        >
       </a>
       }
     </div>

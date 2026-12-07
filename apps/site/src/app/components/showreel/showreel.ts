@@ -1,7 +1,6 @@
 import {
   Component,
   ElementRef,
-  inject,
   signal,
   viewChild,
   afterNextRender,
@@ -13,18 +12,19 @@ import {
   styleUrl: './showreel.scss',
 })
 export class ShowreelComponent {
-  private el = inject(ElementRef);
-  private player = viewChild.required<ElementRef<HTMLVideoElement>>('player');
+  private player = viewChild<ElementRef<HTMLVideoElement>>('player');
 
-  /** true once the visitor has pressed play — native controls appear from then on */
+  /** Empty until a school configures a real promo video URL; hides section when null. */
+  readonly videoUrl = signal<string | null>(null);
   started = signal(false);
   playing = signal(false);
 
   play(): void {
+    const video = this.player()?.nativeElement;
+    if (!video) return;
     this.started.set(true);
-    const video = this.player().nativeElement;
     if (video.ended) video.currentTime = 0;
-    video.play();
+    void video.play();
   }
 
   onEnded(): void {
@@ -33,27 +33,13 @@ export class ShowreelComponent {
 
   constructor() {
     afterNextRender(() => {
-      const reveal = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('visible');
-            }
-          });
-        },
-        { threshold: 0.15 }
-      );
-      this.el.nativeElement
-        .querySelectorAll('.animate-on-scroll')
-        .forEach((el: Element) => reveal.observe(el));
-
-      // stop the soundtrack when the visitor scrolls away from the video
-      const video = this.player().nativeElement;
+      const video = this.player()?.nativeElement;
+      if (!video) return;
       new IntersectionObserver(
         ([entry]) => {
           if (!entry.isIntersecting && !video.paused) video.pause();
         },
-        { threshold: 0.25 }
+        { threshold: 0.25 },
       ).observe(video);
     });
   }

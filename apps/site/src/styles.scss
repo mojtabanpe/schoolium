@@ -304,28 +304,14 @@ body {
   }
 }
 
-/* ── Restrained reveal transitions ── */
-.animate-fade-in-up {
-  animation: fadeInSoft 0.45s ease-out both;
-}
-
+/* ── Always-visible content (never hide sections behind scroll JS) ── */
+.animate-fade-in-up,
 .animate-on-scroll,
 .animate-from-left,
 .animate-from-right,
 .animate-zoom-in {
-  opacity: 0;
-  transform: translateY(10px);
-  transition:
-    opacity 0.4s ease-out,
-    transform 0.4s ease-out;
-}
-
-.animate-on-scroll.visible,
-.animate-from-left.visible,
-.animate-from-right.visible,
-.animate-zoom-in.visible {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
 }
 
 @keyframes fadeInSoft {

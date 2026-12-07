@@ -1,88 +1,57 @@
-<section id="why" class="why-section">
-  <div class="max-w-6xl mx-auto">
-    <div class="animate-on-scroll mb-10">
-      <h2 class="section-title">دربارهٔ مدرسه نمونه اسکولیوم</h2>
+<section
+  id="why"
+  class="py-16 px-4 bg-[var(--surface)] border-t border-[var(--line)]"
+>
+  <div class="max-w-5xl mx-auto">
+    <div class="mb-10">
+      <h2 class="section-title">دربارهٔ مدرسه و پیام مدیریت</h2>
       <div class="section-bar"></div>
-      <p
-        class="mt-4 max-w-2xl leading-8 text-sm sm:text-base"
-        style="color: var(--muted)"
-      >
-        آشنایی با رویکرد آموزشی، چشم‌انداز و فضای یادگیری مدرسه (محتوای نمونهٔ
-        دمو؛ قابل ویرایش از پنل مدیریت).
-      </p>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-      @for (topic of topics; track topic.title; let i = $index) {
-      <button
-        type="button"
-        class="animate-on-scroll why-card"
-        [style.transition-delay]="(i * 0.08) + 's'"
-        (click)="openTopic(topic)"
+    <!-- Two-column editorial prose layout (not icon cards) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+      <!-- Primary editorial column: Manager's message -->
+      <article
+        class="lg:col-span-6 lg:border-l lg:border-[var(--line)] lg:pl-10"
       >
-        <div class="why-icon" aria-hidden="true">
-          @switch (topic.icon) { @case ('message') {
-          <svg
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.7"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M8 10h8M8 14h5M21 12a8 8 0 01-8 8H7l-4 3v-4.5A8 8 0 1121 12z"
-            />
-          </svg>
-          } @case ('mission') {
-          <svg
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.7"
-            viewBox="0 0 24 24"
-          >
-            <circle cx="12" cy="12" r="8" />
-            <circle cx="12" cy="12" r="3" />
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M14.5 9.5L20 4M16 4h4v4"
-            />
-          </svg>
-          } @case ('vision') {
-          <svg
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.7"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"
-            />
-            <circle cx="12" cy="12" r="2.6" />
-          </svg>
-          } @case ('space') {
-          <svg
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.7"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M3 21h18M5 21V8l7-4 7 4v13M9 21v-5h6v5M9 11h.01M15 11h.01"
-            />
-          </svg>
-          } }
+        @if (topics[0]; as lead) {
+        <span class="text-xs font-bold text-[var(--brand)]"
+          >{{ lead.title }}</span
+        >
+        <h3 class="mt-2 mb-4 text-xl font-black text-[var(--ink)] leading-snug">
+          همراهی شفاف میان مدرسه، دبیران و خانواده‌ها
+        </h3>
+        @for (para of lead.paragraphs; track $index) {
+        <p
+          class="text-sm sm:text-base leading-8 text-[var(--ink-secondary)] mb-4"
+        >
+          {{ para }}
+        </p>
+        } }
+      </article>
+
+      <!-- Secondary editorial column: Structured reading rows -->
+      <div class="lg:col-span-6 divide-y divide-[var(--line)]">
+        @for (topic of topics.slice(1); track topic.title) {
+        <div class="py-5 first:pt-0 last:pb-0">
+          <div class="flex items-baseline justify-between gap-4 mb-2">
+            <h3 class="m-0 text-base font-extrabold text-[var(--ink)]">
+              {{ topic.title }}
+            </h3>
+            <button
+              type="button"
+              class="text-xs font-bold text-[var(--brand)] bg-transparent border-none cursor-pointer p-0 shrink-0 hover:underline"
+              (click)="openTopic(topic)"
+            >
+              متن کامل ←
+            </button>
+          </div>
+          <p class="m-0 text-sm leading-7 text-[var(--muted)]">
+            {{ topic.excerpt }}
+          </p>
         </div>
-        <h3 class="why-card-title">{{ topic.title }}</h3>
-        <p class="why-card-excerpt">{{ topic.excerpt }}</p>
-        <span class="why-more">مطالعهٔ بیشتر ←</span>
-      </button>
-      }
+        }
+      </div>
     </div>
   </div>
 
