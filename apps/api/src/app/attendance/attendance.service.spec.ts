@@ -38,12 +38,10 @@ describe('AttendanceService', () => {
         findMany: jest.fn().mockResolvedValue([]),
       },
       attendanceSetting: {
-        upsert: jest
-          .fn()
-          .mockResolvedValue({
-            monthlyAbsenceThreshold: 3,
-            morningCutoffMinute: 450,
-          }),
+        upsert: jest.fn().mockResolvedValue({
+          monthlyAbsenceThreshold: 3,
+          morningCutoffMinute: 450,
+        }),
       },
       parentMeetingRequest: {
         findUnique: jest.fn(),
@@ -109,16 +107,14 @@ describe('AttendanceService', () => {
       period: { name: 'زنگ اول' },
     });
     prisma['attendanceRecord'] = {
-      findMany: jest
-        .fn()
-        .mockResolvedValue([
-          {
-            id: 'r1',
-            studentId: 's1',
-            status: AttendanceStatus.ABSENT,
-            student: { fullName: 'علی' },
-          },
-        ]),
+      findMany: jest.fn().mockResolvedValue([
+        {
+          id: 'r1',
+          studentId: 's1',
+          status: AttendanceStatus.ABSENT,
+          student: { fullName: 'علی' },
+        },
+      ]),
     };
     prisma['appRecord']['findFirst'] = jest
       .fn()
@@ -231,18 +227,16 @@ describe('AttendanceService', () => {
     expect(morningRollUpCron(0)).toBe('0 0 0 * * *');
   });
 
-  it('moves the morning job when the cutoff setting changes', async () => {
+  it('updates the cutoff setting without rescheduling the global morning job', async () => {
     prisma['attendanceSetting']['upsert'].mockResolvedValue({
       morningCutoffMinute: 485,
     });
-    await service.updateSettings({
+    const updated = await service.updateSettings({
       monthlyAbsenceThreshold: 3,
       morningCutoffMinute: 485,
     });
-    expect(jobs.reschedule).toHaveBeenCalledWith(
-      'attendance.morning-roll-up',
-      '0 5 8 * * *',
-    );
+    expect(updated.morningCutoffMinute).toBe(485);
+    expect(jobs.reschedule).not.toHaveBeenCalled();
   });
 
   it('notifies every parent of a first-period absentee once, on both channels', async () => {

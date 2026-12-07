@@ -8,7 +8,10 @@ import { JobsService } from '../jobs/jobs.service';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { AttendanceController } from './attendance.controller';
 import { AttendanceService } from './attendance.service';
-import { MORNING_ROLL_UP_JOB, morningRollUpCron } from './attendance.jobs';
+import {
+  MORNING_ROLL_UP_JOB,
+  MORNING_ROLL_UP_TICK_CRON,
+} from './attendance.jobs';
 
 @Module({
   imports: [AuthModule, NotificationsModule, JobsModule, AttachmentsModule],
@@ -23,20 +26,19 @@ export class AttendanceModule implements OnModuleInit {
     private readonly attachments: AttachmentsService,
   ) {}
 
-  async onModuleInit() {
+  onModuleInit() {
     this.attachments.registerOwner(
       AttachmentOwnerType.ABSENCE_EXCUSE,
       (ownerId, actor) => this.attendance.excuseAccess(ownerId, actor),
     );
-    // The cutoff is a setting, so the schedule is read from the database at start-up
-    // and moved by `updateSettings` — see `AttendanceService.updateSettings`.
-    const settings = await this.attendance.settings();
+    // Periodic per-school tick: each school checks its own `morningCutoffMinute`
+    // and runs once per day, so changing one school's cutoff never shifts others.
     this.jobs.register({
       name: MORNING_ROLL_UP_JOB,
-      cron: morningRollUpCron(settings.morningCutoffMinute),
+      cron: MORNING_ROLL_UP_TICK_CRON,
       scope: 'school',
       description: 'بستن زنگ اول و اطلاع غیبت صبحگاهی به اولیا',
-      handler: () => this.attendance.morningRollUp(),
+      handler: () => this.attendance.morningRollUpTick(),
     });
     this.jobs.register({
       name: 'attendance.parent-meetings',

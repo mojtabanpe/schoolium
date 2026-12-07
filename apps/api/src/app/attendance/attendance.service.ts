@@ -15,13 +15,11 @@ import {
   Role,
 } from '../../generated/prisma/enums';
 import { AttachmentsService } from '../attachments/attachments.service';
-import { JobsService } from '../jobs/jobs.service';
 import type { AuthenticatedUser } from '../auth/auth.types';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { getCurrentSchoolId } from '../tenant/tenant-context';
 import { teacherClassIds } from '../academics/teaching-scope';
-import { MORNING_ROLL_UP_JOB, morningRollUpCron } from './attendance.jobs';
 import type {
   AttendanceSettingsDto,
   DeleteExcuseDto,
@@ -32,6 +30,8 @@ import type {
   SubmitExcuseDto,
 } from './attendance.dto';
 
+const MORNING_ROLL_UP_MARKER_TABLE = 'internal.morning_roll_up_runs';
+
 @Injectable()
 export class AttendanceService {
   constructor(
@@ -39,7 +39,6 @@ export class AttendanceService {
     private readonly notifications: NotificationsService,
     private readonly attachments: AttachmentsService,
     private readonly config: ConfigService,
-    private readonly jobs: JobsService,
   ) {}
 
   periods() {
@@ -124,17 +123,11 @@ export class AttendanceService {
 
   async updateSettings(body: AttendanceSettingsDto) {
     const id = this.settingsRowId();
-    const settings = await this.prisma.attendanceSetting.upsert({
+    return this.prisma.attendanceSetting.upsert({
       where: { id },
       create: { id, ...body },
       update: body,
     });
-    // The morning sweep runs *at* the cutoff, so moving the cutoff has to move the job.
-    this.jobs.reschedule(
-      MORNING_ROLL_UP_JOB,
-      morningRollUpCron(settings.morningCutoffMinute),
-    );
-    return settings;
   }
 
   async rollCall(body: RollCallDto, actor: AuthenticatedUser) {
@@ -899,13 +892,62 @@ export class AttendanceService {
   }
 
   /**
+   * Periodic per-school tick for `attendance.morning-roll-up`.
+   * Evaluates this school's own `morningCutoffMinute` in `SCHOOL_TIMEZONE` and runs
+   * `morningRollUp()` at most once per local calendar day per school.
+   */
+  async morningRollUpTick(now = new Date()): Promise<string> {
+    const settings = await this.settings();
+    const { iso, minuteOfDay } = this.localClock(now);
+    if (minuteOfDay < settings.morningCutoffMinute) {
+      const hh = String(Math.floor(settings.morningCutoffMinute / 60)).padStart(
+        2,
+        '0',
+      );
+      const mm = String(settings.morningCutoffMinute % 60).padStart(2, '0');
+      return `${iso}: هنوز به ساعت مقرر (${hh}:${mm}) نرسیده است`;
+    }
+    const alreadyRan = await this.prisma.appRecord.findFirst({
+      where: {
+        sourceTable: MORNING_ROLL_UP_MARKER_TABLE,
+        sourceId: iso,
+      },
+      select: { sourceId: true },
+    });
+    if (alreadyRan) {
+      return `${iso}: امروز قبلاً اجرا شده است`;
+    }
+    const summary = await this.morningRollUp(now);
+    const schoolId = getCurrentSchoolId();
+    if (schoolId) {
+      try {
+        await this.prisma.appRecord.create({
+          data: {
+            schoolId,
+            sourceTable: MORNING_ROLL_UP_MARKER_TABLE,
+            sourceId: iso,
+            payload: {
+              ranAt: now.toISOString(),
+              cutoffMinute: settings.morningCutoffMinute,
+              summary,
+            },
+          },
+        });
+      } catch (error) {
+        if ((error as { code?: string })?.code !== 'P2002') throw error;
+      }
+    }
+    return summary;
+  }
+
+  /**
    * P1-1. At the configured morning cutoff the entry roll-call (or, without one, the
    * first period) is settled: whatever was recorded by then is what the parents are told. Absences recorded later in
    * the day still notify through the roll-call path — this is the 7:30 sweep, not the
    * only notification.
    */
-  async morningRollUp() {
-    const date = this.today();
+  async morningRollUp(now = new Date()) {
+    const date = this.today(now);
     // The entry roll-call when the school keeps one; otherwise the first lesson, as before.
     const period =
       (await this.prisma.schoolPeriod.findFirst({
@@ -1099,15 +1141,35 @@ export class AttendanceService {
   }
 
   /** Today in the school's timezone — the container runs on UTC, the school does not. */
-  private today(): Date {
+  private localClock(now = new Date()): {
+    iso: string;
+    date: Date;
+    minuteOfDay: number;
+  } {
     const zone = this.config.get<string>('SCHOOL_TIMEZONE', 'Asia/Tehran');
     const parts = new Intl.DateTimeFormat('en-CA', {
       timeZone: zone,
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
-    }).format(new Date());
-    return new Date(`${parts}T00:00:00.000Z`);
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).formatToParts(now);
+    const get = (type: string) =>
+      parts.find((p) => p.type === type)?.value ?? '00';
+    const iso = `${get('year')}-${get('month')}-${get('day')}`;
+    const hour = Number(get('hour')) % 24;
+    const minute = Number(get('minute'));
+    return {
+      iso,
+      date: new Date(`${iso}T00:00:00.000Z`),
+      minuteOfDay: hour * 60 + minute,
+    };
+  }
+
+  private today(now = new Date()): Date {
+    return this.localClock(now).date;
   }
 
   /** student id → parent ids, from the one `parent_students` scan both jobs need. */

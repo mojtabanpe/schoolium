@@ -1,12 +1,30 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { GamDateInput, JalaliDatePipe, schoolDateTimeToIso, toSchoolDateTimeInput } from '@schoolium/date-input';
+import {
+  GamDateInput,
+  JalaliDatePipe,
+  schoolDateTimeToIso,
+  toSchoolDateTimeInput,
+} from '@schoolium/date-input';
 import { HlmInput } from '@schoolium/input';
 import { HlmButton } from '@schoolium/button';
 import { HlmLabel } from '@schoolium/label';
-import type { Class, Meeting, MeetingAttendanceReport, MeetingAudience, MeetingChatMode, Profile, RoomkitUsage, Subject } from '@schoolium/models';
+import type {
+  Class,
+  Meeting,
+  MeetingAttendanceReport,
+  MeetingAudience,
+  MeetingChatMode,
+  Profile,
+  RoomkitUsage,
+  Subject,
+} from '@schoolium/models';
+import { AuthService } from '../../core/services/auth';
 import { DatabaseService } from '../../core/services/database.service';
-import { RoomkitService, type MeetingFileView } from '../../core/services/roomkit.service';
+import {
+  RoomkitService,
+  type MeetingFileView,
+} from '../../core/services/roomkit.service';
 import { ClassSubjectsService } from '../../shared/class-subjects';
 import { SkeletonRows } from '../../shared/components/skeleton-rows/skeleton-rows';
 import { AttendanceApi, type SchoolPeriod } from '../attendance/attendance-api';
@@ -16,10 +34,21 @@ import { PersianCountPipe } from '@schoolium/numerals-ui';
 
 @Component({
   selector: 'gam-meetings',
-  imports: [FormsModule, HlmInput, HlmButton, HlmLabel, SkeletonRows, GamDateInput, JalaliDatePipe, GamNumberInput, PersianCountPipe],
+  imports: [
+    FormsModule,
+    HlmInput,
+    HlmButton,
+    HlmLabel,
+    SkeletonRows,
+    GamDateInput,
+    JalaliDatePipe,
+    GamNumberInput,
+    PersianCountPipe,
+  ],
   templateUrl: './meetings.html',
 })
 export class Meetings implements OnInit {
+  private readonly auth = inject(AuthService);
   private readonly roomkit = inject(RoomkitService);
   private readonly database = inject(DatabaseService);
   private readonly attendance = inject(AttendanceApi);
@@ -40,12 +69,16 @@ export class Meetings implements OnInit {
   protected readonly periods = signal<SchoolPeriod[]>([]);
   protected readonly items = signal<Meeting[]>([]);
   protected readonly searchQuery = signal('');
-  protected readonly statusFilter = signal<'all' | 'active' | 'inactive'>('all');
+  protected readonly statusFilter = signal<'all' | 'active' | 'inactive'>(
+    'all',
+  );
   protected readonly filteredItems = computed(() => {
     const query = this.searchQuery().trim().toLowerCase();
     const status = this.statusFilter();
     const subjectsById = new Map(this.subjects().map((s) => [s.id, s.name]));
-    const teachersById = new Map(this.teachers().map((t) => [t.id, t.full_name]));
+    const teachersById = new Map(
+      this.teachers().map((t) => [t.id, t.full_name]),
+    );
     return this.items().filter((m) => {
       if (status === 'active' && !m.is_active) return false;
       if (status === 'inactive' && m.is_active) return false;
@@ -100,7 +133,9 @@ export class Meetings implements OnInit {
     try {
       this.report.set(await this.roomkit.report(meeting.slug));
     } catch (error) {
-      this.reportError.set(error instanceof Error ? error.message : 'گزارش جلسه دریافت نشد.');
+      this.reportError.set(
+        error instanceof Error ? error.message : 'گزارش جلسه دریافت نشد.',
+      );
     } finally {
       this.reportLoading.set(false);
     }
@@ -132,10 +167,16 @@ export class Meetings implements OnInit {
     this.filesBusy.set(true);
     this.filesError.set(null);
     try {
-      await this.roomkit.uploadFile(meeting.slug, file, this.fileDownloadable());
+      await this.roomkit.uploadFile(
+        meeting.slug,
+        file,
+        this.fileDownloadable(),
+      );
       await this.reloadFiles();
     } catch (error) {
-      this.filesError.set(error instanceof Error ? error.message : 'بارگذاری ناموفق بود');
+      this.filesError.set(
+        error instanceof Error ? error.message : 'بارگذاری ناموفق بود',
+      );
     } finally {
       this.filesBusy.set(false);
     }
@@ -167,7 +208,9 @@ export class Meetings implements OnInit {
     try {
       this.files.set(await this.roomkit.files(meeting.slug));
     } catch (error) {
-      this.filesError.set(error instanceof Error ? error.message : 'فهرست فایل‌ها نیامد');
+      this.filesError.set(
+        error instanceof Error ? error.message : 'فهرست فایل‌ها نیامد',
+      );
     }
   }
 
@@ -178,7 +221,11 @@ export class Meetings implements OnInit {
   }
 
   async ngOnInit() {
-    await Promise.all([this.load(), this.loadUsage(), this.loadPickers()]);
+    const tasks: Promise<unknown>[] = [this.load(), this.loadPickers()];
+    if (this.auth.isSuperAdmin()) {
+      tasks.push(this.loadUsage());
+    }
+    await Promise.all(tasks);
   }
 
   private async loadPickers() {
@@ -193,7 +240,11 @@ export class Meetings implements OnInit {
     this.formTeachers.set(this.teachers());
     // periods are Prisma-backed and only matter for the attendance roll-up; an online
     // class is a lesson, so the entry window is never one to pick
-    this.periods.set((await this.attendance.periods().catch(() => [])).filter((period) => period.kind !== 'ENTRY'));
+    this.periods.set(
+      (await this.attendance.periods().catch(() => [])).filter(
+        (period) => period.kind !== 'ENTRY',
+      ),
+    );
   }
 
   private async load() {
@@ -260,7 +311,11 @@ export class Meetings implements OnInit {
       scheduledAt: toSchoolDateTimeInput(m.scheduled_at),
       audience: m.audience ?? 'classes',
       staffIds: [...(m.staff_ids ?? [])],
-      classIds: m.class_ids?.length ? [...m.class_ids] : m.class_id ? [m.class_id] : [],
+      classIds: m.class_ids?.length
+        ? [...m.class_ids]
+        : m.class_id
+          ? [m.class_id]
+          : [],
       subjectId: m.subject_id ?? '',
       teacherId: m.teacher_id ?? '',
       periodId: m.period_id ?? '',
@@ -308,9 +363,7 @@ export class Meetings implements OnInit {
       startsAt: this.mForm.startsAt
         ? schoolDateTimeToIso(this.mForm.startsAt)
         : null,
-      endsAt: this.mForm.endsAt
-        ? schoolDateTimeToIso(this.mForm.endsAt)
-        : null,
+      endsAt: this.mForm.endsAt ? schoolDateTimeToIso(this.mForm.endsAt) : null,
       earlyJoinMinutes: Number(this.mForm.earlyJoinMinutes) || 0,
       weekly: this.mForm.weekly,
       studentCanPublish: this.mForm.studentCanPublish,
@@ -370,20 +423,29 @@ export class Meetings implements OnInit {
 
   protected toggleStaff(id: string) {
     const picked = this.mForm.staffIds;
-    this.mForm.staffIds = picked.includes(id) ? picked.filter((item) => item !== id) : [...picked, id];
+    this.mForm.staffIds = picked.includes(id)
+      ? picked.filter((item) => item !== id)
+      : [...picked, id];
   }
 
   protected allStaffPicked(): boolean {
-    return this.teachers().length > 0 && this.teachers().every((t) => this.mForm.staffIds.includes(t.id));
+    return (
+      this.teachers().length > 0 &&
+      this.teachers().every((t) => this.mForm.staffIds.includes(t.id))
+    );
   }
 
   protected toggleAllStaff() {
-    this.mForm.staffIds = this.allStaffPicked() ? [] : this.teachers().map((t) => t.id);
+    this.mForm.staffIds = this.allStaffPicked()
+      ? []
+      : this.teachers().map((t) => t.id);
   }
 
   protected toggleClass(id: string) {
     const picked = this.mForm.classIds;
-    this.mForm.classIds = picked.includes(id) ? picked.filter((item) => item !== id) : [...picked, id];
+    this.mForm.classIds = picked.includes(id)
+      ? picked.filter((item) => item !== id)
+      : [...picked, id];
     return this.refreshClassPickers();
   }
 
@@ -391,11 +453,18 @@ export class Meetings implements OnInit {
     const form = this.mForm;
     const pickerRequest = this.pickerRequest;
     this.mForm.subjectId = subjectId;
-    if (this.mForm.audience !== 'classes' || !subjectId || !this.mForm.classIds.length) return;
+    if (
+      this.mForm.audience !== 'classes' ||
+      !subjectId ||
+      !this.mForm.classIds.length
+    )
+      return;
     const classIds = [...this.mForm.classIds];
     const key = classIds.join();
     const teacherIds = await Promise.all(
-      classIds.map((classId) => this.classSubjects.teacherFor(classId, subjectId)),
+      classIds.map((classId) =>
+        this.classSubjects.teacherFor(classId, subjectId),
+      ),
     );
     if (
       this.mForm !== form ||
@@ -417,7 +486,9 @@ export class Meetings implements OnInit {
    * when scheduling a class session, so duplicate subject names across classes (e.g.
    * two separate «شیمی» entries) do not collide.
    */
-  private async refreshClassPickers(options: { preserveSelection?: boolean } = {}) {
+  private async refreshClassPickers(
+    options: { preserveSelection?: boolean } = {},
+  ) {
     const request = ++this.pickerRequest;
     const form = this.mForm;
     this.formSubjects.set([]);
@@ -434,10 +505,20 @@ export class Meetings implements OnInit {
     const classIds = [...form.classIds];
     this.pickersLoading.set(true);
 
-    const homeroomByClassId = new Map(this.classes().map((c) => [c.id, c.teacher_id]));
+    const homeroomByClassId = new Map(
+      this.classes().map((c) => [c.id, c.teacher_id]),
+    );
     const [subjectLists, teacherResult] = await Promise.all([
-      Promise.all(classIds.map((id) => this.classSubjects.subjectsFor(id, this.subjects()))),
-      this.classSubjects.teachersForClasses(classIds, this.teachers(), homeroomByClassId),
+      Promise.all(
+        classIds.map((id) =>
+          this.classSubjects.subjectsFor(id, this.subjects()),
+        ),
+      ),
+      this.classSubjects.teachersForClasses(
+        classIds,
+        this.teachers(),
+        homeroomByClassId,
+      ),
     ]);
 
     if (this.mForm !== form || request !== this.pickerRequest) return;
@@ -445,19 +526,29 @@ export class Meetings implements OnInit {
     const subjectUnion = new Map<string, Subject>();
     for (const list of subjectLists) {
       if (!list.scoped) continue;
-      for (const subject of list.subjects) subjectUnion.set(subject.id, subject);
+      for (const subject of list.subjects)
+        subjectUnion.set(subject.id, subject);
     }
     const scopedSubjects = subjectLists.every((list) => list.scoped);
-    let subjects = [...subjectUnion.values()].sort((a, b) => a.name.localeCompare(b.name, 'fa'));
+    let subjects = [...subjectUnion.values()].sort((a, b) =>
+      a.name.localeCompare(b.name, 'fa'),
+    );
     let teachers = teacherResult.teachers;
 
     if (options.preserveSelection) {
       if (this.mForm.subjectId && !subjectUnion.has(this.mForm.subjectId)) {
-        const saved = this.subjects().find((item) => item.id === this.mForm.subjectId);
+        const saved = this.subjects().find(
+          (item) => item.id === this.mForm.subjectId,
+        );
         if (saved) subjects = [saved, ...subjects];
       }
-      if (this.mForm.teacherId && !teachers.some((item) => item.id === this.mForm.teacherId)) {
-        const saved = this.teachers().find((item) => item.id === this.mForm.teacherId);
+      if (
+        this.mForm.teacherId &&
+        !teachers.some((item) => item.id === this.mForm.teacherId)
+      ) {
+        const saved = this.teachers().find(
+          (item) => item.id === this.mForm.teacherId,
+        );
         if (saved) teachers = [saved, ...teachers];
       }
     } else {
@@ -478,12 +569,23 @@ export class Meetings implements OnInit {
   }
 
   protected classNames(m: Meeting): string {
-    const ids = m.class_ids?.length ? m.class_ids : m.class_id ? [m.class_id] : [];
-    return ids.map((id) => this.classes().find((item) => item.id === id)?.name ?? '—').join('، ');
+    const ids = m.class_ids?.length
+      ? m.class_ids
+      : m.class_id
+        ? [m.class_id]
+        : [];
+    return ids
+      .map((id) => this.classes().find((item) => item.id === id)?.name ?? '—')
+      .join('، ');
   }
 
   protected staffNames(m: Meeting): string {
-    return (m.staff_ids ?? []).map((id) => this.teachers().find((item) => item.id === id)?.full_name ?? '—').join('، ');
+    return (m.staff_ids ?? [])
+      .map(
+        (id) =>
+          this.teachers().find((item) => item.id === id)?.full_name ?? '—',
+      )
+      .join('، ');
   }
 
   /** a slug the admin does not have to invent; still editable in the form */

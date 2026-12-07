@@ -21,7 +21,10 @@ import {
 import type { AuthenticatedUser } from '../auth/auth.types';
 import { DataService } from '../data/data.service';
 import { PrismaService } from '../prisma/prisma.service';
-import { roomkitRoomName } from '../roomkit/roomkit-room';
+import {
+  isReservedMeetingSlug,
+  roomkitRoomName,
+} from '../roomkit/roomkit-room';
 import { StorageService } from '../storage/storage.service';
 import { getCurrentSchoolId } from '../tenant/tenant-context';
 import { meetingClassIds } from './meeting-classes';
@@ -1554,6 +1557,11 @@ export class MeetingsService {
 
   async admin(body: Row, user: AuthenticatedUser) {
     if (body.action === 'usage') {
+      if (user.role !== Role.SUPER_ADMIN) {
+        throw new ForbiddenException(
+          'فقط مدیر کل سامانه می‌تواند مصرف کل سرویس را ببیند.',
+        );
+      }
       if (user.isDemo && !this.config.get<string>('ROOMKIT_API_KEY')) {
         return {
           planMode: 'unlimited',
@@ -2046,6 +2054,11 @@ export class MeetingsService {
     if (typeof body.slug !== 'string' || !/^[a-zA-Z0-9-]+$/.test(body.slug)) {
       throw new BadRequestException(
         'شناسهٔ جلسه فقط می‌تواند حرف انگلیسی، رقم و خط تیره داشته باشد.',
+      );
+    }
+    if (isReservedMeetingSlug(body.slug)) {
+      throw new BadRequestException(
+        'قالب شناسهٔ جلسه با پیشوند رزروشدهٔ سامانه تداخل دارد.',
       );
     }
     if (typeof body.title !== 'string' || !body.title.trim())

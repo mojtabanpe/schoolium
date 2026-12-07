@@ -1,16 +1,22 @@
-import { NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  NotFoundException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { SchedulerRegistry } from '@nestjs/schedule';
 import { randomUUID } from 'node:crypto';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { JobRunStatus, Role } from '../../generated/prisma/enums';
-import type { AttendanceService } from '../attendance/attendance.service';
+import { JobRunStatus, PeriodKind, Role } from '../../generated/prisma/enums';
+import type { AttachmentsService } from '../attachments/attachments.service';
+import { AttendanceService } from '../attendance/attendance.service';
 import type { AuthenticatedUser } from '../auth/auth.types';
 import { DataService } from '../data/data.service';
 import { JobsService } from '../jobs/jobs.service';
 import { MeetingsService } from '../meetings/meetings.service';
+import type { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { RoomkitEventsService } from '../roomkit/roomkit-events.service';
 import { roomkitRoomName } from '../roomkit/roomkit-room';
@@ -25,6 +31,7 @@ describeLive('Phase 2C multi-tenant A/B isolation (live PostgreSQL)', () => {
   let data: DataService;
   let storage: StorageService;
   let meetings: MeetingsService;
+  let attendance: AttendanceService;
   let roomkitEvents: RoomkitEventsService;
   let jobs: JobsService;
   let tempStorageDir: string;
@@ -74,13 +81,15 @@ describeLive('Phase 2C multi-tenant A/B isolation (live PostgreSQL)', () => {
       ROOMKIT_API_KEY: 'test-key',
     });
 
-    meetings = new MeetingsService(
-      data,
-      config,
+    attendance = new AttendanceService(
       prisma,
-      storage,
-      {} as AttendanceService,
+      {
+        publish: jest.fn().mockResolvedValue(undefined),
+      } as unknown as NotificationsService,
+      {} as AttachmentsService,
+      config,
     );
+    meetings = new MeetingsService(data, config, prisma, storage, attendance);
     // Stub outgoing HTTP to RoomKit while keeping all MeetingsService logic real.
     jest
       .spyOn(
@@ -164,6 +173,12 @@ describeLive('Phase 2C multi-tenant A/B isolation (live PostgreSQL)', () => {
           { name: { startsWith: `p2c.${tag}.` } },
         ],
       },
+    });
+    await prisma.schoolPeriod.deleteMany({
+      where: { schoolId: { in: [schoolAId, schoolBId] } },
+    });
+    await prisma.attendanceSetting.deleteMany({
+      where: { schoolId: { in: [schoolAId, schoolBId] } },
     });
     await prisma.appRecord.deleteMany({
       where: { schoolId: { in: [schoolAId, schoolBId] } },
@@ -375,5 +390,147 @@ describeLive('Phase 2C multi-tenant A/B isolation (live PostgreSQL)', () => {
     expect(runsB[0].schoolId).toBe(schoolBId);
     expect(runsB[0].status).toBe(JobRunStatus.SUCCEEDED);
     expect(runsB[0].detail).toBe('checked 1 meetings');
+  });
+
+  it('blocks crafted s-<otherSchoolId>-- slugs on create/update and always prefixes roomkitRoomName', async () => {
+    const forgedSlug = `s-${schoolBId}--demo-math-room`;
+
+    // Even if passed directly, roomkitRoomName NEVER skips prefixing with the active schoolId
+    expect(roomkitRoomName(forgedSlug, schoolAId)).toBe(
+      `s-${schoolAId}--${forgedSlug}`,
+    );
+
+    // Create with forged slug is rejected
+    await expect(
+      runWithSchoolId(schoolAId, () =>
+        meetings.admin(
+          {
+            action: 'create',
+            slug: forgedSlug,
+            title: 'اتاق جعلی',
+            passcode: '1234',
+            audience: 'staff',
+            staffIds: [adminAId],
+          },
+          adminA,
+        ),
+      ),
+    ).rejects.toBeInstanceOf(BadRequestException);
+
+    // Update to forged slug is also rejected
+    const existingA = await runWithSchoolId(schoolAId, () =>
+      data.findOne('meetings', [
+        { column: 'slug', operator: 'eq', value: sharedSlug },
+      ]),
+    );
+    expect(existingA).toBeTruthy();
+    await expect(
+      runWithSchoolId(schoolAId, () =>
+        meetings.admin(
+          {
+            action: 'update',
+            id: String(existingA?.id),
+            slug: forgedSlug,
+            title: 'اتاق جعلی',
+            passcode: '1234',
+            audience: 'staff',
+            staffIds: [adminAId],
+          },
+          adminA,
+        ),
+      ),
+    ).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it('restricts meetings admin usage action to SUPER_ADMIN only', async () => {
+    await expect(
+      runWithSchoolId(schoolAId, () =>
+        meetings.admin({ action: 'usage' }, adminA),
+      ),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+
+    const superAdmin: AuthenticatedUser = {
+      ...adminA,
+      role: Role.SUPER_ADMIN,
+    };
+    const usage = await runWithSchoolId(schoolAId, () =>
+      meetings.admin({ action: 'usage' }, superAdmin),
+    );
+    expect(usage).toEqual({ ok: true });
+  });
+
+  it('evaluates attendance.morning-roll-up per school cutoff and runs once per day per school', async () => {
+    await runWithSchoolId(schoolAId, async () => {
+      await attendance.updateSettings({
+        monthlyAbsenceThreshold: 3,
+        morningCutoffMinute: 450, // 07:30 Tehran
+      });
+      await prisma.schoolPeriod.create({
+        data: {
+          name: 'ورود صبحگاهی الف',
+          sortOrder: 1,
+          startMinute: 420,
+          endMinute: 450,
+          kind: PeriodKind.ENTRY,
+          isActive: true,
+        },
+      });
+    });
+    await runWithSchoolId(schoolBId, async () => {
+      await attendance.updateSettings({
+        monthlyAbsenceThreshold: 3,
+        morningCutoffMinute: 510, // 08:30 Tehran
+      });
+      await prisma.schoolPeriod.create({
+        data: {
+          name: 'ورود صبحگاهی ب',
+          sortOrder: 1,
+          startMinute: 450,
+          endMinute: 510,
+          kind: PeriodKind.ENTRY,
+          isActive: true,
+        },
+      });
+    });
+
+    // 07:45 Asia/Tehran = 04:15 UTC: School A runs, School B waits for 08:30
+    const at0745 = new Date('2026-12-07T04:15:00.000Z');
+    const a1 = await runWithSchoolId(schoolAId, () =>
+      attendance.morningRollUpTick(at0745),
+    );
+    const b1 = await runWithSchoolId(schoolBId, () =>
+      attendance.morningRollUpTick(at0745),
+    );
+    expect(a1).toContain('ورود صبحگاهی الف');
+    expect(b1).toContain('08:30');
+
+    // 08:00 Asia/Tehran = 04:30 UTC: School A already ran today, School B still waits
+    const at0800 = new Date('2026-12-07T04:30:00.000Z');
+    const a2 = await runWithSchoolId(schoolAId, () =>
+      attendance.morningRollUpTick(at0800),
+    );
+    const b2 = await runWithSchoolId(schoolBId, () =>
+      attendance.morningRollUpTick(at0800),
+    );
+    expect(a2).toContain('قبلاً اجرا شده');
+    expect(b2).toContain('08:30');
+
+    // 08:35 Asia/Tehran = 05:05 UTC: School A still skipped, School B runs once
+    const at0835 = new Date('2026-12-07T05:05:00.000Z');
+    const a3 = await runWithSchoolId(schoolAId, () =>
+      attendance.morningRollUpTick(at0835),
+    );
+    const b3 = await runWithSchoolId(schoolBId, () =>
+      attendance.morningRollUpTick(at0835),
+    );
+    expect(a3).toContain('قبلاً اجرا شده');
+    expect(b3).toContain('ورود صبحگاهی ب');
+
+    // 08:40 Asia/Tehran = 05:10 UTC: Both schools already ran today
+    const at0840 = new Date('2026-12-07T05:10:00.000Z');
+    const b4 = await runWithSchoolId(schoolBId, () =>
+      attendance.morningRollUpTick(at0840),
+    );
+    expect(b4).toContain('قبلاً اجرا شده');
   });
 });

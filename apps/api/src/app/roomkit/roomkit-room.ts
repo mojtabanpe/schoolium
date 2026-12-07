@@ -2,12 +2,24 @@ const ROOM_PREFIX_RE =
   /^s-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})--(.+)$/i;
 
 /**
+ * Any slug starting with `s-` and containing `--` is reserved for the
+ * `s-<schoolId>--<slug>` RoomKit namespace prefix and must be rejected on create/update.
+ */
+const RESERVED_SLUG_RE = /^s-.*--/i;
+
+export function isReservedMeetingSlug(slug: string): boolean {
+  return RESERVED_SLUG_RE.test(slug);
+}
+
+/**
  * Namespace a meeting slug with its owning schoolId when sent to RoomKit / LiveKit
  * so two schools with the same meeting slug never collide in the same room.
+ *
+ * ALWAYS prefixes when `schoolId` is present — never trusts a caller-supplied slug
+ * that already looks like `s-<otherSchoolId>--...`.
  */
 export function roomkitRoomName(slug: string, schoolId?: string): string {
   if (!schoolId) return slug;
-  if (ROOM_PREFIX_RE.test(slug)) return slug;
   return `s-${schoolId}--${slug}`;
 }
 

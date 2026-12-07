@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
+import { AuthService } from '../../core/services/auth';
 import { DatabaseService } from '../../core/services/database.service';
 import { RoomkitService } from '../../core/services/roomkit.service';
 import { AcademicsApi, type ClassSubject } from '../academics/academics-api';
@@ -33,11 +34,13 @@ describe('online class lesson picker', () => {
     curriculum.mockReset().mockImplementation(async (classId) => {
       if (classId === 'science') return [row(classId, 'math')];
       if (classId === 'humanities') return [row(classId, 'history')];
-      if (classId === 'unavailable') throw new Error('Could not load curriculum');
+      if (classId === 'unavailable')
+        throw new Error('Could not load curriculum');
       return [];
     });
     TestBed.configureTestingModule({
       providers: [
+        { provide: AuthService, useValue: { isSuperAdmin: () => false } },
         { provide: AcademicsApi, useValue: { curriculum } },
         { provide: AttendanceApi, useValue: {} },
         { provide: DatabaseService, useValue: {} },
@@ -72,14 +75,20 @@ describe('online class lesson picker', () => {
     await meetings['toggleClass']('unavailable');
     expect(meetings['subjectsScoped']()).toBe(false);
     expect(meetings['formSubjects']()).toHaveLength(2);
-    expect(meetings['formSubjects']()).toEqual(expect.arrayContaining(catalogue.slice(0, 2)));
+    expect(meetings['formSubjects']()).toEqual(
+      expect.arrayContaining(catalogue.slice(0, 2)),
+    );
   });
 
   it('clears the options while loading and ignores the response from a previously selected class', async () => {
     let finishOldRequest!: (rows: ClassSubject[]) => void;
-    const oldResponse = new Promise<ClassSubject[]>((resolve) => { finishOldRequest = resolve; });
+    const oldResponse = new Promise<ClassSubject[]>((resolve) => {
+      finishOldRequest = resolve;
+    });
     curriculum.mockImplementation((classId) =>
-      classId === 'science' ? oldResponse : Promise.resolve([row(classId, 'history')]),
+      classId === 'science'
+        ? oldResponse
+        : Promise.resolve([row(classId, 'history')]),
     );
 
     const oldSelection = meetings['toggleClass']('science');
