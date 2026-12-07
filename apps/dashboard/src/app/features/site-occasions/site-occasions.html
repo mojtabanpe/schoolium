@@ -1,0 +1,142 @@
+<div class="space-y-4" dir="rtl">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-xl font-bold text-gray-800">مناسبت‌ها</h1>
+      <p class="text-sm text-gray-500 mt-1">
+        مناسبت‌های نمایش‌داده‌شده در نوار «مناسبت‌های پیش‌رو» صفحهٔ اصلی وب‌سایت. چند مناسبت در یک
+        روز، روی یک کارت کنار هم نمایش داده می‌شوند. مناسبت‌های گذشته یک هفته پس از برگزاری
+        به‌صورت خودکار حذف می‌شوند و نیازی به پاک‌سازی دستی نیست.
+      </p>
+    </div>
+    <button hlmBtn (click)="openModal()">مناسبت جدید</button>
+  </div>
+
+  @if (loading()) {
+    <gam-skeleton-rows />
+  } @else if (items().length === 0) {
+    <div class="bg-white rounded-xl p-8 text-center text-gray-500 shadow-sm">
+      هنوز مناسبتی ثبت نشده است
+    </div>
+  } @else {
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 text-gray-600">
+          <tr>
+            <th class="p-3 text-right font-medium">تاریخ</th>
+            <th class="p-3 text-right font-medium">عنوان</th>
+            <th class="p-3 text-right font-medium">وضعیت</th>
+            <th class="p-3 text-right font-medium">عملیات</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of items(); track item.id) {
+            <tr class="border-t border-gray-100" [class.opacity-60]="isPast(item)">
+              <td class="p-3 whitespace-nowrap">{{ faDate(item.date) }}</td>
+              <td class="p-3">
+                <ul class="flex flex-col gap-1">
+                  @for (title of titlesOf(item); track $index) {
+                    <li>{{ title }}</li>
+                  }
+                </ul>
+                @if (item.is_holiday) {
+                  <span class="mt-1 inline-block px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-xs">تعطیل</span>
+                }
+              </td>
+              <td class="p-3 text-xs text-gray-500">
+                {{ isPast(item) ? 'برگزار شد' : 'پیش‌رو' }}
+              </td>
+              <td class="p-3">
+                <div class="flex flex-wrap gap-2">
+                  <button hlmBtn size="sm" variant="outline" (click)="editOccasion(item)">ویرایش</button>
+                  <button hlmBtn size="sm" variant="outline" class="text-red-600" (click)="confirmDelete(item)">
+                    حذف
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
+@if (showModal()) {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" dir="rtl">
+    <div class="bg-white rounded-xl p-6 w-full max-w-lg shadow-xl max-h-[90vh] overflow-y-auto">
+      <h2 class="text-lg font-bold mb-4">{{ editingId() ? 'ویرایش مناسبت' : 'مناسبت جدید' }}</h2>
+      <div class="space-y-4">
+        <div class="space-y-1.5">
+          <label hlmLabel for="occasion-date">تاریخ</label>
+          <gam-date-input mode="date" id="occasion-date" class="w-full" [(ngModel)]="mForm.date" />
+        </div>
+
+        <!-- P9-12: one day, several occasions. One box by default, «+» adds another. -->
+        <div class="space-y-1.5">
+          <label hlmLabel for="occasion-title-0">عنوان‌ها</label>
+          <div class="space-y-2">
+            @for (title of mForm.titles; track $index) {
+              <div class="flex gap-2">
+                <input
+                  hlmInput
+                  class="w-full"
+                  [id]="'occasion-title-' + $index"
+                  [value]="title"
+                  placeholder="مثلاً روز دانش‌آموز"
+                  (input)="setTitle($index, $any($event.target).value)"
+                />
+                @if (mForm.titles.length > 1) {
+                  <button
+                    hlmBtn
+                    type="button"
+                    variant="outline"
+                    class="shrink-0 text-red-600"
+                    [attr.aria-label]="'حذف عنوان ' + ($index + 1)"
+                    (click)="removeTitle($index)"
+                  >
+                    ✕
+                  </button>
+                }
+              </div>
+            }
+          </div>
+          <button hlmBtn type="button" size="sm" variant="outline" (click)="addTitle()">
+            + افزودن عنوان
+          </button>
+          <p class="text-xs text-gray-400 leading-6">
+            عنوان‌های یک روز روی یک کارت، هر کدام در یک خط جداگانه، در وب‌سایت نمایش داده می‌شوند.
+          </p>
+        </div>
+
+        <label class="flex items-center gap-2 text-sm">
+          <input type="checkbox" [(ngModel)]="mForm.is_holiday" />
+          <span>این روز تعطیل است</span>
+        </label>
+
+        @if (modalError()) {
+          <p class="text-sm text-red-600">{{ modalError() }}</p>
+        }
+      </div>
+
+      <div class="flex gap-2 mt-6">
+        <button hlmBtn [disabled]="saving()" (click)="save()">
+          {{ saving() ? 'در حال ذخیره…' : 'ذخیره' }}
+        </button>
+        <button hlmBtn variant="outline" (click)="closeModal()">انصراف</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (deleting(); as item) {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" dir="rtl">
+    <div class="bg-white rounded-xl p-6 w-full max-w-sm shadow-xl">
+      <h2 class="text-lg font-bold mb-2">حذف مناسبت</h2>
+      <p class="text-sm text-gray-600">مناسبت «{{ item.title }}» از نوار مناسبت‌های وب‌سایت حذف شود؟</p>
+      <div class="flex gap-2 mt-6">
+        <button hlmBtn class="bg-red-600" [disabled]="saving()" (click)="doDelete()">حذف</button>
+        <button hlmBtn variant="outline" (click)="deleting.set(null)">انصراف</button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,137 @@
+<div class="space-y-4" dir="rtl">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-xl font-bold text-gray-800">اسلایدر سایت</h1>
+      <p class="text-sm text-gray-500 mt-1">
+        تصاویر فعال، در بالای صفحه اصلی سایت به صورت اسلایدر افقی نمایش داده می‌شوند. هر
+        اسلاید می‌تواند به یکی از بخش‌های سایت یا یک آدرس دلخواه لینک شود.
+      </p>
+    </div>
+    <button hlmBtn (click)="openModal()">اسلاید جدید</button>
+  </div>
+
+  @if (loading()) {
+    <gam-skeleton-rows />
+  } @else if (items().length === 0) {
+    <div class="bg-white rounded-xl p-8 text-center text-gray-500 shadow-sm">هنوز اسلایدی ثبت نشده است</div>
+  } @else {
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      @for (s of items(); track s.id) {
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden flex flex-col">
+          <img [src]="s.image_url" [alt]="s.title" class="w-full h-44 object-cover bg-gray-50" />
+          <div class="p-4 flex-1 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-medium text-sm truncate">{{ s.title || 'بدون عنوان' }}</span>
+              <span
+                class="px-2 py-1 rounded-full text-xs font-medium shrink-0"
+                [class.bg-green-100]="s.is_active"
+                [class.text-green-700]="s.is_active"
+                [class.bg-gray-100]="!s.is_active"
+                [class.text-gray-600]="!s.is_active"
+              >
+                {{ s.is_active ? 'فعال' : 'غیرفعال' }}
+              </span>
+            </div>
+
+            <div class="text-xs text-gray-500 truncate">
+              مقصد: {{ linkLabel(s) }} — ترتیب: {{ s.sort_order | count }}
+            </div>
+
+            <div class="flex gap-2 mt-auto">
+              <button hlmBtn size="sm" variant="outline" (click)="editSlide(s)">ویرایش</button>
+              <button hlmBtn size="sm" variant="outline" (click)="toggleActive(s)">
+                {{ s.is_active ? 'غیرفعال کردن' : 'فعال کردن' }}
+              </button>
+              <button hlmBtn size="sm" variant="outline" class="text-red-600" (click)="confirmDelete(s)">حذف</button>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
+
+@if (showModal()) {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" dir="rtl">
+    <div class="bg-white rounded-xl p-6 w-full max-w-lg shadow-xl max-h-[90vh] overflow-y-auto">
+      <h2 class="text-lg font-bold mb-4">{{ editingId() ? 'ویرایش اسلاید' : 'اسلاید جدید' }}</h2>
+      <div class="space-y-4">
+        <div class="space-y-1.5">
+          <label hlmLabel>تصویر اسلاید</label>
+          <input
+            type="file"
+            accept="image/*"
+            (change)="onFilePicked($event)"
+            class="w-full text-sm file:ml-3 file:rounded-md file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:text-sm file:font-medium"
+          />
+          <p class="text-xs text-gray-500">حداکثر ۵ مگابایت — تصویر افقی و عریض (مثلاً ۱۶۰۰×۹۰۰) بهترین نتیجه را می‌دهد</p>
+        </div>
+
+        @if (preview(); as src) {
+          <img [src]="src" alt="پیش‌نمایش" class="w-full max-h-56 object-contain rounded-lg bg-gray-50" />
+        }
+
+        <div class="space-y-1.5">
+          <label hlmLabel>عنوان (اختیاری)</label>
+          <input hlmInput [(ngModel)]="mForm.title" class="w-full" placeholder="مثلاً ثبت‌نام سال تحصیلی جدید" />
+        </div>
+
+        <div class="space-y-1.5">
+          <label hlmLabel>زیرعنوان (اختیاری)</label>
+          <input hlmInput [(ngModel)]="mForm.subtitle" class="w-full" placeholder="یک توضیح کوتاه" />
+        </div>
+
+        <div class="space-y-1.5">
+          <label hlmLabel>مقصد لینک</label>
+          <select
+            [(ngModel)]="mForm.linkChoice"
+            class="w-full h-9 rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <option value="">بدون لینک</option>
+            @for (t of targets; track t.url) {
+              <option [value]="t.url">{{ t.label }}</option>
+            }
+            <option [value]="custom">آدرس دلخواه…</option>
+          </select>
+          <p class="text-xs text-gray-500">با کلیک روی اسلاید، بازدیدکننده به این مقصد می‌رود</p>
+        </div>
+
+        @if (mForm.linkChoice === custom) {
+          <div class="space-y-1.5">
+            <label hlmLabel>آدرس دلخواه</label>
+            <input hlmInput [(ngModel)]="mForm.customLink" class="w-full" dir="ltr" placeholder="https://..." />
+          </div>
+        }
+
+        <div class="space-y-1.5">
+          <label hlmLabel>ترتیب نمایش</label>
+          <input hlmInput gamNumber [(ngModel)]="mForm.sort_order" class="w-full" />
+          <p class="text-xs text-gray-500">عدد کوچک‌تر، جلوتر در اسلایدر</p>
+        </div>
+
+        @if (modalError()) {
+          <div class="bg-red-50 border border-red-200 text-red-700 rounded px-3 py-2 text-sm">{{ modalError() }}</div>
+        }
+      </div>
+      <div class="flex gap-2 mt-6 justify-end">
+        <button hlmBtn variant="outline" (click)="closeModal()">انصراف</button>
+        <button hlmBtn (click)="save()" [disabled]="saving()">ذخیره</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (deleting(); as del) {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" dir="rtl">
+    <div class="bg-white rounded-xl p-6 w-full max-w-sm shadow-xl">
+      <h2 class="text-lg font-bold mb-2">حذف اسلاید</h2>
+      <p class="text-sm text-gray-600 mb-6">
+        آیا از حذف «{{ del.title || 'بدون عنوان' }}» مطمئن هستید؟ فایل تصویر هم پاک می‌شود و این عمل قابل بازگشت نیست.
+      </p>
+      <div class="flex gap-2 justify-end">
+        <button hlmBtn variant="outline" (click)="deleting.set(null)">انصراف</button>
+        <button hlmBtn class="bg-red-600 hover:bg-red-700" (click)="doDelete()" [disabled]="saving()">حذف</button>
+      </div>
+    </div>
+  </div>
+}

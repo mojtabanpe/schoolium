@@ -1,0 +1,237 @@
+<nav
+  class="fixed top-0 left-0 right-0 z-50 navbar"
+  [class.scrolled]="isScrolled()"
+>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div
+      class="navbar-row flex items-center justify-between"
+      style="height: 4.5rem"
+    >
+      <!-- Logo -->
+      <button
+        (click)="scrollTo('hero')"
+        class="navbar-brand flex items-center gap-3 cursor-pointer bg-transparent border-none"
+        aria-label="مدرسه نمونه اسکولیوم"
+      >
+        <img
+          class="h-9 w-auto"
+          src="/logo.svg"
+          alt="اسکولیوم"
+        />
+        <span class="brand-copy text-right leading-tight">
+          <span
+            class="brand-title block font-extrabold text-sm"
+            style="color: var(--ink)"
+            >مدرسه نمونه (دمو)</span
+          >
+          <span
+            class="brand-tagline block text-[0.65rem] font-medium"
+            style="color: var(--muted)"
+            >قدرت‌گرفته از
+            <span class="font-bold" style="color: var(--green)">اسکولیوم</span></span
+          >
+        </span>
+      </button>
+
+      <!-- Desktop Nav -->
+      <div class="hidden lg:flex items-center gap-1">
+        @for (entry of menu; track entry.label) { @if (entry.children) {
+        <div
+          class="nav-group"
+          (mouseenter)="openDropdown(entry.label)"
+          (mouseleave)="closeDropdown()"
+        >
+          <!-- open, never toggle: mouseenter already opened it, so a
+                   toggle here would close the panel on the same interaction -->
+          <button
+            (click)="openDropdown(entry.label)"
+            class="nav-link bg-transparent border-none cursor-pointer"
+            [class.active]="openMenu() === entry.label"
+            [attr.aria-expanded]="openMenu() === entry.label"
+            aria-haspopup="true"
+          >
+            {{ entry.label }}
+            <svg
+              class="chevron"
+              [class.flipped]="openMenu() === entry.label"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M19 9l-7 7-7-7"
+              />
+            </svg>
+          </button>
+
+          @if (openMenu() === entry.label) {
+          <div class="dropdown">
+            @for (child of entry.children; track child.label) { @if (child.path)
+            {
+            <a
+              [routerLink]="child.path"
+              (click)="closeAll()"
+              class="dropdown-item no-underline"
+            >
+              <span class="dropdown-label">{{ child.label }}</span>
+              <span class="dropdown-hint">{{ child.hint }}</span>
+            </a>
+            } @else {
+            <button
+              (click)="scrollTo(child.target!)"
+              class="dropdown-item bg-transparent border-none cursor-pointer text-right w-full"
+            >
+              <span class="dropdown-label">{{ child.label }}</span>
+              <span class="dropdown-hint">{{ child.hint }}</span>
+            </button>
+            } }
+          </div>
+          }
+        </div>
+        } @else {
+        <button
+          (click)="scrollTo(entry.target!)"
+          class="nav-link bg-transparent border-none cursor-pointer"
+        >
+          {{ entry.label }}
+        </button>
+        } }
+      </div>
+
+      <!-- CTA Button -->
+      <div class="hidden lg:flex items-center">
+        <a
+          [href]="dashboardUrl"
+          target="_blank"
+          rel="noopener"
+          class="btn-yellow !px-6 !py-2.5 !text-sm"
+        >
+          ورود به سامانه
+        </a>
+      </div>
+
+      <!-- Mobile CTA -->
+      <a
+        [href]="dashboardUrl"
+        target="_blank"
+        rel="noopener"
+        class="mobile-dashboard-cta lg:hidden"
+      >
+        ورود به سامانه
+      </a>
+
+      <!-- Mobile Hamburger -->
+      <button
+        (click)="toggleMobileMenu()"
+        class="mobile-menu-trigger lg:hidden p-2 bg-transparent border-none cursor-pointer"
+        style="color: var(--ink)"
+        aria-label="منو"
+      >
+        @if (isMobileMenuOpen()) {
+        <svg
+          class="w-6 h-6"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M6 18L18 6M6 6l12 12"
+          />
+        </svg>
+        } @else {
+        <svg
+          class="w-6 h-6"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M4 6h16M4 12h16M4 18h16"
+          />
+        </svg>
+        }
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Menu -->
+  @if (isMobileMenuOpen()) {
+  <div class="lg:hidden mobile-menu">
+    <div class="px-4 py-4 flex flex-col gap-1">
+      @for (entry of menu; track entry.label) { @if (entry.children) {
+      <button
+        (click)="toggleMenu(entry.label)"
+        class="w-full text-right px-4 py-3 font-bold rounded-xl bg-transparent border-none cursor-pointer mobile-link flex items-center justify-between"
+        [attr.aria-expanded]="openMenu() === entry.label"
+      >
+        {{ entry.label }}
+        <svg
+          class="chevron"
+          [class.flipped]="openMenu() === entry.label"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M19 9l-7 7-7-7"
+          />
+        </svg>
+      </button>
+      @if (openMenu() === entry.label) {
+      <div class="mobile-sub">
+        @for (child of entry.children; track child.label) { @if (child.path) {
+        <a
+          [routerLink]="child.path"
+          (click)="closeAll()"
+          class="w-full text-right px-4 py-2.5 rounded-xl mobile-link no-underline block"
+        >
+          {{ child.label }}
+        </a>
+        } @else {
+        <button
+          (click)="scrollTo(child.target!)"
+          class="w-full text-right px-4 py-2.5 rounded-xl bg-transparent border-none cursor-pointer mobile-link"
+        >
+          {{ child.label }}
+        </button>
+        } }
+      </div>
+      } } @else {
+      <button
+        (click)="scrollTo(entry.target!)"
+        class="w-full text-right px-4 py-3 font-bold rounded-xl bg-transparent border-none cursor-pointer mobile-link"
+      >
+        {{ entry.label }}
+      </button>
+      } }
+    </div>
+  </div>
+  }
+</nav>
+
+<!-- back to top -->
+@if (isScrolled()) {
+<button (click)="scrollTop()" class="back-to-top" aria-label="بازگشت به بالا">
+  <svg
+    class="w-5 h-5"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="3"
+    viewBox="0 0 24 24"
+  >
+    <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+  </svg>
+</button>
+}

@@ -1,0 +1,49 @@
+<section id="stats" class="stats-section px-4">
+  <div class="max-w-6xl mx-auto">
+    <div class="grid grid-cols-2 lg:grid-cols-3 gap-5">
+      @for (stat of stats(); track stat.label; let i = $index) {
+        <div
+          class="card card-hover stat-card text-center px-4 py-7"
+          [style.animation-delay]="(0.15 + i * 0.12) + 's'"
+        >
+          <div class="stat-icon" aria-hidden="true">
+            @switch (stat.icon) {
+              @case ('people') {
+                <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 00-5-3.87M9 20H4v-2a4 4 0 014-4h2a4 4 0 014 4v2H9zm3-10a4 4 0 100-8 4 4 0 000 8zm8 1a3 3 0 10-3-3" />
+                </svg>
+              }
+              @case ('students') {
+                <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5zm0 0v7m-6-4v-3.5l6-3.3 6 3.3V17c0 1.7-2.7 3-6 3s-6-1.3-6-3z" />
+                </svg>
+              }
+              @case ('graduates') {
+                <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3M5 11h14M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              }
+              @case ('percent') {
+                <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 5L5 19M7.5 9a1.5 1.5 0 100-3 1.5 1.5 0 000 3zm9 9a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />
+                </svg>
+              }
+              @case ('area') {
+                <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4M4 12h16M12 4v16" />
+                </svg>
+              }
+              @case ('experience') {
+                <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              }
+            }
+          </div>
+          <div class="stat-number" dir="ltr">{{ fa(stat.current) }}{{ stat.suffix }}</div>
+          <div class="mt-1.5 font-semibold text-sm" style="color: var(--muted)">{{ stat.label }}</div>
+        </div>
+      }
+    </div>
+  </div>
+</section>

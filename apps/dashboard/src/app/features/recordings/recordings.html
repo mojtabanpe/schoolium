@@ -1,0 +1,101 @@
+<div class="p-6" dir="rtl">
+  <header class="mb-6">
+    <h1 class="text-xl font-bold">کلاس‌های ضبط‌شده</h1>
+    <p class="text-sm text-gray-500 mt-1">
+      ضبط‌ها خودکار از روم‌کیت می‌رسند. این‌جا فقط تعیین می‌کنید تا کِی در دسترس
+      دانش‌آموز باشند و آیا قابل دانلود هستند یا نه.
+    </p>
+  </header>
+
+  @if (error()) {
+    <div class="bg-red-50 border border-red-200 text-red-700 rounded px-3 py-2 text-sm mb-4">
+      {{ error() }}
+    </div>
+  }
+
+  @if (loading()) {
+    <gam-skeleton-rows />
+  } @else if (items().length === 0) {
+    <p class="text-gray-500 text-sm py-10 text-center">
+      هنوز کلاسی ضبط نشده است. ضبط از داخل خود جلسه توسط دبیر شروع می‌شود.
+    </p>
+  } @else {
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="text-gray-500 text-right">
+          <tr class="border-b">
+            <th class="py-2 font-medium">عنوان</th>
+            <th class="py-2 font-medium">کلاس</th>
+            <th class="py-2 font-medium">تاریخ</th>
+            <th class="py-2 font-medium">مدت</th>
+            <th class="py-2 font-medium">حجم</th>
+            <th class="py-2 font-medium">انقضای دسترسی</th>
+            <th class="py-2 font-medium">دانلود</th>
+            <th class="py-2"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of items(); track row.id) {
+            <tr class="border-b" [class.opacity-50]="expired(row)">
+              <td class="py-3 pl-3">
+                {{ row.title }}
+                @if (expired(row)) {
+                  <span class="text-xs text-amber-600 mr-1">(منقضی)</span>
+                }
+              </td>
+              <td class="py-3 pl-3">{{ className(row.class_id) }}</td>
+              <td class="py-3 pl-3">{{ recordedOn(row.recorded_at) }}</td>
+              <td class="py-3 pl-3" dir="ltr">{{ duration(row.duration_seconds) }}</td>
+              <td class="py-3 pl-3">{{ size(row.size_bytes) }}</td>
+              <td class="py-3 pl-3">
+                <gam-date-input mode="datetime" class="w-44" [(ngModel)]="edits[row.id].expiresAt" />
+              </td>
+              <td class="py-3 pl-3">
+                <input type="checkbox" [(ngModel)]="edits[row.id].allowDownload" />
+              </td>
+              <td class="py-3">
+                <div class="flex gap-2 justify-end">
+                  <button
+                    hlmBtn
+                    size="sm"
+                    variant="outline"
+                    [disabled]="saving() === row.id"
+                    (click)="save(row)"
+                  >
+                    {{ saving() === row.id ? '…' : 'ذخیره' }}
+                  </button>
+                  <button
+                    hlmBtn
+                    size="sm"
+                    variant="destructive"
+                    (click)="deleting.set(row)"
+                  >
+                    حذف
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
+@if (deleting(); as del) {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" dir="rtl">
+    <div class="bg-white rounded-xl p-6 w-full max-w-md shadow-xl">
+      <h2 class="text-lg font-bold mb-2">حذف ضبط</h2>
+      <p class="text-sm text-gray-600 mb-1">
+        «{{ del.title }}» و فایل ویدئویی آن روی سرور روم‌کیت هر دو حذف می‌شوند.
+      </p>
+      <p class="text-sm text-red-600 mb-4">این کار برگشت‌پذیر نیست.</p>
+      <div class="flex gap-2 justify-end">
+        <button hlmBtn variant="outline" (click)="deleting.set(null)">انصراف</button>
+        <button hlmBtn variant="destructive" [disabled]="!!saving()" (click)="doDelete()">
+          {{ saving() ? 'در حال حذف…' : 'حذف کن' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

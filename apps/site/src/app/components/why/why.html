@@ -1,0 +1,169 @@
+<section id="why" class="why-band relative overflow-hidden">
+  <!-- curved top edge -->
+  <svg
+    class="why-wave top-0"
+    viewBox="0 0 1440 90"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+  >
+    <path
+      d="M0,40 C360,100 1080,-20 1440,50 L1440,0 L0,0 Z"
+      fill="var(--bg-soft)"
+    />
+  </svg>
+
+  <!-- dotted texture -->
+  <div class="why-dots" aria-hidden="true"></div>
+
+  <div class="max-w-6xl mx-auto px-4 py-28 relative z-10">
+    <div class="animate-on-scroll text-center mb-14">
+      <h2
+        class="text-white font-extrabold"
+        style="font-size: clamp(1.5rem, 3vw, 2.1rem)"
+      >
+        بیشتر درباره‌ی مجتمع آموزشی گــام بدانید
+      </h2>
+      <p
+        class="mt-4 max-w-3xl mx-auto leading-8"
+        style="color: rgba(255, 255, 255, 0.85)"
+      >
+        نگاه ما به آموزش و تربیت، رسالت و چشم‌اندازی که دنبال می‌کنیم و فضایی که
+        برای رشد دانش‌آموزان فراهم کرده‌ایم؛ روی هر کارت کلیک کنید تا بیشتر
+        بخوانید.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+      @for (topic of topics; track topic.title; let i = $index) {
+      <button
+        type="button"
+        class="animate-on-scroll why-item why-card text-center"
+        [style.transition-delay]="(i * 0.15) + 's'"
+        (click)="openTopic(topic)"
+      >
+        <div
+          class="why-icon mx-auto float-soft"
+          [style.animation-delay]="(i * 0.6) + 's'"
+          aria-hidden="true"
+        >
+          @switch (topic.icon) { @case ('message') {
+          <svg
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M8 10h8M8 14h5M21 12a8 8 0 01-8 8H7l-4 3v-4.5A8 8 0 1121 12z"
+            />
+          </svg>
+          } @case ('mission') {
+          <svg
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            viewBox="0 0 24 24"
+          >
+            <circle cx="12" cy="12" r="8" />
+            <circle cx="12" cy="12" r="3" />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M14.5 9.5L20 4M16 4h4v4"
+            />
+          </svg>
+          } @case ('vision') {
+          <svg
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"
+            />
+            <circle cx="12" cy="12" r="2.6" />
+          </svg>
+          } @case ('space') {
+          <svg
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M3 21h18M5 21V8l7-4 7 4v13M9 21v-5h6v5M9 11h.01M15 11h.01"
+            />
+          </svg>
+          } }
+        </div>
+        <h3 class="text-white font-bold text-lg mt-6 mb-3">
+          {{ topic.title }}
+        </h3>
+        <p class="text-sm leading-7" style="color: rgba(255, 255, 255, 0.82)">
+          {{ topic.excerpt }}
+        </p>
+        <span class="why-more">مطالعه‌ی بیشتر ←</span>
+      </button>
+      }
+    </div>
+  </div>
+
+  <!-- curved bottom edge -->
+  <svg
+    class="why-wave bottom-0"
+    viewBox="0 0 1440 90"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+  >
+    <path d="M0,50 C360,-10 1080,110 1440,30 L1440,90 L0,90 Z" fill="#ffffff" />
+  </svg>
+
+  <!-- Topic modal -->
+  @if (activeTopic(); as topic) {
+  <div class="topic-overlay" tabindex="0" (click)="closeTopic()" (keyup.escape)="closeTopic()">
+    <div
+      class="topic-modal"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="topic.title"
+      (click)="$event.stopPropagation()"
+      (keyup)="$event.stopPropagation()"
+    >
+      <div class="topic-modal-head">
+        <h3 class="topic-modal-title">{{ topic.title }}</h3>
+        <button
+          type="button"
+          class="topic-close"
+          (click)="closeTopic()"
+          aria-label="بستن"
+        >
+          <svg
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M6 6l12 12M18 6L6 18"
+            />
+          </svg>
+        </button>
+      </div>
+      <div class="topic-modal-body">
+        @for (para of topic.paragraphs; track $index) {
+        <p>{{ para }}</p>
+        }
+      </div>
+    </div>
+  </div>
+  }
+</section>

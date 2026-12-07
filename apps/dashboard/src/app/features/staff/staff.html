@@ -1,0 +1,138 @@
+<div class="space-y-4" dir="rtl">
+  <div class="flex items-center justify-between">
+    <h1 class="text-xl font-bold text-gray-800">کادر مدرسه</h1>
+    <button hlmBtn (click)="openModal()">افزودن عضو کادر</button>
+  </div>
+
+  <div>
+    <input hlmInput placeholder="جستجو..." [(ngModel)]="searchTerm" (ngModelChange)="filterMembers()" class="w-full max-w-sm" />
+  </div>
+
+  @if (rowError()) {
+    <div class="bg-red-50 border border-red-200 text-red-700 rounded px-3 py-2 text-sm">{{ rowError() }}</div>
+  }
+
+  <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+    @if (loading()) {
+      <gam-skeleton-rows />
+    } @else if (filtered().length === 0) {
+      <div class="p-8 text-center text-gray-500">هیچ عضوی در کادر مدرسه ثبت نشده است</div>
+    } @else {
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 border-b border-gray-200">
+            <tr>
+              <th class="text-right px-4 py-3 font-medium text-gray-600">#</th>
+              <th class="text-right px-4 py-3 font-medium text-gray-600">عکس</th>
+              <th class="text-right px-4 py-3 font-medium text-gray-600">نام</th>
+              <th class="text-right px-4 py-3 font-medium text-gray-600">نام کاربری</th>
+              <th class="text-right px-4 py-3 font-medium text-gray-600">تلفن</th>
+              <th class="text-right px-4 py-3 font-medium text-gray-600">وضعیت</th>
+              <th class="text-right px-4 py-3 font-medium text-gray-600">عملیات</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (t of filtered(); track t.id; let i = $index) {
+              <tr class="border-b border-gray-100 hover:bg-gray-50">
+                <td class="px-4 py-3 text-gray-500">{{ i + 1 }}</td>
+                <td class="px-4 py-3">
+                  <label class="cursor-pointer" [attr.aria-label]="'تغییر عکس ' + t.full_name">
+                    @if (t.avatar_url) {
+                      <img [src]="t.avatar_url" [alt]="t.full_name" class="w-10 h-10 rounded-full object-cover border border-gray-200" />
+                    } @else {
+                      <span class="w-10 h-10 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center text-xs">
+                        {{ avatarBusy() === t.id ? '…' : 'عکس' }}
+                      </span>
+                    }
+                    <input type="file" accept="image/*" class="hidden" (change)="onAvatarPicked(t, $event)" />
+                  </label>
+                </td>
+                <td class="px-4 py-3 font-medium">{{ t.full_name }}</td>
+                <td class="px-4 py-3 text-gray-500">{{ t.username }}</td>
+                <td class="px-4 py-3 text-gray-500">{{ t.phone }}</td>
+                <td class="px-4 py-3">
+                  <span class="px-2 py-1 rounded-full text-xs font-medium"
+                    [class.bg-green-100]="t.is_active" [class.text-green-700]="t.is_active"
+                    [class.bg-red-100]="!t.is_active" [class.text-red-700]="!t.is_active">
+                    {{ t.is_active ? 'فعال' : 'غیرفعال' }}
+                  </span>
+                </td>
+                <td class="px-4 py-3">
+                  <div class="flex gap-2">
+                    <button hlmBtn size="sm" variant="outline" (click)="editMember(t)">ویرایش</button>
+                    <button hlmBtn size="sm" variant="outline" (click)="toggleActive(t)">{{ t.is_active ? 'غیرفعال' : 'فعال' }}</button>
+                    <button hlmBtn size="sm" variant="outline" class="text-red-600" (click)="confirmDelete(t)">حذف</button>
+                    @if (auth.isSuperAdmin()) {
+                      <button hlmBtn size="sm" variant="outline" (click)="passwordFor.set(t)">تغییر رمز</button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>
+
+@if (showModal()) {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50" dir="rtl">
+    <div class="bg-white rounded-xl p-6 w-full max-w-md shadow-xl">
+      <h2 class="text-lg font-bold mb-4">{{ editingId() ? 'ویرایش عضو کادر' : 'افزودن عضو کادر' }}</h2>
+      <div class="space-y-4">
+        <div class="space-y-1.5">
+          <label hlmLabel>نام کامل</label>
+          <input hlmInput [(ngModel)]="form.full_name" class="w-full" placeholder="نام کامل" />
+        </div>
+        <div class="space-y-1.5">
+          <label hlmLabel>نام کاربری</label>
+          <input hlmInput [(ngModel)]="form.username" class="w-full" placeholder="نام کاربری" />
+        </div>
+        <div class="space-y-1.5">
+          <label hlmLabel>تلفن</label>
+          <input hlmInput [(ngModel)]="form.phone" class="w-full" placeholder="تلفن" />
+        </div>
+        @if (!editingId()) {
+          <div class="space-y-1.5">
+            <label hlmLabel>رمز عبور</label>
+            <input hlmInput type="password" [(ngModel)]="form.password" class="w-full" placeholder="رمز عبور" />
+            <p class="text-xs text-gray-500">رمز عبور باید حداقل ۸ نویسه داشته باشد.</p>
+          </div>
+        }
+        @if (modalError()) {
+          <div class="bg-red-50 border border-red-200 text-red-700 rounded px-3 py-2 text-sm">{{ modalError() }}</div>
+        }
+      </div>
+      <div class="flex gap-2 mt-6 justify-end">
+        <button hlmBtn variant="outline" (click)="closeModal()">انصراف</button>
+        <button hlmBtn (click)="saveMember()" [disabled]="saving()">ذخیره</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (deleting(); as member) {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" dir="rtl">
+    <div class="bg-white rounded-xl p-6 w-full max-w-md shadow-xl">
+      <h2 class="text-lg font-bold mb-2">حذف عضو کادر</h2>
+      <p class="text-sm text-gray-600 leading-6">
+        حساب «{{ member.full_name }}» برای همیشه حذف می‌شود. اگر فقط می‌خواهید دسترسی او قطع شود،
+        به‌جای حذف، حساب را «غیرفعال» کنید.
+      </p>
+      @if (deleteError()) {
+        <p class="text-sm text-red-600 mt-3 leading-6">{{ deleteError() }}</p>
+      }
+      <div class="flex gap-2 mt-6 justify-end">
+        <button hlmBtn variant="outline" (click)="deleting.set(null)">انصراف</button>
+        <button hlmBtn class="bg-red-600" [disabled]="deletingBusy()" (click)="doDelete()">
+          {{ deletingBusy() ? 'در حال حذف…' : 'حذف قطعی' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (passwordFor(); as person) {
+  <gam-set-password-dialog [user]="person" (closed)="passwordFor.set(null)" />
+}

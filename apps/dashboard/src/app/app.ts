@@ -1,10 +1,9 @@
 import { Component } from '@angular/core';
-import { RouterModule } from '@angular/router';
+import { RouterOutlet } from '@angular/router';
 
 @Component({
-  imports: [RouterModule],
-  selector: 'dash-root',
+  imports: [RouterOutlet],
+  selector: 'gam-dash-root',
   templateUrl: './app.html',
-  styleUrl: './app.scss',
 })
 export class App {}

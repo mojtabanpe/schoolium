@@ -1,0 +1,154 @@
+:host {
+  display: block;
+}
+
+.honor-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.honor-rail {
+  flex: 1;
+  min-width: 0; /* let the rail shrink instead of pushing the end arrow off-screen */
+  display: flex;
+  gap: 1.5rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-bottom: 0.5rem;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.honor-slide {
+  flex: none;
+  width: clamp(11rem, 22vw, 14rem);
+  margin: 0;
+  scroll-snap-align: center;
+  text-align: center;
+}
+
+.honor-frame {
+  height: clamp(13rem, 26vw, 17rem);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0.5rem;
+
+  img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 18px 26px rgba(30, 90, 160, 0.22));
+    transition: transform 0.35s ease;
+  }
+}
+
+.honor-slide:hover .honor-frame img {
+  transform: translateY(-6px) scale(1.03);
+}
+
+.honor-caption {
+  display: block;
+  margin-top: 1.5rem;
+}
+
+.honor-title {
+  display: block;
+  font-weight: 800;
+  line-height: 1.9;
+  color: var(--ink);
+}
+
+.honor-desc {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.8rem;
+  line-height: 1.9;
+  color: var(--muted);
+}
+
+.honor-arrow {
+  flex: none;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 1px solid rgba(30, 90, 160, 0.15);
+  border-radius: 999px;
+  cursor: pointer;
+  color: var(--blue);
+  background: #fff;
+  box-shadow: var(--card-shadow);
+  transition: background 0.2s ease, color 0.2s ease;
+
+  svg {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  &:hover {
+    background: var(--blue);
+    color: #fff;
+  }
+}
+
+.honor-dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 2.5rem;
+}
+
+.honor-dot {
+  width: 1.6rem;
+  height: 0.42rem;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: #d7e2ec;
+  cursor: pointer;
+  transition: background 0.25s ease, width 0.25s ease;
+
+  &.is-active {
+    width: 2.8rem;
+    background: var(--green);
+  }
+}
+
+.skeleton-block {
+  height: clamp(13rem, 26vw, 17rem);
+  border-radius: 1rem;
+  background: linear-gradient(90deg, #e9eff5 25%, #f4f8fb 50%, #e9eff5 75%);
+  background-size: 200% 100%;
+  animation: honor-shimmer 1.3s ease-in-out infinite;
+}
+
+.skeleton-line {
+  width: 70%;
+  height: 0.9rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #e9eff5 25%, #f4f8fb 50%, #e9eff5 75%);
+  background-size: 200% 100%;
+  animation: honor-shimmer 1.3s ease-in-out infinite;
+}
+
+@keyframes honor-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .honor-arrow {
+    display: none;
+  }
+}

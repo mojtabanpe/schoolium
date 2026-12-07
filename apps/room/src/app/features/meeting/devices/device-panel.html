@@ -1,0 +1,111 @@
+<div class="devices">
+  @if (withTest()) {
+    <div class="preview">
+      <video
+        #preview
+        autoplay
+        playsinline
+        muted
+        [class.mirrored]="devices.mirrorSelf() !== devices.flipCamera()"
+      ></video>
+      @if (!devices.testing()) {
+        <button type="button" class="start" (click)="devices.startTest()">
+          آزمایش دوربین و میکروفون
+        </button>
+      }
+    </div>
+
+    @if (devices.testing()) {
+      <div class="meter" [attr.aria-label]="'بلندی صدای میکروفون'">
+        <span [style.width.%]="devices.level() * 100"></span>
+      </div>
+      <p class="hint">{{ levelHint() }}</p>
+    }
+  }
+
+  @if (devices.problem(); as problem) {
+    <p class="error">{{ problem }}</p>
+  }
+
+  <label>
+    میکروفون
+    <select [value]="devices.micId()" (change)="choose('audioinput', $event)">
+      <option value="">پیش‌فرض سیستم</option>
+      @for (d of devices.mics(); track d.id) {
+        <option [value]="d.id">{{ d.label }}</option>
+      }
+    </select>
+  </label>
+
+  <label>
+    دوربین
+    <select [value]="devices.camId()" (change)="choose('videoinput', $event)">
+      <option value="">پیش‌فرض سیستم</option>
+      @for (d of devices.cams(); track d.id) {
+        <option [value]="d.id">{{ d.label }}</option>
+      }
+    </select>
+  </label>
+
+  <button type="button" class="text-btn" (click)="flipCamera()">
+    🔄 تغییر دوربین (جلو / عقب)
+  </button>
+
+  <label class="check">
+    <input
+      type="checkbox"
+      [checked]="devices.mirrorSelf()"
+      (change)="devices.setMirrorSelf(!devices.mirrorSelf())"
+    />
+    <span>نمای آینه‌ای تصویر خودم</span>
+  </label>
+
+  <label class="check">
+    <input
+      type="checkbox"
+      [checked]="devices.flipCamera()"
+      (change)="devices.setFlipCamera(!devices.flipCamera())"
+    />
+    <span>قرینه کردن تصویر دوربین برای همه (اصلاح تختهٔ برعکس)</span>
+  </label>
+
+  <p class="hint">
+    برای نمایش تخته، هر دو گزینه را خاموش بگذارید؛ اگر خود دوربین تصویر را برعکس
+    می‌فرستد، گزینهٔ دوم را روشن کنید.
+  </p>
+
+  @if (devices.canPickSpeaker) {
+    <label>
+      بلندگو
+      <select [value]="devices.speakerId()" (change)="choose('audiooutput', $event)">
+        <option value="">پیش‌فرض سیستم</option>
+        @for (d of devices.speakers(); track d.id) {
+          <option [value]="d.id">{{ d.label }}</option>
+        }
+      </select>
+    </label>
+  }
+
+  <label class="volume">
+    بلندی صدای دیگران
+    <input
+      type="range"
+      min="0"
+      max="100"
+      [value]="devices.volume() * 100"
+      (input)="setVolume($event)"
+    />
+    <span>{{ (devices.volume() * 100).toFixed(0) }}٪</span>
+  </label>
+
+  <button type="button" class="text-btn" (click)="devices.testSpeaker()">
+    پخش صدای آزمایشی
+  </button>
+
+  @if (!devices.mics().length && !devices.cams().length) {
+    <p class="hint">
+      تا وقتی دسترسی به دوربین و میکروفون داده نشده، مرورگر نام دستگاه‌ها را
+      نشان نمی‌دهد.
+    </p>
+  }
+</div>

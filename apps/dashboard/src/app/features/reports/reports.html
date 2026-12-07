@@ -1,0 +1,179 @@
+<div class="space-y-4" dir="rtl">
+  <header class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-xl font-bold text-gray-800">گزارش‌های مدیریتی</h1>
+      <p class="text-sm text-gray-500">
+        همه اعداد درصدی‌اند — نمره نوبت، آزمون و تکلیف سقف‌های متفاوتی دارند
+      </p>
+    </div>
+    <nav class="flex flex-wrap gap-2" aria-label="بخش‌های گزارش">
+      <button class="rounded border px-3 py-1 text-sm" [class.bg-blue-50]="section()==='difficulty'" (click)="show('difficulty')">سختی دروس</button>
+      <button class="rounded border px-3 py-1 text-sm" [class.bg-blue-50]="section()==='comparison'" (click)="show('comparison')">مقایسه</button>
+      @if (canSeeTeachers()) {
+      <button class="rounded border px-3 py-1 text-sm" [class.bg-blue-50]="section()==='teachers'" (click)="show('teachers')">عملکرد معلمان</button>
+      }
+      @if (canSeeTeachers()) {
+      <button class="rounded border px-3 py-1 text-sm" [class.bg-blue-50]="section()==='risk'" (click)="show('risk')">دانش‌آموزان در معرض خطر</button>
+      }
+    </nav>
+  </header>
+
+  @if (error()) {
+  <div class="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{{ error() }}</div>
+  } @if (success()) {
+  <div class="rounded border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{{ success() }}</div>
+  }
+
+  @if (loading()) {
+  <div class="rounded-xl bg-white shadow-sm"><gam-skeleton-rows /></div>
+  } @else {
+
+  @if (section() === 'difficulty' && difficulty(); as data) {
+  <section class="grid gap-4 lg:grid-cols-2">
+    <div class="rounded-xl bg-white p-4 shadow-sm">
+      <h2 class="mb-3 font-semibold text-gray-700">سخت‌ترین درس‌ها</h2>
+      <table class="w-full text-sm">
+        <thead class="text-gray-500">
+          <tr><th class="p-2 text-right">درس</th><th class="p-2">میانگین</th><th class="p-2">زیر ۵۰٪</th><th class="p-2">تعداد نمره</th></tr>
+        </thead>
+        <tbody>
+          @for (row of data.subjects; track row.subjectId) {
+          <tr class="border-t">
+            <td class="p-2">{{ row.subjectName }}</td>
+            <td class="p-2 text-center">{{ row.averagePercent | percent1 }}</td>
+            <td class="p-2 text-center">{{ row.failingShare | percent1 }}</td>
+            <td class="p-2 text-center">{{ row.sampleSize | count }}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="rounded-xl bg-white p-4 shadow-sm">
+      <h2 class="mb-3 font-semibold text-gray-700">کلاس‌هایی که نیاز به تقویت دارند</h2>
+      <table class="w-full text-sm">
+        <thead class="text-gray-500">
+          <tr><th class="p-2 text-right">کلاس / درس</th><th class="p-2">میانگین</th><th class="p-2">فاصله از میانگین درس</th></tr>
+        </thead>
+        <tbody>
+          @for (row of data.needsReinforcement; track row.classId + row.subjectId) {
+          <tr class="border-t">
+            <td class="p-2">{{ row.className }} — {{ row.subjectName }}</td>
+            <td class="p-2 text-center">{{ row.averagePercent | percent1 }}</td>
+            <td class="p-2 text-center" [class.text-red-600]="row.gapToSubjectMean < 0">{{ row.gapToSubjectMean }}</td>
+          </tr>
+          } @empty {
+          <tr><td class="p-6 text-center text-gray-500" colspan="3">داده کافی برای مقایسه وجود ندارد.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+  }
+
+  @if (section() === 'comparison' && comparison(); as data) {
+  <section class="grid gap-4 lg:grid-cols-3">
+    <div class="rounded-xl bg-white p-4 shadow-sm">
+      <h2 class="mb-3 font-semibold text-gray-700">کلاس‌ها</h2>
+      @for (row of data.classes; track row.classId) {
+      <div class="flex items-center justify-between border-t py-2 text-sm">
+        <span>{{ row.className }}</span>
+        <span class="text-gray-500">
+          {{ row.averagePercent | percent1 }}
+          @if (row.attendanceRate !== null) { — حضور {{ row.attendanceRate | percent1 }} }
+        </span>
+      </div>
+      }
+    </div>
+    <div class="rounded-xl bg-white p-4 shadow-sm">
+      <h2 class="mb-3 font-semibold text-gray-700">درس‌ها</h2>
+      @for (row of data.subjects; track row.subjectId) {
+      <div class="flex items-center justify-between border-t py-2 text-sm">
+        <span>{{ row.subjectName }}</span>
+        <span class="text-gray-500">{{ row.averagePercent | percent1 }} ({{ row.sampleSize | count }})</span>
+      </div>
+      }
+    </div>
+    <div class="rounded-xl bg-white p-4 shadow-sm">
+      <h2 class="mb-3 font-semibold text-gray-700">معلمان</h2>
+      @for (row of data.teachers; track row.teacherId) {
+      <div class="flex items-center justify-between border-t py-2 text-sm">
+        <span>{{ row.teacherName }}</span>
+        <span class="text-gray-500">{{ row.averagePercent | percent1 }} ({{ row.sampleSize | count }})</span>
+      </div>
+      }
+    </div>
+  </section>
+  }
+
+  @if (section() === 'teachers' && canSeeTeachers()) {
+  <section class="overflow-x-auto rounded-xl bg-white p-4 shadow-sm">
+    <h2 class="mb-3 font-semibold text-gray-700">عملکرد معلمان</h2>
+    <p class="mb-3 text-xs text-gray-500">
+      عمداً یک «نمره عملکرد» واحد ساخته نشده است؛ این ستون‌ها جنس متفاوتی دارند.
+    </p>
+    <table class="w-full text-sm">
+      <thead class="text-gray-500">
+        <tr>
+          <th class="p-2 text-right">معلم</th><th class="p-2">کلاس‌ها</th><th class="p-2">میانگین نمرات</th>
+          <th class="p-2">جلسات حضور و غیاب</th><th class="p-2">نرخ حضور</th>
+          <th class="p-2">تکالیف تصحیح‌شده</th><th class="p-2">پاسخ‌برگ تصحیح‌نشده</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of teachers(); track row.teacherId) {
+        <tr class="border-t">
+          <td class="p-2">{{ row.teacherName }}</td>
+          <td class="p-2 text-center">{{ row.classes.join('، ') || '—' }}</td>
+          <td class="p-2 text-center">{{ row.averagePercent | percent1 }}</td>
+          <td class="p-2 text-center">{{ row.rollCallSessions }}</td>
+          <td class="p-2 text-center">{{ row.presenceRate | percent1 }}</td>
+          <td class="p-2 text-center">{{ row.markedSubmissions }}</td>
+          <td class="p-2 text-center" [class.text-red-600]="row.unmarkedExamPapers > 0">{{ row.unmarkedExamPapers }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+  }
+
+  @if (section() === 'risk' && canSeeTeachers()) {
+  <section class="rounded-xl bg-white p-4 shadow-sm">
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <h2 class="font-semibold text-gray-700">دانش‌آموزان در معرض خطر</h2>
+      @if (canSeeTeachers()) {
+      <button class="rounded border px-3 py-1 text-sm" [disabled]="saving()" (click)="recompute()">محاسبه دوباره</button>
+      }
+    </div>
+    <p class="mb-3 text-xs text-gray-500">عامل غیبت بر اساس روزهای ثبت‌شده در «ورود به مدرسه» در ۳۰ روز گذشته محاسبه می‌شود؛ غیبت زنگ‌ها در آن حساب نمی‌شود.</p>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="text-gray-500">
+          <tr>
+            <th class="p-2 text-right">دانش‌آموز</th><th class="p-2">نمره ریسک</th><th class="p-2">روند</th>
+            <th class="p-2">غیبت</th><th class="p-2">تحویل تکالیف</th><th class="p-2">روند نمرات</th><th class="p-2">گزارش رفتاری</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of risk(); track row.studentId) {
+          <tr class="border-t">
+            <td class="p-2">{{ row.student.fullName }}</td>
+            <td class="p-2 text-center" [class]="bandClass(row.band)">{{ row.score | num }} — {{ bandLabel(row.band) }}</td>
+            <td class="p-2 text-center">
+              @if (row.trend === null) { — } @else { {{ row.trend > 0 ? '+' : '' }}{{ row.trend }} }
+            </td>
+            <td class="p-2 text-center">{{ row.factors.absenceRate | percent1 }} ({{ row.factors.monthlyAbsences | count }} روز)</td>
+            <td class="p-2 text-center">{{ row.factors.assignmentCompletion | percent1 }}</td>
+            <td class="p-2 text-center">{{ row.factors.gradeTrend }}</td>
+            <td class="p-2 text-center">{{ row.factors.behaviorFlags }}</td>
+          </tr>
+          } @empty {
+          <tr><td class="p-6 text-center text-gray-500" colspan="7">هنوز محاسبه‌ای انجام نشده است.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+  }
+
+  }
+</div>

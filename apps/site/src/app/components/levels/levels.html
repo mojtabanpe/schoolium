@@ -1,0 +1,68 @@
+<section id="levels" class="relative py-20 px-4 overflow-hidden" style="background: var(--bg-soft)">
+  <div class="dots-green w-28 h-28 top-10 right-4" aria-hidden="true"></div>
+
+  <div class="max-w-6xl mx-auto relative z-10">
+    <div class="animate-on-scroll">
+      <h2 class="section-title">مقاطع تحصیلی</h2>
+      <div class="section-bar"></div>
+      <p class="text-center mt-4 mb-10" style="color: var(--muted)">
+        زیرساخت هوشمند وب‌سایت و مدیریت مدرسه با اسکولیوم
+      </p>
+    </div>
+
+    <!-- tabs -->
+    <div class="animate-on-scroll flex justify-center gap-4 mb-12">
+      <button
+        class="tab-pill"
+        [class.active]="activeTab() === 'vocational'"
+        (click)="setTab('vocational')"
+      >
+        هنرستان
+      </button>
+      <button
+        class="tab-pill"
+        [class.active]="activeTab() === 'high'"
+        (click)="setTab('high')"
+      >
+        دبیرستان
+      </button>
+    </div>
+
+    <!-- field cards -->
+    @if (loading()) {
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-5">
+        @for (s of skeletons; track s) {
+          <div class="card field-card field-skeleton py-8 px-4"></div>
+        }
+      </div>
+    } @else {
+      <div
+        class="grid gap-5"
+        [class]="activeTab() === 'vocational'
+          ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6'
+          : 'grid-cols-1 sm:grid-cols-3 max-w-3xl mx-auto'"
+      >
+        @for (field of visibleFields(); track field.id; let i = $index) {
+          <a
+            class="card card-hover field-card field-enter text-center py-8 px-4 block"
+            [style.animation-delay]="(i * 0.08) + 's'"
+            [routerLink]="['/fields', field.slug]"
+            [attr.aria-label]="field.title"
+          >
+            @if (field.image_url) {
+              <img
+                class="field-img mx-auto"
+                [src]="field.image_url"
+                [alt]="field.title"
+                loading="lazy"
+              />
+            } @else {
+              <span class="field-title">{{ field.title }}</span>
+            }
+            <span class="field-more">بیشتر بدانید ←</span>
+          </a>
+        }
+      </div>
+    }
+  </div>
+</section>

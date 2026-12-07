@@ -1,0 +1,79 @@
+import {
+  Component,
+  ElementRef,
+  PLATFORM_ID,
+  inject,
+  signal,
+} from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import type { Facility } from '@schoolium/models';
+import { database } from '../../core/database';
+import { SsrCache } from '../../core/ssr-cache';
+
+/** SsrCache key for the top-level facilities grid. */
+const KEY = 'facilities.top';
+
+@Component({
+  selector: 'gam-facilities',
+  templateUrl: './facilities.html',
+  styleUrl: './facilities.scss',
+  imports: [RouterLink],
+})
+export class FacilitiesComponent {
+  private el = inject(ElementRef);
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly cache = inject(SsrCache);
+
+  /** top-level facilities only — children live on the detail pages */
+  facilities = signal<Facility[]>([]);
+  loading = signal(true);
+
+  skeletons = [1, 2, 3, 4, 5, 6, 7, 8];
+
+  constructor() {
+    if (!this.applyFromCache()) void this.load();
+  }
+
+  private applyFromCache(): boolean {
+    const cached = this.cache.peek<Facility[]>(KEY);
+    if (cached === undefined) return false;
+    this.facilities.set(cached);
+    this.loading.set(false);
+    return true;
+  }
+
+  private async load(): Promise<void> {
+    const { data } = await this.cache.resolve(KEY, () =>
+      database
+        .from('facilities')
+        .select('*')
+        .eq('is_active', true)
+        .is('parent_id', null)
+        .order('sort_order', { ascending: true }),
+    );
+
+    this.facilities.set((data ?? []) as Facility[]);
+    this.loading.set(false);
+
+    // the cards only exist once the data lands, so observe them after the render
+    if (this.isBrowser) setTimeout(() => this.observeReveal(), 0);
+  }
+
+  private observeReveal(): void {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      },
+      { threshold: 0.15 }
+    );
+
+    const elements =
+      this.el.nativeElement.querySelectorAll('.animate-on-scroll');
+    elements.forEach((el: Element) => observer.observe(el));
+  }
+}

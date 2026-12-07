@@ -1,0 +1,891 @@
+<div class="flex flex-col gap-5" dir="rtl">
+  <header class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-xl font-bold">حضور و غیاب</h1>
+      <p class="text-sm text-muted-foreground">
+        ثبت دستی تا زمان اتصال دستگاه حضور و غیاب
+      </p>
+    </div>
+    <nav class="flex flex-wrap gap-2" aria-label="بخش‌های حضور و غیاب">
+      @if (canManage()) {
+      <button
+        hlmBtn
+        size="sm"
+        [variant]="section()==='rollcall'?'default':'outline'"
+        (click)="section.set('rollcall')"
+      >
+        ثبت کلاس
+      </button>
+      }
+      @if (seesRecords()) {
+      <button
+        hlmBtn
+        size="sm"
+        [variant]="section()==='history'?'default':'outline'"
+        (click)="section.set('history')"
+      >
+        سوابق
+      </button>
+      <button
+        hlmBtn
+        size="sm"
+        [variant]="section()==='excuses'?'default':'outline'"
+        (click)="section.set('excuses')"
+      >
+        موجه‌سازی
+      </button>
+      }
+      @if (!auth.isTeacher()) {
+      <button
+        hlmBtn
+        size="sm"
+        [variant]="section()==='meetings'?'default':'outline'"
+        (click)="section.set('meetings')"
+      >
+        جلسات اولیا
+      </button>
+      }
+      @if (canViewReport()) {
+      <button
+        hlmBtn
+        size="sm"
+        [variant]="section()==='analytics'?'default':'outline'"
+        (click)="section.set('analytics')"
+      >
+        خلاصهٔ گزارش
+      </button>
+      }
+      @if (canConfigure()) {
+      <button
+        hlmBtn
+        size="sm"
+        [variant]="section()==='settings'?'default':'outline'"
+        (click)="section.set('settings')"
+      >
+        تنظیمات
+      </button>
+      }
+    </nav>
+  </header>
+
+  @if (error()) {
+  <div
+    role="alert"
+    class="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+  >
+    {{ error() }}
+  </div>
+  } @if (success()) {
+  <div
+    role="status"
+    class="rounded-lg border border-primary/30 bg-primary/10 p-3 text-sm"
+  >
+    {{ success() }}
+  </div>
+  } @if (loading()) {
+  <div class="rounded-xl border bg-card p-8 text-center text-muted-foreground">
+    در حال دریافت اطلاعات…
+  </div>
+  } @else { @if (section() === 'rollcall' && canManage()) {
+  <section class="flex flex-col gap-4 rounded-xl border bg-card p-4">
+    <h2 class="font-semibold">ثبت حضور و غیاب یک زنگ</h2>
+    <div class="grid gap-3 md:grid-cols-3">
+      <div class="flex flex-col gap-1">
+        <label hlmLabel for="attendance-class">کلاس</label
+        ><select
+          id="attendance-class"
+          class="h-10 rounded-md border border-input bg-background px-3"
+          [ngModel]="selectedClassId()"
+          (ngModelChange)="selectedClassId.set($event); prepareRollCall()"
+        >
+          <option value="">انتخاب کلاس</option>
+          @for (c of classes(); track c.id) {
+          <option [value]="c.id">{{ c.name }}</option>
+          }
+        </select>
+      </div>
+      <div class="flex flex-col gap-1">
+        <label hlmLabel for="attendance-period">زنگ</label
+        ><select
+          id="attendance-period"
+          class="h-10 rounded-md border border-input bg-background px-3"
+          [ngModel]="selectedPeriodId()"
+          (ngModelChange)="selectedPeriodId.set($event); prepareRollCall()"
+        >
+          <option value="">انتخاب زنگ</option>
+          @for (p of periods(); track p.id) { @if (p.isActive) {
+          <option [value]="p.id">
+            {{ p.name }} ({{ time(p.startMinute) }}–{{ time(p.endMinute) }})
+          </option>
+          } }
+        </select>
+      </div>
+      <div class="flex flex-col gap-1">
+        <label hlmLabel for="attendance-date">تاریخ</label
+        ><gam-date-input mode="date" id="attendance-date" [(ngModel)]="attendanceDate" />
+      </div>
+    </div>
+    @if (rollRows().length) {
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <span class="text-sm text-muted-foreground"
+        >{{ rollRows().length | count }} دانش‌آموز</span
+      >
+      <div class="flex gap-2">
+        <button hlmBtn size="sm" variant="outline" (click)="setAll('PRESENT')">
+          همه حاضر</button
+        ><button hlmBtn size="sm" variant="outline" (click)="setAll('ABSENT')">
+          همه غایب
+        </button>
+      </div>
+    </div>
+    <div class="overflow-x-auto rounded-lg border">
+      <table class="w-full text-sm">
+        <thead class="bg-muted">
+          <tr>
+            <th class="p-3 text-right">دانش‌آموز</th>
+            <th class="p-3 text-right">وضعیت</th>
+            <th class="p-3 text-right">یادداشت</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rollRows(); track row.studentId; let i = $index) {
+          <tr class="border-t">
+            <td class="p-3 font-medium">{{ row.studentName }}</td>
+            <td class="p-3">
+              <!-- P10-6: only an administrator excuses; a teacher sees it locked -->
+              @if (row.status === 'EXCUSED' && !canExcuse()) {
+              <span class="text-sm text-muted-foreground">موجه (ثبت مدیر)</span>
+              } @else {
+              <select
+                class="h-9 rounded-md border border-input bg-background px-2"
+                [ngModel]="row.status"
+                (ngModelChange)="updateRow(i,{status:$event})"
+              >
+                <option value="PRESENT">حاضر</option>
+                <option value="ABSENT">غایب</option>
+                <option value="LATE">تأخیر</option>
+                @if (canExcuse()) {
+                <option value="EXCUSED">موجه</option>
+                }
+              </select>
+              }
+            </td>
+            <td class="p-3">
+              <input
+                hlmInput
+                [ngModel]="row.note"
+                (ngModelChange)="updateRow(i,{note:$event})"
+                placeholder="اختیاری"
+              />
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <button
+      hlmBtn
+      class="self-end"
+      [disabled]="saving()"
+      (click)="saveRollCall()"
+    >
+      {{ saving() ? 'در حال ذخیره…' : 'ثبت حضور و غیاب' }}
+    </button>
+    } @else {
+    <p
+      class="rounded-lg bg-muted p-5 text-center text-sm text-muted-foreground"
+    >
+      کلاس، زنگ و تاریخ را انتخاب کنید.
+    </p>
+    }
+  </section>
+  } @if (section() === 'history' && seesRecords()) {
+  <section class="flex flex-col gap-3 rounded-xl border bg-card p-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="font-semibold">سوابق حضور و غیاب</h2>
+      <label class="flex items-center gap-2 text-sm text-muted-foreground">
+        روز
+        <gam-date-input
+          mode="date"
+          id="history-date"
+          [(ngModel)]="historyDate"
+          (ngModelChange)="loadHistory()"
+        />
+      </label>
+    </div>
+    @for (session of sessions(); track session.id) {
+    <article class="rounded-lg border p-3">
+      <div class="mb-3 flex flex-wrap justify-between gap-2">
+        <strong
+          >{{ session.className ?? className(session.classId) }} — {{ session.period.name }}</strong
+        ><span class="text-sm text-muted-foreground"
+          >{{ session.date | jalali }}
+          @if (session.teacher ?? session.createdBy; as by) {
+          · ثبت توسط {{ by.fullName }}
+          }</span
+        >
+      </div>
+      <div class="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+        @for (record of session.records; track record.id) {
+        <div
+          class="flex items-center justify-between gap-2 rounded-md bg-muted p-2"
+        >
+          <span>{{ record.student.fullName }}</span>
+          <div class="flex items-center gap-2">
+            <span class="text-xs">{{ statusLabel(record.status) }}</span>@if
+            (canRequestExcuse(record.status,record.excuse)) {
+            <button
+              hlmBtn
+              size="xs"
+              variant="outline"
+              (click)="openExcuse(record.id)"
+            >
+              موجه‌سازی
+            </button>
+            } @if (canExcuse() && (record.status === 'ABSENT' || record.status === 'LATE')) {
+            <button
+              hlmBtn
+              size="xs"
+              variant="outline"
+              (click)="excuseDirectly(record.id, record.student.fullName)"
+            >
+              موجه کردن
+            </button>
+            }
+          </div>
+        </div>
+        }
+      </div>
+    </article>
+    } @if (!sessions().length) {
+    <p class="p-8 text-center text-muted-foreground">در این روز حضور و غیابی ثبت نشده است.</p>
+    }
+  </section>
+  } @if (section() === 'excuses' && seesRecords()) {
+  <section class="flex flex-col gap-3 rounded-xl border bg-card p-4">
+    <h2 class="font-semibold">درخواست‌های موجه‌سازی</h2>
+    @for (item of excuses(); track item.id) {
+    <article class="grid gap-3 rounded-lg border p-3 md:grid-cols-[1fr_auto]">
+      <div>
+        <div class="font-medium">
+          {{ item.record.student.fullName }} — {{ item.record.session.date | jalali }}
+        </div>
+        <p class="mt-1 text-sm text-muted-foreground">{{ item.reason }}</p>
+        @for (file of item.attachments; track file.id) {
+        <a
+          class="block text-sm text-primary underline"
+          [href]="file.url"
+          target="_blank"
+          rel="noopener"
+          >{{ file.fileName }}</a
+        >
+        }
+        <div class="mt-2 text-xs">وضعیت: {{ excuseStatus(item.status) }}</div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+      @if (canExcuse() && item.status==='PENDING') {
+      <div class="flex items-center gap-2">
+        <button hlmBtn size="sm" (click)="review(item,'APPROVED')">تأیید</button
+        ><button
+          hlmBtn
+          size="sm"
+          variant="destructive"
+          (click)="review(item,'REJECTED')"
+        >
+          رد
+        </button>
+      </div>
+      }
+      @if (canDeleteExcuse() && deletingExcuse() !== item.id) {
+      <button hlmBtn size="sm" variant="destructive" [disabled]="saving()" (click)="startDeleteExcuse(item)">
+        حذف موجه‌سازی
+      </button>
+      }
+      </div>
+      @if (deletingExcuse() === item.id) {
+      <div class="space-y-3 rounded-lg border p-3 md:col-span-2" role="group" [attr.aria-label]="'حذف موجه‌سازی ' + item.record.student.fullName">
+        <p class="text-sm">موجه‌سازی «{{ item.record.student.fullName }}» در تاریخ {{ item.record.session.date | jalali }} و مدارک پیوست آن حذف شود؟</p>
+        @if (item.status === 'APPROVED') {
+        <label hlmLabel [for]="'restore-status-' + item.id">وضعیت حضور و غیاب پس از حذف</label>
+        <select hlmInput [id]="'restore-status-' + item.id" [(ngModel)]="restoreExcuseStatus" [disabled]="saving()">
+          <option value="">انتخاب وضعیت</option>
+          <option value="ABSENT">غایب</option>
+          <option value="LATE">تأخیر</option>
+        </select>
+        <p class="text-xs text-muted-foreground">اگر وضعیت حضور و غیاب بعداً تغییر کرده باشد، همان وضعیت حفظ می‌شود.</p>
+        } @else {
+        <p class="text-xs text-muted-foreground">وضعیت حضور و غیاب تغییر نمی‌کند.</p>
+        }
+        <div class="flex flex-wrap gap-2">
+          <button hlmBtn size="sm" variant="outline" [disabled]="saving()" (click)="deletingExcuse.set(null)">انصراف</button>
+          <button hlmBtn size="sm" variant="destructive" [disabled]="saving() || (item.status === 'APPROVED' && !restoreExcuseStatus)" (click)="deleteExcuse(item)">{{ saving() ? 'در حال حذف…' : 'حذف موجه‌سازی و مدارک' }}</button>
+        </div>
+      </div>
+      }
+    </article>
+    } @if (!excuses().length) {
+    <p class="p-8 text-center text-muted-foreground">درخواستی وجود ندارد.</p>
+    }
+  </section>
+  } @if (section() === 'meetings') {
+  <section class="flex flex-col gap-3 rounded-xl border bg-card p-4">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="font-semibold">جلسات اولیا</h2>
+        <p class="text-sm text-muted-foreground">
+          برای دانش‌آموزانی که روزهای غیبت ثبت‌شده در ورود به مدرسه‌شان از حد مجاز ماهانه گذشته است
+        </p>
+      </div>
+      @if (canConfigure()) {
+      <button hlmBtn size="sm" [disabled]="saving()" (click)="generateMeetings()">
+        بازبینی بازهٔ {{ monthRange(analyticsMonth) }}
+      </button>
+      }
+    </div>
+    @for (meeting of parentMeetings(); track meeting.id) {
+    <article class="grid gap-3 rounded-lg border p-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="font-medium">
+          {{ meeting.student.fullName }} — {{ meeting.absenceCount | count }} روز غیبت در بازهٔ {{
+          monthRange(meeting.monthKey) }} (حد مجاز: {{ meeting.threshold | count }})
+        </div>
+        <span class="text-xs">{{ meetingStatus(meeting.status) }}</span>
+      </div>
+      @if (meeting.scheduledAt) {
+      <div class="text-sm text-muted-foreground">
+        زمان: {{ meeting.scheduledAt | jalali:'datetime' }} @if (meeting.location) { —
+        {{ meeting.location }} }
+      </div>
+      } @if (meeting.minutes) {
+      <p class="text-sm">{{ meeting.minutes }}</p>
+      } @if (canConfigure() && meetingDraft.id !== meeting.id) {
+      <div>
+        <button hlmBtn size="sm" variant="outline" (click)="editMeeting(meeting)">
+          ثبت زمان یا نتیجه
+        </button>
+      </div>
+      } @if (canConfigure() && meetingDraft.id === meeting.id) {
+      <div class="grid gap-2 md:grid-cols-2">
+        <label hlmLabel
+          >زمان جلسه
+          <gam-date-input mode="datetime" [(ngModel)]="meetingDraft.scheduledAt" />
+        </label>
+        <label hlmLabel
+          >محل
+          <input hlmInput [(ngModel)]="meetingDraft.location" />
+        </label>
+        <label hlmLabel class="md:col-span-2"
+          >نتیجه جلسه
+          <input hlmInput [(ngModel)]="meetingDraft.minutes" />
+        </label>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button hlmBtn size="sm" [disabled]="saving()" (click)="saveMeeting('SCHEDULED')">
+          زمان‌بندی
+        </button>
+        <button hlmBtn size="sm" variant="outline" [disabled]="saving()" (click)="saveMeeting('HELD')">
+          برگزار شد
+        </button>
+        <button hlmBtn size="sm" variant="outline" [disabled]="saving()" (click)="saveMeeting('NOT_HELD')">
+          برگزار نشد
+        </button>
+        <button hlmBtn size="sm" variant="destructive" [disabled]="saving()" (click)="saveMeeting('CANCELLED')">
+          لغو جلسه
+        </button>
+        <button hlmBtn size="sm" variant="ghost" (click)="cancelMeetingEdit()">
+          انصراف
+        </button>
+      </div>
+      }
+    </article>
+    } @if (!parentMeetings().length) {
+    <p class="p-8 text-center text-muted-foreground">جلسه‌ای ثبت نشده است.</p>
+    }
+  </section>
+  } @if (section() === 'analytics' && canViewReport()) {
+  <section class="flex flex-col gap-4 rounded-xl border bg-card p-4">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="font-semibold">خلاصهٔ گزارش حضور و غیاب</h2>
+        <p class="text-sm text-muted-foreground">
+          گزارش روزانه، هفتگی و ماهانه به تفکیک کلاس، زنگ و دانش‌آموز
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          hlmBtn
+          size="sm"
+          [variant]="reportPreset() === 'daily' ? 'default' : 'outline'"
+          (click)="applyReportPreset('daily')"
+        >
+          امروز (روزانه)
+        </button>
+        <button
+          hlmBtn
+          size="sm"
+          [variant]="reportPreset() === 'weekly' ? 'default' : 'outline'"
+          (click)="applyReportPreset('weekly')"
+        >
+          این هفته (هفتگی)
+        </button>
+        <button
+          hlmBtn
+          size="sm"
+          [variant]="reportPreset() === 'monthly' ? 'default' : 'outline'"
+          (click)="applyReportPreset('monthly')"
+        >
+          ۳۰ روز اخیر (ماهانه)
+        </button>
+        <button
+          hlmBtn
+          size="sm"
+          variant="outline"
+          [disabled]="reportLoading() || !reportData()"
+          (click)="exportReportCsv()"
+        >
+          خروجی اکسل (CSV)
+        </button>
+      </div>
+    </div>
+
+    <div class="grid gap-3 rounded-lg border bg-muted/20 p-3 sm:grid-cols-2 lg:grid-cols-6">
+      <div class="flex flex-col gap-1">
+        <label hlmLabel for="rep-from">از تاریخ</label>
+        <gam-date-input
+          inputId="rep-from"
+          [(ngModel)]="reportFrom"
+          (ngModelChange)="onReportDateChange()"
+        />
+      </div>
+      <div class="flex flex-col gap-1">
+        <label hlmLabel for="rep-to">تا تاریخ</label>
+        <gam-date-input
+          inputId="rep-to"
+          [(ngModel)]="reportTo"
+          (ngModelChange)="onReportDateChange()"
+        />
+      </div>
+      <div class="flex flex-col gap-1">
+        <label hlmLabel for="rep-class">کلاس</label>
+        <select
+          id="rep-class"
+          class="h-9 rounded-md border bg-background px-2 text-sm"
+          [(ngModel)]="reportClassId"
+          (ngModelChange)="loadReport()"
+        >
+          <option value="">همهٔ کلاس‌ها</option>
+          @for (item of classes(); track item.id) {
+          <option [value]="item.id">{{ item.name }}</option>
+          }
+        </select>
+      </div>
+      <div class="flex flex-col gap-1">
+        <label hlmLabel for="rep-period">زنگ</label>
+        <select
+          id="rep-period"
+          class="h-9 rounded-md border bg-background px-2 text-sm"
+          [(ngModel)]="reportPeriodId"
+          (ngModelChange)="loadReport()"
+        >
+          <option value="">همهٔ زنگ‌ها</option>
+          @for (period of periods(); track period.id) {
+          <option [value]="period.id">{{ period.name }}</option>
+          }
+        </select>
+      </div>
+      <div class="flex flex-col gap-1">
+        <label hlmLabel for="rep-status">وضعیت</label>
+        <select
+          id="rep-status"
+          class="h-9 rounded-md border bg-background px-2 text-sm"
+          [(ngModel)]="reportStatus"
+          (ngModelChange)="loadReport()"
+        >
+          <option value="">همه (غایب، تأخیر، موجه)</option>
+          <option value="ABSENT">فقط غایب</option>
+          <option value="LATE">فقط تأخیر</option>
+          <option value="EXCUSED">فقط موجه</option>
+        </select>
+      </div>
+      <div class="flex flex-col gap-1">
+        <label hlmLabel for="rep-search">جست‌وجوی دانش‌آموز</label>
+        <div class="flex gap-1.5">
+          <input
+            hlmInput
+            id="rep-search"
+            class="h-9"
+            placeholder="نام دانش‌آموز…"
+            [(ngModel)]="reportSearch"
+            (keyup.enter)="loadReport()"
+          />
+          <button
+            hlmBtn
+            size="sm"
+            variant="outline"
+            [disabled]="reportLoading()"
+            (click)="loadReport()"
+          >
+            نمایش
+          </button>
+        </div>
+      </div>
+    </div>
+
+    @if (canViewAnalytics() && atRisk().length) {
+    <div class="rounded-lg border border-destructive/30 bg-destructive/10 p-3">
+      <h3 class="mb-2 text-sm font-medium">نیازمند جلسه با والدین (ماه جاری)</h3>
+      <div class="flex flex-wrap gap-2">
+        @for (student of atRisk(); track student.studentId) {
+        <span class="rounded-full bg-background px-3 py-1 text-xs">
+          {{ student.studentName }} — {{ student.count | count }} روز غیبت
+        </span>
+        }
+      </div>
+    </div>
+    }
+
+    @if (reportData(); as rep) {
+    <div class="grid grid-cols-2 gap-2 sm:grid-cols-5">
+      <div class="rounded-lg border bg-background p-3 text-center">
+        <div class="text-xs text-muted-foreground">جلسات ثبت‌شده</div>
+        <div class="mt-1 text-lg font-bold">{{ rep.totals.sessions | count }}</div>
+      </div>
+      <div class="rounded-lg border bg-background p-3 text-center">
+        <div class="text-xs text-muted-foreground">غیبت</div>
+        <div class="mt-1 text-lg font-bold text-destructive">{{ rep.totals.absent | count }}</div>
+      </div>
+      <div class="rounded-lg border bg-background p-3 text-center">
+        <div class="text-xs text-muted-foreground">تأخیر</div>
+        <div class="mt-1 text-lg font-bold text-amber-600">{{ rep.totals.late | count }}</div>
+      </div>
+      <div class="rounded-lg border bg-background p-3 text-center">
+        <div class="text-xs text-muted-foreground">موجه</div>
+        <div class="mt-1 text-lg font-bold text-blue-600">{{ rep.totals.excused | count }}</div>
+      </div>
+      <div class="rounded-lg border bg-background p-3 text-center">
+        <div class="text-xs text-muted-foreground">حاضر</div>
+        <div class="mt-1 text-lg font-bold text-emerald-600">{{ rep.totals.present | count }}</div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        hlmBtn
+        size="sm"
+        [variant]="reportView() === 'students' ? 'default' : 'outline'"
+        (click)="reportView.set('students')"
+      >
+        خلاصهٔ دانش‌آموزان ({{ sortedReportStudents().length | count }})
+      </button>
+      <button
+        hlmBtn
+        size="sm"
+        [variant]="reportView() === 'classPeriod' ? 'default' : 'outline'"
+        (click)="reportView.set('classPeriod')"
+      >
+        خلاصهٔ کلاس و زنگ ({{ sortedReportClassPeriods().length | count }})
+      </button>
+    </div>
+
+    @if (reportLoading()) {
+    <p class="p-6 text-center text-sm text-muted-foreground">در حال دریافت گزارش…</p>
+    } @else if (reportView() === 'students') {
+    <div class="overflow-x-auto rounded-lg border">
+      <table class="w-full text-sm">
+        <thead class="bg-muted">
+          <tr>
+            <th class="p-3 text-right">
+              <button type="button" class="font-semibold hover:underline" (click)="toggleStudentSort('studentName')">
+                دانش‌آموز{{ sortArrow(studentSort().key, studentSort().dir, 'studentName') }}
+              </button>
+            </th>
+            <th class="p-3 text-right">
+              <button type="button" class="font-semibold hover:underline" (click)="toggleStudentSort('className')">
+                کلاس{{ sortArrow(studentSort().key, studentSort().dir, 'className') }}
+              </button>
+            </th>
+            <th class="p-3 text-center">
+              <button type="button" class="font-semibold hover:underline" (click)="toggleStudentSort('absent')">
+                غیبت{{ sortArrow(studentSort().key, studentSort().dir, 'absent') }}
+              </button>
+            </th>
+            <th class="p-3 text-center">
+              <button type="button" class="font-semibold hover:underline" (click)="toggleStudentSort('late')">
+                تأخیر{{ sortArrow(studentSort().key, studentSort().dir, 'late') }}
+              </button>
+            </th>
+            <th class="p-3 text-center">
+              <button type="button" class="font-semibold hover:underline" (click)="toggleStudentSort('excused')">
+                موجه{{ sortArrow(studentSort().key, studentSort().dir, 'excused') }}
+              </button>
+            </th>
+            <th class="p-3 text-right">زنگ‌ها</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of sortedReportStudents(); track row.studentId + ':' + row.classId) {
+          <tr class="border-t">
+            <td class="p-3 font-medium">{{ row.studentName }}</td>
+            <td class="p-3">{{ row.className }}</td>
+            <td class="p-3 text-center font-medium text-destructive">{{ row.absent | count }}</td>
+            <td class="p-3 text-center text-amber-700">{{ row.late | count }}</td>
+            <td class="p-3 text-center text-blue-700">{{ row.excused | count }}</td>
+            <td class="p-3 text-xs text-muted-foreground">
+              {{ periodBreakdownText(row.periods) || '—' }}
+            </td>
+          </tr>
+          } @empty {
+          <tr>
+            <td colspan="6" class="p-6 text-center text-muted-foreground">
+              موردی با این فیلترها یافت نشد.
+            </td>
+          </tr>
+          }
+        </tbody>
+        @if (sortedReportStudents().length) {
+        <tfoot class="border-t bg-muted/40 font-semibold">
+          <tr>
+            <td class="p-3" colspan="2">جمع کل ({{ sortedReportStudents().length | count }} دانش‌آموز)</td>
+            <td class="p-3 text-center">{{ reportStudentTotals().absent | count }}</td>
+            <td class="p-3 text-center">{{ reportStudentTotals().late | count }}</td>
+            <td class="p-3 text-center">{{ reportStudentTotals().excused | count }}</td>
+            <td class="p-3"></td>
+          </tr>
+        </tfoot>
+        }
+      </table>
+    </div>
+    } @else {
+    <div class="overflow-x-auto rounded-lg border">
+      <table class="w-full text-sm">
+        <thead class="bg-muted">
+          <tr>
+            <th class="p-3 text-right">
+              <button type="button" class="font-semibold hover:underline" (click)="toggleClassPeriodSort('className')">
+                کلاس{{ sortArrow(classPeriodSort().key, classPeriodSort().dir, 'className') }}
+              </button>
+            </th>
+            <th class="p-3 text-right">
+              <button type="button" class="font-semibold hover:underline" (click)="toggleClassPeriodSort('periodName')">
+                زنگ{{ sortArrow(classPeriodSort().key, classPeriodSort().dir, 'periodName') }}
+              </button>
+            </th>
+            <th class="p-3 text-center">
+              <button type="button" class="font-semibold hover:underline" (click)="toggleClassPeriodSort('sessions')">
+                جلسه{{ sortArrow(classPeriodSort().key, classPeriodSort().dir, 'sessions') }}
+              </button>
+            </th>
+            <th class="p-3 text-center">
+              <button type="button" class="font-semibold hover:underline" (click)="toggleClassPeriodSort('absent')">
+                غیبت{{ sortArrow(classPeriodSort().key, classPeriodSort().dir, 'absent') }}
+              </button>
+            </th>
+            <th class="p-3 text-center">
+              <button type="button" class="font-semibold hover:underline" (click)="toggleClassPeriodSort('late')">
+                تأخیر{{ sortArrow(classPeriodSort().key, classPeriodSort().dir, 'late') }}
+              </button>
+            </th>
+            <th class="p-3 text-center">
+              <button type="button" class="font-semibold hover:underline" (click)="toggleClassPeriodSort('excused')">
+                موجه{{ sortArrow(classPeriodSort().key, classPeriodSort().dir, 'excused') }}
+              </button>
+            </th>
+            <th class="p-3 text-center">
+              <button type="button" class="font-semibold hover:underline" (click)="toggleClassPeriodSort('present')">
+                حاضر{{ sortArrow(classPeriodSort().key, classPeriodSort().dir, 'present') }}
+              </button>
+            </th>
+            <th class="p-3 text-center">
+              <button type="button" class="font-semibold hover:underline" (click)="toggleClassPeriodSort('total')">
+                کل ثبت{{ sortArrow(classPeriodSort().key, classPeriodSort().dir, 'total') }}
+              </button>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of sortedReportClassPeriods(); track row.classId + ':' + row.periodId) {
+          <tr class="border-t">
+            <td class="p-3 font-medium">{{ row.className }}</td>
+            <td class="p-3">{{ row.periodName }}</td>
+            <td class="p-3 text-center">{{ row.sessions | count }}</td>
+            <td class="p-3 text-center font-medium text-destructive">{{ row.absent | count }}</td>
+            <td class="p-3 text-center text-amber-700">{{ row.late | count }}</td>
+            <td class="p-3 text-center text-blue-700">{{ row.excused | count }}</td>
+            <td class="p-3 text-center text-emerald-700">{{ row.present | count }}</td>
+            <td class="p-3 text-center">{{ row.total | count }}</td>
+          </tr>
+          } @empty {
+          <tr>
+            <td colspan="8" class="p-6 text-center text-muted-foreground">
+              جلسه‌ای در این بازه ثبت نشده است.
+            </td>
+          </tr>
+          }
+        </tbody>
+        @if (sortedReportClassPeriods().length) {
+        <tfoot class="border-t bg-muted/40 font-semibold">
+          <tr>
+            <td class="p-3" colspan="2">جمع کل</td>
+            <td class="p-3 text-center">{{ reportClassPeriodTotals().sessions | count }}</td>
+            <td class="p-3 text-center">{{ reportClassPeriodTotals().absent | count }}</td>
+            <td class="p-3 text-center">{{ reportClassPeriodTotals().late | count }}</td>
+            <td class="p-3 text-center">{{ reportClassPeriodTotals().excused | count }}</td>
+            <td class="p-3 text-center">{{ reportClassPeriodTotals().present | count }}</td>
+            <td class="p-3 text-center">{{ reportClassPeriodTotals().total | count }}</td>
+          </tr>
+        </tfoot>
+        }
+      </table>
+    </div>
+    }
+    } @else if (reportLoading()) {
+    <p class="p-6 text-center text-sm text-muted-foreground">در حال دریافت گزارش…</p>
+    }
+  </section>
+  } @if (section() === 'settings' && canConfigure()) {
+  <section class="flex flex-col gap-5 rounded-xl border bg-card p-4">
+    <div class="flex flex-col gap-2">
+      <div>
+        <h2 class="font-semibold">ورود به مدرسه</h2>
+        <p class="text-sm text-muted-foreground">
+          حضور و غیاب ورود جدا از زنگ‌ها ثبت می‌شود و پیامک صبحگاهی والدین از روی
+          همین بازه فرستاده می‌شود. این بازه می‌تواند با زنگ اول هم‌زمان باشد.
+        </p>
+      </div>
+      @if (entryDraft(); as entry) {
+      <div
+        class="grid items-end gap-2 rounded-lg border p-3 md:grid-cols-[1fr_110px_110px_auto]"
+      >
+        <div class="flex flex-col gap-1">
+          <label hlmLabel for="entry-name">عنوان</label
+          ><input hlmInput id="entry-name" [(ngModel)]="entry.name" />
+        </div>
+        <div class="flex flex-col gap-1">
+          <label hlmLabel for="entry-start">شروع</label
+          ><input hlmInput id="entry-start" type="time" [(ngModel)]="entry.startTime" />
+        </div>
+        <div class="flex flex-col gap-1">
+          <label hlmLabel for="entry-end">پایان</label
+          ><input hlmInput id="entry-end" type="time" [(ngModel)]="entry.endTime" />
+        </div>
+        <button hlmBtn variant="outline" (click)="removeEntry()">غیرفعال</button>
+      </div>
+      } @else {
+      <button hlmBtn variant="outline" class="self-start" (click)="addEntry()">
+        تعریف بازهٔ ورود
+      </button>
+      }
+    </div>
+    <div class="border-t pt-4">
+      <h2 class="font-semibold">تنظیم زنگ‌ها</h2>
+      <p class="text-sm text-muted-foreground">
+        زنگ‌های کلاس نباید هم‌پوشانی داشته باشند.
+      </p>
+    </div>
+    <div class="flex flex-col gap-2">
+      @for (period of periodDrafts(); track period.id || $index; let i=$index) {
+      @if (period.isActive && period.kind !== 'ENTRY') {
+      <div
+        class="grid items-end gap-2 rounded-lg border p-3 md:grid-cols-[1fr_110px_110px_90px_auto]"
+      >
+        <div class="flex flex-col gap-1">
+          <label hlmLabel [for]="'period-name-'+i">عنوان</label
+          ><input hlmInput [id]="'period-name-'+i" [(ngModel)]="period.name" />
+        </div>
+        <div class="flex flex-col gap-1">
+          <label hlmLabel>شروع</label
+          ><input hlmInput type="time" [(ngModel)]="period.startTime" />
+        </div>
+        <div class="flex flex-col gap-1">
+          <label hlmLabel>پایان</label
+          ><input hlmInput type="time" [(ngModel)]="period.endTime" />
+        </div>
+        <div class="flex flex-col gap-1">
+          <label hlmLabel>ترتیب</label
+          ><input hlmInput gamNumber [(ngModel)]="period.sortOrder" />
+        </div>
+        <button hlmBtn variant="outline" (click)="removePeriod(i)">
+          غیرفعال
+        </button>
+      </div>
+      } }
+    </div>
+    <button hlmBtn variant="outline" class="self-start" (click)="addPeriod()">
+      افزودن زنگ
+    </button>
+    <div class="grid gap-3 border-t pt-4 md:grid-cols-2">
+      <div class="flex flex-col gap-1">
+        <label hlmLabel>حد هشدار روزهای غیبت ماهانه (ورود به مدرسه)</label
+        ><input
+          hlmInput
+          gamNumber
+          [min]="1"
+          [max]="100"
+          [(ngModel)]="settingsForm.monthlyAbsenceThreshold"
+        />
+      </div>
+      <div class="flex flex-col gap-1">
+        <label hlmLabel>زمان تأخیر ورود</label
+        ><input
+          hlmInput
+          type="time"
+          [ngModel]="time(settingsForm.morningCutoffMinute)"
+          (ngModelChange)="settingsForm.morningCutoffMinute=minute($event)"
+        />
+      </div>
+    </div>
+    <button
+      hlmBtn
+      class="self-end"
+      [disabled]="saving()"
+      (click)="saveConfiguration()"
+    >
+      ذخیره تنظیمات
+    </button>
+  </section>
+  } }
+</div>
+
+@if (showExcuseModal) {
+<div
+  class="fixed inset-0 flex items-center justify-center bg-foreground/30 p-4"
+  dir="rtl"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="excuse-title"
+>
+  <div
+    class="flex w-full max-w-md flex-col gap-4 rounded-xl border bg-card p-5 shadow-xl"
+  >
+    <h2 id="excuse-title" class="font-semibold">درخواست موجه‌سازی</h2>
+    <div class="flex flex-col gap-1">
+      <label hlmLabel for="excuse-reason">علت غیبت یا تأخیر</label
+      ><textarea
+        id="excuse-reason"
+        class="min-h-28 rounded-md border border-input bg-background p-3"
+        [(ngModel)]="excuseReason"
+      ></textarea>
+    </div>
+    <div class="flex flex-col gap-1">
+      <label hlmLabel for="excuse-file">مدرک (اختیاری)</label
+      ><input
+        id="excuse-file"
+        type="file"
+        accept="image/*,.pdf"
+        (change)="chooseExcuseFile($event)"
+      />
+    </div>
+    <div class="flex justify-end gap-2">
+      <button hlmBtn variant="outline" (click)="showExcuseModal=false">
+        انصراف</button
+      ><button
+        hlmBtn
+        [disabled]="saving() || !excuseReason.trim()"
+        (click)="submitExcuse()"
+      >
+        ارسال درخواست
+      </button>
+    </div>
+  </div>
+</div>
+}

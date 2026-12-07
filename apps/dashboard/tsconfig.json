@@ -3,7 +3,26 @@
   "compilerOptions": {
     "noPropertyAccessFromIndexSignature": true,
     "experimentalDecorators": true,
-    "module": "preserve"
+    "moduleResolution": "bundler",
+    "module": "preserve",
+    "baseUrl": ".",
+    "paths": {
+      "@schoolium/utils":   ["../../libs/shared/ui-components/utils/src/index.ts"],
+      "@schoolium/icon":    ["../../libs/shared/ui-components/icon/src/index.ts"],
+      "@schoolium/input":   ["../../libs/shared/ui-components/input/src/index.ts"],
+      "@schoolium/button":  ["../../libs/shared/ui-components/button/src/index.ts"],
+      "@schoolium/label":   ["../../libs/shared/ui-components/label/src/index.ts"],
+      "@schoolium/select":  ["../../libs/shared/ui-components/select/src/index.ts"],
+      "@schoolium/badge":   ["../../libs/shared/ui-components/badge/src/index.ts"],
+      "@schoolium/card":    ["../../libs/shared/ui-components/card/src/index.ts"],
+      "@schoolium/table":   ["../../libs/shared/ui-components/table/src/index.ts"],
+      "@schoolium/date-input": ["../../libs/shared/ui-components/date-input/src/index.ts"],
+      "@schoolium/dialog":  ["../../libs/shared/ui-components/dialog/src/index.ts"],
+      "@schoolium/numerals": ["../../libs/shared/numerals/src/index.ts"],
+      "@schoolium/numerals-ui": ["../../libs/shared/numerals/src/angular/index.ts"],
+      "@schoolium/models":  ["../../libs/shared/models/src/index.ts"],
+      "@schoolium/data-client": ["../../libs/shared/data-client/src/index.ts"]
+    }
   },
   "angularCompilerOptions": {
     "enableI18nLegacyMessageIdFormat": false,

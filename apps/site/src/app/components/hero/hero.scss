@@ -1,0 +1,100 @@
+:host {
+  display: block;
+}
+
+.hero {
+  display: flex;
+  align-items: center;
+  background: linear-gradient(118deg, #1565c0 0%, #1e88e5 30%, #2a9d8a 65%, #3fae5a 100%);
+}
+
+.hero-media {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* drifting aurora blobs */
+.blob {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(70px);
+  opacity: 0.55;
+  animation: blobDrift 16s ease-in-out infinite alternate;
+}
+.blob-1 {
+  width: 480px;
+  height: 480px;
+  top: -160px;
+  right: -120px;
+  background: #34d27b;
+}
+.blob-2 {
+  width: 420px;
+  height: 420px;
+  bottom: -140px;
+  left: -100px;
+  background: #2196f3;
+  animation-delay: -5s;
+}
+.blob-3 {
+  width: 300px;
+  height: 300px;
+  top: 30%;
+  left: 35%;
+  background: #6ee7b7;
+  opacity: 0.35;
+  animation-delay: -10s;
+}
+
+@keyframes blobDrift {
+  from {
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    transform: translate(60px, 40px) scale(1.15);
+  }
+}
+
+/* faint dot grid over the gradient */
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.13) 2px, transparent 2px);
+  background-size: 28px 28px;
+}
+
+.hero-chip {
+  display: inline-block;
+  padding: 0.45rem 1.3rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(6px);
+}
+
+/* «گام» highlighted on the gradient — light green stays legible over green→blue */
+.hero-green {
+  color: #b7f5cb;
+}
+
+.hero-art {
+  width: min(520px, 42vw);
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 1.5rem;
+  border: 4px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 24px 48px rgba(10, 40, 80, 0.35);
+}
+
+.hero-wave {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+  height: clamp(50px, 8vw, 110px);
+  z-index: 5;
+}

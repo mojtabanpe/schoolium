@@ -1,0 +1,196 @@
+<div class="board" [class.has-doc]="!!board.doc()">
+  <div class="tools">
+    @if (board.canDraw()) {
+      <div class="group">
+        @for (t of tools; track t.id) {
+          <button
+            type="button"
+            [class.on]="board.tool() === t.id"
+            [title]="t.label"
+            (click)="pick(t.id)"
+          >
+            {{ t.icon }}
+          </button>
+        }
+      </div>
+
+      <div class="group swatches">
+        @for (c of colors; track c) {
+          <button
+            type="button"
+            class="swatch"
+            [class.on]="board.color() === c"
+            [style.background]="c"
+            [attr.aria-label]="'رنگ ' + c"
+            (click)="board.color.set(c)"
+          ></button>
+        }
+      </div>
+
+      <div class="group">
+        @for (w of widths; track w) {
+          <button
+            type="button"
+            [class.on]="board.width() === w"
+            [title]="'ضخامت ' + w"
+            (click)="board.width.set(w)"
+          >
+            <span class="nib" [style.width.px]="w" [style.height.px]="w"></span>
+          </button>
+        }
+      </div>
+
+      <button type="button" class="text-btn" (click)="board.undo()">↶ برگشت</button>
+    } @else {
+      <span class="readonly">مدرس هنوز اجازهٔ نوشتن روی تخته را نداده است.</span>
+    }
+
+    @if (isHost()) {
+      <button
+        type="button"
+        class="text-btn"
+        [class.on]="bookPickerOpen() || !!board.doc()"
+        (click)="bookPickerOpen.set(!bookPickerOpen())"
+      >
+        📖 کتاب / فایل
+      </button>
+      <label class="toggle">
+        <input
+          type="checkbox"
+          [checked]="board.openToAll()"
+          (change)="board.setOpenToAll(!board.openToAll())"
+        />
+        همه بتوانند بنویسند
+      </label>
+      <button type="button" class="text-btn" (click)="board.clearPage()">پاک‌کردن نوشته‌ها</button>
+    }
+  </div>
+
+  @if (isHost() && bookPickerOpen()) {
+    <div class="picker">
+      <label class="text-btn upload-btn">
+        {{ fileStore.busy() ? 'در حال بارگذاری…' : 'بارگذاری کتاب (PDF یا تصویر)' }}
+        <input
+          type="file"
+          accept="application/pdf,image/*"
+          [disabled]="fileStore.busy()"
+          (change)="pickBookFile($event)"
+        />
+      </label>
+      @for (f of bookFiles(); track f.id) {
+        <button
+          type="button"
+          [class.on]="board.doc()?.fileId === f.id"
+          (click)="presentExisting(f)"
+        >
+          {{ f.name }}
+        </button>
+      }
+      @if (board.doc()) {
+        <button type="button" class="text-btn" (click)="board.closeDocument()">بستن کتاب</button>
+      }
+    </div>
+  }
+
+  @if (board.tool() === 'image' && board.canDraw()) {
+    <div class="picker">
+      @for (f of imageFiles(); track f.id) {
+        <button
+          type="button"
+          [class.on]="pendingImage() === f.id"
+          (click)="pendingImage.set(f.id)"
+        >
+          {{ f.name }}
+        </button>
+      } @empty {
+        <span>تصویری در فایل‌های کلاس نیست — اول آن را در بخش فایل‌ها بگذارید.</span>
+      }
+      @if (pendingImage()) {
+        <span class="hint">حالا روی تخته کلیک کنید.</span>
+      }
+    </div>
+  }
+
+  <div class="surface">
+    <canvas
+      #canvas
+      [class.drawable]="board.canDraw()"
+      (pointerdown)="down($event)"
+      (pointermove)="move($event)"
+      (pointerup)="up()"
+      (pointercancel)="up()"
+    ></canvas>
+
+    @if (docLoading()) {
+      <span class="doc-status">در حال بارگذاری صفحهٔ کتاب…</span>
+    } @else if (docError(); as err) {
+      <span class="doc-status error">{{ err }}</span>
+    }
+
+    @if (textAt(); as at) {
+      <form class="text-entry" [style.left.%]="at[0] * 100" [style.top.%]="at[1] * 100"
+        (ngSubmit)="submitText()">
+        <input
+          name="boardText"
+          [ngModel]="textDraft()"
+          (ngModelChange)="textDraft.set($event)"
+          placeholder="متن…"
+          maxlength="200"
+          autocomplete="off"
+        />
+        <button type="submit">ثبت</button>
+      </form>
+    }
+  </div>
+
+  <div class="pages">
+    @if (board.doc(); as doc) {
+      <span class="doc-name">📖 {{ doc.name }}</span>
+      @if (doc.mime === 'application/pdf') {
+        @if (isHost()) {
+          <button
+            type="button"
+            class="text-btn"
+            [disabled]="doc.page <= 1"
+            (click)="board.goToDocPage(doc.page - 1)"
+          >
+            صفحهٔ قبل
+          </button>
+          <form class="page-jump" (ngSubmit)="jumpToPage()">
+            <span>صفحه</span>
+            <input
+              name="docPage"
+              inputmode="numeric"
+              [ngModel]="pageJump()"
+              (ngModelChange)="pageJump.set($event)"
+              (blur)="jumpToPage()"
+            />
+            <span>از {{ doc.pageCount | count }}</span>
+          </form>
+          <button
+            type="button"
+            class="text-btn"
+            [disabled]="doc.page >= doc.pageCount"
+            (click)="board.goToDocPage(doc.page + 1)"
+          >
+            صفحهٔ بعد
+          </button>
+        } @else {
+          <span>صفحهٔ {{ doc.page | count }} از {{ doc.pageCount | count }}</span>
+        }
+      }
+      @if (isHost()) {
+        <button type="button" class="text-btn" (click)="board.closeDocument()">بستن کتاب</button>
+      }
+    } @else if (isHost()) {
+      @for (p of board.pages(); track p.id) {
+        <button type="button" [class.on]="board.pageIndex() === $index" (click)="board.goTo($index)">
+          {{ $index + 1 | count }}
+        </button>
+      }
+      <button type="button" class="text-btn" (click)="board.addPage()">+ صفحه</button>
+    } @else {
+      <span>صفحهٔ {{ board.pageIndex() + 1 | count }} از {{ board.pages().length | count }}</span>
+    }
+  </div>
+</div>

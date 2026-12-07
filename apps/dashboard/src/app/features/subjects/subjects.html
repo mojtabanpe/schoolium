@@ -1,0 +1,122 @@
+<div class="space-y-4" dir="rtl">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-xl font-bold text-gray-800">دروس</h1>
+      <p class="text-sm text-gray-500 mt-1 leading-6">
+        فهرست درس‌های مدرسه. هر درس در نمرات، آزمون‌ها، تکالیف، برنامهٔ هفتگی و مخزن درسی
+        قابل انتخاب می‌شود. معلم اینجا انتخاب نمی‌شود، چون یک درس در هر کلاس معلم خودش را
+        دارد؛ این کار در صفحهٔ «کلاس‌ها» → «درس‌ها و معلمان» انجام می‌شود.
+      </p>
+    </div>
+    <button hlmBtn (click)="openModal()">درس جدید</button>
+  </div>
+
+  <div class="bg-white rounded-xl p-4 shadow-sm">
+    <input
+      hlmInput
+      class="w-full sm:w-72"
+      placeholder="جست‌وجو در نام یا کد درس"
+      [(ngModel)]="searchTerm"
+      (ngModelChange)="filter()"
+    />
+  </div>
+
+  @if (loading()) {
+    <gam-skeleton-rows />
+  } @else if (filtered().length === 0) {
+    <div class="bg-white rounded-xl p-8 text-center text-gray-500 shadow-sm">درسی پیدا نشد</div>
+  } @else {
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 text-gray-600">
+          <tr>
+            <th class="p-3 text-right font-medium">نام درس</th>
+            <th class="p-3 text-right font-medium">کد</th>
+            <th class="p-3 text-right font-medium">تدریس در کلاس‌ها</th>
+            <th class="p-3 text-right font-medium">عملیات</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (subject of filtered(); track subject.id) {
+            <tr class="border-t border-gray-100">
+              <td class="p-3">{{ subject.name }}</td>
+              <td class="p-3 text-gray-500">{{ subject.code || '—' }}</td>
+              <!-- P9-11: the answer to "so where is the teacher chosen?" -->
+              <td class="p-3 text-gray-500">
+                @if (taughtIn()[subject.id]?.length) {
+                  <ul class="flex flex-col gap-1">
+                    @for (place of taughtIn()[subject.id]; track place.className) {
+                      <li>
+                        <span class="text-gray-700">{{ place.className }}</span>
+                        <span class="text-gray-400"> — </span>
+                        @if (place.teacherName) {
+                          <span>{{ place.teacherName }}</span>
+                        } @else {
+                          <span class="text-amber-600">معلم انتخاب نشده</span>
+                        }
+                      </li>
+                    }
+                  </ul>
+                } @else {
+                  <span class="text-gray-400">در هیچ کلاسی تعریف نشده</span>
+                }
+              </td>
+              <td class="p-3">
+                <div class="flex flex-wrap gap-2">
+                  <button hlmBtn size="sm" variant="outline" (click)="editSubject(subject)">ویرایش</button>
+                  <button hlmBtn size="sm" variant="outline" class="text-red-600" (click)="confirmDelete(subject)">
+                    حذف
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
+@if (showModal()) {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" dir="rtl">
+    <div class="bg-white rounded-xl p-6 w-full max-w-md shadow-xl">
+      <h2 class="text-lg font-bold mb-4">{{ editingId() ? 'ویرایش درس' : 'درس جدید' }}</h2>
+      <div class="space-y-4">
+        <div class="space-y-1.5">
+          <label hlmLabel for="subject-name">نام درس</label>
+          <input hlmInput id="subject-name" class="w-full" [(ngModel)]="mForm.name" placeholder="مثلاً ریاضی" />
+        </div>
+        <div class="space-y-1.5">
+          <label hlmLabel for="subject-code">کد درس (اختیاری)</label>
+          <input hlmInput id="subject-code" class="w-full" [(ngModel)]="mForm.code" placeholder="مثلاً ریاضی، تجربی یا PHY1-R" />
+          <p class="text-xs text-gray-500">اگر دو درس هم‌نام دارید (مثل «فیزیک ۱» رشتهٔ ریاضی و تجربی)، با کد از هم جدا می‌شوند.</p>
+        </div>
+        @if (modalError()) {
+          <p class="text-sm text-red-600">{{ modalError() }}</p>
+        }
+      </div>
+      <div class="flex gap-2 mt-6">
+        <button hlmBtn [disabled]="saving()" (click)="save()">
+          {{ saving() ? 'در حال ذخیره…' : 'ذخیره' }}
+        </button>
+        <button hlmBtn variant="outline" (click)="closeModal()">انصراف</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (deleting(); as subject) {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" dir="rtl">
+    <div class="bg-white rounded-xl p-6 w-full max-w-sm shadow-xl">
+      <h2 class="text-lg font-bold mb-2">حذف درس</h2>
+      <p class="text-sm text-gray-600">درس «{{ subject.name }}» حذف شود؟</p>
+      @if (deleteError()) {
+        <p class="text-sm text-red-600 mt-3 leading-6">{{ deleteError() }}</p>
+      }
+      <div class="flex gap-2 mt-6">
+        <button hlmBtn class="bg-red-600" [disabled]="saving()" (click)="doDelete()">حذف</button>
+        <button hlmBtn variant="outline" (click)="deleting.set(null)">انصراف</button>
+      </div>
+    </div>
+  </div>
+}

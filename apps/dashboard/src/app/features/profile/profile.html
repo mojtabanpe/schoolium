@@ -1,0 +1,116 @@
+<div class="space-y-4" dir="rtl">
+  <div>
+    <h1 class="text-xl font-bold text-gray-800">پروفایل من</h1>
+    <p class="text-sm text-gray-500 mt-1">
+      مشخصات حساب شما. برای اصلاح نام، شماره تماس یا عکس با دفتر مدرسه تماس بگیرید؛ رمز عبور را
+      خودتان می‌توانید تغییر دهید.
+    </p>
+  </div>
+
+  @if (loading()) {
+    <div class="bg-white rounded-xl p-8 text-center text-gray-500 shadow-sm">در حال بارگذاری…</div>
+  } @else if (loadError()) {
+    <div class="bg-white rounded-xl p-8 text-center text-red-600 shadow-sm">{{ loadError() }}</div>
+  } @else if (me(); as profile) {
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="bg-white rounded-xl p-6 shadow-sm">
+        <div class="flex items-center gap-4">
+          @if (profile.avatar_url) {
+            <img
+              [src]="profile.avatar_url"
+              [alt]="profile.full_name"
+              class="w-20 h-20 rounded-full object-cover border border-gray-200"
+            />
+          } @else {
+            <div
+              class="w-20 h-20 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-2xl font-bold"
+              aria-hidden="true"
+            >
+              {{ initials() }}
+            </div>
+          }
+          <div>
+            <div class="font-bold text-lg text-gray-800">{{ profile.full_name }}</div>
+            <div class="text-sm text-gray-500 mt-1">{{ roleLabel() }}</div>
+          </div>
+        </div>
+
+        <dl class="mt-6 space-y-3 text-sm">
+          <div class="flex justify-between gap-4">
+            <dt class="text-gray-500">نام کاربری</dt>
+            <dd dir="ltr">{{ profile.username || '—' }}</dd>
+          </div>
+          <div class="flex justify-between gap-4">
+            <dt class="text-gray-500">شماره تماس</dt>
+            <dd dir="ltr">{{ profile.phone || '—' }}</dd>
+          </div>
+          <div class="flex justify-between gap-4">
+            <dt class="text-gray-500">تاریخ عضویت</dt>
+            <dd>{{ faDate(profile.created_at) }}</dd>
+          </div>
+          <div class="flex justify-between gap-4">
+            <dt class="text-gray-500">آخرین ورود</dt>
+            <dd>{{ faDate(profile.last_login_at) }}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="bg-white rounded-xl p-6 shadow-sm">
+        <h2 class="font-bold text-gray-800">تغییر رمز عبور</h2>
+        <p class="text-xs text-gray-500 mt-1 leading-6">
+          پس از تغییر رمز، از همهٔ دستگاه‌ها خارج می‌شوید و باید با رمز تازه دوباره وارد شوید.
+        </p>
+
+        @if (passwordDone()) {
+          <p class="mt-4 text-sm text-green-700 bg-green-50 rounded-lg p-3">
+            رمز عبور تغییر کرد. در حال انتقال به صفحهٔ ورود…
+          </p>
+        } @else {
+          <div class="space-y-4 mt-4">
+            <div class="space-y-1.5">
+              <label hlmLabel for="current-password">رمز فعلی</label>
+              <input
+                hlmInput
+                id="current-password"
+                type="password"
+                class="w-full"
+                autocomplete="current-password"
+                [(ngModel)]="form.currentPassword"
+              />
+            </div>
+            <div class="space-y-1.5">
+              <label hlmLabel for="new-password">رمز جدید</label>
+              <input
+                hlmInput
+                id="new-password"
+                type="password"
+                class="w-full"
+                autocomplete="new-password"
+                [(ngModel)]="form.newPassword"
+              />
+            </div>
+            <div class="space-y-1.5">
+              <label hlmLabel for="repeat-password">تکرار رمز جدید</label>
+              <input
+                hlmInput
+                id="repeat-password"
+                type="password"
+                class="w-full"
+                autocomplete="new-password"
+                [(ngModel)]="form.repeatPassword"
+              />
+            </div>
+
+            @if (passwordError()) {
+              <p class="text-sm text-red-600">{{ passwordError() }}</p>
+            }
+
+            <button hlmBtn [disabled]="saving()" (click)="changePassword()">
+              {{ saving() ? 'در حال ذخیره…' : 'تغییر رمز' }}
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

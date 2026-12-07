@@ -1,0 +1,87 @@
+.reel-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #0e1e33;
+  box-shadow: var(--card-shadow-lg);
+}
+
+.reel-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.reel-play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  width: 100%;
+  background: rgba(14, 30, 51, 0.18);
+  border: 0;
+  cursor: pointer;
+  transition: background 0.25s ease;
+
+  &:hover {
+    background: rgba(14, 30, 51, 0.3);
+  }
+
+  &:hover .reel-play-icon {
+    transform: scale(1.08);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--yellow);
+    outline-offset: -6px;
+  }
+}
+
+.reel-play-icon {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  border-radius: 999px;
+  background: var(--grad);
+  color: #fff;
+  box-shadow: 0 14px 34px rgba(30, 90, 160, 0.35);
+  transition: transform 0.25s ease;
+
+  svg {
+    width: 38px;
+    height: 38px;
+    // the triangle points right in both directions; nudge it to look centred
+    margin-left: 5px;
+  }
+}
+
+.reel-play-label {
+  padding: 0.35rem 1rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+@media (max-width: 640px) {
+  .reel-frame {
+    border-radius: 16px;
+  }
+
+  .reel-play-icon {
+    width: 64px;
+    height: 64px;
+
+    svg {
+      width: 28px;
+      height: 28px;
+    }
+  }
+}

@@ -1,0 +1,312 @@
+<div class="flex flex-col gap-5" dir="rtl">
+  <header class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-xl font-bold">امور مالی</h1>
+      <p class="text-sm text-muted-foreground">
+        شهریه، صورتحساب و پرداخت‌های ثبت‌شده به‌صورت دستی — درگاه پرداخت در این مرحله متصل نیست
+      </p>
+    </div>
+    <nav class="flex flex-wrap gap-2" aria-label="بخش‌های مالی">
+      <button hlmBtn size="sm" [variant]="section()==='balances'?'default':'outline'" (click)="show('balances')">مانده حساب</button>
+      <button hlmBtn size="sm" [variant]="section()==='invoices'?'default':'outline'" (click)="show('invoices')">صورتحساب‌ها</button>
+      @if (canManage()) {
+      <button hlmBtn size="sm" [variant]="section()==='plans'?'default':'outline'" (click)="show('plans')">طرح‌های شهریه</button>
+      }
+    </nav>
+  </header>
+
+  @if (error()) {
+  <div class="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{{ error() }}</div>
+  } @if (success()) {
+  <div class="rounded border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{{ success() }}</div>
+  }
+
+  @if (section() === 'balances') {
+  <section class="overflow-x-auto rounded-xl border bg-card p-4">
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <h2 class="font-semibold">مانده حساب</h2>
+      <input
+        hlmInput
+        class="w-64"
+        type="search"
+        placeholder="جست‌وجوی نام دانش‌آموز…"
+        aria-label="جست‌وجو در مانده حساب"
+        [ngModel]="balanceSearch()"
+        (ngModelChange)="search('balances', $event)"
+      />
+    </div>
+    <table class="w-full text-sm">
+      <thead class="text-muted-foreground">
+        <tr><th class="p-2 text-right">دانش‌آموز</th><th class="p-2">صورتحساب</th><th class="p-2">پرداخت‌شده</th><th class="p-2">مانده</th><th class="p-2">سررسیدگذشته</th></tr>
+      </thead>
+      <tbody>
+        @for (row of balances(); track row.studentId) {
+        <tr class="border-t">
+          <td class="p-2">{{ row.studentName }}</td>
+          <td class="p-2 text-center">{{ money(row.billed) }}</td>
+          <td class="p-2 text-center">{{ money(row.paid) }}</td>
+          <td class="p-2 text-center font-medium">{{ money(row.outstanding) }}</td>
+          <td class="p-2 text-center" [class.text-red-600]="row.overdue > 0">{{ money(row.overdue) }}</td>
+        </tr>
+        } @empty {
+        <tr><td class="p-8 text-center text-muted-foreground" colspan="5">صورتحسابی ثبت نشده است.</td></tr>
+        }
+      </tbody>
+    </table>
+    @if (balancePage().total) {
+    <div class="mt-3 flex items-center justify-between gap-2 text-sm text-muted-foreground">
+      <span>
+        {{ pageLabel(balancePage()).from | count }}–{{ pageLabel(balancePage()).to | count }}
+        از {{ pageLabel(balancePage()).total | count }}
+      </span>
+      <span class="flex gap-2">
+        <button hlmBtn size="sm" variant="outline" [disabled]="!hasPrev(balancePage())" (click)="goToPage('balances', -1)">قبلی</button>
+        <button hlmBtn size="sm" variant="outline" [disabled]="!hasNext(balancePage())" (click)="goToPage('balances', 1)">بعدی</button>
+      </span>
+    </div>
+    }
+  </section>
+  }
+
+  @if (section() === 'invoices') {
+  @if (canManage()) {
+  <section class="flex flex-col gap-2 rounded-xl border bg-card p-4">
+    <h2 class="font-semibold">صورتحساب تازه</h2>
+    <div class="grid gap-2 md:grid-cols-4">
+      <label hlmLabel class="text-sm">
+        دانش‌آموز
+        <select class="w-full rounded border px-2 py-1" [(ngModel)]="invoiceForm.studentId">
+          <option value="">انتخاب کنید</option>
+          @for (item of students(); track item.id) { <option [value]="item.id">{{ item.full_name }}</option> }
+        </select>
+      </label>
+      <label hlmLabel class="text-sm">عنوان<input hlmInput [(ngModel)]="invoiceForm.title" /></label>
+      <label hlmLabel class="text-sm">مبلغ<input hlmInput gamNumber="money" [min]="1" [(ngModel)]="invoiceForm.amount" /></label>
+      <label hlmLabel class="text-sm">سررسید<gam-date-input mode="date" [(ngModel)]="invoiceForm.dueDate" /></label>
+    </div>
+    <div><button hlmBtn size="sm" [disabled]="saving()" (click)="createInvoice()">صدور</button></div>
+  </section>
+  }
+
+  <section class="flex flex-col gap-2 rounded-xl border bg-card p-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="font-semibold">صورتحساب‌ها</h2>
+      <input
+        hlmInput
+        class="w-72"
+        type="search"
+        placeholder="جست‌وجوی نام دانش‌آموز، عنوان یا شماره چک…"
+        aria-label="جست‌وجو در صورتحساب‌ها"
+        [ngModel]="invoiceSearch()"
+        (ngModelChange)="search('invoices', $event)"
+      />
+    </div>
+    @for (invoice of invoices(); track invoice.id) {
+    <article class="space-y-2 rounded-lg border p-3 text-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="font-medium">{{ invoice.title }}</span>
+          @if (invoice.student) { <span class="text-xs text-muted-foreground"> — {{ invoice.student.fullName }}</span> }
+          <div class="text-xs text-muted-foreground">
+            سررسید {{ invoice.dueDate | slice:0:10 }} — {{ money(invoice.amount) }} تومان
+            @if (isInstallment(invoice)) {
+            — قسط {{ invoice.installmentNumber | count }} از {{ invoice.installmentCount | count }}
+            }
+          </div>
+        </div>
+        <span class="text-xs">
+          {{ statusLabel(invoice.status) }} — مانده {{ money(invoice.remaining) }}
+        </span>
+      </div>
+      @for (payment of invoice.payments; track payment.id) {
+      <div class="rounded border p-2 text-xs text-muted-foreground">
+        {{ payment.paidAt | slice:0:10 }} — {{ money(payment.amount) }}
+        @if (payment.reference) { — {{ payment.reference }} }
+      </div>
+      }
+      @if (canManage() && invoice.remaining > 0 && invoice.status !== 'CANCELLED') {
+      <div class="flex flex-wrap gap-2">
+        <input hlmInput class="w-32" gamNumber="money" [min]="1" [max]="invoice.remaining" [(ngModel)]="paymentForm[invoice.id].amount" />
+        <select class="rounded border px-2 py-1" [(ngModel)]="paymentForm[invoice.id].method">
+          <option value="CASH">نقدی</option>
+          <option value="BANK_TRANSFER">کارت به کارت / واریز</option>
+          <option value="CARD">کارتخوان</option>
+          <option value="CHEQUE">چک</option>
+          <option value="WAIVER">تخفیف / بخشودگی</option>
+        </select>
+        <gam-date-input mode="date" class="w-40" [(ngModel)]="paymentForm[invoice.id].paidAt" />
+        <input hlmInput class="w-40" placeholder="شماره پیگیری" [(ngModel)]="paymentForm[invoice.id].reference" />
+        <button hlmBtn size="sm" [disabled]="saving()" (click)="pay(invoice)">ثبت پرداخت</button>
+      </div>
+      }
+
+      <!-- P7-11: the cheque for this instalment. Status is shown to everyone who may
+           read the invoice; only finance sees the controls that change it. -->
+      @if (isInstallment(invoice)) {
+      <div class="rounded-lg border border-dashed p-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-medium">چک این قسط</span>
+          <span
+            class="rounded-full px-2 py-1"
+            [class]="invoice.cheque?.status === 'REGISTERED' ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'"
+          >
+            {{ invoice.cheque?.status === 'REGISTERED' ? 'ثبت شده' : 'ثبت نشده' }}
+          </span>
+        </div>
+        @if (invoice.cheque?.chequeNumber || invoice.cheque?.bankName) {
+        <div class="mt-1 text-xs text-muted-foreground">
+          @if (invoice.cheque?.chequeNumber) { شماره {{ invoice.cheque?.chequeNumber | fa }} }
+          @if (invoice.cheque?.bankName) { — {{ invoice.cheque?.bankName }} }
+          @if (invoice.cheque?.dueDate) { — سررسید {{ invoice.cheque?.dueDate | slice:0:10 }} }
+        </div>
+        }
+        @if (invoice.cheque?.registeredAt) {
+        <div class="mt-1 text-xs text-muted-foreground">
+          ثبت‌شده در {{ invoice.cheque?.registeredAt | slice:0:10 }}
+        </div>
+        }
+        @if (chequeImages()[invoice.id]?.length) {
+        <ul class="mt-2 flex flex-wrap gap-2">
+          @for (image of chequeImages()[invoice.id]; track image.id) {
+          <li class="flex items-center gap-1 rounded border px-2 py-1 text-xs">
+            <a [href]="image.url" target="_blank" rel="noopener" class="underline">{{ image.fileName }}</a>
+            @if (canManage()) {
+            <button type="button" class="text-red-600" [disabled]="saving()" (click)="removeChequeImage(invoice, image)" aria-label="حذف تصویر چک">✕</button>
+            }
+          </li>
+          }
+        </ul>
+        }
+        @if (canManage()) {
+        <div class="mt-2 flex flex-wrap items-center gap-2">
+          <label class="text-xs text-muted-foreground">
+            تصویر چک
+            <input type="file" accept="image/*,application/pdf" class="text-xs" [disabled]="saving()" (change)="uploadChequeImage(invoice, $event)" />
+          </label>
+        </div>
+        <div class="mt-2 flex flex-wrap gap-2">
+          <input hlmInput class="w-36" placeholder="شماره چک" [(ngModel)]="chequeForm[invoice.id].chequeNumber" />
+          <input hlmInput class="w-36" placeholder="بانک" [(ngModel)]="chequeForm[invoice.id].bankName" />
+          <gam-date-input mode="date" class="w-40" [(ngModel)]="chequeForm[invoice.id].dueDate" />
+          <button hlmBtn size="sm" variant="outline" [disabled]="saving()" (click)="saveCheque(invoice)">ذخیره مشخصات</button>
+          <button hlmBtn size="sm" [disabled]="saving()" (click)="toggleChequeStatus(invoice)">
+            {{ invoice.cheque?.status === 'REGISTERED' ? 'برداشتن ثبت' : 'ثبت چک' }}
+          </button>
+        </div>
+        }
+      </div>
+      }
+    </article>
+    } @empty {
+    <p class="p-8 text-center text-muted-foreground">صورتحسابی وجود ندارد.</p>
+    }
+    @if (invoicePage().total) {
+    <div class="flex items-center justify-between gap-2 text-sm text-muted-foreground">
+      <span>
+        {{ pageLabel(invoicePage()).from | count }}–{{ pageLabel(invoicePage()).to | count }}
+        از {{ pageLabel(invoicePage()).total | count }}
+      </span>
+      <span class="flex gap-2">
+        <button hlmBtn size="sm" variant="outline" [disabled]="!hasPrev(invoicePage())" (click)="goToPage('invoices', -1)">قبلی</button>
+        <button hlmBtn size="sm" variant="outline" [disabled]="!hasNext(invoicePage())" (click)="goToPage('invoices', 1)">بعدی</button>
+      </span>
+    </div>
+    }
+  </section>
+  }
+
+  @if (section() === 'plans' && canManage()) {
+  <section class="grid gap-4 md:grid-cols-2">
+    <div class="flex flex-col gap-2 rounded-xl border bg-card p-4">
+      <h2 class="font-semibold">طرح‌های شهریه</h2>
+      @for (plan of plans(); track plan.id) {
+      <div class="rounded border p-2 text-sm">
+        <div class="font-medium">{{ plan.title }} — {{ plan.academicYear }}</div>
+        <div class="mt-2 flex flex-wrap gap-2">
+          @for (option of plan.options; track option.id) {
+          <span class="rounded-full bg-muted px-2 py-1 text-xs">
+            {{ option.title }}: {{ money(option.amount) }} تومان
+            — مهلت تسویه {{ option.settlementDurationMonths | count }} ماه
+          </span>
+          }
+        </div>
+      </div>
+      }
+      <div class="space-y-2 rounded-lg border border-dashed p-3">
+        <label hlmLabel class="block text-sm" for="tuition-plan-title">عنوان طرح</label>
+        <input id="tuition-plan-title" hlmInput class="w-full" [(ngModel)]="planForm.title" />
+        <label hlmLabel class="block text-sm" for="tuition-plan-year">سال تحصیلی</label>
+        <input id="tuition-plan-year" hlmInput class="w-full" placeholder="مثلاً ۱۴۰۵–۱۴۰۶" [(ngModel)]="planForm.academicYear" />
+        <fieldset class="space-y-3 rounded-lg border p-3">
+          <legend class="px-1 text-sm font-medium">روش‌های پرداخت و قیمت</legend>
+          @for (option of planForm.options; track $index; let optionIndex = $index) {
+          <div class="grid gap-3 rounded-lg bg-muted/40 p-3 sm:grid-cols-[1fr_1fr_9rem_auto] sm:items-end">
+            <div>
+              <label hlmLabel class="mb-1 block text-sm" [for]="'tuition-option-title-' + optionIndex">نام روش پرداخت</label>
+              <input
+                [id]="'tuition-option-title-' + optionIndex"
+                hlmInput
+                class="w-full"
+                placeholder="مثلاً نقدی یا ۶ ماهه"
+                [(ngModel)]="option.title"
+              />
+            </div>
+            <div>
+              <label hlmLabel class="mb-1 block text-sm" [for]="'tuition-option-amount-' + optionIndex">مبلغ کل (تومان)</label>
+              <input
+                [id]="'tuition-option-amount-' + optionIndex"
+                hlmInput
+                class="w-full"
+                gamNumber="money"
+                [min]="1"
+                [(ngModel)]="option.amount"
+              />
+            </div>
+            <div>
+              <label hlmLabel class="mb-1 block text-sm" [for]="'tuition-option-settlement-' + optionIndex">مهلت تسویه (ماه)</label>
+              <input
+                [id]="'tuition-option-settlement-' + optionIndex"
+                hlmInput
+                class="w-full"
+                gamNumber
+                [min]="1"
+                [max]="60"
+                [attr.aria-describedby]="'tuition-option-settlement-help-' + optionIndex"
+                [(ngModel)]="option.settlementDurationMonths"
+              />
+              <p [id]="'tuition-option-settlement-help-' + optionIndex" class="mt-1 text-xs text-muted-foreground">
+                مدت مجاز برای تسویه این قیمت. تعداد اقساط هنگام صدور برای هر دانش‌آموز تعیین می‌شود.
+              </p>
+            </div>
+            <button
+              hlmBtn
+              type="button"
+              size="sm"
+              variant="outline"
+              [disabled]="planForm.options.length === 1"
+              [attr.aria-label]="'حذف روش پرداخت ' + option.title"
+              (click)="removePlanOption(optionIndex)"
+            >
+              حذف
+            </button>
+          </div>
+          }
+          <button hlmBtn type="button" size="sm" variant="outline" (click)="addPlanOption()">
+            افزودن روش پرداخت
+          </button>
+        </fieldset>
+        <button hlmBtn size="sm" [disabled]="saving()" (click)="createPlan()">ساخت طرح</button>
+      </div>
+    </div>
+
+    <div class="flex h-fit flex-col gap-2 rounded-xl border border-dashed bg-card p-4">
+      <h2 class="font-semibold">صدور شهریه برای دانش‌آموز</h2>
+      <p class="text-sm text-muted-foreground">
+        صدور شهریه از این صفحه جدا شده است. این صفحه برای تعریف طرح‌ها و قیمت‌هاست؛
+        صدور برای هر دانش‌آموز، با تعداد و فاصله اقساط، در بخش «صدور شهریه» انجام می‌شود.
+      </p>
+      <a hlmBtn size="sm" routerLink="/tuition-issuance" class="w-fit">رفتن به صدور شهریه</a>
+    </div>
+  </section>
+  }
+</div>

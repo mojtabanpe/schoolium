@@ -1,0 +1,86 @@
+<aside
+  class="h-full w-64 bg-gray-900 text-white flex flex-col"
+>
+  <!-- Logo -->
+  <div class="p-4 border-b border-gray-700 flex items-center gap-3">
+    <img src="/logo-white.svg" alt="اسکولیوم" class="h-7 w-auto" />
+  </div>
+
+  <nav class="flex-1 overflow-y-auto py-3" aria-label="منوی اصلی داشبورد">
+    <div class="flex flex-col gap-4 px-3">
+      <div class="flex flex-col gap-1">
+        @for (item of primaryItems(); track item.path) {
+        <a
+          [routerLink]="item.path"
+          routerLinkActive="bg-blue-600 text-white"
+          ariaCurrentWhenActive="page"
+          class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm transition-colors hover:bg-gray-700 focus-visible:outline-2 focus-visible:outline-offset-2"
+          (click)="closeMobile.emit()"
+        >
+          <span class="shrink-0 text-lg" aria-hidden="true">{{ item.icon }}</span>
+          <span class="font-medium">{{ item.label }}</span>
+        </a>
+        }
+      </div>
+
+      <div class="flex flex-col gap-2">
+        @for (group of navGroups(); track group.id) {
+        <details
+          class="group overflow-hidden rounded-lg"
+          [attr.open]="isGroupActive(group) ? '' : null"
+        >
+          <summary
+            class="flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-lg px-3 text-sm text-gray-300 transition-colors hover:bg-gray-800 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden"
+            [class.bg-gray-800]="isGroupActive(group)"
+            [class.text-white]="isGroupActive(group)"
+          >
+            <span class="shrink-0 text-lg" aria-hidden="true"
+              >{{ group.icon }}</span
+            >
+            <span class="flex-1 font-medium">{{ group.label }}</span>
+            <span
+              class="text-xs transition-transform group-open:rotate-180"
+              aria-hidden="true"
+              >⌄</span
+            >
+          </summary>
+          <div class="mt-1 flex flex-col gap-1 pe-2 ps-5">
+            @for (item of group.items; track item.path) {
+            <a
+              [routerLink]="item.path"
+              routerLinkActive="bg-blue-600 text-white"
+              ariaCurrentWhenActive="page"
+              class="flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm text-gray-300 transition-colors hover:bg-gray-700 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2"
+              (click)="closeMobile.emit()"
+            >
+              <span class="shrink-0 text-base" aria-hidden="true"
+                >{{ item.icon }}</span
+              >
+              <span>{{ item.label }}</span>
+            </a>
+            }
+          </div>
+        </details>
+        }
+      </div>
+    </div>
+  </nav>
+
+  <!-- User Info -->
+  <div class="p-4 border-t border-gray-700">
+    <div class="flex items-center gap-3 text-sm text-gray-300">
+      @if (auth.avatarUrl(); as photo) {
+      <img
+        [src]="photo"
+        alt=""
+        class="h-10 w-10 shrink-0 rounded-full object-cover border border-gray-600"
+        (error)="$any($event.target).hidden = true"
+      />
+      }
+      <div class="min-w-0">
+        <div class="font-medium">{{ auth.displayName() }}</div>
+        <div class="text-xs text-gray-500 mt-1">{{ roleLabel() }}</div>
+      </div>
+    </div>
+  </div>
+</aside>

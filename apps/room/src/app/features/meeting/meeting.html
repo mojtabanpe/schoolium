@@ -1,0 +1,983 @@
+@switch (phase()) {
+  @case ('live') {
+    <div class="stage">
+      <header class="bar">
+        <img class="gam-logo small" src="logo.png" alt="مدرسه نمونه اسکولیوم" />
+        <span class="dot" [class.on]="live.connected()"></span>
+        <h1>{{ title() }}</h1>
+        @if (roleLabel(); as role) {
+          <span class="role">{{ role }}</span>
+        }
+        <span class="count">{{ live.people().length | count }} نفر</span>
+        <button type="button" class="leave" (click)="leave()">
+          <ng-icon name="lucideLogOut" aria-hidden="true" />
+          <span>خروج</span>
+        </button>
+      </header>
+
+      <!--
+        Every control sits in one row of icons above the stage, the way students
+        already know from Skyroom: the panels on the start side, the mic, camera
+        and hand on the end side.
+      -->
+      <nav class="toolbar" aria-label="ابزارهای کلاس">
+        <div class="tools">
+          @if (canTakeAttendance()) {
+            <button
+              type="button"
+              class="tool attendance-tool"
+              [class.on]="panel() === 'attendance'"
+              [disabled]="attendanceSaving()"
+              (click)="previewAttendance()"
+            >
+              <ng-icon name="lucideClipboardCheck" aria-hidden="true" />
+              <span>حضور و غیاب</span>
+            </button>
+          }
+          @if (!wide()) {
+            @if (chatVisible()) {
+              <button
+                type="button"
+                class="tool"
+                [class.on]="panel() === 'none'"
+                (click)="panel.set('none')"
+                title="گفتگو"
+                aria-label="گفتگو"
+              >
+                <ng-icon name="lucideMessageSquare" />
+              </button>
+            }
+            <button
+              type="button"
+              class="tool"
+              [class.on]="panel() === 'people'"
+              (click)="togglePanel('people')"
+              title="شرکت‌کنندگان"
+              aria-label="شرکت‌کنندگان"
+            >
+              <ng-icon name="lucideUsers" />
+              @if (raisedCount()) {
+                <b class="pip">{{ raisedCount() | count }}</b>
+              }
+            </button>
+          }
+
+          @if (isHost()) {
+            <button
+              type="button"
+              class="tool"
+              [class.on]="board.open()"
+              (click)="board.setOpen(!board.open())"
+              [title]="board.open() ? 'بستن تخته' : 'تخته'"
+              [attr.aria-label]="board.open() ? 'بستن تخته' : 'تخته'"
+            >
+              <ng-icon name="lucidePresentation" />
+            </button>
+          }
+
+          <button
+            type="button"
+            class="tool"
+            [class.on]="panel() === 'files'"
+            (click)="togglePanel('files')"
+            title="فایل‌های کلاس"
+            aria-label="فایل‌های کلاس"
+          >
+            <ng-icon name="lucidePaperclip" />
+            @if (fileStore.files().length) {
+              <b class="pip">{{ fileStore.files().length | count }}</b>
+            }
+          </button>
+
+          <button
+            type="button"
+            class="tool"
+            [class.on]="panel() === 'poll'"
+            (click)="togglePanel('poll')"
+            title="رأی‌گیری"
+            aria-label="رأی‌گیری"
+          >
+            <ng-icon name="lucideChartBar" />
+            @if (interaction.poll()?.open) {
+              <b class="pip">!</b>
+            }
+          </button>
+
+          <button
+            type="button"
+            class="tool"
+            [class.on]="panel() === 'qa'"
+            (click)="togglePanel('qa')"
+            title="پرسش و پاسخ"
+            aria-label="پرسش و پاسخ"
+          >
+            <ng-icon name="lucideCircleHelp" />
+            @if (interaction.questions().length) {
+              <b class="pip">{{ interaction.questions().length | count }}</b>
+            }
+          </button>
+
+          <button
+            type="button"
+            class="tool"
+            [class.on]="panel() === 'devices'"
+            (click)="togglePanel('devices')"
+            title="صدا و تصویر"
+            aria-label="صدا و تصویر"
+          >
+            <ng-icon name="lucideSlidersHorizontal" />
+          </button>
+        </div>
+
+        <div class="tools">
+          <!--
+            Without the teacher's leave, the mic and camera buttons are requests:
+            pressing one puts the student on the teacher's waiting list.
+          -->
+          @let micLabel =
+            live.canMic()
+              ? live.micOn() ? 'خاموش کردن میکروفون' : 'روشن کردن میکروفون'
+              : handRaised() ? 'لغو درخواست صحبت' : 'درخواست صحبت از مدرس';
+          <button
+            type="button"
+            class="tool"
+            [class.on]="live.micOn()"
+            [class.off]="!live.micOn() && !(handRaised() && !live.canMic())"
+            [class.pending]="handRaised() && !live.canMic()"
+            (click)="toggleMic()"
+            [title]="micLabel"
+            [attr.aria-label]="micLabel"
+          >
+            <ng-icon [name]="live.micOn() ? 'lucideMic' : 'lucideMicOff'" />
+          </button>
+          @let camLabel =
+            live.camOn()
+              ? 'خاموش کردن دوربین'
+              : camPending()
+                ? 'لغو درخواست تصویر'
+                : live.canCam() ? 'روشن کردن دوربین' : 'درخواست نمایش تصویر از مدرس';
+          <button
+            type="button"
+            class="tool"
+            [class.on]="live.camOn()"
+            [class.off]="!live.camOn() && !camPending()"
+            [class.pending]="camPending()"
+            (click)="toggleCam()"
+            [title]="camLabel"
+            [attr.aria-label]="camLabel"
+          >
+            <ng-icon [name]="live.camOn() ? 'lucideVideo' : 'lucideVideoOff'" />
+          </button>
+          @if (live.camOn()) {
+            <button
+              type="button"
+              class="tool"
+              (click)="flipCamera()"
+              title="تغییر دوربین (جلو / عقب)"
+              aria-label="تغییر دوربین (جلو / عقب)"
+            >
+              <ng-icon name="lucideSwitchCamera" />
+            </button>
+          }
+          @if (live.canShare()) {
+            <button
+              type="button"
+              class="tool"
+              [class.on]="live.sharing()"
+              (click)="live.toggleShare()"
+              [title]="live.sharing() ? 'قطع اشتراک صفحه' : 'اشتراک صفحه'"
+              [attr.aria-label]="live.sharing() ? 'قطع اشتراک صفحه' : 'اشتراک صفحه'"
+            >
+              <ng-icon name="lucideMonitorUp" />
+            </button>
+          }
+
+          <!-- the teacher grants the floor; they have nobody to raise a hand to -->
+          @if (!isHost()) {
+            <button
+              type="button"
+              class="tool"
+              [class.on]="handRaised()"
+              (click)="toggleHand()"
+              [title]="handRaised() ? 'انصراف از درخواست صحبت' : 'درخواست صحبت'"
+              [attr.aria-label]="handRaised() ? 'انصراف از درخواست صحبت' : 'درخواست صحبت'"
+            >
+              <ng-icon name="lucideHand" />
+            </button>
+          }
+
+          <button
+            type="button"
+            class="tool"
+            [class.on]="reactOpen()"
+            (click)="reactOpen.set(!reactOpen())"
+            title="واکنش"
+            aria-label="واکنش"
+            [attr.aria-expanded]="reactOpen()"
+          >
+            <ng-icon name="lucideSmile" />
+          </button>
+        </div>
+      </nav>
+
+      @if (reactOpen()) {
+        <div class="react-row">
+          @for (emoji of reactionChoices; track emoji) {
+            <button type="button" (click)="react(emoji)">{{ emoji }}</button>
+          }
+        </div>
+      }
+
+      @if (!live.canPublish()) {
+        <p class="listen-only">
+          @if (handRaised()) {
+            درخواست صحبت شما برای مدرس فرستاده شد؛ تا تأیید کند صبر کنید.
+          } @else {
+            برای صحبت یا نمایش تصویر، دکمهٔ میکروفون یا دوربین را بزنید تا مدرس تأیید کند.
+          }
+        </p>
+      }
+
+      @if (camNotice(); as note) {
+        <p class="notice info" role="status">
+          {{ note }}
+          @if (camPending()) {
+            <button type="button" class="link" (click)="toggleCam()">لغو درخواست</button>
+          }
+        </p>
+      }
+
+      @if (live.mediaError(); as media) {
+        <p class="notice warn">{{ media }}</p>
+      }
+      @if (live.disconnectReason(); as reason) {
+        <p class="notice">{{ reason }}</p>
+      }
+
+      <div class="main" [class.with-board]="board.open()">
+        @if (board.open()) {
+          <gam-room-whiteboard class="board-slot" [isHost]="isHost()" />
+        }
+
+        <!--
+          Every tile stays mounted, even one that is not on the stage: the audio
+          elements live inside them, so dropping a tile would silence that person.
+        -->
+        <div
+          class="grid"
+          [class.filmstrip]="board.open()"
+          [class.split]="!board.open() && stage().others.length > 0"
+        >
+          @if (board.open()) {
+            @for (t of stage().lead; track t.key) {
+              <ng-container *ngTemplateOutlet="tileTpl; context: { $implicit: t, lead: true }" />
+            }
+            @for (t of stage().others; track t.key) {
+              <ng-container *ngTemplateOutlet="tileTpl; context: { $implicit: t }" />
+            }
+          } @else {
+            <div class="lead" [attr.data-count]="stage().lead.length">
+              @for (t of stage().lead; track t.key) {
+                <ng-container *ngTemplateOutlet="tileTpl; context: { $implicit: t }" />
+              } @empty {
+                <p class="waiting">مدرس هنوز وارد کلاس نشده است.</p>
+              }
+            </div>
+            @if (stage().others.length) {
+              <div class="others" [attr.data-count]="stage().others.length">
+                @for (t of stage().others; track t.key) {
+                  <ng-container *ngTemplateOutlet="tileTpl; context: { $implicit: t }" />
+                }
+              </div>
+            }
+          }
+          @for (t of stage().silent; track t.key) {
+            @if (t.audio) {
+              <div class="audio" [gamRoomTrackMedia]="t.audio" [volume]="devices.volume()"></div>
+            }
+          }
+        </div>
+
+        <ng-template #tileTpl let-t let-lead="lead">
+          <div class="tile" [class.lead-tile]="lead" [class.screen]="t.isScreenShare" [class.speaking]="t.speaking">
+            @if (t.video) {
+              <div
+                class="media"
+                [gamRoomTrackMedia]="t.video"
+                [mirrored]="isMirrored(t)"
+              ></div>
+            } @else {
+              <div class="avatar">{{ t.name.charAt(0) }}</div>
+            }
+            @if (t.audio) {
+              <div
+                class="audio"
+                [gamRoomTrackMedia]="t.audio"
+                [volume]="devices.volume()"
+              ></div>
+            }
+            <div class="label">
+              @if (!t.micOn && !t.isScreenShare) {
+                <span class="muted-icon" title="میکروفون خاموش">🔇</span>
+              }
+              <span>{{ t.name }}{{ t.isLocal && !t.isScreenShare ? ' (شما)' : '' }}</span>
+            </div>
+          </div>
+        </ng-template>
+
+        @if (canTakeAttendance() && panel() === 'attendance') {
+          <aside class="chat" aria-label="حضور و غیاب جلسه">
+            <div class="chat-head"><span>حضور و غیاب هوشمند</span><button type="button" class="link" (click)="panel.set('none')">بستن</button></div>
+            <div class="people">
+            <p>دانش‌آموزانی که هم‌اکنون در کلاس هستند به‌صورت هوشمند «حاضر» (یا در صورت ورود با تأخیر، «با تأخیر») پیشنهاد می‌شوند. پیش از ثبت می‌توانید وضعیت هر نفر را تغییر دهید.</p>
+            @if (attendancePeriods(); as periods) {
+              @if (periods.length) {
+                <label class="person">
+                  زنگ ثبت حضور و غیاب
+                  <select
+                    [ngModel]="attendancePeriodId()"
+                    (ngModelChange)="previewAttendance($event)"
+                    [disabled]="attendanceSaving()"
+                  >
+                    <option value="">انتخاب زنگ</option>
+                    @for (period of periods; track period.id) {
+                      <option [value]="period.id">{{ period.name }}</option>
+                    }
+                  </select>
+                </label>
+              } @else {
+                <p role="status">برای ثبت، مدیر مدرسه باید دست‌کم یک زنگ فعال تعریف کند.</p>
+              }
+            }
+            @if (attendanceStudents()) {
+              <p class="attendance-summary">
+                آنلاین: {{ attendanceSummary().onlineNow | count }} ·
+                حاضر: {{ attendanceSummary().present | count }} ·
+                تأخیر: {{ attendanceSummary().late | count }} ·
+                غایب: {{ attendanceSummary().absent | count }}
+              </p>
+            }
+            <button type="button" class="ghost" [disabled]="attendanceSaving()" (click)="previewAttendance()">به‌روزرسانی هوشمند از حاضرین کلاس</button>
+            @if (attendanceStudents(); as students) {
+              @for (student of students; track student.id) {
+                <!-- excusing an absence is the office's call; a teacher sees it, never sets it -->
+                @if (student.status === 'EXCUSED') {
+                  <div class="person">
+                    <span>{{ isStudentOnline(student) ? '🟢' : '⚪' }} {{ student.fullName }} ({{ student.minutes | count }} دقیقه)</span>
+                    <span class="locked">غیبت موجه (ثبت مدیر)</span>
+                  </div>
+                } @else {
+                  <label class="person">
+                    <span>{{ isStudentOnline(student) ? '🟢' : '⚪' }} {{ student.fullName }} ({{ student.minutes | count }} دقیقه)</span>
+                    <select
+                      [ngModel]="student.status"
+                      (ngModelChange)="setAttendanceStatus(student.id, $event)"
+                      [disabled]="!canSaveAttendance()"
+                    >
+                      <option value="PRESENT">حاضر</option><option value="ABSENT">غایب</option><option value="LATE">با تأخیر</option>
+                    </select>
+                  </label>
+                }
+              }
+            }
+            <button type="button" class="primary" [disabled]="!canSaveAttendance()" (click)="takeAttendance()">ثبت حضور و غیاب</button>
+            @if (attendanceResult(); as result) { <p role="status">ثبت شد: {{ result.present | count }} حاضر از {{ result.students | count }} دانش‌آموز</p> }
+            @if (attendanceError()) { <p role="alert">{{ attendanceError() }}</p> }
+            </div>
+          </aside>
+        }
+        @if (!wide() && panel() === 'people') {
+          <aside class="chat">
+            <div class="chat-head">
+              <span>شرکت‌کنندگان ({{ live.people().length | count }})</span>
+              <button type="button" class="link" (click)="panel.set('none')">بستن</button>
+            </div>
+
+            <ng-container *ngTemplateOutlet="peopleBody" />
+          </aside>
+        }
+
+        <ng-template #peopleBody>
+            @if (isHost()) {
+              <button type="button" class="mute-all" (click)="muteAll()">
+                بی‌صدا کردن همه
+              </button>
+            }
+
+            <div class="people">
+              <!-- every request waits here until the teacher allows it -->
+              @if (isHost() && waiting().length) {
+                <section class="request-queue" aria-label="در انتظار تأیید">
+                  <h3>در انتظار تأیید ({{ waiting().length | count }})</h3>
+                  @for (req of waiting(); track req.kind + req.identity) {
+                    <div class="request-row">
+                      <span class="request-name">
+                        {{ req.kind === 'speak' ? '✋' : '📹' }} {{ req.name }}
+                        <small>{{ req.kind === 'speak' ? 'درخواست صحبت' : 'درخواست تصویر' }}</small>
+                      </span>
+                      <button type="button" class="allow" (click)="allow(req)">اجازه</button>
+                    </div>
+                  }
+                </section>
+              }
+
+              @for (p of live.people(); track p.identity) {
+                <div class="person" [class.hand]="p.handRaised">
+                  <span class="person-name">
+                    @if (p.handRaised) {
+                      <span title="درخواست صحبت">✋</span>
+                    }
+                    {{ p.name }}{{ p.isLocal ? ' (شما)' : '' }}
+                  </span>
+                  <span class="person-state">{{ p.micOn ? '🎙️' : '🔇' }}{{ p.camOn ? '📹' : '' }}</span>
+
+                  @if (isHost() && !p.isLocal) {
+                    <span class="person-acts">
+                      @if (!p.canMic) {
+                        <button type="button" (click)="moderate(p.identity, 'speak')" title="اجازهٔ صحبت">
+                          🔊
+                        </button>
+                      }
+                      @if (!p.canCam) {
+                        <button type="button" (click)="moderate(p.identity, 'camera')" title="اجازهٔ نمایش تصویر">
+                          🎥
+                        </button>
+                      }
+                      @if (p.canMic || p.canCam) {
+                        <button type="button" (click)="moderate(p.identity, 'silence')" title="گرفتن اجازهٔ صحبت و تصویر">
+                          🔕
+                        </button>
+                      }
+                      <button
+                        type="button"
+                        [class.on]="board.allowed().includes(p.identity)"
+                        (click)="board.togglePermission(p.identity)"
+                        title="اجازهٔ نوشتن روی تخته"
+                      >
+                        🖊️
+                      </button>
+                      <button type="button" (click)="moderate(p.identity, 'mute')" title="بی‌صدا کردن">
+                        🤫
+                      </button>
+                      <button type="button" class="danger" (click)="askRemove(p.identity, p.name)" title="اخراج">
+                        ⛔
+                      </button>
+                    </span>
+                  }
+                </div>
+              }
+
+              @if (isHost() && bannedPeople().length) {
+                <section class="request-queue" aria-label="اخراج‌شده‌ها">
+                  <h3>اخراج‌شده‌ها ({{ bannedPeople().length | count }})</h3>
+                  @for (b of bannedPeople(); track b.identity) {
+                    <div class="request-row">
+                      <span class="request-name">{{ b.displayName }}</span>
+                      <button type="button" class="allow" (click)="unban(b.identity)">رفع اخراج</button>
+                    </div>
+                  }
+                </section>
+              }
+            </div>
+        </ng-template>
+
+        @if (panel() === 'devices') {
+          <aside class="chat">
+            <div class="chat-head">
+              <span>صدا و تصویر</span>
+              <button type="button" class="link" (click)="panel.set('none')">بستن</button>
+            </div>
+            <div class="pane">
+              <gam-room-device-panel [onSwitch]="switchDevice" [onFlipCamera]="flipCamera" />
+            </div>
+          </aside>
+        }
+
+        @if (panel() === 'files') {
+          <aside class="chat">
+            <div class="chat-head">
+              <span>فایل‌های کلاس</span>
+              <button type="button" class="link" (click)="panel.set('none')">بستن</button>
+            </div>
+
+            <div class="pane">
+              @for (f of fileStore.files(); track f.id) {
+                <div class="file">
+                  <span class="file-name">{{ f.name }}</span>
+                  <span class="file-meta">
+                    {{ sizeLabel(f.size) }} — {{ f.uploaderName }}
+                    @if (!f.allowDownload) {
+                      <span title="دانلود بسته است">🔒</span>
+                    }
+                  </span>
+
+                  <span class="file-acts">
+                    @if (isHost() && viewable(f)) {
+                      <button type="button" (click)="presentFileOnBoard(f)">نمایش روی تخته</button>
+                    }
+                    @if (viewable(f)) {
+                      <button type="button" (click)="fileStore.open(f, false)">نمایش</button>
+                    }
+                    @if (f.allowDownload || isHost()) {
+                      <button type="button" (click)="fileStore.open(f, true)">دانلود</button>
+                    }
+                    @if (isHost()) {
+                      <button
+                        type="button"
+                        (click)="fileStore.setDownloadable(f.id, !f.allowDownload)"
+                      >
+                        {{ f.allowDownload ? 'بستن دانلود' : 'اجازهٔ دانلود' }}
+                      </button>
+                      <button type="button" class="danger" (click)="fileStore.remove(f.id)">
+                        حذف
+                      </button>
+                    }
+                  </span>
+                </div>
+              } @empty {
+                <p class="chat-empty">فایلی برای این کلاس گذاشته نشده است.</p>
+              }
+            </div>
+
+            @if (fileStore.error(); as fileErr) {
+              <p class="error">{{ fileErr }}</p>
+            }
+
+            @if (isHost()) {
+              <div class="file-upload">
+                <label class="toggle">
+                  <input type="checkbox" [checked]="uploadDownloadable()"
+                    (change)="uploadDownloadable.set(!uploadDownloadable())" />
+                  دانش‌آموز بتواند دانلود کند
+                </label>
+                <input type="file" [disabled]="fileStore.busy()" (change)="pickFile($event)" />
+                <p class="hint">حداکثر ۱۰۰ مگابایت</p>
+              </div>
+            }
+          </aside>
+        }
+
+        @if (panel() === 'poll') {
+          <aside class="chat">
+            <div class="chat-head">
+              <span>رأی‌گیری</span>
+              <button type="button" class="link" (click)="panel.set('none')">بستن</button>
+            </div>
+
+            <div class="pane">
+              @if (interaction.poll(); as poll) {
+                <p class="poll-q">{{ poll.question }}</p>
+
+                @for (opt of poll.options; track $index) {
+                  <button
+                    type="button"
+                    class="option"
+                    [class.chosen]="poll.myVote === $index"
+                    [disabled]="!poll.open || isHost()"
+                    (click)="interaction.vote($index)"
+                  >
+                    <span>{{ opt }}</span>
+                    @if (poll.counts[$index]) {
+                      <b>{{ poll.counts[$index] | count }}</b>
+                    }
+                  </button>
+                }
+
+                @if (!poll.open) {
+                  <p class="chat-readonly">رأی‌گیری بسته شد.</p>
+                }
+
+                @if (isHost()) {
+                  <div class="poll-acts">
+                    <button type="button" (click)="interaction.publishTally(false)">
+                      نمایش نتیجه
+                    </button>
+                    <button type="button" (click)="interaction.publishTally(true)">
+                      بستن رأی‌گیری
+                    </button>
+                    <button type="button" (click)="interaction.endPoll()">حذف</button>
+                  </div>
+                }
+              } @else if (isHost()) {
+                <form class="poll-new" (ngSubmit)="openPoll()">
+                  <input
+                    name="question"
+                    [(ngModel)]="pollForm.question"
+                    placeholder="صورت سؤال"
+                    autocomplete="off"
+                  />
+                  @for (opt of pollForm.options; track $index) {
+                    <input
+                      [name]="'option' + $index"
+                      [(ngModel)]="pollForm.options[$index]"
+                      placeholder="گزینهٔ {{ $index + 1 | count }}"
+                      autocomplete="off"
+                    />
+                  }
+                  <button type="button" class="link" (click)="addOption()">+ گزینه</button>
+                  <button type="submit" class="primary">شروع رأی‌گیری</button>
+                </form>
+              } @else {
+                <p class="chat-empty">رأی‌گیری فعالی وجود ندارد.</p>
+              }
+            </div>
+          </aside>
+        }
+
+        @if (panel() === 'qa') {
+          <aside class="chat">
+            <div class="chat-head">
+              <span>پرسش و پاسخ</span>
+              <button type="button" class="link" (click)="panel.set('none')">بستن</button>
+            </div>
+
+            <div class="pane">
+              @for (q of interaction.questions(); track q.id) {
+                <div class="msg" [class.answered]="q.answered">
+                  <span class="msg-from">{{ q.from }}</span>
+                  <p class="msg-text">{{ q.text }}</p>
+                  @if (isHost() && !q.answered) {
+                    <button type="button" class="link" (click)="interaction.markAnswered(q.id)">
+                      پاسخ داده شد
+                    </button>
+                  }
+                </div>
+              } @empty {
+                <p class="chat-empty">هنوز پرسشی ثبت نشده است.</p>
+              }
+            </div>
+
+            <form class="chat-send" (ngSubmit)="ask()">
+              <input
+                name="qaDraft"
+                [ngModel]="qaDraft()"
+                (ngModelChange)="qaDraft.set($event)"
+                placeholder="پرسش خود را بنویسید…"
+                autocomplete="off"
+                maxlength="500"
+              />
+              <button type="submit" [disabled]="!qaDraft().trim()">ثبت</button>
+            </form>
+          </aside>
+        }
+
+        <!--
+          On a phone the chat is what fills the screen under the video, so a
+          student never has to go looking for it. Any other panel takes its place
+          until it is closed, and closing it brings the chat back.
+        -->
+        @if (chatVisible() && !wide() && panel() === 'none') {
+          <aside class="chat docked" aria-label="گفتگوی کلاس">
+            <div class="chat-head"><span>گفتگوی کلاس</span></div>
+            <ng-container *ngTemplateOutlet="chatBody" />
+          </aside>
+        }
+
+        <ng-template #chatBody>
+            <div class="chat-log" #chatLog>
+              @for (m of live.messages(); track m.key) {
+                <div class="msg" [class.mine]="m.mine">
+                  <span class="msg-from">{{ m.mine ? 'شما' : m.from }}</span>
+                  <p class="msg-text">{{ m.text }}</p>
+                  <span class="msg-time">{{ m.at | date: 'HH:mm' }}</span>
+                  @if (isHost() && m.id) {
+                    <button type="button" class="link" (click)="deleteMessage(m.id)">حذف</button>
+                  }
+                </div>
+              } @empty {
+                <p class="chat-empty">هنوز پیامی فرستاده نشده است.</p>
+              }
+            </div>
+
+            @if (chatError() ?? live.chatError(); as chatErr) {
+              <p class="error">{{ chatErr }}</p>
+            }
+
+            @if (canChat()) {
+              <form class="chat-send" (ngSubmit)="send()">
+                <input
+                  name="draft"
+                  [ngModel]="draft()"
+                  (ngModelChange)="draft.set($event)"
+                  placeholder="پیام بنویسید…"
+                  autocomplete="off"
+                  maxlength="2000"
+                />
+                <button type="submit" [disabled]="!draft().trim()">ارسال</button>
+              </form>
+            } @else {
+              <p class="chat-readonly">
+                در این جلسه فقط مدرس می‌تواند در گفتگو بنویسد.
+              </p>
+            }
+        </ng-template>
+
+        @if (wide()) {
+          <aside class="side" aria-label="شرکت‌کنندگان و گفتگو">
+            <section class="side-people">
+              <div class="chat-head">
+                <span>شرکت‌کنندگان ({{ live.people().length | count }})</span>
+                @if (raisedCount()) {
+                  <b class="badge">{{ raisedCount() | count }} ✋</b>
+                }
+              </div>
+              <ng-container *ngTemplateOutlet="peopleBody" />
+            </section>
+            @if (chatVisible()) {
+              <section class="side-chat">
+                <div class="chat-head"><span>گفتگوی کلاس</span></div>
+                <ng-container *ngTemplateOutlet="chatBody" />
+              </section>
+            }
+          </aside>
+        }
+      </div>
+
+      <!--
+        A third camera only comes on by the teacher's say: they pick whose camera
+        makes way, or turn the request down. Our own dialog, never confirm().
+      -->
+      @if (isHost() && makingRoom(); as req) {
+        <div class="modal-backdrop">
+          <div
+            class="modal"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="cam-req-title"
+            aria-describedby="cam-req-desc"
+          >
+            <h2 id="cam-req-title">درخواست تصویر</h2>
+            <p id="cam-req-desc">
+              <strong>{{ req.name }}</strong> می‌خواهد تصویرش را نشان دهد، ولی
+              {{ camerasOn().length | count }} تصویر روشن است. تصویر یکی را خاموش کنید تا جا باز شود:
+            </p>
+            <div class="modal-list">
+              @for (p of camerasOn(); track p.identity) {
+                <button type="button" class="modal-pick" (click)="makeRoomFor(req, p.identity)">
+                  <ng-icon name="lucideVideoOff" aria-hidden="true" />
+                  <span>خاموش کردن تصویر {{ p.isLocal ? 'خودم' : p.name }}</span>
+                </button>
+              }
+            </div>
+            <button type="button" class="ghost" (click)="notNow()">فعلاً نه — در فهرست انتظار بماند</button>
+          </div>
+        </div>
+      }
+
+      @if (isHost() && confirmingRemove(); as target) {
+        <div class="modal-backdrop">
+          <div
+            class="modal"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="ban-confirm-title"
+            aria-describedby="ban-confirm-desc"
+          >
+            <h2 id="ban-confirm-title">اخراج از جلسه</h2>
+            <p id="ban-confirm-desc">
+              آیا مطمئنید می‌خواهید <strong>{{ target.name }}</strong> را از این جلسه اخراج کنید؟
+              هر زمان بخواهید می‌توانید از بخش «اخراج‌شده‌ها» اجازهٔ ورود مجدد بدهید.
+            </p>
+            <div class="modal-list">
+              <button type="button" class="primary" (click)="confirmRemove()">بله، اخراج شود</button>
+              <button type="button" class="ghost" (click)="confirmingRemove.set(null)">انصراف</button>
+            </div>
+          </div>
+        </div>
+      }
+
+      @if (live.reactions().length) {
+        <div class="reaction-stream">
+          @for (r of live.reactions(); track r.key) {
+            <span class="pop">{{ r.emoji }} <b>{{ r.from }}</b></span>
+          }
+        </div>
+      }
+
+    </div>
+  }
+
+  @case ('left') {
+    <div class="card-wrap">
+      <div class="card">
+        <h1>از جلسه خارج شدید</h1>
+        <p class="sub">اگر زود بیرون آمدید می‌توانید دوباره وارد شوید.</p>
+        @if (leaveReport(); as r) {
+          <section class="leave-report" aria-label="گزارش حضور کلاس">
+            <h2>گزارش حضور کلاس</h2>
+            <p class="meta">دبیر: {{ r.teacherName || '—' }}</p>
+            @if (r.students.length === 0) {
+              <p class="empty">دانش‌آموزی در این جلسه حضور نداشت.</p>
+            } @else {
+              <ul>
+                @for (student of r.students; track student.studentId) {
+                  <li>
+                    <span>{{ student.fullName }}</span>
+                    <strong>{{ student.minutes | count }} دقیقه</strong>
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+        }
+        <button type="button" class="primary" (click)="phase.set('lobby')">
+          ورود دوباره
+        </button>
+        <button type="button" class="ghost" (click)="backHome()">صفحهٔ اصلی</button>
+      </div>
+    </div>
+  }
+
+  @default {
+    <div class="card-wrap">
+      <div class="card">
+        <div class="gam-brand">
+          <img class="gam-logo small" src="logo.png" alt="" />
+          <span>مدرسه نمونه اسکولیوم</span>
+        </div>
+        <h1>ورود به کلاس</h1>
+        <p class="sub">شناسهٔ جلسه: <code>{{ slug }}</code></p>
+
+        @if (insecure) {
+          <p class="error">
+            این صفحه روی <code>http</code> باز شده و مرورگر اجازهٔ روشن‌کردن
+            دوربین را نمی‌دهد. با آدرس <code>https</code> وارد شوید.
+          </p>
+        }
+
+        <!--
+          Offered before the join, not after: a microphone that turns out to be
+          broken once thirty people are waiting is a lesson already interrupted.
+        -->
+        <button type="button" class="link check" (click)="showCheck.set(!showCheck())">
+          {{ showCheck() ? 'بستن بررسی دستگاه‌ها' : '🎚️ بررسی دوربین، میکروفون و بلندگو' }}
+        </button>
+        @if (showCheck()) {
+          <gam-room-device-panel [withTest]="true" />
+        }
+
+        @if (session.user(); as user) {
+          <!-- Already signed in: no passcode, no name — the roster knows them. -->
+          <p class="who">
+            وارد شده به‌عنوان <strong>{{ user.fullName }}</strong>
+            <button type="button" class="link" (click)="session.signOut()">
+              خروج از حساب
+            </button>
+          </p>
+
+          @if (error(); as e) {
+            <p class="error">{{ e }}</p>
+          }
+
+          <button
+            type="button"
+            class="primary"
+            [disabled]="phase() === 'connecting' || insecure"
+            (click)="join()"
+          >
+            {{ phase() === 'connecting' ? 'در حال اتصال…' : 'ورود به کلاس' }}
+          </button>
+        } @else {
+          <div class="doors">
+            <button
+              type="button"
+              [class.active]="door() === 'account'"
+              (click)="door.set('account')"
+            >
+              دانش‌آموز و دبیر
+            </button>
+            <button
+              type="button"
+              [class.active]="door() === 'guest'"
+              (click)="door.set('guest')"
+            >
+              مهمان
+            </button>
+          </div>
+
+          @if (door() === 'account') {
+            <form (ngSubmit)="signIn()">
+              <label for="identifier">نام کاربری یا ایمیل</label>
+              <input
+                id="identifier"
+                name="identifier"
+                [(ngModel)]="credentials.identifier"
+                required
+                autocomplete="username"
+              />
+
+              <label for="password">رمز عبور</label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                [(ngModel)]="credentials.password"
+                required
+                autocomplete="current-password"
+              />
+
+              @if (error(); as e) {
+                <p class="error">{{ e }}</p>
+              }
+
+              <button
+                type="submit"
+                class="primary"
+                [disabled]="
+                  phase() === 'connecting' ||
+                  insecure ||
+                  !credentials.identifier.trim() ||
+                  !credentials.password
+                "
+              >
+                {{ phase() === 'connecting' ? 'در حال اتصال…' : 'ورود به کلاس' }}
+              </button>
+            </form>
+          } @else {
+            <form (ngSubmit)="join()">
+              <p>برای دیدن فهرست دانش‌آموزان و ثبت حضور و غیاب، با حساب دبیر از بخش «دانش‌آموز و دبیر» وارد شوید.</p>
+              <label for="name">نام شما</label>
+              <input
+                id="name"
+                name="displayName"
+                [(ngModel)]="form.displayName"
+                placeholder="مثلاً مجتبی نعمتی"
+                required
+                autocomplete="name"
+              />
+
+              <label for="passcode">رمز جلسه</label>
+              <input
+                id="passcode"
+                name="passcode"
+                type="password"
+                inputmode="numeric"
+                [(ngModel)]="form.passcode"
+                placeholder="۴ رقم یا بیشتر"
+                required
+                autocomplete="off"
+              />
+
+              @if (error(); as e) {
+                <p class="error">{{ e }}</p>
+              }
+
+              <button
+                type="submit"
+                class="primary"
+                [disabled]="
+                  phase() === 'connecting' ||
+                  insecure ||
+                  !form.displayName.trim() ||
+                  form.passcode.length < 4
+                "
+              >
+                {{ phase() === 'connecting' ? 'در حال اتصال…' : 'ورود به جلسه' }}
+              </button>
+            </form>
+          }
+        }
+      </div>
+    </div>
+  }
+}

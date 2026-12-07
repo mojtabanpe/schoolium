@@ -1,0 +1,256 @@
+<div class="space-y-6" dir="rtl">
+  <!-- Greeting -->
+  <div class="bg-white rounded-xl p-6 shadow-sm flex items-center justify-between gap-4">
+    <div class="min-w-0">
+      <h2 class="text-xl font-bold text-gray-800">{{ greeting() }}</h2>
+      <p class="text-gray-500 text-sm mt-1">{{ welcome() }}</p>
+    </div>
+    <!-- the photo the office uploaded for this account; the first letter until there is one -->
+    <a routerLink="/profile" class="shrink-0" title="حساب کاربری" aria-label="حساب کاربری">
+      @if (auth.avatarUrl(); as photo) {
+        <img
+          [src]="photo"
+          alt=""
+          class="w-16 h-16 rounded-full object-cover border border-gray-200"
+          (error)="$any($event.target).hidden = true"
+        />
+      } @else {
+        <span
+          class="w-16 h-16 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-2xl font-bold"
+          aria-hidden="true"
+        >{{ initial() }}</span>
+      }
+    </a>
+  </div>
+
+  <!-- Online classes: live now and coming up (teachers and students) -->
+  @if (showsOnlineClasses()) {
+    <section class="bg-white rounded-xl p-6 shadow-sm" aria-labelledby="online-classes-title">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h3 id="online-classes-title" class="font-bold text-gray-800">{{ onlineTitle() }}</h3>
+        @if ((onlineClasses()?.length ?? 0) > 0) {
+          <input
+            type="search"
+            class="w-full sm:w-64 rounded-md border border-gray-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            placeholder="جستجوی کلاس یا درس…"
+            [value]="onlineSearch()"
+            (input)="onlineSearch.set($any($event.target).value)"
+            aria-label="جستجو در کلاس‌های آنلاین"
+          />
+        }
+      </div>
+      @if (onlineClasses() === null) {
+        <p class="text-sm text-gray-500 mt-3">در حال دریافت…</p>
+      } @else if (onlineClasses()!.length === 0) {
+        <p class="text-sm text-gray-500 mt-3">{{ auth.role() === 'parent' ? 'جلسهٔ آنلاینی' : 'کلاس آنلاینی' }} در حال برگزاری یا در هفتهٔ پیش رو نیست.</p>
+      } @else {
+        <ul class="mt-3 divide-y divide-gray-100">
+          @for (item of filteredOnlineClasses(); track item.id) {
+            <li class="flex flex-wrap items-center gap-3 py-3">
+              @if (item.live) {
+                <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-red-100 text-red-700">در حال برگزاری</span>
+              } @else {
+                <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">پیش رو</span>
+              }
+              <div class="min-w-0">
+                <p class="font-medium text-gray-800">{{ item.title }}</p>
+                <p class="text-xs text-gray-500 mt-0.5">
+                  @if (item.audience === 'staff') {
+                    جلسهٔ معلمان
+                  } @else if (item.audience === 'parents') {
+                    اولیا و مربیان —
+                  }
+                  {{ item.subjectName ?? '' }}{{ item.subjectName && item.className ? ' — ' : '' }}{{ item.className ?? '' }}
+                  · {{ item.startsAt | jalali: 'school-datetime' }}
+                </p>
+              </div>
+              @if (item.canJoin) {
+                <a class="ms-auto inline-flex items-center rounded-md bg-green-600 hover:bg-green-700 text-white text-sm px-4 py-2"
+                  [href]="roomUrl(item.slug)" target="_blank" rel="noopener">
+                  {{ item.audience === 'classes' || !item.audience ? 'ورود به کلاس' : 'ورود به جلسه' }}
+                </a>
+              } @else {
+                <span class="ms-auto text-xs text-gray-400">ورود از چند دقیقه پیش از شروع</span>
+              }
+            </li>
+          } @empty {
+            <li class="py-4 text-sm text-gray-500 text-center">کلاس یا جلسه‌ای با این جستجو پیدا نشد.</li>
+          }
+        </ul>
+      }
+    </section>
+  }
+
+  <!-- Read-only post-class reports (teachers and school staff only) -->
+  @if (showsClassReports()) {
+    @if (classReports(); as reports) {
+      @if (reports.length > 0) {
+        <section class="bg-white rounded-xl p-6 shadow-sm" aria-labelledby="class-reports-title">
+          <h3 id="class-reports-title" class="font-bold text-gray-800">گزارش کلاس‌های برگزارشده</h3>
+          <p class="text-xs text-gray-500 mt-1">
+            خلاصهٔ خواندنی حضور دانش‌آموزان پس از خروج دبیر از کلاس.
+          </p>
+          <ul class="mt-3 divide-y divide-gray-100">
+            @for (r of reports; track r.meetingId) {
+              <li class="flex flex-wrap items-center gap-3 py-3">
+                <div class="min-w-0">
+                  <p class="font-medium text-gray-800">{{ r.title }}</p>
+                  <p class="text-xs text-gray-500 mt-0.5">
+                    دبیر: {{ r.teacherName || '—' }}
+                    @if (r.subjectName || r.className) {
+                      · {{ r.subjectName ?? '' }}{{ r.subjectName && r.className ? ' — ' : '' }}{{ r.className ?? '' }}
+                    }
+                    @if (r.endedAt) {
+                      · پایان: {{ r.endedAt | jalali: 'school-datetime' }}
+                    }
+                    · {{ r.students.length | count }} دانش‌آموز حاضر
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  class="ms-auto inline-flex items-center rounded-md border border-gray-200 hover:bg-gray-50 text-gray-700 text-sm px-3 py-1.5"
+                  (click)="activeReport.set(r)"
+                >
+                  مشاهدهٔ گزارش
+                </button>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    }
+  }
+
+  @if (activeReport(); as r) {
+    <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" dir="rtl">
+      <div class="bg-white rounded-xl p-6 w-full max-w-lg shadow-xl max-h-[85vh] overflow-y-auto">
+        <h3 class="text-lg font-bold mb-1">گزارش حضور کلاس</h3>
+        <p class="text-sm text-gray-600 mb-4">«{{ r.title }}» — صرفاً خواندنی</p>
+
+        <div class="bg-gray-50 rounded-lg p-3 text-sm space-y-1 mb-4">
+          <p><span class="text-gray-500">دبیر:</span> <span class="font-medium">{{ r.teacherName || '—' }}</span></p>
+          @if (r.className || r.subjectName) {
+            <p class="text-xs text-gray-600">
+              {{ r.subjectName ?? '' }}{{ r.subjectName && r.className ? ' — ' : '' }}{{ r.className ?? '' }}
+            </p>
+          }
+          @if (r.endedAt) {
+            <p class="text-xs text-gray-600">
+              پایان جلسه (خروج دبیر): {{ r.endedAt | jalali: 'school-datetime' }}
+              @if (r.durationMinutes !== null) {
+                · مدت جلسه: {{ r.durationMinutes | count }} دقیقه
+              }
+            </p>
+          }
+        </div>
+
+        @if (r.students.length === 0) {
+          <p class="text-sm text-gray-500">دانش‌آموزی در این جلسه حضور نداشت.</p>
+        } @else {
+          <p class="text-xs text-gray-500 mb-2">
+            تعداد دانش‌آموزان حاضر: {{ r.students.length | count }} نفر
+          </p>
+          <ul class="divide-y divide-gray-100 border rounded-lg">
+            @for (student of r.students; track student.studentId) {
+              <li class="flex items-center justify-between gap-3 px-3 py-2 text-sm">
+                <span class="font-medium text-gray-800">{{ student.fullName }}</span>
+                <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 shrink-0">
+                  {{ student.minutes | count }} دقیقه
+                </span>
+              </li>
+            }
+          </ul>
+        }
+
+        <div class="flex justify-end mt-6">
+          <button
+            type="button"
+            class="inline-flex items-center rounded-md border border-gray-200 hover:bg-gray-50 text-gray-700 text-sm px-4 py-2"
+            (click)="activeReport.set(null)"
+          >
+            بستن
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Stats (admin/super_admin only) -->
+  @if (auth.isSuperAdmin() || auth.isAdmin()) {
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      @for (stat of stats(); track stat.label) {
+        <div class="bg-white rounded-xl p-5 shadow-sm border-r-4" [class]="stat.color">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-2xl font-bold text-gray-800">
+                @if (statsLoading()) {
+                  <span class="inline-block w-12 h-7 bg-gray-200 animate-pulse rounded"></span>
+                } @else {
+                  {{ stat.count | count }}
+                }
+              </div>
+              <div class="text-sm text-gray-500 mt-1">{{ stat.label }}</div>
+            </div>
+            <div class="text-3xl">{{ stat.icon }}</div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Upcoming assignments and exams (P2-14) -->
+  @if (upcoming(); as due) {
+    @if (due.assignments.length || due.exams.length) {
+      <div class="bg-white rounded-xl p-6 shadow-sm">
+        <h3 class="font-semibold text-gray-700 mb-4">تکالیف و آزمون‌های پیش‌رو</h3>
+        <div class="grid gap-4 md:grid-cols-2">
+          <div class="space-y-2">
+            @for (item of due.assignments; track item.id) {
+              <a
+                routerLink="/assignments"
+                class="flex items-center justify-between gap-2 rounded-lg border border-gray-100 p-3 text-sm hover:bg-blue-50"
+              >
+                <span>📝 {{ item.title }}</span>
+                <span class="text-xs text-gray-500">
+                  مهلت: {{ item.dueDate }}
+                  @if (item.pendingFor.length) { — تحویل نشده }
+                </span>
+              </a>
+            } @empty {
+              <p class="text-sm text-gray-500">تکلیفی در پیش نیست.</p>
+            }
+          </div>
+          <div class="space-y-2">
+            @for (item of due.exams; track item.id) {
+              <a
+                routerLink="/exams"
+                class="flex items-center justify-between gap-2 rounded-lg border border-gray-100 p-3 text-sm hover:bg-blue-50"
+              >
+                <span>🧪 {{ item.title }}</span>
+                <span class="text-xs text-gray-500">{{ item.scheduledAt | jalali: 'school-datetime' }}</span>
+              </a>
+            } @empty {
+              <p class="text-sm text-gray-500">آزمونی در پیش نیست.</p>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  }
+
+  <!-- Quick Actions -->
+  <div class="bg-white rounded-xl p-6 shadow-sm">
+    <h3 class="font-semibold text-gray-700 mb-4">دسترسی سریع</h3>
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+      @for (action of quickActions(); track action.link) {
+        <a
+          [routerLink]="action.link"
+          class="flex flex-col items-center gap-2 p-4 rounded-lg border border-gray-100 hover:bg-blue-50 hover:border-blue-200 transition-colors text-center"
+        >
+          <span class="text-2xl">{{ action.icon }}</span>
+          <span class="text-sm text-gray-600">{{ action.label }}</span>
+        </a>
+      }
+    </div>
+  </div>
+</div>

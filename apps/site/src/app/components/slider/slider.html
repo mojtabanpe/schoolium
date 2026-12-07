@@ -1,0 +1,81 @@
+<!-- one slide body, reused by the linked and unlinked wrappers below -->
+<ng-template #body let-slide>
+  <img [src]="slide.image_url" [alt]="slide.title || 'اسلاید'" loading="lazy" />
+  @if (slide.title || slide.subtitle) {
+    <span class="slide-caption">
+      @if (slide.title) {
+        <span class="slide-title">{{ slide.title }}</span>
+      }
+      @if (slide.subtitle) {
+        <span class="slide-subtitle">{{ slide.subtitle }}</span>
+      }
+    </span>
+  }
+</ng-template>
+
+<!--
+  Rendered only once the slides are in: this sits above the hero, and a skeleton
+  that later collapses to nothing would shove the whole page around on load.
+-->
+@if (!loading() && slides().length > 0) {
+  <section id="slider" class="slider-section">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div
+        class="slider-wrap animate-on-scroll"
+        (mouseenter)="pause()"
+        (mouseleave)="resume()"
+        (focusin)="pause()"
+        (focusout)="resume()"
+      >
+        <!-- right edge in RTL: back toward the first slide -->
+        <button class="slider-arrow" (click)="nudge(-1)" aria-label="اسلاید قبلی">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+
+        <div class="slider-rail" #rail (scroll)="onRailScroll()">
+          @for (slide of slides(); track slide.id) {
+            @if (slide.link_url; as link) {
+              @if (isExternal(link)) {
+                <a class="slide" [href]="link" target="_blank" rel="noopener">
+                  <ng-container *ngTemplateOutlet="body; context: { $implicit: slide }" />
+                </a>
+              } @else {
+                <a class="slide" [routerLink]="routerPath(link)" [fragment]="fragment(link)">
+                  <ng-container *ngTemplateOutlet="body; context: { $implicit: slide }" />
+                </a>
+              }
+            } @else {
+              <div class="slide">
+                <ng-container *ngTemplateOutlet="body; context: { $implicit: slide }" />
+              </div>
+            }
+          }
+        </div>
+
+        <!-- left edge in RTL: forward through the later slides -->
+        <button class="slider-arrow" (click)="nudge(1)" aria-label="اسلاید بعدی">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+      </div>
+
+      @if (slides().length > 1) {
+        <div class="slider-dots" role="tablist" aria-label="پیمایش اسلایدر">
+          @for (slide of slides(); track slide.id; let i = $index) {
+            <button
+              class="slider-dot"
+              [class.is-active]="i === activeDot()"
+              (click)="goTo(i)"
+              [attr.aria-label]="slide.title || 'اسلاید ' + (i + 1)"
+              [attr.aria-selected]="i === activeDot()"
+              role="tab"
+            ></button>
+          }
+        </div>
+      }
+    </div>
+  </section>
+}

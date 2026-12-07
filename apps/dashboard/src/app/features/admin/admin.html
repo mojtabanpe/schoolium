@@ -1,0 +1,117 @@
+<div class="space-y-4" dir="rtl">
+  <div class="flex items-center justify-between">
+    <h1 class="text-xl font-bold text-gray-800">مدیریت ادمین‌ها</h1>
+    <button hlmBtn (click)="openModal()">افزودن مدیر</button>
+  </div>
+
+  <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+    @if (loading()) {
+      <gam-skeleton-rows />
+    } @else if (admins().length === 0) {
+      <div class="p-8 text-center text-gray-500">هیچ مدیری یافت نشد</div>
+    } @else {
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 border-b border-gray-200">
+            <tr>
+              <th class="text-right px-4 py-3 font-medium text-gray-600">#</th>
+              <th class="text-right px-4 py-3 font-medium text-gray-600">نام</th>
+              <th class="text-right px-4 py-3 font-medium text-gray-600">نام کاربری</th>
+              <th class="text-right px-4 py-3 font-medium text-gray-600">دسترسی‌ها</th>
+              <th class="text-right px-4 py-3 font-medium text-gray-600">عملیات</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (a of admins(); track a.id; let i = $index) {
+              <tr class="border-b border-gray-100 hover:bg-gray-50">
+                <td class="px-4 py-3 text-gray-500">{{ i + 1 }}</td>
+                <td class="px-4 py-3 font-medium">{{ a.full_name }}</td>
+                <td class="px-4 py-3 text-gray-500">{{ a.username }}</td>
+                <td class="px-4 py-3">
+                  <div class="flex flex-wrap gap-1">
+                    @for (p of getPermissions(a.id); track p) {
+                      <span class="px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-xs">{{ permLabel(p) }}</span>
+                    }
+                  </div>
+                </td>
+                <td class="px-4 py-3">
+                  <button hlmBtn size="sm" variant="outline" (click)="editAdmin(a)">ویرایش</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+
+  <!-- Super admin: set a teacher's, student's or parent's password -->
+  <div class="bg-white rounded-xl shadow-sm p-4 space-y-3">
+    <div>
+      <h2 class="font-bold text-gray-800">تغییر رمز کاربران</h2>
+      <p class="text-sm text-gray-500 mt-1">رمز معلم، دانش‌آموز یا ولی را با جستجوی نام یا نام کاربری او تغییر دهید.</p>
+    </div>
+    <input hlmInput class="w-full max-w-sm" placeholder="نام یا نام کاربری..." [(ngModel)]="peopleSearch"
+      aria-label="جستجوی کاربر برای تغییر رمز" />
+    @if (peopleSearch.trim()) {
+      @if (peopleMatches().length === 0) {
+        <p class="text-sm text-gray-500">کاربری با این مشخصات پیدا نشد.</p>
+      } @else {
+        <ul class="divide-y divide-gray-100 border border-gray-100 rounded-lg">
+          @for (p of peopleMatches(); track p.id) {
+            <li class="flex items-center gap-3 px-3 py-2 text-sm">
+              <span class="font-medium">{{ p.full_name }}</span>
+              <span class="text-gray-400 text-xs">{{ p.username }}</span>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">{{ roleLabels[p.role] }}</span>
+              <button hlmBtn size="sm" variant="outline" class="ms-auto" (click)="passwordFor.set(p)">تغییر رمز</button>
+            </li>
+          }
+        </ul>
+      }
+    }
+  </div>
+</div>
+
+@if (showModal()) {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50" dir="rtl">
+    <div class="bg-white rounded-xl p-6 w-full max-w-md shadow-xl max-h-[90vh] overflow-y-auto">
+      <h2 class="text-lg font-bold mb-4">{{ editingId() ? 'ویرایش مدیر' : 'افزودن مدیر' }}</h2>
+      <div class="space-y-4">
+        <div class="space-y-1.5">
+          <label hlmLabel>نام کامل</label>
+          <input hlmInput [(ngModel)]="mForm.full_name" class="w-full" placeholder="نام کامل" />
+        </div>
+        <div class="space-y-1.5">
+          <label hlmLabel>نام کاربری</label>
+          <input hlmInput [(ngModel)]="mForm.username" class="w-full" placeholder="نام کاربری" />
+        </div>
+        @if (!editingId()) {
+          <div class="space-y-1.5">
+            <label hlmLabel>رمز عبور</label>
+            <input hlmInput type="password" [(ngModel)]="mForm.password" class="w-full" placeholder="رمز عبور" />
+          </div>
+        }
+        <div class="space-y-2">
+          <label hlmLabel>دسترسی‌ها</label>
+          @for (p of allPermissions; track p.key) {
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" [checked]="mForm.permissions.includes(p.key)" (change)="togglePerm(p.key)" class="rounded" />
+              <span class="text-sm">{{ p.label }}</span>
+            </label>
+          }
+        </div>
+        @if (modalError()) {
+          <div class="bg-red-50 border border-red-200 text-red-700 rounded px-3 py-2 text-sm">{{ modalError() }}</div>
+        }
+      </div>
+      <div class="flex gap-2 mt-6 justify-end">
+        <button hlmBtn variant="outline" (click)="closeModal()">انصراف</button>
+        <button hlmBtn (click)="save()" [disabled]="saving()">ذخیره</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (passwordFor(); as person) {
+  <gam-set-password-dialog [user]="person" (closed)="passwordFor.set(null)" />
+}

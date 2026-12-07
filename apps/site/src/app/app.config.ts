@@ -1,26 +1,22 @@
 import {
   ApplicationConfig,
   provideBrowserGlobalErrorListeners,
-  provideZonelessChangeDetection,
 } from '@angular/core';
-import { provideHttpClient } from '@angular/common/http';
+import { provideClientHydration } from '@angular/platform-browser';
 import { provideRouter, withInMemoryScrolling } from '@angular/router';
-import { provideApiUrl } from '@schoolium/data-access';
-import { provideFaLocale } from '@schoolium/ui';
-import { environment } from '../environments/environment';
+import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { appRoutes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideZonelessChangeDetection(),
+    // hydration also serializes the server-rendered TransferState (our SsrCache)
+    // into the prerendered HTML, so the browser shows content on first paint
+    provideClientHydration(),
     provideRouter(
       appRoutes,
-      withInMemoryScrolling({ scrollPositionRestoration: 'top' }),
+      withInMemoryScrolling({ scrollPositionRestoration: 'top' })
     ),
-    // Public site: anonymous, no auth interceptor.
-    provideHttpClient(),
-    provideFaLocale(),
-    provideApiUrl(environment.apiUrl),
+    provideAnimationsAsync(),
   ],
 };

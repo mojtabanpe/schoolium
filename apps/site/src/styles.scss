@@ -1,10 +1,8 @@
-@import 'tailwindcss';
-@import '@spartan-ng/brain/hlm-tailwind-preset.css';
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css';
 
-/* Tailwind v4 auto-detects this app's sources; add the shared libraries that carry class names. */
-@source '../../../libs';
-
-/* Persian typography: Vazirmatn is the default font, self-hosted from public/fonts. */
 @font-face {
   font-family: 'Vazirmatn';
   src:
@@ -15,86 +13,464 @@
   font-display: swap;
 }
 
+/* ─────────────────────────────────────────────
+   مدرسه نمونه اسکولیوم — design tokens
+   clean light theme, green→blue gradient, yellow accent
+   ───────────────────────────────────────────── */
 :root {
-  --font-sans: 'Vazirmatn', ui-sans-serif, system-ui, sans-serif;
-  font-family: var(--font-sans);
+  --green: #3fae5a;
+  --green-soft: #e8f6ec;
+  --blue: #1e88e5;
+  --blue-deep: #1565c0;
+  --blue-soft: #e7f2fc;
+  --yellow: #f6c344;
+  --yellow-deep: #e0a920;
+  --grad: linear-gradient(to left, var(--green), var(--blue));
+  --ink: #27313f;
+  --muted: #66748a;
+  --bg: #ffffff;
+  --bg-soft: #f4f8fb;
+  --card-shadow: 0 10px 30px rgba(30, 90, 160, 0.09);
+  --card-shadow-lg: 0 22px 45px rgba(30, 90, 160, 0.16);
+  --font: 'Vazirmatn', system-ui, sans-serif;
 }
 
 html {
-  direction: rtl;
+  scroll-behavior: smooth;
 }
 
 body {
   margin: 0;
-  font-family: var(--font-sans);
-}
+  direction: rtl;
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 
-:root {
-  color-scheme: light;
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
-
-:root.dark {
-  color-scheme: dark;
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.985 0 0);
-  --sidebar-primary-foreground: oklch(0.205 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
-}
-
-@layer base {
-  * {
-    @apply border-border outline-ring/50;
+  /* set by the navbar while the mobile menu is open — the menu scrolls
+     internally and the page behind it must stay put */
+  &.menu-open {
+    overflow: hidden;
   }
-  body {
-    @apply bg-background text-foreground;
+}
+
+::selection {
+  background: var(--blue);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+/* ── section heading: title + animated gradient bar ── */
+.section-title {
+  text-align: center;
+  font-size: clamp(1.6rem, 3.2vw, 2.2rem);
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: 0.06em;
+}
+
+.section-bar {
+  width: 70px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--grad);
+  margin: 0.9rem auto 0;
+  transform-origin: center;
+  animation: barGrow 0.8s 0.2s cubic-bezier(0.2, 0.8, 0.3, 1.2) both;
+}
+@keyframes barGrow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* ── buttons ────────────────────────────────── */
+.btn-grad,
+.btn-yellow,
+.btn-outline-white {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 2rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.btn-grad {
+  color: #fff;
+  background: linear-gradient(to left, var(--green), var(--blue), var(--green));
+  background-size: 220% 100%;
+  background-position: 0% 0;
+  box-shadow: 0 8px 20px rgba(30, 136, 229, 0.35);
+  transition: transform 0.25s ease, box-shadow 0.25s ease,
+    background-position 0.6s ease;
+}
+.btn-grad:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 28px rgba(30, 136, 229, 0.45);
+  background-position: 100% 0;
+}
+
+.btn-yellow {
+  color: #5c4503;
+  background: var(--yellow);
+  box-shadow: 0 6px 16px rgba(246, 195, 68, 0.45);
+}
+.btn-yellow:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px rgba(246, 195, 68, 0.55);
+  background: #f8cd5e;
+}
+
+.btn-outline-white {
+  color: #fff;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  background: transparent;
+}
+.btn-outline-white:hover {
+  background: rgba(255, 255, 255, 0.15);
+  transform: translateY(-3px);
+}
+
+/* shine sweep on gradient & yellow buttons */
+.btn-grad::after,
+.btn-yellow::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40%;
+  left: -60%;
+  background: linear-gradient(
+    105deg,
+    transparent,
+    rgba(255, 255, 255, 0.45),
+    transparent
+  );
+  transform: skewX(-20deg);
+  transition: left 0.6s ease;
+}
+.btn-grad:hover::after,
+.btn-yellow:hover::after {
+  left: 130%;
+}
+
+/* ── decorative dot grids ───────────────────── */
+.dots-green,
+.dots-blue {
+  position: absolute;
+  pointer-events: none;
+  background-image: radial-gradient(var(--green) 2.2px, transparent 2.2px);
+  background-size: 16px 16px;
+  opacity: 0.35;
+}
+.dots-blue {
+  background-image: radial-gradient(var(--blue) 2.2px, transparent 2.2px);
+}
+
+/* ── cards ──────────────────────────────────── */
+.card {
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: var(--card-shadow);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.card-hover:hover {
+  transform: translateY(-8px);
+  box-shadow: var(--card-shadow-lg);
+}
+
+/* ── dashboard-authored rich text ─────────────
+   Bound with [innerHTML], so these rules have to be global: Angular's emulated
+   encapsulation scopes descendant selectors with an attribute that dynamically
+   inserted elements never carry. */
+.rich-content {
+  font-size: 1rem;
+  line-height: 2.2;
+  color: var(--ink);
+
+  :first-child {
+    margin-top: 0;
+  }
+
+  :last-child {
+    margin-bottom: 0;
+  }
+
+  p {
+    margin: 0 0 1.1rem;
+    text-align: justify;
+  }
+
+  h2,
+  h3,
+  h4 {
+    margin: 2rem 0 0.9rem;
+    font-weight: 800;
+    line-height: 1.8;
+  }
+
+  h2 {
+    font-size: 1.3rem;
+  }
+  h3 {
+    font-size: 1.12rem;
+  }
+  h4 {
+    font-size: 1rem;
+  }
+
+  /* preflight strips the markers, and authored lists need them back */
+  ul,
+  ol {
+    margin: 0 0 1.1rem;
+    padding-right: 1.4rem;
+    list-style-position: outside;
+  }
+
+  ul {
+    list-style-type: disc;
+  }
+
+  ol {
+    list-style-type: decimal;
+  }
+
+  li {
+    margin-bottom: 0.4rem;
+  }
+
+  a {
+    color: var(--blue);
+  }
+
+  blockquote {
+    margin: 1.4rem 0;
+    padding: 0.8rem 1.2rem;
+    border-right: 4px solid var(--green);
+    border-radius: 0.5rem;
+    background: var(--bg-soft);
+    color: var(--muted);
+  }
+
+  img,
+  video {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.6rem auto;
+    border-radius: 1rem;
+    box-shadow: var(--card-shadow);
+  }
+
+  video {
+    width: 100%;
+    background: #000;
+  }
+
+  /* Quill emits alignment as classes */
+  .ql-align-center {
+    text-align: center;
+  }
+  .ql-align-left {
+    text-align: left;
+  }
+  .ql-align-right {
+    text-align: right;
+  }
+  .ql-align-justify {
+    text-align: justify;
+  }
+}
+
+/* for rich text inside a card or accordion rather than a full page */
+.rich-content-compact {
+  font-size: 0.875rem;
+  line-height: 1.85;
+  color: var(--muted);
+
+  p {
+    margin: 0 0 0.9rem;
+  }
+
+  h2,
+  h3,
+  h4 {
+    margin: 1.2rem 0 0.6rem;
+    color: var(--ink);
+    line-height: 1.7;
+  }
+
+  h2 {
+    font-size: 1.05rem;
+  }
+  h3 {
+    font-size: 0.98rem;
+  }
+  h4 {
+    font-size: 0.9rem;
+  }
+
+  ul,
+  ol {
+    margin: 0 0 0.9rem;
+    padding-right: 1.3rem;
+  }
+
+  li {
+    margin-bottom: 0.3rem;
+  }
+
+  blockquote {
+    margin: 1rem 0;
+    padding: 0.6rem 1rem;
+  }
+
+  img,
+  video {
+    margin: 1rem auto;
+    border-radius: 0.9rem;
+  }
+}
+
+/* ── scroll-reveal animations (IntersectionObserver) ── */
+.animate-fade-in-up {
+  animation: fadeInUp 0.7s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.animate-on-scroll {
+  opacity: 0;
+  transform: translateY(34px);
+  transition: opacity 0.65s ease-out, transform 0.65s ease-out;
+}
+.animate-on-scroll.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.animate-from-left {
+  opacity: 0;
+  transform: translateX(-46px);
+  transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+}
+.animate-from-left.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.animate-from-right {
+  opacity: 0;
+  transform: translateX(46px);
+  transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+}
+.animate-from-right.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.animate-zoom-in {
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 0.6s ease-out, transform 0.6s cubic-bezier(0.2, 0.8, 0.3, 1.15);
+}
+.animate-zoom-in.visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(34px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.stagger-1 { animation-delay: 0.08s; }
+.stagger-2 { animation-delay: 0.18s; }
+.stagger-3 { animation-delay: 0.3s; }
+.stagger-4 { animation-delay: 0.45s; }
+.stagger-5 { animation-delay: 0.6s; }
+.stagger-6 { animation-delay: 0.75s; }
+
+/* ── ambient motion ─────────────────────────── */
+@keyframes floatSoft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+.float-soft {
+  animation: floatSoft 5s ease-in-out infinite;
+}
+.float-soft-slow {
+  animation: floatSoft 8s ease-in-out infinite;
+}
+
+@keyframes kenburns {
+  from { transform: scale(1) translateY(0); }
+  to { transform: scale(1.14) translateY(-2%); }
+}
+
+@keyframes pulseRing {
+  0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.5); }
+  70% { box-shadow: 0 0 0 16px rgba(255, 255, 255, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-8deg) scale(1.08); }
+  75% { transform: rotate(8deg) scale(1.08); }
+}
+
+/* ── skeleton loading ───────────────────────── */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, #eef3f7 25%, #e2eaf1 50%, #eef3f7 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 10px;
+}
+
+/* ── scrollbar ──────────────────────────────── */
+::-webkit-scrollbar {
+  width: 9px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-soft);
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(var(--green), var(--blue));
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  html {
+    scroll-behavior: auto;
   }
 }

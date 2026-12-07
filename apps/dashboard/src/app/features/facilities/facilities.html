@@ -1,0 +1,195 @@
+<div class="space-y-4" dir="rtl">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-xl font-bold text-gray-800">امکانات</h1>
+      <p class="text-sm text-gray-500 mt-1">
+        امکانات مدرسه در سایت نمایش داده می‌شوند. هر امکان می‌تواند زیرمجموعه داشته باشد و
+        محتوای اختصاصی خودش (متن، عکس و ویدئو) را نشان دهد.
+      </p>
+    </div>
+    <button hlmBtn (click)="openModal()">امکان جدید</button>
+  </div>
+
+  @if (loading()) {
+    <gam-skeleton-rows />
+  } @else if (rows().length === 0) {
+    <div class="bg-white rounded-xl p-8 text-center text-gray-500 shadow-sm">هنوز امکانی ثبت نشده است</div>
+  } @else {
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 border-b border-gray-200">
+            <tr>
+              <th class="text-right px-4 py-3 font-medium text-gray-600">عنوان</th>
+              <th class="text-right px-4 py-3 font-medium text-gray-600 hidden md:table-cell">شناسه (لینک)</th>
+              <th class="text-right px-4 py-3 font-medium text-gray-600 hidden lg:table-cell">محتوا</th>
+              <th class="text-right px-4 py-3 font-medium text-gray-600">وضعیت</th>
+              <th class="text-right px-4 py-3 font-medium text-gray-600">عملیات</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows(); track row.node.id) {
+              <tr class="border-b border-gray-100 hover:bg-gray-50">
+                <td class="px-4 py-3">
+                  <div class="flex items-center gap-2" [style.padding-right.rem]="row.depth * 1.5">
+                    @if (childCount(row.node.id) > 0) {
+                      <button
+                        type="button"
+                        class="w-5 h-5 shrink-0 text-gray-400 hover:text-gray-700"
+                        (click)="toggleCollapse(row.node.id)"
+                        [attr.aria-label]="collapsed().has(row.node.id) ? 'باز کردن' : 'بستن'"
+                      >
+                        {{ collapsed().has(row.node.id) ? '◀' : '▼' }}
+                      </button>
+                    } @else {
+                      <span class="w-5 shrink-0"></span>
+                    }
+                    @if (row.node.icon_url) {
+                      <img [src]="row.node.icon_url" alt="" class="w-6 h-6 object-contain shrink-0" />
+                    }
+                    <span class="font-medium">{{ row.node.title }}</span>
+                    @if (childCount(row.node.id) > 0) {
+                      <span class="text-xs text-gray-400">({{ childCount(row.node.id) | count }})</span>
+                    }
+                  </div>
+                </td>
+                <td class="px-4 py-3 text-gray-500 text-xs hidden md:table-cell" dir="ltr">
+                  /facilities/{{ row.node.slug }}
+                </td>
+                <td class="px-4 py-3 hidden lg:table-cell">
+                  <span
+                    class="text-xs"
+                    [class.text-green-600]="row.node.content"
+                    [class.text-gray-400]="!row.node.content"
+                  >
+                    {{ row.node.content ? 'دارد' : 'خالی' }}
+                  </span>
+                </td>
+                <td class="px-4 py-3">
+                  <span
+                    class="px-2 py-1 rounded-full text-xs font-medium"
+                    [class.bg-green-100]="row.node.is_active"
+                    [class.text-green-700]="row.node.is_active"
+                    [class.bg-gray-100]="!row.node.is_active"
+                    [class.text-gray-600]="!row.node.is_active"
+                  >
+                    {{ row.node.is_active ? 'نمایش' : 'پنهان' }}
+                  </span>
+                </td>
+                <td class="px-4 py-3">
+                  <div class="flex gap-2">
+                    <button hlmBtn size="sm" variant="outline" (click)="editFacility(row.node)">ویرایش</button>
+                    <button hlmBtn size="sm" variant="outline" (click)="openModal(row.node)">زیرمجموعه</button>
+                    <button hlmBtn size="sm" variant="outline" (click)="toggleActive(row.node)">
+                      {{ row.node.is_active ? 'پنهان' : 'نمایش' }}
+                    </button>
+                    <button hlmBtn size="sm" variant="outline" class="text-red-600" (click)="confirmDelete(row.node)">
+                      حذف
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>
+
+@if (showModal()) {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" dir="rtl">
+    <div class="bg-white rounded-xl p-6 w-full max-w-3xl shadow-xl max-h-[92vh] overflow-y-auto">
+      <h2 class="text-lg font-bold mb-4">{{ editingId() ? 'ویرایش امکان' : 'امکان جدید' }}</h2>
+      <div class="space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="space-y-1.5">
+            <label hlmLabel>عنوان</label>
+            <input hlmInput [(ngModel)]="mForm.title" class="w-full" placeholder="مثلاً کتابخانه" />
+          </div>
+          <div class="space-y-1.5">
+            <label hlmLabel>شناسه لینک</label>
+            <input hlmInput [(ngModel)]="mForm.slug" class="w-full" dir="ltr" placeholder="library" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="space-y-1.5">
+            <label hlmLabel>زیرمجموعه‌ی</label>
+            <select
+              [(ngModel)]="mForm.parent_id"
+              class="w-full h-9 rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <option value="">— بدون والد (سطح اول) —</option>
+              @for (p of parentOptions(); track p.id) {
+                <option [value]="p.id">{{ p.title }}</option>
+              }
+            </select>
+          </div>
+          <div class="space-y-1.5">
+            <label hlmLabel>ترتیب نمایش</label>
+            <input hlmInput gamNumber [(ngModel)]="mForm.sort_order" class="w-full" />
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label hlmLabel>توضیح کوتاه (زیر عنوان کارت)</label>
+          <input hlmInput [(ngModel)]="mForm.summary" class="w-full" placeholder="یک خط معرفی" />
+        </div>
+
+        <div class="space-y-1.5">
+          <label hlmLabel>لوگو</label>
+          <div class="flex items-center gap-3">
+            @if (mForm.icon_url) {
+              <img [src]="mForm.icon_url" alt="لوگو" class="w-12 h-12 object-contain rounded bg-gray-50" />
+            }
+            <input
+              type="file"
+              accept="image/*"
+              (change)="onIconPicked($event)"
+              class="flex-1 text-sm file:ml-3 file:rounded-md file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:text-sm file:font-medium"
+            />
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label hlmLabel>محتوای صفحه</label>
+          <gam-rich-editor
+            [(html)]="mForm.content"
+            [uploading]="uploading()"
+            (requestUpload)="onEditorUpload($event)"
+          />
+        </div>
+
+        @if (modalError()) {
+          <div class="bg-red-50 border border-red-200 text-red-700 rounded px-3 py-2 text-sm">{{ modalError() }}</div>
+        }
+      </div>
+      <div class="flex gap-2 mt-6 justify-end">
+        <button hlmBtn variant="outline" (click)="closeModal()">انصراف</button>
+        <button hlmBtn (click)="save()" [disabled]="saving() || uploading()">ذخیره</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (deleting(); as del) {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" dir="rtl">
+    <div class="bg-white rounded-xl p-6 w-full max-w-sm shadow-xl">
+      <h2 class="text-lg font-bold mb-2">حذف امکان</h2>
+      <p class="text-sm text-gray-600 mb-6">
+        آیا از حذف «{{ del.title }}» مطمئن هستید؟
+        @if (childCount(del.id) > 0) {
+          <span class="block mt-2 text-red-600 font-medium">
+            {{ childCount(del.id) | count }} زیرمجموعه‌ی آن هم حذف می‌شود.
+          </span>
+        }
+        این عمل قابل بازگشت نیست.
+      </p>
+      <div class="flex gap-2 justify-end">
+        <button hlmBtn variant="outline" (click)="deleting.set(null)">انصراف</button>
+        <button hlmBtn class="bg-red-600 hover:bg-red-700" (click)="doDelete()" [disabled]="saving()">حذف</button>
+      </div>
+    </div>
+  </div>
+}

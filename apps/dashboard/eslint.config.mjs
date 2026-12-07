@@ -12,7 +12,7 @@ export default [
         'error',
         {
           type: 'attribute',
-          prefix: 'dash',
+          prefix: ['gam', 'schoolium'],
           style: 'camelCase',
         },
       ],
@@ -20,7 +20,7 @@ export default [
         'error',
         {
           type: 'element',
-          prefix: 'dash',
+          prefix: ['gam', 'schoolium'],
           style: 'kebab-case',
         },
       ],
@@ -28,7 +28,9 @@ export default [
   },
   {
     files: ['**/*.html'],
-    // Override or add rules here
-    rules: {},
+    rules: {
+      // HlmLabel (Spartan NG) is a directive, not a native <label>; the rule can't see through it
+      '@angular-eslint/template/label-has-associated-control': 'off',
+    },
   },
 ];

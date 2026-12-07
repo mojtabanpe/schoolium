@@ -1,0 +1,76 @@
+<div class="space-y-6" dir="rtl">
+  <div>
+    <h1 class="text-xl font-bold text-gray-800">تنظیمات سایت</h1>
+    <p class="text-sm text-gray-500 mt-1">اطلاعات تماس و شبکه‌های اجتماعی نمایش‌داده‌شده در وب‌سایت مدرسه</p>
+  </div>
+
+  @if (loading()) {
+    <gam-skeleton-rows />
+  } @else {
+    <div class="bg-white rounded-xl shadow-sm p-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        @for (f of fields; track f.key) {
+          <div class="space-y-1.5">
+            <label hlmLabel>{{ f.label }}</label>
+            <input
+              hlmInput
+              class="w-full"
+              [dir]="f.dir"
+              [placeholder]="f.placeholder"
+              [ngModel]="form()[f.key]"
+              (ngModelChange)="setField(f.key, $event)"
+            />
+          </div>
+        }
+      </div>
+
+      @if (message(); as msg) {
+        <div
+          class="mt-4 rounded px-3 py-2 text-sm border"
+          [class.bg-green-50]="!msg.error" [class.border-green-200]="!msg.error" [class.text-green-700]="!msg.error"
+          [class.bg-red-50]="msg.error" [class.border-red-200]="msg.error" [class.text-red-700]="msg.error"
+        >
+          {{ msg.text }}
+        </div>
+      }
+
+      <div class="mt-6 flex justify-end">
+        <button hlmBtn (click)="save()" [disabled]="saving()">ذخیره تغییرات</button>
+      </div>
+    </div>
+
+    <!-- newsletter subscribers -->
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+      <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+        <h2 class="font-bold text-gray-800">اعضای خبرنامه</h2>
+        <span class="text-xs text-gray-500">{{ subscribers().length | count }} عضو</span>
+      </div>
+      @if (subscribers().length === 0) {
+        <div class="p-8 text-center text-gray-500 text-sm">هنوز کسی در خبرنامه عضو نشده است</div>
+      } @else {
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-gray-50 border-b border-gray-200">
+              <tr>
+                <th class="text-right px-4 py-3 font-medium text-gray-600">ایمیل</th>
+                <th class="text-right px-4 py-3 font-medium text-gray-600">تاریخ عضویت</th>
+                <th class="text-right px-4 py-3 font-medium text-gray-600">عملیات</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (s of subscribers(); track s.id) {
+                <tr class="border-b border-gray-100 hover:bg-gray-50">
+                  <td class="px-4 py-3" dir="ltr" style="text-align: right">{{ s.email }}</td>
+                  <td class="px-4 py-3 text-gray-500 text-xs">{{ s.created_at.substring(0, 10) }}</td>
+                  <td class="px-4 py-3">
+                    <button hlmBtn size="sm" variant="outline" class="text-red-600" (click)="removeSubscriber(s)">حذف</button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  }
+</div>

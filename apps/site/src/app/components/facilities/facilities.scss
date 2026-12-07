@@ -1,0 +1,84 @@
+:host {
+  display: block;
+}
+
+.fac-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 11rem;
+  padding: 1.75rem 1rem 1.5rem;
+  text-align: center;
+  text-decoration: none;
+}
+
+.fac-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  margin-bottom: 0.35rem;
+  border-radius: 1rem;
+  color: #fff;
+  background: var(--grad);
+  box-shadow: 0 8px 18px rgba(30, 90, 160, 0.22);
+  transition: transform 0.3s ease;
+
+  svg {
+    width: 1.7rem;
+    height: 1.7rem;
+  }
+
+  img {
+    width: 2.2rem;
+    height: 2.2rem;
+    object-fit: contain;
+  }
+}
+
+/* When a logo has been uploaded, show it on its own — no green gradient behind it. */
+.fac-icon-plain {
+  background: none;
+  box-shadow: none;
+  width: 4.4rem;
+  height: 4.4rem;
+
+  img {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.fac-card:hover .fac-icon {
+  transform: translateY(-3px) scale(1.06);
+}
+
+.fac-title {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 800;
+  line-height: 1.9;
+  color: var(--ink);
+}
+
+.fac-summary {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.9;
+  color: var(--muted);
+}
+
+.fac-skeleton {
+  height: 11rem;
+  background: linear-gradient(100deg, #eef3f8 30%, #f7fafc 50%, #eef3f8 70%);
+  background-size: 220% 100%;
+  animation: facShimmer 1.3s ease-in-out infinite;
+}
+
+@keyframes facShimmer {
+  to {
+    background-position: -220% 0;
+  }
+}

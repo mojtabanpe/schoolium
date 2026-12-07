@@ -1,0 +1,114 @@
+:host {
+  display: block;
+}
+
+.contact-band {
+  background: var(--bg-soft);
+}
+
+.contact-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.1rem;
+  padding: 1.6rem 1.5rem;
+}
+
+.contact-icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.1rem;
+  height: 3.1rem;
+  border-radius: 1rem;
+  color: #fff;
+  background: var(--grad);
+  box-shadow: 0 8px 18px rgba(30, 90, 160, 0.22);
+  transition: transform 0.3s ease;
+
+  svg {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+}
+
+.contact-icon--brand {
+  background: #fff;
+}
+
+.rubika-logo {
+  width: 2.5rem;
+  height: 2.5rem;
+  object-fit: contain;
+}
+
+.contact-card:hover .contact-icon {
+  transform: translateY(-3px) scale(1.06);
+}
+
+.contact-body {
+  min-width: 0;
+}
+
+.contact-label {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.contact-value {
+  display: block;
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 2;
+  color: var(--muted);
+  word-break: break-word;
+}
+
+/* dir="ltr" values sit inside an RTL card — keep them on the right edge */
+.contact-value[dir='ltr'] {
+  text-align: right;
+}
+
+.contact-link {
+  text-decoration: none;
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: var(--blue-deep);
+  }
+}
+
+.social-contact-card {
+  color: inherit;
+  text-decoration: none;
+
+  &:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 3px;
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+.contact-map-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.7rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--blue);
+  text-decoration: none;
+  transition:
+    gap 0.25s ease,
+    color 0.2s ease;
+
+  &:hover {
+    gap: 0.85rem;
+    color: var(--blue-deep);
+  }
+}

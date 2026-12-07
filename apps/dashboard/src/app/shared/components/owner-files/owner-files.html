@@ -1,0 +1,43 @@
+<div class="flex flex-col gap-2 rounded border p-3">
+  <h3 class="text-sm font-medium">{{ title() }}</h3>
+  @if (writable()) {
+  <label class="text-sm"
+    >{{ uploadLabel() }}
+    <input
+      hlmInput
+      type="file"
+      multiple
+      [attr.accept]="accept() || null"
+      [disabled]="busy()"
+      (change)="upload($event)"
+    />
+  </label>
+  } @if (busy()) {
+  <p class="text-sm" role="status">در حال ذخیره…</p>
+  } @if (error()) {
+  <p class="text-sm text-destructive" role="alert">{{ error() }}</p>
+  } @for (file of files(); track file.id) {
+  <div class="flex flex-wrap items-center gap-2">
+    @if (thumbnails()[file.id]; as src) {
+    <img [src]="src" [alt]="file.fileName" class="max-h-48 max-w-full rounded border object-contain" />
+    }
+    <button hlmBtn variant="link" size="sm" (click)="download(file)">
+      {{ file.fileName }}
+    </button>
+    @if (writable()) {
+    <button
+      hlmBtn
+      variant="outline"
+      size="sm"
+      [disabled]="busy()"
+      (click)="remove(file)"
+      [attr.aria-label]="'حذف ' + file.fileName"
+    >
+      حذف
+    </button>
+    }
+  </div>
+  } @empty {
+  <p class="text-sm text-muted-foreground">فایلی پیوست نشده است.</p>
+  }
+</div>

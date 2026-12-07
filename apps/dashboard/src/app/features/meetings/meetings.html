@@ -1,0 +1,504 @@
+<div class="space-y-4" dir="rtl">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-xl font-bold text-gray-800">جلسات مجازی</h1>
+      <p class="text-sm text-gray-500 mt-1">
+        هر جلسه یک اتاق خصوصی روی روم‌کیت است. لینک دعوت و رمز را برای شرکت‌کننده‌ها
+        بفرستید — برای ورود نیازی به حساب کاربری ندارند.
+      </p>
+    </div>
+    <button hlmBtn (click)="openModal()">جلسهٔ جدید</button>
+  </div>
+
+  @if (usage(); as u) {
+    <div class="bg-white rounded-xl shadow-sm px-4 py-3 flex flex-wrap gap-x-8 gap-y-2 text-sm">
+      <div>
+        <span class="text-gray-500">اعتبار باقی‌مانده: </span>
+        <span class="font-medium">{{ remainingLabel() }}</span>
+      </div>
+      <div>
+        <span class="text-gray-500">مصرف‌شده: </span>
+        <span class="font-medium">{{ usedLabel() }}</span>
+      </div>
+      @if (u.remainingUnits !== null && u.remainingUnits <= 0) {
+        <span class="text-red-600 font-medium">
+          اعتبار تمام شده — جلسهٔ جدیدی برگزار نمی‌شود.
+        </span>
+      }
+    </div>
+  } @else if (usageError(); as e) {
+    <div class="bg-amber-50 border border-amber-200 text-amber-800 rounded-xl px-4 py-3 text-sm">
+      مصرف روم‌کیت خوانده نشد: {{ e }}
+    </div>
+  }
+
+  @if (loading()) {
+    <gam-skeleton-rows />
+  } @else if (items().length === 0) {
+    <div class="bg-white rounded-xl p-8 text-center text-gray-500 shadow-sm">
+      هنوز جلسه‌ای ساخته نشده است
+    </div>
+  } @else {
+    <div class="bg-white rounded-xl shadow-sm p-3 flex flex-wrap items-center gap-3">
+      <input
+        hlmInput
+        type="search"
+        class="flex-1 min-w-[220px]"
+        placeholder="جستجو بر اساس عنوان، کلاس، درس، دبیر یا شناسه جلسه…"
+        [ngModel]="searchQuery()"
+        (ngModelChange)="searchQuery.set($event)"
+        aria-label="جستجوی جلسات مجازی"
+      />
+      <select
+        hlmInput
+        class="w-36"
+        [ngModel]="statusFilter()"
+        (ngModelChange)="statusFilter.set($event)"
+        aria-label="فیلتر وضعیت جلسه"
+      >
+        <option value="all">همه وضعیت‌ها</option>
+        <option value="active">فقط باز</option>
+        <option value="inactive">فقط بسته</option>
+      </select>
+      <span class="text-xs text-gray-500 shrink-0">
+        {{ filteredItems().length | count }} از {{ items().length | count }} جلسه
+      </span>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      @for (m of filteredItems(); track m.id) {
+        <div class="bg-white rounded-xl shadow-sm p-4 flex flex-col gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <h2 class="font-medium truncate">{{ m.title }}</h2>
+              @if (m.host_name) {
+                <p class="text-xs text-gray-500 mt-0.5">میزبان: {{ m.host_name }}</p>
+              }
+            </div>
+            <span
+              class="px-2 py-1 rounded-full text-xs font-medium shrink-0"
+              [class.bg-green-100]="m.is_active"
+              [class.text-green-700]="m.is_active"
+              [class.bg-gray-100]="!m.is_active"
+              [class.text-gray-600]="!m.is_active"
+            >
+              {{ m.is_active ? 'باز' : 'بسته' }}
+            </span>
+          </div>
+
+          @if (m.description) {
+            <p class="text-sm text-gray-600 line-clamp-2">{{ m.description }}</p>
+          }
+
+          <div class="text-xs text-gray-500 flex flex-wrap gap-x-4 gap-y-1">
+            @if (m.starts_at || m.scheduled_at) {
+              <span>شروع (به وقت تهران): {{ (m.starts_at || m.scheduled_at) | jalali: 'school-datetime' }}</span>
+            }
+            @if (m.audience === 'staff') {
+              <span>جلسهٔ معلمان: {{ staffNames(m) }}</span>
+            } @else if (m.audience === 'parents') {
+              <span>اولیا و مربیان: {{ classNames(m) }}</span>
+            } @else if (m.class_id) {
+              <span>کلاس: {{ classNames(m) }}</span>
+            }
+            <span>حداکثر {{ m.max_participants | count }} نفر</span>
+            <span>رمز: <code class="font-mono" dir="ltr">{{ m.passcode }}</code></span>
+          </div>
+
+          <div class="bg-gray-50 rounded-lg px-3 py-2 text-xs text-gray-600 break-all" dir="ltr">
+            {{ inviteUrl(m) }}
+          </div>
+
+          <div class="flex flex-wrap gap-2 mt-auto">
+            <button hlmBtn size="sm" (click)="copyInvite(m)">
+              {{ copied() === m.id ? 'کپی شد ✓' : 'کپی لینک و رمز' }}
+            </button>
+            <a hlmBtn size="sm" variant="outline" [href]="inviteUrl(m)" target="_blank" rel="noopener">
+              بازکردن جلسه
+            </a>
+            <button hlmBtn size="sm" variant="outline" (click)="openFiles(m)">فایل‌های درس</button>
+            <button hlmBtn size="sm" variant="outline" (click)="openReport(m)">گزارش حضور</button>
+            <button hlmBtn size="sm" variant="outline" (click)="edit(m)">ویرایش</button>
+            <button hlmBtn size="sm" variant="outline" (click)="toggleActive(m)">
+              {{ m.is_active ? 'بستن ورود' : 'بازکردن ورود' }}
+            </button>
+            <button hlmBtn size="sm" variant="outline" class="text-red-600" (click)="deleting.set(m)">
+              حذف
+            </button>
+          </div>
+        </div>
+      } @empty {
+        <div class="bg-white rounded-xl p-8 text-center text-gray-500 shadow-sm lg:col-span-2">
+          جلسه‌ای با این جستجو پیدا نشد.
+        </div>
+      }
+    </div>
+  }
+</div>
+
+@if (showModal()) {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" dir="rtl">
+    <div class="bg-white rounded-xl p-6 w-full max-w-lg shadow-xl max-h-[90vh] overflow-y-auto">
+      <h2 class="text-lg font-bold mb-4">
+        {{ editingId() ? 'ویرایش جلسه' : 'جلسهٔ جدید' }}
+      </h2>
+      <div class="space-y-4">
+        <div class="space-y-1.5">
+          <label hlmLabel>عنوان جلسه</label>
+          <input hlmInput [(ngModel)]="mForm.title" class="w-full" placeholder="مثلاً جلسهٔ اولیای پایه دهم" />
+        </div>
+
+        <div class="space-y-1.5">
+          <label hlmLabel>شناسهٔ جلسه (در لینک دعوت می‌آید)</label>
+          <div class="flex gap-2">
+            <input
+              hlmInput
+              [(ngModel)]="mForm.slug"
+              class="w-full"
+              dir="ltr"
+              placeholder="jalase-olia"
+              [disabled]="!!editingId()"
+            />
+            @if (!editingId()) {
+              <button hlmBtn variant="outline" type="button" (click)="suggestSlug()">تولید</button>
+            }
+          </div>
+          <p class="text-xs text-gray-500">فقط حرف انگلیسی، رقم و خط تیره</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1.5">
+            <label hlmLabel>رمز ورود</label>
+            <div class="flex gap-2">
+              <input hlmInput [(ngModel)]="mForm.passcode" class="w-full" dir="ltr" placeholder="4821" />
+              <button hlmBtn variant="outline" type="button" (click)="suggestPasscode()">تولید</button>
+            </div>
+            <p class="text-xs text-gray-500">حداقل ۴ نویسه</p>
+          </div>
+          <div class="space-y-1.5">
+            <label hlmLabel>حداکثر شرکت‌کننده</label>
+            <input hlmInput gamNumber [min]="2" [max]="200" [(ngModel)]="mForm.maxParticipants" class="w-full" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1.5">
+            <label hlmLabel>میزبان (اختیاری)</label>
+            <input hlmInput [(ngModel)]="mForm.hostName" class="w-full" placeholder="نام دبیر یا مدیر" />
+          </div>
+          <div class="space-y-1.5">
+            <label hlmLabel>زمان برگزاری به وقت تهران (اختیاری)</label>
+            <gam-date-input mode="datetime" class="w-full" [(ngModel)]="mForm.scheduledAt" />
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label hlmLabel>توضیح (اختیاری)</label>
+          <input hlmInput [(ngModel)]="mForm.description" class="w-full" placeholder="موضوع جلسه" />
+        </div>
+
+        <!--
+          Pick a class and this stops being a webinar: students join with their
+          own account instead of a passcode, and their time in the room can be
+          rolled into حضور و غیاب. «جلسهٔ معلمان» takes the place of the classes:
+          the principal meeting the teachers, who join with their own account.
+        -->
+        <fieldset class="border rounded-lg p-3 space-y-3">
+          <legend class="px-1 text-sm font-semibold">برگزاری برای</legend>
+
+          <div class="flex flex-wrap gap-x-6 gap-y-2" role="radiogroup" aria-label="برگزاری برای">
+            <label class="flex items-center gap-2 text-sm">
+              <input type="radio" name="audience" [checked]="mForm.audience === 'classes'" (change)="setAudience('classes')" />
+              کلاس‌ها
+            </label>
+            <label class="flex items-center gap-2 text-sm">
+              <input type="radio" name="audience" [checked]="mForm.audience === 'staff'" (change)="setAudience('staff')" />
+              جلسهٔ معلمان
+            </label>
+            <label class="flex items-center gap-2 text-sm">
+              <input type="radio" name="audience" [checked]="mForm.audience === 'parents'" (change)="setAudience('parents')" />
+              جلسهٔ اولیا و مربیان
+            </label>
+          </div>
+
+          @if (mForm.audience === 'staff') {
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span hlmLabel>معلمان دعوت‌شده</span>
+              <button type="button" class="text-xs text-blue-600 hover:underline" (click)="toggleAllStaff()">
+                {{ allStaffPicked() ? 'برداشتن همه' : 'انتخاب همه' }}
+              </button>
+            </div>
+            <div class="max-h-48 overflow-y-auto rounded-md border p-2 grid grid-cols-2 gap-1">
+              @for (t of teachers(); track t.id) {
+                <label class="flex items-center gap-2 text-sm">
+                  <input type="checkbox" [checked]="mForm.staffIds.includes(t.id)" (change)="toggleStaff(t.id)" />
+                  {{ t.full_name }}
+                </label>
+              } @empty {
+                <p class="text-sm text-gray-500 col-span-2">معلمی ثبت نشده است.</p>
+              }
+            </div>
+            <p class="text-xs text-gray-500 leading-5">
+              @if (mForm.staffIds.length) {
+                {{ mForm.staffIds.length | count }} معلم جلسه را در پیشخوان خود می‌بینند و با حساب خود وارد می‌شوند.
+              } @else {
+                دست‌کم یک معلم را انتخاب کنید.
+              }
+              بقیهٔ معلمان، دانش‌آموزان و اولیا راه ندارند. مدیران میزبان جلسه‌اند و حضور و غیابی ثبت نمی‌شود.
+            </p>
+          </div>
+          } @else {
+          <!-- several classes make one merged session: a joint lesson, or the
+               principal meeting more than one class -->
+          <div class="space-y-1.5">
+            <span hlmLabel>{{ mForm.audience === 'parents' ? 'اولیای کدام کلاس‌ها' : 'کلاس‌ها' }}</span>
+            <div class="max-h-40 overflow-y-auto rounded-md border p-2 grid grid-cols-2 gap-1">
+              @for (c of classes(); track c.id) {
+                <label class="flex items-center gap-2 text-sm">
+                  <input type="checkbox" [checked]="mForm.classIds.includes(c.id)" (change)="toggleClass(c.id)" />
+                  {{ c.name }}
+                </label>
+              }
+            </div>
+            <p class="text-xs text-gray-500 leading-5">
+              @if (mForm.audience === 'parents') {
+                @if (mForm.classIds.length) {
+                  اولیای {{ mForm.classIds.length | count }} کلاس و همهٔ معلمان با حساب خود وارد می‌شوند؛
+                } @else {
+                  دست‌کم یک کلاس را انتخاب کنید. اولیای آن و همهٔ معلمان با حساب خود وارد می‌شوند؛
+                }
+                دانش‌آموزان راه ندارند و حضور و غیابی ثبت نمی‌شود.
+              } @else if (!mForm.classIds.length) {
+                هیچ کلاسی انتخاب نشده: جلسه وبینار است و با لینک و رمز وارد می‌شوند.
+              } @else if (mForm.classIds.length > 1) {
+                دانش‌آموزان {{ mForm.classIds.length | count }} کلاس با حساب خود وارد همین جلسه می‌شوند؛ حضور و غیاب هر کلاس جدا ثبت می‌شود.
+              } @else {
+                دانش‌آموزان کلاس با حساب خود وارد می‌شوند. برای جلسهٔ مشترک یا ادغامی، چند کلاس را تیک بزنید.
+              }
+            </p>
+          </div>
+          }
+
+          <div class="grid grid-cols-2 gap-3">
+            @if (mForm.audience === 'classes') {
+            <div class="space-y-1.5">
+              <label hlmLabel>درس</label>
+              <select hlmInput [ngModel]="mForm.subjectId" (ngModelChange)="onSubjectChange($event)"
+                [disabled]="pickersLoading() || !formSubjects().length" class="w-full">
+                <option value="">—</option>
+                @for (s of formSubjects(); track s.id) {
+                  <option [value]="s.id">{{ s.name }}{{ s.code ? ' (' + s.code + ')' : '' }}</option>
+                }
+              </select>
+              @if (mForm.classIds.length && !pickersLoading() && !subjectsScoped()) {
+                <p class="text-xs text-gray-500 leading-5">
+                  برنامهٔ درسی بعضی از کلاس‌های انتخاب‌شده در دسترس نیست. درس‌های ثبت‌شده را در صفحهٔ «کلاس‌ها» بررسی کنید.
+                </p>
+              }
+            </div>
+            }
+            <div class="space-y-1.5">
+              <label hlmLabel>{{ mForm.audience === 'classes' ? 'دبیر (میزبان جلسه)' : 'معلم میزبان (اختیاری)' }}</label>
+              <select hlmInput [(ngModel)]="mForm.teacherId" class="w-full">
+                <option value="">—</option>
+                @for (t of formTeachers(); track t.id) {
+                  <option [value]="t.id">{{ t.full_name }}</option>
+                }
+              </select>
+              @if (mForm.audience === 'classes' && mForm.classIds.length && !pickersLoading() && !teachersScoped()) {
+                <p class="text-xs text-gray-500 leading-5">
+                  دبیری برای درس‌های این کلاس تعریف نشده، بنابراین همهٔ معلمان نمایش داده می‌شود.
+                </p>
+              }
+            </div>
+            @if (mForm.audience === 'classes') {
+            <div class="space-y-1.5">
+              <label hlmLabel>زنگ (برای ثبت حضور و غیاب)</label>
+              <select hlmInput [(ngModel)]="mForm.periodId" class="w-full">
+                <option value="">—</option>
+                @for (p of periods(); track p.id) {
+                  <option [value]="p.id">{{ p.name }}</option>
+                }
+              </select>
+            </div>
+            }
+          </div>
+
+          <div class="grid grid-cols-3 gap-3">
+            <div class="space-y-1.5">
+              <label hlmLabel>شروع (به وقت تهران)</label>
+              <gam-date-input mode="datetime" class="w-full" [(ngModel)]="mForm.startsAt" />
+            </div>
+            <div class="space-y-1.5">
+              <label hlmLabel>پایان (به وقت تهران)</label>
+              <gam-date-input mode="datetime" class="w-full" [(ngModel)]="mForm.endsAt" />
+            </div>
+            <div class="space-y-1.5">
+              <label hlmLabel>ورود زودهنگام (دقیقه)</label>
+              <input hlmInput gamNumber [min]="0" [max]="120" [(ngModel)]="mForm.earlyJoinMinutes" class="w-full" />
+            </div>
+            <label class="flex items-center gap-2 text-sm cursor-pointer">
+              <input type="checkbox" [(ngModel)]="mForm.weekly" class="rounded border-input" />
+              <span>تکرار هفتگی (هر هفته در همین روز و ساعت)</span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 items-end">
+            <label class="flex items-center gap-2 text-sm">
+              <input type="checkbox" [(ngModel)]="mForm.studentCanPublish" />
+              {{ mForm.audience === 'staff' ? 'معلمان' : mForm.audience === 'parents' ? 'اولیا' : 'دانش‌آموزان' }} بتوانند میکروفون و دوربین را روشن کنند
+            </label>
+            <label class="flex items-center gap-2 text-sm">
+              <input type="checkbox" [(ngModel)]="mForm.allowGuests" />
+              ورود مهمان با رمز جلسه مجاز باشد
+            </label>
+          </div>
+
+          <div class="space-y-1.5">
+            <label hlmLabel>{{ mForm.audience === 'classes' ? 'چت کلاس' : 'چت جلسه' }}</label>
+            <select hlmInput [(ngModel)]="mForm.chatMode" class="w-full">
+              <option value="everyone">همه بتوانند بنویسند</option>
+              <option value="teacher_only">{{ mForm.audience === 'classes' ? 'فقط دبیر بنویسد' : mForm.audience === 'parents' ? 'فقط میزبان و معلمان بنویسند' : 'فقط میزبان بنویسد' }}</option>
+              <option value="disabled">چت غیرفعال</option>
+            </select>
+          </div>
+        </fieldset>
+
+        @if (modalError()) {
+          <div class="bg-red-50 border border-red-200 text-red-700 rounded px-3 py-2 text-sm">
+            {{ modalError() }}
+          </div>
+        }
+      </div>
+      <div class="flex gap-2 mt-6 justify-end">
+        <button hlmBtn variant="outline" (click)="closeModal()">انصراف</button>
+        <button hlmBtn (click)="save()" [disabled]="saving()">
+          {{ saving() ? 'در حال ذخیره…' : 'ذخیره' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (filesFor(); as meeting) {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" dir="rtl">
+    <div class="bg-white rounded-xl p-6 w-full max-w-lg shadow-xl max-h-[85vh] overflow-y-auto">
+      <h2 class="text-lg font-bold mb-1">فایل‌های درس</h2>
+      <p class="text-sm text-gray-600 mb-4">
+        «{{ meeting.title }}» — این فایل‌ها داخل کلاس و در آرشیو درس دیده می‌شوند.
+      </p>
+
+      @if (filesError(); as err) {
+        <p class="text-sm text-red-600 mb-3">{{ err }}</p>
+      }
+
+      <div class="space-y-2 mb-4">
+        @for (f of files(); track f.id) {
+          <div class="border rounded-lg px-3 py-2 flex flex-wrap items-center gap-2">
+            <span class="text-sm font-medium flex-1 break-all">{{ f.name }}</span>
+            <span class="text-xs text-gray-500">{{ fileSize(f.size) }}</span>
+            <button hlmBtn size="sm" variant="outline" (click)="toggleFileDownload(f)">
+              {{ f.allowDownload ? 'بستن دانلود' : 'اجازهٔ دانلود' }}
+            </button>
+            <button hlmBtn size="sm" variant="outline" class="text-red-600" (click)="removeFile(f)">
+              حذف
+            </button>
+          </div>
+        } @empty {
+          <p class="text-sm text-gray-500">هنوز فایلی گذاشته نشده است.</p>
+        }
+      </div>
+
+      <label class="flex items-center gap-2 text-sm mb-2">
+        <input type="checkbox" [checked]="fileDownloadable()"
+          (change)="fileDownloadable.set(!fileDownloadable())" />
+        دانش‌آموز بتواند دانلود کند
+      </label>
+      <input type="file" [disabled]="filesBusy()" (change)="pickFile($event)" class="text-sm" />
+      <p class="text-xs text-gray-500 mt-1">
+        حداکثر ۱۰۰ مگابایت — PDF، Word، PowerPoint، Excel، تصویر، صوت، ویدئو و ZIP
+      </p>
+
+      <div class="flex justify-end mt-6">
+        <button hlmBtn variant="outline" (click)="filesFor.set(null)">بستن</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (reportFor(); as meeting) {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" dir="rtl">
+    <div class="bg-white rounded-xl p-6 w-full max-w-lg shadow-xl max-h-[85vh] overflow-y-auto">
+      <h2 class="text-lg font-bold mb-1">گزارش حضور کلاس</h2>
+      <p class="text-sm text-gray-600 mb-4">«{{ meeting.title }}» — صرفاً خواندنی</p>
+
+      @if (reportLoading()) {
+        <p class="text-sm text-gray-500">در حال دریافت گزارش…</p>
+      } @else if (reportError(); as err) {
+        <p class="text-sm text-red-600">{{ err }}</p>
+      } @else if (report(); as r) {
+        <div class="bg-gray-50 rounded-lg p-3 text-sm space-y-1 mb-4">
+          <p><span class="text-gray-500">دبیر:</span> <span class="font-medium">{{ r.teacherName || '—' }}</span></p>
+          @if (r.className || r.subjectName) {
+            <p class="text-xs text-gray-600">
+              {{ r.subjectName ?? '' }}{{ r.subjectName && r.className ? ' — ' : '' }}{{ r.className ?? '' }}
+            </p>
+          }
+          @if (r.ended && r.endedAt) {
+            <p class="text-xs text-gray-600">
+              پایان جلسه (خروج دبیر): {{ r.endedAt | jalali: 'school-datetime' }}
+              @if (r.durationMinutes !== null) {
+                · مدت جلسه: {{ r.durationMinutes | count }} دقیقه
+              }
+            </p>
+          }
+        </div>
+
+        @if (!r.ended) {
+          <p class="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+            این جلسه هنوز با خروج دبیر پایان نیافته است؛ گزارش حضور پس از خروج دبیر آماده می‌شود.
+          </p>
+        } @else if (r.students.length === 0) {
+          <p class="text-sm text-gray-500">دانش‌آموزی در این جلسه حضور نداشت.</p>
+        } @else {
+          <p class="text-xs text-gray-500 mb-2">
+            تعداد دانش‌آموزان حاضر: {{ r.students.length | count }} نفر
+          </p>
+          <ul class="divide-y divide-gray-100 border rounded-lg">
+            @for (student of r.students; track student.studentId) {
+              <li class="flex items-center justify-between gap-3 px-3 py-2 text-sm">
+                <span class="font-medium text-gray-800">{{ student.fullName }}</span>
+                <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 shrink-0">
+                  {{ student.minutes | count }} دقیقه
+                </span>
+              </li>
+            }
+          </ul>
+        }
+      }
+
+      <div class="flex justify-end mt-6">
+        <button hlmBtn variant="outline" (click)="closeReport()">بستن</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (deleting(); as del) {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" dir="rtl">
+    <div class="bg-white rounded-xl p-6 w-full max-w-sm shadow-xl">
+      <h2 class="text-lg font-bold mb-2">حذف جلسه</h2>
+      <p class="text-sm text-gray-600 mb-6">
+        «{{ del.title }}» و اتاق آن روی روم‌کیت حذف می‌شود و لینک دعوت دیگر کار
+        نمی‌کند. این عمل قابل بازگشت نیست.
+      </p>
+      <div class="flex gap-2 justify-end">
+        <button hlmBtn variant="outline" (click)="deleting.set(null)">انصراف</button>
+        <button hlmBtn class="bg-red-600 hover:bg-red-700" (click)="doDelete()" [disabled]="saving()">
+          حذف
+        </button>
+      </div>
+    </div>
+  </div>
+}

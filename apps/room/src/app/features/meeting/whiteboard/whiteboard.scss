@@ -1,0 +1,197 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.board {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+}
+
+.tools,
+.picker,
+.pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.group {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 4px 8px;
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+}
+
+button.on {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--text);
+}
+
+.text-btn {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+
+.swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  padding: 0;
+}
+
+.swatch.on {
+  outline: 2px solid var(--accent, #3fae5a);
+  outline-offset: 1px;
+}
+
+.nib {
+  border-radius: 50%;
+  background: currentcolor;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.readonly,
+.hint {
+  color: var(--muted);
+}
+
+/* ── the drawing surface ───────────────────────────── */
+
+.surface {
+  position: relative;
+  min-height: 0;
+  display: grid;
+  justify-items: center;
+}
+
+/*
+ * The board is always 16:9. Coordinates travel as fractions of it, so if one
+ * person's board were taller than another's, the same circle would arrive as
+ * an ellipse.
+ */
+canvas {
+  /* width, not height, is capped: a capped height with a full width would
+     stretch the board and undo the whole point of a fixed ratio */
+  width: min(100%, 58vh * 16 / 9);
+  aspect-ratio: 16 / 9;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  touch-action: none; /* a finger draws here; it does not scroll the page */
+  cursor: default;
+  /* iOS Safari turns a held finger into text selection and the callout menu,
+     which swallows the stroke before a single point is drawn */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+canvas.drawable {
+  cursor: crosshair;
+}
+
+.text-entry {
+  position: absolute;
+  display: flex;
+  gap: 4px;
+  transform: translate(-100%, -50%); /* the box grows away from the click, RTL */
+}
+
+.text-entry input {
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.picker button.on {
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+.upload-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.upload-btn input {
+  display: none;
+}
+
+.board.has-doc canvas {
+  width: min(100%, 66vh * 16 / 9);
+}
+
+.doc-status {
+  position: absolute;
+  top: 12px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(17, 24, 39, 0.8);
+  color: #fff;
+  font-size: 0.78rem;
+  pointer-events: none;
+}
+
+.doc-status.error {
+  background: rgba(185, 28, 28, 0.9);
+}
+
+.doc-name {
+  font-weight: 600;
+  color: var(--text);
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.page-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.page-jump input {
+  width: 52px;
+  padding: 3px 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: center;
+  font: inherit;
+}

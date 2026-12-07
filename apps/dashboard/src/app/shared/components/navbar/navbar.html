@@ -1,0 +1,146 @@
+<header
+  class="relative z-20 h-14 bg-white border-b border-gray-200 flex items-center justify-between px-2 sm:px-4 gap-2 sm:gap-4"
+>
+  <!-- Hamburger -->
+  <button
+    class="p-2 rounded-md hover:bg-gray-100 transition-colors"
+    (click)="toggleSidebar.emit()"
+    aria-label="منو"
+  >
+    <span class="text-xl">☰</span>
+  </button>
+
+  <!-- Title -->
+  <!-- one line at any width: on a phone it shortens to the school's name -->
+  <span class="font-semibold text-gray-700 flex-1 min-w-0 truncate whitespace-nowrap text-sm sm:text-base">
+    <span class="hidden sm:inline">سامانهٔ </span>مدرسه نمونه اسکولیوم
+  </span>
+
+  <!-- Actions -->
+  <div class="relative z-30 flex min-w-0 items-center gap-2">
+    <!-- Install App Link -->
+    <a
+      routerLink="/install"
+      class="flex items-center gap-1.5 px-2.5 py-1.5 text-xs sm:text-sm bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-md transition-colors"
+      title="نصب اپلیکیشن و وب‌اپ (PWA)"
+    >
+      <span class="text-base leading-none">📲</span>
+      <span class="hidden md:inline font-medium">نصب اپلیکیشن</span>
+    </a>
+
+    <!-- Notifications -->
+    <button
+      class="relative p-2 rounded-md hover:bg-gray-100 transition-colors"
+      aria-label="اعلان‌ها"
+      [attr.aria-expanded]="notificationsOpen()"
+      (click)="notificationsOpen.set(!notificationsOpen())"
+    >
+      <span class="text-xl">🔔</span>
+      @if (notifCount() > 0) {
+      <span
+        class="absolute top-1 left-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center"
+      >
+        {{ notifCount() | count }}
+      </span>
+      }
+    </button>
+    @if (notificationsOpen()) {
+    <div
+      class="fixed inset-0 z-40 cursor-default"
+      aria-hidden="true"
+      (click)="notificationsOpen.set(false)"
+    ></div>
+    <section
+      class="absolute left-0 top-12 z-50 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-gray-200 bg-white p-2 shadow-xl"
+      aria-label="فهرست اعلان‌ها"
+    >
+      <h2 class="px-2 py-2 text-sm font-semibold">اعلان‌های داشبورد</h2>
+      <div class="max-h-80 overflow-y-auto">
+        @for (item of notifications(); track item.id) {
+        <button
+          class="mb-1 block w-full rounded-lg p-2 text-right text-sm hover:bg-gray-100"
+          [class.bg-blue-50]="!item.readAt"
+          (click)="openNotification(item)"
+        >
+          <span class="block font-medium">{{ item.title }}</span>
+          @if (item.body) {
+          <span class="mt-1 block text-xs text-gray-500">{{ item.body }}</span>
+          }
+        </button>
+        } @empty {
+        <p class="p-5 text-center text-sm text-gray-500">اعلان جدیدی ندارید.</p>
+        }
+      </div>
+    </section>
+    }
+
+    <!-- Accounts: one session per role, so several can be open in several tabs -->
+    <button
+      class="flex items-center gap-2 px-3 py-1.5 text-sm bg-gray-100 hover:bg-gray-200 rounded-md transition-colors min-w-0"
+      [attr.aria-expanded]="accountsOpen()"
+      [attr.title]="auth.displayName()"
+      (click)="toggleAccounts()"
+    >
+      @if (auth.avatarUrl(); as photo) {
+      <img
+        [src]="photo"
+        alt=""
+        class="h-7 w-7 rounded-full object-cover border border-gray-200"
+        (error)="$any($event.target).hidden = true"
+      />
+      }
+      <!-- a long name with a title («جناب آقای …») must not push the header onto three lines -->
+      <span class="max-w-[7.5rem] sm:max-w-[14rem] truncate whitespace-nowrap text-xs sm:text-sm">{{ auth.displayName() || 'حساب' }}</span>
+      <span aria-hidden="true">⌄</span>
+    </button>
+    @if (accountsOpen()) {
+    <div
+      class="fixed inset-0 z-40 cursor-default"
+      aria-hidden="true"
+      (click)="accountsOpen.set(false)"
+    ></div>
+    <section
+      class="absolute left-0 top-12 z-50 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-gray-200 bg-white p-2 shadow-xl"
+      aria-label="حساب‌های وارد شده"
+    >
+      <h2 class="px-2 py-2 text-xs font-semibold text-gray-500">
+        حساب‌های وارد شده در این مرورگر
+      </h2>
+      @for (account of accounts(); track account.slot) {
+      <button
+        class="mb-1 block w-full rounded-lg p-2 text-right text-sm hover:bg-gray-100"
+        [class.bg-blue-50]="account.active"
+        [disabled]="account.active"
+        (click)="switchTo(account.slot)"
+      >
+        <span class="block font-medium">{{ account.user.fullName }}</span>
+        <span class="mt-0.5 block text-xs text-gray-500">
+          {{ roleLabel(account.user.role) }}
+          @if (account.active) { · همین تب }
+        </span>
+      </button>
+      }
+      <div class="mt-1 border-t border-gray-100 pt-1">
+        <a
+          routerLink="/install"
+          (click)="accountsOpen.set(false)"
+          class="flex items-center gap-2 w-full rounded-lg p-2 text-right text-sm text-gray-700 hover:bg-gray-100"
+        >
+          <span>📲</span>
+          <span>نصب اپلیکیشن و وب‌اپ (PWA)</span>
+        </a>
+        <button
+          class="block w-full rounded-lg p-2 text-right text-sm text-red-600 hover:bg-gray-100"
+          (click)="signOut()"
+        >
+          خروج از این حساب
+        </button>
+      </div>
+      <p class="px-2 py-2 text-xs leading-5 text-gray-400">
+        هر نقش نشست جداگانهٔ خودش را دارد؛ می‌توانید در تب‌های مختلف هم‌زمان با چند حساب
+        وارد بمانید.
+      </p>
+    </section>
+    }
+  </div>
+</header>

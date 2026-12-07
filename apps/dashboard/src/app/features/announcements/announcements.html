@@ -1,0 +1,228 @@
+<div class="space-y-4" dir="rtl">
+  <div class="flex items-center justify-between">
+    <h1 class="text-xl font-bold text-gray-800">اعلانات</h1>
+    @if (canManage()) {
+    <button hlmBtn (click)="openModal()">اعلان جدید</button>
+    }
+  </div>
+
+  @if (loading()) {
+  <gam-skeleton-rows />
+  } @else if (items().length === 0) {
+  <div class="bg-white rounded-xl p-8 text-center text-gray-500 shadow-sm">
+    هیچ اعلانی یافت نشد
+  </div>
+  } @else {
+  <!-- Admin view: table -->
+  @if (canManage()) {
+  <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 border-b border-gray-200">
+          <tr>
+            <th class="text-right px-4 py-3 font-medium text-gray-600">
+              عنوان
+            </th>
+            <th class="text-right px-4 py-3 font-medium text-gray-600">
+              وضعیت
+            </th>
+            <th class="text-right px-4 py-3 font-medium text-gray-600">
+              تاریخ
+            </th>
+            <th class="text-right px-4 py-3 font-medium text-gray-600">
+              عملیات
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (a of items(); track a.id) {
+          <tr class="border-b border-gray-100 hover:bg-gray-50">
+            <td class="px-4 py-3 font-medium">
+              <div class="flex items-center gap-3">
+                @if (a.image_url) {
+                <img
+                  [src]="a.image_url"
+                  [alt]="a.title"
+                  class="w-12 h-12 rounded object-cover bg-gray-100 shrink-0"
+                />
+                }
+                <span>{{ a.title }}</span>
+              </div>
+            </td>
+            <td class="px-4 py-3">
+              <span
+                class="px-2 py-1 rounded-full text-xs font-medium"
+                [class.bg-green-100]="a.is_published"
+                [class.text-green-700]="a.is_published"
+                [class.bg-gray-100]="!a.is_published"
+                [class.text-gray-600]="!a.is_published"
+              >
+                {{ a.is_published ? 'منتشر' : 'پیش‌نویس' }}
+              </span>
+            </td>
+            <td class="px-4 py-3 text-gray-500 text-xs">
+              {{ a.created_at.substring(0, 10) }}
+            </td>
+            <td class="px-4 py-3">
+              <div class="flex gap-2">
+                <button hlmBtn size="sm" variant="outline" (click)="editAnn(a)">
+                  ویرایش
+                </button>
+                <button
+                  hlmBtn
+                  size="sm"
+                  variant="outline"
+                  class="text-red-600"
+                  (click)="confirmDelete(a)"
+                >
+                  حذف
+                </button>
+                <button
+                  hlmBtn
+                  size="sm"
+                  variant="outline"
+                  (click)="togglePublish(a)"
+                >
+                  {{ a.is_published ? 'پنهان' : 'انتشار' }}
+                </button>
+              </div>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+  } @else {
+  <!-- Read-only card list -->
+  <div class="grid gap-4">
+    @for (a of items(); track a.id) {
+    <div class="bg-white rounded-xl p-5 shadow-sm">
+      @if (a.image_url) {
+      <img
+        [src]="a.image_url"
+        [alt]="a.title"
+        class="w-full max-h-56 object-cover rounded-lg mb-4 bg-gray-100"
+      />
+      }
+      <h3 class="font-semibold text-gray-800">{{ a.title }}</h3>
+      <p class="text-sm text-gray-600 mt-2">{{ a.body }}</p>
+      <p class="text-xs text-gray-400 mt-3">
+        {{ a.published_at?.substring(0, 10) }}
+      </p>
+    </div>
+    }
+  </div>
+  } }
+</div>
+
+@if (showModal()) {
+<div
+  class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+  dir="rtl"
+>
+  <div
+    class="bg-white rounded-xl p-6 w-full max-w-4xl shadow-xl max-h-[90vh] overflow-y-auto"
+  >
+    <h2 class="text-lg font-bold mb-4">
+      {{ editingId() ? 'ویرایش اعلان' : 'اعلان جدید' }}
+    </h2>
+    <div class="space-y-4">
+      <div class="space-y-1.5">
+        <label hlmLabel>عنوان</label>
+        <input
+          hlmInput
+          [(ngModel)]="mForm.title"
+          class="w-full"
+          placeholder="عنوان اعلان"
+        />
+      </div>
+      <div class="space-y-1.5">
+        <label hlmLabel>خلاصه خبر</label>
+        <textarea
+          class="w-full min-h-24 rounded-md border border-input bg-transparent px-3 py-2 text-sm resize-none focus-visible:ring-2 focus-visible:ring-ring outline-none"
+          [(ngModel)]="mForm.body"
+          placeholder="متن کوتاهی که روی کارت خبر نمایش داده می‌شود؛ اگر خالی باشد از متن کامل ساخته می‌شود"
+        ></textarea>
+      </div>
+      <div class="space-y-1.5">
+        <label hlmLabel>تصویر (اختیاری)</label>
+        <input
+          type="file"
+          accept="image/*"
+          (change)="onFilePicked($event)"
+          class="w-full text-sm file:ml-3 file:rounded-md file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:text-sm file:font-medium"
+        />
+        <p class="text-xs text-gray-500">
+          حداکثر ۵ مگابایت — روی کارت خبر در سایت نمایش داده می‌شود
+        </p>
+      </div>
+
+      @if (preview(); as src) {
+      <div class="space-y-2">
+        <img
+          [src]="src"
+          alt="پیش‌نمایش"
+          class="w-full max-h-48 object-contain rounded-lg bg-gray-50"
+        />
+        <button
+          hlmBtn
+          size="sm"
+          variant="outline"
+          class="text-red-600"
+          (click)="dropImage()"
+        >
+          حذف تصویر
+        </button>
+      </div>
+      }
+
+      <div class="space-y-1.5">
+        <label hlmLabel>متن کامل خبر</label>
+        <p class="text-xs text-gray-500">
+          متن را قالب‌بندی کنید و هر تعداد عکس لازم است در محل دلخواه متن قرار
+          دهید.
+        </p>
+        <gam-rich-editor
+          [(html)]="mForm.content_html"
+          [uploading]="uploading()"
+          (requestUpload)="onEditorUpload($event)"
+        />
+      </div>
+
+      @if (modalError()) {
+      <div
+        class="bg-red-50 border border-red-200 text-red-700 rounded px-3 py-2 text-sm"
+      >
+        {{ modalError() }}
+      </div>
+      }
+    </div>
+    <div class="flex gap-2 mt-6 justify-end">
+      <button hlmBtn variant="outline" (click)="closeModal()">انصراف</button>
+      <button hlmBtn (click)="save()" [disabled]="saving() || uploading()">
+        ذخیره
+      </button>
+    </div>
+  </div>
+</div>
+}
+
+<!-- Deleting is not unpublishing: one hides the announcement, the other ends it. -->
+@if (deleting(); as a) {
+<div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" dir="rtl">
+  <div class="bg-white rounded-xl p-6 w-full max-w-sm shadow-xl">
+    <h2 class="text-lg font-bold mb-2">حذف اعلان</h2>
+    <p class="text-sm text-gray-600 leading-6">
+      «{{ a.title }}» برای همیشه حذف می‌شود و از وب‌سایت هم برداشته می‌شود. اگر فقط
+      می‌خواهید فعلاً نمایش داده نشود، به‌جای حذف آن را «پیش‌نویس» کنید.
+    </p>
+    <div class="flex gap-2 mt-6 justify-end">
+      <button hlmBtn variant="outline" (click)="deleting.set(null)">انصراف</button>
+      <button hlmBtn class="bg-red-600" [disabled]="saving()" (click)="doDelete()">
+        {{ saving() ? 'در حال حذف…' : 'حذف قطعی' }}
+      </button>
+    </div>
+  </div>
+</div>
+}

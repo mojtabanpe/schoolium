@@ -1,0 +1,46 @@
+<section id="facilities" class="relative py-20 px-4 overflow-hidden" style="background: #fff">
+  <div class="dots-green w-28 h-28 top-10 left-6" aria-hidden="true"></div>
+  <div class="dots-blue w-24 h-24 bottom-10 right-6" aria-hidden="true"></div>
+
+  <div class="max-w-6xl mx-auto relative z-10">
+    <div class="animate-on-scroll">
+      <h2 class="section-title">امکانات</h2>
+      <div class="section-bar"></div>
+      <p class="text-center mt-4 mb-12" style="color: var(--muted)">
+        فضاها و امکاناتی که برای یادگیری، رشد و نشاط دانش‌آموزان فراهم کرده‌ایم
+      </p>
+    </div>
+
+    @if (loading()) {
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
+        @for (s of skeletons; track s) {
+          <div class="card fac-card fac-skeleton"></div>
+        }
+      </div>
+    } @else {
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
+        @for (f of facilities(); track f.id; let i = $index) {
+          <a
+            class="animate-on-scroll card card-hover fac-card"
+            [style.transition-delay]="(i * 0.06) + 's'"
+            [routerLink]="['/facilities', f.slug]"
+          >
+            <span class="fac-icon" [class.fac-icon-plain]="!!f.icon_url" aria-hidden="true">
+              @if (f.icon_url) {
+                <img [src]="f.icon_url" [alt]="f.title" loading="lazy" />
+              } @else {
+                <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6" />
+                </svg>
+              }
+            </span>
+            <h3 class="fac-title">{{ f.title }}</h3>
+            @if (f.summary) {
+              <p class="fac-summary">{{ f.summary }}</p>
+            }
+          </a>
+        }
+      </div>
+    }
+  </div>
+</section>

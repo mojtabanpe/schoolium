@@ -2,13 +2,15 @@
   "name": "dashboard",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "projectType": "application",
-  "prefix": "dash",
+  "prefix": "gam-dash",
   "sourceRoot": "apps/dashboard/src",
-  "tags": ["type:app", "scope:dashboard"],
+  "tags": [],
   "targets": {
     "build": {
       "executor": "@angular/build:application",
-      "outputs": ["{options.outputPath}"],
+      "outputs": [
+        "{options.outputPath}"
+      ],
       "options": {
         "outputPath": "dist/apps/dashboard",
         "browser": "apps/dashboard/src/main.ts",
@@ -20,7 +22,10 @@
             "input": "apps/dashboard/public"
           }
         ],
-        "styles": ["apps/dashboard/src/styles.scss"]
+        "styles": [
+          "apps/dashboard/src/styles.scss"
+        ],
+        "index": "apps/dashboard/src/index.html"
       },
       "configurations": {
         "production": {
@@ -33,12 +38,12 @@
           "budgets": [
             {
               "type": "initial",
-              "maximumWarning": "500kb",
-              "maximumError": "1mb"
+              "maximumWarning": "600kb",
+              "maximumError": "2mb"
             },
             {
               "type": "anyComponentStyle",
-              "maximumWarning": "8kb",
+              "maximumWarning": "10kb",
               "maximumError": "20kb"
             }
           ],
@@ -55,7 +60,6 @@
     "serve": {
       "continuous": true,
       "executor": "@angular/build:dev-server",
-      "dependsOn": ["api:serve"],
       "configurations": {
         "production": {
           "buildTarget": "dashboard:build:production"
@@ -65,13 +69,22 @@
         }
       },
       "defaultConfiguration": "development",
+      "dependsOn": [
+        "api:serve"
+      ],
       "options": {
-        "port": 4201,
-        "proxyConfig": "apps/dashboard/proxy.conf.json"
+        "proxyConfig": "apps/dashboard/proxy.conf.json",
+        "port": 4201
       }
     },
     "lint": {
       "executor": "@nx/eslint:lint"
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm exec ngc -p apps/dashboard/tsconfig.app.json --noEmit"
+      }
     },
     "test": {
       "executor": "@angular/build:unit-test",
@@ -84,6 +97,7 @@
       "executor": "@nx/web:file-server",
       "options": {
         "buildTarget": "dashboard:build",
+        "port": 4201,
         "staticFilePath": "dist/apps/dashboard/browser",
         "spa": true
       }

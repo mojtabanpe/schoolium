@@ -1,0 +1,157 @@
+<div class="space-y-4" dir="rtl">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-xl font-bold text-gray-800">رشته‌های تحصیلی</h1>
+      <p class="text-sm text-gray-500 mt-1">
+        این رشته‌ها در بخش «مقاطع تحصیلی» سایت نمایش داده می‌شوند و هرکدام صفحه‌ی اختصاصی خود را دارند
+      </p>
+    </div>
+    <button hlmBtn (click)="openModal()">رشته جدید</button>
+  </div>
+
+  <div class="flex gap-2">
+    <button
+      hlmBtn
+      size="sm"
+      [variant]="activeCategory() === 'vocational' ? 'default' : 'outline'"
+      (click)="setCategory('vocational')"
+    >
+      هنرستان
+    </button>
+    <button
+      hlmBtn
+      size="sm"
+      [variant]="activeCategory() === 'high' ? 'default' : 'outline'"
+      (click)="setCategory('high')"
+    >
+      دبیرستان
+    </button>
+  </div>
+
+  @if (loading()) {
+    <gam-skeleton-rows />
+  } @else if (visible().length === 0) {
+    <div class="bg-white rounded-xl p-8 text-center text-gray-500 shadow-sm">
+      برای این مقطع رشته‌ای ثبت نشده است
+    </div>
+  } @else {
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 border-b border-gray-200">
+            <tr>
+              <th class="text-right px-4 py-3 font-medium text-gray-600">ترتیب</th>
+              <th class="text-right px-4 py-3 font-medium text-gray-600">عنوان</th>
+              <th class="text-right px-4 py-3 font-medium text-gray-600 hidden md:table-cell">شناسه (لینک)</th>
+              <th class="text-right px-4 py-3 font-medium text-gray-600 hidden lg:table-cell">متن</th>
+              <th class="text-right px-4 py-3 font-medium text-gray-600">وضعیت</th>
+              <th class="text-right px-4 py-3 font-medium text-gray-600">عملیات</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (f of visible(); track f.id) {
+              <tr class="border-b border-gray-100 hover:bg-gray-50">
+                <td class="px-4 py-3 text-gray-500">{{ f.sort_order | count }}</td>
+                <td class="px-4 py-3 font-medium">{{ f.title }}</td>
+                <td class="px-4 py-3 text-gray-500 text-xs hidden md:table-cell" dir="ltr">/fields/{{ f.slug }}</td>
+                <td class="px-4 py-3 text-gray-500 text-xs hidden lg:table-cell max-w-xs truncate">{{ f.description }}</td>
+                <td class="px-4 py-3">
+                  <span
+                    class="px-2 py-1 rounded-full text-xs font-medium"
+                    [class.bg-green-100]="f.is_active"
+                    [class.text-green-700]="f.is_active"
+                    [class.bg-gray-100]="!f.is_active"
+                    [class.text-gray-600]="!f.is_active"
+                  >
+                    {{ f.is_active ? 'نمایش' : 'پنهان' }}
+                  </span>
+                </td>
+                <td class="px-4 py-3">
+                  <div class="flex gap-2">
+                    <button hlmBtn size="sm" variant="outline" (click)="editField(f)">ویرایش</button>
+                    <button hlmBtn size="sm" variant="outline" (click)="toggleActive(f)">
+                      {{ f.is_active ? 'پنهان' : 'نمایش' }}
+                    </button>
+                    <button hlmBtn size="sm" variant="outline" class="text-red-600" (click)="confirmDelete(f)">حذف</button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>
+
+@if (showModal()) {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" dir="rtl">
+    <div class="bg-white rounded-xl p-6 w-full max-w-lg shadow-xl max-h-[90vh] overflow-y-auto">
+      <h2 class="text-lg font-bold mb-4">{{ editingId() ? 'ویرایش رشته' : 'رشته جدید' }}</h2>
+      <div class="space-y-4">
+        <div class="space-y-1.5">
+          <label hlmLabel>عنوان رشته</label>
+          <input hlmInput [(ngModel)]="mForm.title" class="w-full" placeholder="مثلاً کامپیوتر" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1.5">
+            <label hlmLabel>مقطع</label>
+            <select
+              [(ngModel)]="mForm.category"
+              class="w-full h-9 rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <option value="vocational">هنرستان</option>
+              <option value="high">دبیرستان</option>
+            </select>
+          </div>
+          <div class="space-y-1.5">
+            <label hlmLabel>ترتیب نمایش</label>
+            <input hlmInput gamNumber [(ngModel)]="mForm.sort_order" class="w-full" />
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label hlmLabel>شناسه لینک</label>
+          <input hlmInput [(ngModel)]="mForm.slug" class="w-full" dir="ltr" placeholder="computer" />
+          <p class="text-xs text-gray-500">آدرس صفحه‌ی رشته: /fields/شناسه — فقط حروف انگلیسی کوچک، عدد و خط تیره</p>
+        </div>
+
+        <div class="space-y-1.5">
+          <label hlmLabel>آدرس تصویر</label>
+          <input hlmInput [(ngModel)]="mForm.image_url" class="w-full" dir="ltr" placeholder="images/computer.png" />
+        </div>
+
+        <div class="space-y-1.5">
+          <label hlmLabel>متن معرفی رشته</label>
+          <textarea
+            class="w-full min-h-40 rounded-md border border-input bg-transparent px-3 py-2 text-sm resize-none focus-visible:ring-2 focus-visible:ring-ring outline-none"
+            [(ngModel)]="mForm.description"
+            placeholder="متنی که در صفحه‌ی این رشته نمایش داده می‌شود"
+          ></textarea>
+        </div>
+
+        @if (modalError()) {
+          <div class="bg-red-50 border border-red-200 text-red-700 rounded px-3 py-2 text-sm">{{ modalError() }}</div>
+        }
+      </div>
+      <div class="flex gap-2 mt-6 justify-end">
+        <button hlmBtn variant="outline" (click)="closeModal()">انصراف</button>
+        <button hlmBtn (click)="save()" [disabled]="saving()">ذخیره</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (deleting(); as del) {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" dir="rtl">
+    <div class="bg-white rounded-xl p-6 w-full max-w-sm shadow-xl">
+      <h2 class="text-lg font-bold mb-2">حذف رشته</h2>
+      <p class="text-sm text-gray-600 mb-6">آیا از حذف «{{ del.title }}» مطمئن هستید؟ این عمل قابل بازگشت نیست.</p>
+      <div class="flex gap-2 justify-end">
+        <button hlmBtn variant="outline" (click)="deleting.set(null)">انصراف</button>
+        <button hlmBtn class="bg-red-600 hover:bg-red-700" (click)="doDelete()" [disabled]="saving()">حذف</button>
+      </div>
+    </div>
+  </div>
+}

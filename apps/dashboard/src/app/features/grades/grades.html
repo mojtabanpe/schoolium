@@ -1,0 +1,328 @@
+<div class="space-y-4" dir="rtl">
+  <div class="flex items-center justify-between">
+    <h1 class="text-xl font-bold text-gray-800">{{ pageTitle() }}</h1>
+    @if (canEdit() && !monthly()) {
+      <!-- A grade is saved against the selected class, and the subject list is that
+           class's curriculum, so there is nothing to fill in before one is chosen. -->
+      <button hlmBtn [disabled]="!filterClassId() || !students().length || sheetSaving()" (click)="openModal()">افزودن نمره</button>
+    }
+  </div>
+
+  @if (canEdit() && !filterClassId()) {
+    <p class="text-sm text-gray-500">برای ثبت نمره، ابتدا کلاس را انتخاب کنید.</p>
+  }
+
+  @if (auth.isTeacher()) {
+    <p class="text-sm text-gray-500 leading-6">
+      فقط نمرهٔ درس‌هایی را می‌بینید و ثبت می‌کنید که در صفحهٔ «کلاس‌ها» به نام شما ثبت شده‌اند.
+    </p>
+  }
+
+  <div class="flex flex-wrap gap-2" role="group" aria-label="نوع نمره">
+    <button hlmBtn size="sm" [variant]="monthly() ? 'outline' : 'default'" [attr.aria-pressed]="!monthly()"
+      [disabled]="sheetSaving() || saving()" (click)="changeMode(false)">نمرات ترمی</button>
+    <button hlmBtn size="sm" [variant]="monthly() ? 'default' : 'outline'" [attr.aria-pressed]="monthly()"
+      [disabled]="sheetSaving() || saving()" (click)="changeMode(true)">نمرات ماهانه</button>
+  </div>
+  <div class="bg-white rounded-xl p-4 shadow-sm">
+    <fieldset class="flex flex-wrap gap-3" [disabled]="sheetSaving() || saving()" aria-label="فیلتر نمرات">
+      @if (canEdit()) {
+        <div class="min-w-40">
+          <select class="h-10 w-full rounded-md border border-input bg-background px-3" aria-label="کلاس" [ngModel]="filterClassId()" (ngModelChange)="changeClass($event)">
+            <option value="">انتخاب کلاس</option>
+                @for (c of classes(); track c.id) {
+                  <option [value]="c.id">{{ c.name }}</option>
+                }
+          </select>
+        </div>
+        @if (students().length > 0) {
+          <div class="min-w-40">
+            <select class="h-10 w-full rounded-md border border-input bg-background px-3" aria-label="دانش‌آموز" [ngModel]="filterStudentId()" (ngModelChange)="filterStudentId.set($event); loadGrades(false)">
+            <option value="">انتخاب دانش‌آموز</option>
+                  @for (s of students(); track s.id) {
+                    <option [value]="s.id">{{ s.full_name }}</option>
+                  }
+          </select>
+          </div>
+        }
+      }
+      <div class="min-w-40">
+        <select class="h-10 w-full rounded-md border border-input bg-background px-3" aria-label="درس" [ngModel]="filterSubjectId()" (ngModelChange)="filterSubjectId.set($event); loadGrades()">
+            <option value="">انتخاب درس</option>
+              <!-- once a class is picked, only what is taught in it -->
+              @for (s of (filterClassId() ? classSubjectOptions() : subjects()); track s.id) {
+                <option [value]="s.id">{{ s.name }}</option>
+              }
+          </select>
+      </div>
+      @if (monthly()) {
+        <select class="h-10 min-w-32 rounded-md border border-input bg-background px-3"
+          aria-label="ماه شمسی" [ngModel]="month()" (ngModelChange)="month.set($event); loadGrades()">
+          @for (item of months; track item.value) { <option [value]="item.value">{{ item.label }}</option> }
+        </select>
+        <div>
+          <input hlmInput class="w-24" aria-label="سال شمسی" placeholder="سال شمسی" inputmode="numeric" maxlength="4"
+            [attr.aria-invalid]="!selectedMonth()" [attr.aria-describedby]="!selectedMonth() ? 'grade-year-error' : null"
+            [ngModel]="year()" (ngModelChange)="year.set($event); loadGrades()" />
+          @if (!selectedMonth()) {
+            <p id="grade-year-error" class="mt-1 text-xs text-red-700">سال شمسی را چهاررقمی وارد کنید.</p>
+          }
+        </div>
+      } @else {
+        <div class="min-w-40">
+          <select class="h-10 w-full rounded-md border border-input bg-background px-3" aria-label="ترم"
+            [ngModel]="filterTerm()" (ngModelChange)="filterTerm.set($event); loadGrades()">
+            <option value="">انتخاب ترم</option>
+            <option value="term1">ترم اول</option>
+            <option value="term2">ترم دوم</option>
+            <option value="final">پایانی</option>
+          </select>
+        </div>
+      }
+    </fieldset>
+  </div>
+
+  @if (canEdit() && filterClassId() && !sheetReady()) {
+    <p class="text-sm text-gray-500 leading-6">
+      {{ monthly() ? 'برای ثبت نمره‌های ماهانه، درس و ماه را انتخاب کنید.' : 'برای ثبت نمرهٔ کلاس، درس و ترم را انتخاب کنید.' }}
+    </p>
+  }
+
+  <!-- Class sheet: the whole class for one subject and term, saved in one go -->
+  @if (sheetReady()) {
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-gray-100">
+        <div>
+          <h2 class="font-semibold text-gray-800">ثبت نمرهٔ کلاس — {{ monthly() ? monthLabel(selectedMonth()) : termLabel(filterTerm()) }}</h2>
+          <p class="text-xs text-gray-500 leading-6">
+            نمره‌ها را از ۰ تا ۲۰ وارد کنید. خانه‌های خالی ذخیره نمی‌شوند.
+          </p>
+        </div>
+        @if (monthly() && sheet().length) {
+          <button hlmBtn variant="outline" [disabled]="sheetSaving() || slotCount() >= 999" (click)="addColumn()">افزودن ستون نمره</button>
+        }
+        <button hlmBtn [disabled]="sheetSaving() || !sheetChanged()" (click)="saveSheet()">
+          {{ sheetSaving() ? 'در حال ذخیره…' : sheetChanged() ? 'ذخیرهٔ ' + (sheetChanged() | num) + ' نمره' : 'ذخیرهٔ نمره‌ها' }}
+        </button>
+      </div>
+      @if (sheetError()) {
+        <div role="alert" class="mx-4 mt-3 bg-red-50 border border-red-200 text-red-700 rounded px-3 py-2 text-sm">{{ sheetError() }}</div>
+      }
+      @if (sheetSaved()) {
+        <div role="status" class="mx-4 mt-3 bg-green-50 border border-green-200 text-green-700 rounded px-3 py-2 text-sm">{{ sheetSaved() }}</div>
+      }
+      @if (sheetLoading()) {
+        <gam-skeleton-rows />
+      } @else if (!sheetError() && sheet().length === 0) {
+        <div class="p-6 text-center text-gray-500 text-sm">دانش‌آموزی در این کلاس ثبت نشده است</div>
+      } @else if (sheet().length) {
+        <div class="overflow-x-auto" tabindex="0" role="region" aria-label="برگهٔ ورود نمرات کلاس">
+          <table class="w-full text-sm">
+            <thead class="bg-gray-50 border-b border-gray-200">
+              <tr>
+                <th class="text-right px-4 py-2 font-medium text-gray-600 w-10">#</th>
+                <th class="text-right px-4 py-2 font-medium text-gray-600">دانش‌آموز</th>
+                @for (cell of sheet()[0].cells; track $index; let column = $index) {
+                  <th scope="col" class="text-right px-4 py-2 font-medium text-gray-600 whitespace-nowrap">
+                    {{ monthly() ? 'نمرهٔ ' + (column + 1 | num) : 'نمره (۰ تا ۲۰)' }}
+                  </th>
+                }
+                @if (!monthly()) {
+                  <th scope="col" class="text-right px-4 py-2 font-medium text-gray-600">یادداشت</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of sheet(); track row.student_id; let i = $index) {
+                <tr class="border-b border-gray-100">
+                  <td class="px-4 py-2 text-gray-400">{{ i + 1 | num }}</td>
+                  <th scope="row" class="px-4 py-2 text-right font-medium min-w-36">{{ row.full_name }}</th>
+                  @for (cell of row.cells; track $index; let column = $index) {
+                    <td class="px-4 py-2" [class.bg-amber-50]="changed(cell)">
+                      <input hlmInput gamNumber [decimals]="2" [min]="0" [max]="20" class="w-24"
+                        [disabled]="sheetSaving()"
+                        [attr.aria-label]="'نمرهٔ ' + (monthly() ? (column + 1 | num) + ' برای ' : '') + row.full_name"
+                        [(ngModel)]="cell.score" (ngModelChange)="touchSheet()" />
+                    </td>
+                  }
+                  @if (!monthly()) {
+                    <td class="px-4 py-2">
+                      <input hlmInput class="w-full min-w-40" placeholder="اختیاری" [disabled]="sheetSaving()"
+                        [attr.aria-label]="'یادداشت ' + row.full_name"
+                        [(ngModel)]="row.cells[0].note" (ngModelChange)="touchSheet()" />
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="flex justify-end px-4 py-3">
+          <button hlmBtn [disabled]="sheetSaving() || !sheetChanged()" (click)="saveSheet()">
+            {{ sheetSaving() ? 'در حال ذخیره…' : 'ذخیرهٔ نمره‌ها' }}
+          </button>
+        </div>
+      }
+    </div>
+  }
+
+  @if (monthly() && sheetReady() && !sheetLoading() && !sheetError()) {
+    @let report = monthlyReport();
+    <section class="rounded-xl bg-white p-4 shadow-sm" aria-labelledby="monthly-grade-report">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="monthly-grade-report" class="font-semibold text-gray-800">گزارش ماهانهٔ کلاس — {{ monthLabel(selectedMonth()) }}</h2>
+        @if (report.total.count) {
+          <button hlmBtn variant="outline" size="sm" (click)="exportMonthlyReport()">دریافت گزارش CSV</button>
+        }
+      </div>
+      @if (report.total.count) {
+        <dl class="my-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div class="rounded-lg bg-gray-50 p-3"><dt class="text-xs text-gray-600">نمره‌های ثبت‌شده</dt><dd class="mt-1 font-semibold">{{ report.total.count | num }}</dd></div>
+          <div class="rounded-lg bg-gray-50 p-3"><dt class="text-xs text-gray-600">میانگین از ۲۰</dt><dd class="mt-1 font-semibold">{{ report.total.average | num }}</dd></div>
+          <div class="rounded-lg bg-gray-50 p-3"><dt class="text-xs text-gray-600">درصد معادل</dt><dd class="mt-1 font-semibold">{{ report.total.percent | percent1: 2 }}</dd></div>
+          <div class="rounded-lg bg-gray-50 p-3"><dt class="text-xs text-gray-600">انحراف معیار</dt><dd class="mt-1 font-semibold">{{ report.total.deviation | num }}</dd></div>
+        </dl>
+        <details>
+          <summary class="cursor-pointer rounded-md py-2 text-sm font-medium">آمار هر دانش‌آموز</summary>
+          <div class="overflow-x-auto" tabindex="0" role="region" aria-label="آمار ماهانهٔ دانش‌آموزان">
+            <table class="w-full text-sm">
+              <thead class="bg-gray-50 text-gray-700">
+                <tr>
+                  <th scope="col" class="p-2 text-right">دانش‌آموز</th>
+                  <th scope="col" class="p-2 text-right whitespace-nowrap">تعداد نمره</th>
+                  <th scope="col" class="p-2 text-right whitespace-nowrap">میانگین از ۲۰</th>
+                  <th scope="col" class="p-2 text-right whitespace-nowrap">درصد معادل</th>
+                  <th scope="col" class="p-2 text-right whitespace-nowrap">انحراف معیار</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (student of report.students; track student.id) {
+                  <tr class="border-b border-gray-100">
+                    <th scope="row" class="p-2 text-right font-medium min-w-36">{{ student.name }}</th>
+                    <td class="p-2">{{ student.stats.count | num }}</td>
+                    <td class="p-2">{{ student.stats.average | num }}</td>
+                    <td class="p-2">{{ student.stats.percent | percent1: 2 }}</td>
+                    <td class="p-2">{{ student.stats.deviation | num }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </details>
+      } @else {
+        <p class="mt-2 text-sm text-gray-600">برای این درس در ماه انتخاب‌شده نمره‌ای ثبت نشده است.</p>
+      }
+    </section>
+  }
+
+  <!-- Grades Table -->
+  <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+    @if (loading()) {
+      <gam-skeleton-rows />
+    } @else if (listError()) {
+      <p role="alert" class="p-4 text-sm text-red-700">{{ listError() }}</p>
+    } @else if (grades().length === 0) {
+      <div class="p-8 text-center text-gray-500">هیچ نمره‌ای یافت نشد</div>
+    } @else {
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 border-b border-gray-200">
+            <tr>
+              @if (canEdit() || (monthly() && auth.isParent())) {
+                <th class="text-right px-4 py-3 font-medium text-gray-600">دانش‌آموز</th>
+              }
+              <th class="text-right px-4 py-3 font-medium text-gray-600">درس</th>
+              <th class="text-right px-4 py-3 font-medium text-gray-600">{{ monthly() ? 'ماه و ستون' : 'ترم' }}</th>
+              <th class="text-right px-4 py-3 font-medium text-gray-600">نمره</th>
+              <th class="text-right px-4 py-3 font-medium text-gray-600">یادداشت</th>
+              @if (canEdit()) {
+                <th class="text-right px-4 py-3 font-medium text-gray-600">عملیات</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (g of grades(); track g.id) {
+              <tr class="border-b border-gray-100 hover:bg-gray-50">
+                @if (canEdit() || (monthly() && auth.isParent())) {
+                  <td class="px-4 py-3">{{ g.student_name }}</td>
+                }
+                <td class="px-4 py-3">{{ g.subject_name }}</td>
+                <td class="px-4 py-3 text-gray-500">{{ g.month ? monthLabel(g.month) + ' · نمرهٔ ' + (g.assessment_slot | num) : termLabel(g.term ?? '') }}</td>
+                <td class="px-4 py-3">
+                  <span class="font-bold text-base" [class.text-green-600]="g.score >= 15" [class.text-orange-500]="g.score >= 10 && g.score < 15" [class.text-red-600]="g.score < 10">
+                    {{ g.score | num }}
+                  </span>
+                </td>
+                <td class="px-4 py-3 text-gray-500 text-xs">{{ g.note }}</td>
+                @if (canEdit()) {
+                  <td class="px-4 py-3">
+                    <button hlmBtn size="sm" variant="outline" [disabled]="sheetSaving()" (click)="editGrade(g)">ویرایش</button>
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>
+
+@if (showModal()) {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50" dir="rtl">
+    <div class="bg-white rounded-xl p-6 w-full max-w-md shadow-xl">
+      <h2 class="text-lg font-bold mb-4">{{ editingId() ? 'ویرایش نمره' : 'افزودن نمره' }}</h2>
+      <div class="space-y-4">
+        @if (editingGrade()?.month; as month) {
+          <p class="text-sm text-gray-600">
+            {{ editingGrade()?.student_name }} · {{ editingGrade()?.subject_name }} · {{ monthLabel(month) }} · نمرهٔ {{ editingGrade()?.assessment_slot | num }}
+          </p>
+        } @else {
+          <div class="space-y-1.5">
+            <label hlmLabel for="grade-student">دانش‌آموز</label>
+            <select id="grade-student" class="h-10 w-full rounded-md border border-input bg-background px-3" [ngModel]="mForm.student_id" (ngModelChange)="mForm.student_id = $event">
+              <option value="">انتخاب دانش‌آموز</option>
+                @for (s of students(); track s.id) { <option [value]="s.id">{{ s.full_name }}</option> }
+            </select>
+          </div>
+          <div class="space-y-1.5">
+            <label hlmLabel for="grade-subject">درس</label>
+            <select id="grade-subject" class="h-10 w-full rounded-md border border-input bg-background px-3" [ngModel]="mForm.subject_id" (ngModelChange)="mForm.subject_id = $event">
+              <option value="">انتخاب درس</option>
+                @for (s of classSubjectOptions(); track s.id) { <option [value]="s.id">{{ s.name }}</option> }
+            </select>
+            @if (!subjectsScoped()) {
+              <p class="text-xs text-gray-400 leading-6">
+                درس‌های این کلاس در صفحهٔ «کلاس‌ها» تعریف نشده، بنابراین همهٔ درس‌های مدرسه نمایش داده می‌شود.
+              </p>
+            }
+          </div>
+          <div class="space-y-1.5">
+            <label hlmLabel for="grade-term">ترم</label>
+            <select id="grade-term" class="h-10 w-full rounded-md border border-input bg-background px-3" [ngModel]="mForm.term" (ngModelChange)="mForm.term = $event">
+              <option value="">انتخاب ترم</option>
+                <option value="term1">ترم اول</option>
+                <option value="term2">ترم دوم</option>
+                <option value="final">پایانی</option>
+            </select>
+          </div>
+        }
+        <div class="space-y-1.5">
+          <label hlmLabel for="grade-score">نمره (۰ تا ۲۰)</label>
+          <input hlmInput gamNumber id="grade-score" [decimals]="2" [min]="0" [max]="20" [(ngModel)]="mForm.score" class="w-full" />
+        </div>
+        <div class="space-y-1.5">
+          <label hlmLabel for="grade-note">یادداشت</label>
+          <input hlmInput id="grade-note" [(ngModel)]="mForm.note" class="w-full" placeholder="یادداشت اختیاری" />
+        </div>
+        @if (modalError()) {
+          <div role="alert" class="bg-red-50 border border-red-200 text-red-700 rounded px-3 py-2 text-sm">{{ modalError() }}</div>
+        }
+      </div>
+      <div class="flex gap-2 mt-6 justify-end">
+        <button hlmBtn variant="outline" (click)="closeModal()">انصراف</button>
+        <button hlmBtn (click)="saveGrade()" [disabled]="saving()">ذخیره</button>
+      </div>
+    </div>
+  </div>
+}

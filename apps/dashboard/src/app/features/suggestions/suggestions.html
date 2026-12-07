@@ -1,0 +1,142 @@
+<div class="flex flex-col gap-5" dir="rtl">
+  <header>
+    <h1 class="text-xl font-bold">پیشنهادها و انتقادها</h1>
+    <p class="text-sm text-muted-foreground">
+      همه پیام‌ها با تأیید ادمین و با نام فرستنده به مقصد می‌رسند.
+    </p>
+  </header>
+
+  @if (error()) {
+  <div class="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{{ error() }}</div>
+  } @if (success()) {
+  <div class="rounded border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{{ success() }}</div>
+  }
+
+  @if (stats(); as data) {
+  <section class="grid gap-3 rounded-xl border bg-card p-4 md:grid-cols-4">
+    <div class="text-sm">مجموع: <span class="font-medium">{{ data.total | count }}</span></div>
+    <div class="text-sm">در انتظار بررسی: <span class="font-medium">{{ data.open }}</span></div>
+    <div class="text-sm">پاسخ داده‌شده: <span class="font-medium">{{ data.answered }}</span></div>
+    <div class="text-sm">میانگین زمان پاسخ: <span class="font-medium">{{ data.averageResponseHours | num }}</span> ساعت</div>
+  </section>
+  }
+
+  <section class="flex flex-col gap-2 rounded-xl border bg-card p-4">
+    <h2 class="font-semibold">ثبت پیشنهاد یا پیام</h2>
+    <div class="grid gap-2 md:grid-cols-3">
+      <label hlmLabel class="text-sm">
+        دسته
+        <select class="w-full rounded border px-2 py-1" [(ngModel)]="form.category">
+          <option value="EDUCATION">آموزشی</option>
+          <option value="FACILITIES">امکانات</option>
+          <option value="WELFARE">رفاهی</option>
+          <option value="DISCIPLINE">انضباطی</option>
+          <option value="OTHER">سایر</option>
+        </select>
+      </label>
+      <label hlmLabel class="text-sm md:col-span-2">عنوان<input hlmInput [(ngModel)]="form.title" /></label>
+    </div>
+
+    <div class="grid gap-2 md:grid-cols-2">
+      <label hlmLabel class="text-sm">
+        گیرنده
+        <select class="w-full rounded border px-2 py-1" [(ngModel)]="form.recipientId">
+          <option value="">مدرسه (بررسی توسط مسئول پیشنهادها)</option>
+          @for (person of recipientOptions(); track person.id) {
+          <option [value]="person.id">{{ person.fullName }} — {{ roleLabel(person.role) }}</option>
+          }
+        </select>
+      </label>
+      <label hlmLabel class="text-sm">
+        جست‌وجوی نام گیرنده
+        <input hlmInput placeholder="بخشی از نام" [(ngModel)]="recipientSearch" />
+      </label>
+    </div>
+
+    <input hlmInput placeholder="شرح پیشنهاد یا متن پیام" [(ngModel)]="form.body" />
+    @if (form.recipientId) {
+    <p class="text-xs text-muted-foreground">
+      این پیام پس از تأیید ادمین برای گیرنده نمایش داده می‌شود.
+    </p>
+    }
+    <div><button hlmBtn size="sm" [disabled]="saving()" (click)="submit()">ثبت</button></div>
+  </section>
+
+  <section class="flex flex-col gap-2 rounded-xl border bg-card p-4">
+    <h2 class="font-semibold">{{ canHandle() ? 'بررسی پیشنهادهای مدرسه' : 'پیشنهادهای من به مدرسه' }}</h2>
+    @for (item of schoolItems(); track item.id) {
+    <article class="space-y-2 rounded-lg border p-3 text-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="font-medium">{{ item.title }}</span>
+          <div class="text-xs text-muted-foreground">
+            {{ categoryLabel(item.category) }} — {{ item.createdAt | slice:0:10 }}
+            @if (item.author) { — {{ item.author.fullName }} } @else { — بدون نام }
+            @if (item.responseHours !== null) { — پاسخ پس از {{ item.responseHours | count }} ساعت }
+          </div>
+        </div>
+        <span class="text-xs">{{ statusLabel(item.status) }}</span>
+      </div>
+      <p class="whitespace-pre-line">{{ item.body }}</p>
+      @if (item.response) {
+      <p class="rounded bg-muted p-2 text-sm">پاسخ: {{ item.response }}</p>
+      }
+      @if (!item.approvedAt && item.status !== 'REJECTED') {
+        <p class="text-sm text-muted-foreground">در انتظار تأیید ادمین</p>
+        @if (isAdmin()) { <button hlmBtn size="sm" [disabled]="saving()" (click)="approve(item)">تأیید و ارسال به مقصد</button> }
+      }
+      @if (item.answerable && item.status !== 'ANSWERED' && item.status !== 'REJECTED') {
+      <div class="flex flex-wrap gap-2">
+        <input hlmInput class="flex-1" placeholder="متن پاسخ" [(ngModel)]="responses[item.id]" />
+        <button hlmBtn size="sm" variant="outline" [disabled]="saving() || !item.approvedAt" (click)="handle(item, 'IN_REVIEW')">در حال بررسی</button>
+        <button hlmBtn size="sm" [disabled]="saving() || !item.approvedAt" (click)="handle(item, 'ANSWERED')">پاسخ</button>
+        <button hlmBtn size="sm" variant="destructive" [disabled]="saving()" (click)="handle(item, 'REJECTED')">رد</button>
+      </div>
+      }
+    </article>
+    } @empty {
+    <p class="p-8 text-center text-muted-foreground">پیشنهادی ثبت نشده است.</p>
+    }
+  </section>
+
+  <!-- Directed messages are also visible to administrators for approval. -->
+  <section class="flex flex-col gap-2 rounded-xl border bg-card p-4">
+    <h2 class="font-semibold">پیام‌های شخصی</h2>
+    @for (item of directedItems(); track item.id) {
+    <article class="space-y-2 rounded-lg border p-3 text-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="font-medium">{{ item.title }}</span>
+          <div class="text-xs text-muted-foreground">
+            {{ categoryLabel(item.category) }} — {{ item.createdAt | slice:0:10 }}
+            @if (item.mine) {
+              — به {{ item.recipient?.fullName }}
+            } @else {
+              @if (item.author) { — از {{ item.author.fullName }} } @else { — از فرستندهٔ بدون نام }
+            }
+          </div>
+        </div>
+        <span class="text-xs">{{ statusLabel(item.status) }}</span>
+      </div>
+      <p class="whitespace-pre-line">{{ item.body }}</p>
+      @if (item.response) {
+      <p class="rounded bg-muted p-2 text-sm">پاسخ: {{ item.response }}</p>
+      }
+      @if (!item.approvedAt && item.status !== 'REJECTED') {
+        <p class="text-sm text-muted-foreground">در انتظار تأیید ادمین</p>
+        @if (isAdmin()) { <button hlmBtn size="sm" [disabled]="saving()" (click)="approve(item)">تأیید و ارسال به مقصد</button> }
+      }
+      @if (item.answerable && item.status !== 'ANSWERED' && item.status !== 'REJECTED') {
+      <div class="flex flex-wrap gap-2">
+        <input hlmInput class="flex-1" placeholder="متن پاسخ" [(ngModel)]="responses[item.id]" />
+        <button hlmBtn size="sm" variant="outline" [disabled]="saving() || !item.approvedAt" (click)="handle(item, 'IN_REVIEW')">در حال بررسی</button>
+        <button hlmBtn size="sm" [disabled]="saving() || !item.approvedAt" (click)="handle(item, 'ANSWERED')">پاسخ</button>
+        <button hlmBtn size="sm" variant="destructive" [disabled]="saving()" (click)="handle(item, 'REJECTED')">رد</button>
+      </div>
+      }
+    </article>
+    } @empty {
+    <p class="p-8 text-center text-muted-foreground">پیام شخصی‌ای ندارید.</p>
+    }
+  </section>
+</div>

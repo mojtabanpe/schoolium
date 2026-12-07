@@ -1,0 +1,279 @@
+<gam-navbar />
+
+<main class="page-main">
+  <header class="page-hero">
+    <div class="max-w-6xl mx-auto px-4 relative z-10 text-center">
+      <h1 class="page-title">فرم ثبت‌نام متقاضیان همکاری</h1>
+      <p class="page-subtitle">
+        با هدف جذب و همکاری با معلمان توانمند، متعهد و خلاق، از شما دعوت می‌کنیم
+        اطلاعات خود را تکمیل نمایید. پس از بررسی اولیه، در صورت تأیید، جهت انجام
+        مصاحبه حضوری با شما تماس گرفته خواهد شد.
+      </p>
+    </div>
+    <svg class="page-hero-wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,30 C420,80 1020,-15 1440,35 L1440,70 L0,70 Z" fill="#ffffff" />
+    </svg>
+  </header>
+
+  <section class="py-14 px-4" style="background: #fff">
+    <div class="max-w-4xl mx-auto">
+      @if (submitted()) {
+        <div class="form-done">
+          <div class="form-done-mark" aria-hidden="true">
+            <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <p class="form-done-text">
+            درخواست همکاری شما با موفقیت ثبت شد. تیم منابع انسانی مدرسه نمونه اسکولیوم
+            پس از بررسی اطلاعات، در صورت تأیید جهت تعیین زمان مصاحبه حضوری با شما
+            تماس خواهد گرفت.
+          </p>
+        </div>
+      } @else {
+        <form class="form-shell" (submit)="submit($event)" novalidate>
+          <!-- بخش اول -->
+          <div class="form-section">
+            <div class="form-section-head">
+              <span class="form-section-number" aria-hidden="true">۱</span>
+              <h2 class="form-section-title">اطلاعات فردی</h2>
+            </div>
+            <div class="form-grid">
+              <div class="form-field">
+                <label class="form-label" for="ja-name">نام و نام خانوادگی <span class="req">*</span></label>
+                <input id="ja-name" class="form-control" required [(ngModel)]="form.full_name" name="full_name" />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="ja-father">نام پدر <span class="req">*</span></label>
+                <input id="ja-father" class="form-control" [(ngModel)]="form.father_name" name="father_name" />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="ja-nid">کد ملی <span class="req">*</span></label>
+                <input id="ja-nid" class="form-control" dir="ltr" inputmode="numeric" [(ngModel)]="form.national_id" name="national_id" />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="ja-birth">تاریخ تولد <span class="req">*</span></label>
+                <input id="ja-birth" class="form-control" placeholder="۱۳۷۰/۰۵/۱۲" [(ngModel)]="form.birth_date" name="birth_date" />
+              </div>
+
+              <div class="form-field">
+                <span class="form-label" id="ja-gender">جنسیت <span class="req">*</span></span>
+                <div class="choice-row">
+                  @for (g of ['آقا', 'خانم']; track g) {
+                    <label class="choice">
+                      <input type="radio" name="gender" [value]="g" [(ngModel)]="form.gender" />
+                      {{ g }}
+                    </label>
+                  }
+                </div>
+              </div>
+              <div class="form-field">
+                <span class="form-label" id="ja-marital">وضعیت تأهل <span class="req">*</span></span>
+                <div class="choice-row">
+                  @for (m of ['مجرد', 'متأهل']; track m) {
+                    <label class="choice">
+                      <input type="radio" name="marital" [value]="m" [(ngModel)]="form.marital_status" />
+                      {{ m }}
+                    </label>
+                  }
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="ja-phone">شماره همراه <span class="req">*</span></label>
+                <input id="ja-phone" class="form-control" dir="ltr" inputmode="tel" required [(ngModel)]="form.phone" name="phone" />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="ja-emergency">شماره تماس اضطراری <span class="req">*</span></label>
+                <input id="ja-emergency" class="form-control" dir="ltr" inputmode="tel" [(ngModel)]="form.emergency_phone" name="emergency_phone" />
+                <span class="form-hint">از اقوام نزدیک</span>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="ja-city">شهر محل سکونت <span class="req">*</span></label>
+                <input id="ja-city" class="form-control" [(ngModel)]="form.city" name="city" />
+              </div>
+              <div class="form-field is-wide">
+                <label class="form-label" for="ja-address">آدرس محل سکونت <span class="req">*</span></label>
+                <textarea id="ja-address" class="form-control" [(ngModel)]="form.address" name="address"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- بخش دوم -->
+          <div class="form-section">
+            <div class="form-section-head">
+              <span class="form-section-number" aria-hidden="true">۲</span>
+              <h2 class="form-section-title">اطلاعات تحصیلی</h2>
+            </div>
+            <div class="form-grid">
+              <div class="form-field is-wide">
+                <span class="form-label" id="ja-degree">آخرین مدرک تحصیلی <span class="req">*</span></span>
+                <div class="choice-row">
+                  @for (d of degrees; track d) {
+                    <label class="choice">
+                      <input type="radio" name="degree" [value]="d" [(ngModel)]="form.degree" />
+                      {{ d }}
+                    </label>
+                  }
+                </div>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="ja-field">رشته تحصیلی <span class="req">*</span></label>
+                <input id="ja-field" class="form-control" [(ngModel)]="form.field_of_study" name="field_of_study" />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="ja-spec">گرایش <span class="req">*</span></label>
+                <input id="ja-spec" class="form-control" [(ngModel)]="form.specialization" name="specialization" />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="ja-uni">نام دانشگاه / مرکز آموزشی <span class="req">*</span></label>
+                <input id="ja-uni" class="form-control" [(ngModel)]="form.university" name="university" />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="ja-gradyear">سال فارغ‌التحصیلی <span class="req">*</span></label>
+                <input id="ja-gradyear" class="form-control" dir="ltr" inputmode="numeric" [(ngModel)]="form.graduation_year" name="graduation_year" />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="ja-gpa">معدل آخرین مدرک تحصیلی <span class="req">*</span></label>
+                <input id="ja-gpa" class="form-control" dir="ltr" [(ngModel)]="form.gpa" name="gpa" />
+              </div>
+            </div>
+          </div>
+
+          <!-- بخش سوم -->
+          <div class="form-section">
+            <div class="form-section-head">
+              <span class="form-section-number" aria-hidden="true">۳</span>
+              <h2 class="form-section-title">اطلاعات تخصصی و زمینه همکاری</h2>
+            </div>
+            <div class="form-grid">
+              <div class="form-field is-wide">
+                <span class="form-label" id="ja-role">متقاضی همکاری در کدام بخش هستید؟ <span class="req">*</span></span>
+                <div class="choice-row">
+                  @for (r of roles; track r) {
+                    <label class="choice">
+                      <input type="radio" name="role" [value]="r" [(ngModel)]="form.desired_role" />
+                      {{ r }}
+                    </label>
+                  }
+                </div>
+              </div>
+              @if (form.desired_role === 'سایر') {
+                <div class="form-field is-wide">
+                  <label class="form-label" for="ja-roleother">بخش مورد نظر خود را بنویسید <span class="req">*</span></label>
+                  <input id="ja-roleother" class="form-control" [(ngModel)]="form.desired_role_other" name="desired_role_other" />
+                </div>
+              }
+              <div class="form-field">
+                <label class="form-label" for="ja-subjects">درس یا حوزه تخصصی قابل تدریس <span class="req">*</span></label>
+                <input id="ja-subjects" class="form-control" [(ngModel)]="form.teachable_subjects" name="teachable_subjects" />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="ja-grades">پایه‌های قابل تدریس <span class="req">*</span></label>
+                <input id="ja-grades" class="form-control" [(ngModel)]="form.teachable_grades" name="teachable_grades" />
+              </div>
+            </div>
+          </div>
+
+          <!-- بخش چهارم -->
+          <div class="form-section">
+            <div class="form-section-head">
+              <span class="form-section-number" aria-hidden="true">۴</span>
+              <h2 class="form-section-title">سوابق کاری و تدریس</h2>
+            </div>
+            <div class="form-grid">
+              <div class="form-field is-wide">
+                <span class="form-label" id="ja-hasexp">آیا سابقه تدریس دارید؟ <span class="req">*</span></span>
+                <div class="choice-row">
+                  <label class="choice">
+                    <input type="radio" name="hasexp" [value]="true" [(ngModel)]="form.has_experience" />
+                    بله
+                  </label>
+                  <label class="choice">
+                    <input type="radio" name="hasexp" [value]="false" [(ngModel)]="form.has_experience" />
+                    خیر
+                  </label>
+                </div>
+              </div>
+
+              @if (form.has_experience) {
+                <div class="form-field">
+                  <label class="form-label" for="ja-years">تعداد سال‌های سابقه تدریس <span class="req">*</span></label>
+                  <input id="ja-years" class="form-control" dir="ltr" inputmode="numeric" [(ngModel)]="form.years_experience" name="years_experience" />
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="ja-workplace">آخرین محل فعالیت آموزشی <span class="req">*</span></label>
+                  <input id="ja-workplace" class="form-control" [(ngModel)]="form.last_workplace" name="last_workplace" />
+                </div>
+                <div class="form-field is-wide">
+                  <label class="form-label" for="ja-levels">مقطع و پایه دانش‌آموزانی که با آن‌ها کار کرده‌اید <span class="req">*</span></label>
+                  <input id="ja-levels" class="form-control" [(ngModel)]="form.previous_levels" name="previous_levels" />
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- بخش پنجم -->
+          <div class="form-section">
+            <div class="form-section-head">
+              <span class="form-section-number" aria-hidden="true">۵</span>
+              <h2 class="form-section-title">مهارت‌ها و توانمندی‌ها</h2>
+            </div>
+            <div class="form-grid">
+              <div class="form-field is-wide">
+                <label class="form-label" for="ja-courses">دوره‌ها و مدارک آموزشی گذرانده شده <span class="req">*</span></label>
+                <textarea id="ja-courses" class="form-control" [(ngModel)]="form.courses" name="courses"></textarea>
+              </div>
+              <div class="form-field is-wide">
+                <label class="form-label" for="ja-skills">مهارت‌های جانبی شما چیست؟ <span class="req">*</span></label>
+                <textarea id="ja-skills" class="form-control" [(ngModel)]="form.extra_skills" name="extra_skills"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- بخش ششم -->
+          <div class="form-section">
+            <div class="form-section-head">
+              <span class="form-section-number" aria-hidden="true">۶</span>
+              <h2 class="form-section-title">نگرش آموزشی</h2>
+            </div>
+            <div class="form-grid">
+              <div class="form-field is-wide">
+                <label class="form-label" for="ja-traits">به نظر شما یک معلم موفق چه ویژگی‌هایی دارد؟ <span class="req">*</span></label>
+                <textarea id="ja-traits" class="form-control" [(ngModel)]="form.successful_teacher_traits" name="successful_teacher_traits"></textarea>
+              </div>
+              <div class="form-field is-wide">
+                <label class="form-label" for="ja-motivation">مهم‌ترین روش شما برای ایجاد انگیزه در دانش‌آموزان چیست؟ <span class="req">*</span></label>
+                <textarea id="ja-motivation" class="form-control" [(ngModel)]="form.motivation_method" name="motivation_method"></textarea>
+              </div>
+              <div class="form-field is-wide">
+                <label class="form-label" for="ja-why">چرا علاقه‌مند به همکاری با مدرسه نمونه اسکولیوم هستید؟ <span class="req">*</span></label>
+                <textarea id="ja-why" class="form-control" [(ngModel)]="form.why_gam" name="why_gam"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- بخش نهایی -->
+          <div class="form-section">
+            <label class="consent">
+              <input type="checkbox" [checked]="consent()" (change)="consent.set($any($event.target).checked)" />
+              اطلاعات وارد شده صحیح است و مسئولیت صحت آن را می‌پذیرم.
+            </label>
+          </div>
+
+          @if (error()) {
+            <div class="form-error">{{ error() }}</div>
+          }
+
+          <div class="form-actions">
+            <button type="submit" class="submit-btn" [disabled]="submitting()">
+              {{ submitting() ? 'در حال ثبت…' : 'ثبت درخواست همکاری' }}
+            </button>
+          </div>
+        </form>
+      }
+    </div>
+  </section>
+</main>
+
+<gam-footer />

@@ -1,0 +1,106 @@
+:host {
+  display: block;
+}
+
+.staff-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* room for the photo that overhangs the top edge */
+  margin-top: 3.4rem;
+  padding: 4rem 1.25rem 1.75rem;
+  text-align: center;
+}
+
+.staff-photo {
+  position: absolute;
+  top: -3.4rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6.8rem;
+  height: 6.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.22rem;
+  background: var(--grad);
+  /* the hexagon of the reference layout */
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  transition: transform 0.3s ease;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    clip-path: inherit;
+  }
+}
+
+.staff-card {
+  position: relative;
+}
+
+.staff-card:hover .staff-photo {
+  transform: translateX(-50%) translateY(-4px) scale(1.04);
+}
+
+.staff-name {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.staff-role {
+  margin: 0.4rem 0 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--green);
+}
+
+.staff-lines {
+  list-style: none;
+  margin: 1.1rem 0 0;
+  padding: 1.1rem 0 0;
+  border-top: 1px solid #e9eff5;
+  width: 100%;
+
+  li {
+    font-size: 0.75rem;
+    line-height: 2.1;
+    color: var(--muted);
+  }
+}
+
+.staff-more {
+  padding: 0.7rem 2.4rem;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  font-family: var(--font);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--blue);
+  background: #fff;
+  box-shadow: var(--card-shadow);
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
+
+  &:hover {
+    transform: translateY(-3px);
+    color: var(--green);
+    box-shadow: var(--card-shadow-lg);
+  }
+}
+
+.staff-skeleton {
+  height: 15rem;
+  background: linear-gradient(100deg, #eef3f8 30%, #f7fafc 50%, #eef3f8 70%);
+  background-size: 220% 100%;
+  animation: staffShimmer 1.3s ease-in-out infinite;
+}
+
+@keyframes staffShimmer {
+  to {
+    background-position: -220% 0;
+  }
+}

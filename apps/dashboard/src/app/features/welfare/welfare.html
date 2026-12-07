@@ -1,0 +1,194 @@
+<div class="flex flex-col gap-5" dir="rtl">
+  <header class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-xl font-bold">رفاه و فوق‌برنامه</h1>
+      <p class="text-sm text-muted-foreground">اردو و مسابقه، رضایت‌نامه اولیا و سفارش بوفه</p>
+    </div>
+    <nav class="flex flex-wrap gap-2" aria-label="بخش‌ها">
+      <button hlmBtn size="sm" [variant]="section()==='activities'?'default':'outline'" (click)="show('activities')">برنامه‌ها</button>
+      <button hlmBtn size="sm" [variant]="section()==='consents'?'default':'outline'" (click)="show('consents')">رضایت‌نامه‌ها</button>
+      <button hlmBtn size="sm" [variant]="section()==='buffet'?'default':'outline'" (click)="show('buffet')">بوفه</button>
+    </nav>
+  </header>
+
+  @if (error()) {
+  <div class="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{{ error() }}</div>
+  } @if (success()) {
+  <div class="rounded border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{{ success() }}</div>
+  }
+
+  @if (section() === 'activities') {
+  @if (canManage()) {
+  <section class="flex flex-col gap-2 rounded-xl border bg-card p-4">
+    <h2 class="font-semibold">برنامه تازه</h2>
+    <div class="grid gap-2 md:grid-cols-4">
+      <label hlmLabel class="text-sm">
+        نوع
+        <select class="w-full rounded border px-2 py-1" [(ngModel)]="activityForm.kind">
+          <option value="TRIP">اردو</option>
+          <option value="COMPETITION">مسابقه</option>
+          <option value="CLASS">کلاس فوق‌برنامه</option>
+        </select>
+      </label>
+      <label hlmLabel class="text-sm">عنوان<input hlmInput [(ngModel)]="activityForm.title" /></label>
+      <label hlmLabel class="text-sm">زمان<gam-date-input mode="datetime" [(ngModel)]="activityForm.startsAt" /></label>
+      <label hlmLabel class="text-sm">ظرفیت<input hlmInput gamNumber [min]="1" [(ngModel)]="activityForm.capacity" /></label>
+      <label hlmLabel class="text-sm">محل<input hlmInput [(ngModel)]="activityForm.location" /></label>
+      <label hlmLabel class="text-sm">هزینه<input hlmInput gamNumber="money" [min]="0" [(ngModel)]="activityForm.fee" /></label>
+      <label class="flex items-center gap-2 text-sm">
+        <input type="checkbox" [(ngModel)]="activityForm.requiresConsent" /> نیاز به رضایت‌نامه
+      </label>
+    </div>
+    <div><button hlmBtn size="sm" [disabled]="saving()" (click)="createActivity()">ساخت</button></div>
+  </section>
+  }
+
+  <section class="flex flex-col gap-2 rounded-xl border bg-card p-4">
+    @for (activity of activities(); track activity.id) {
+    <article class="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm">
+      <div>
+        <span class="font-medium">{{ activity.title }}</span>
+        <span class="text-xs text-muted-foreground"> ({{ kindLabel(activity.kind) }})</span>
+        <div class="text-xs text-muted-foreground">
+          {{ activity.startsAt | slice:0:16 }} — ظرفیت {{ activity.capacity | count }}
+          @if (activity.fee) { — {{ money(activity.fee) }} تومان }
+          @if (!activity.isPublished) { — منتشر نشده }
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button hlmBtn size="sm" variant="outline" (click)="open(activity.id)">جزئیات</button>
+        @if (canManage() && !activity.isPublished) {
+        <button hlmBtn size="sm" (click)="publish(activity.id)">انتشار</button>
+        }
+        @if (auth.isStudent() && activity.isPublished) {
+        <button hlmBtn size="sm" [disabled]="saving()" (click)="enroll(activity.id)">ثبت‌نام</button>
+        }
+      </div>
+    </article>
+    } @empty {
+    <p class="p-8 text-center text-muted-foreground">برنامه‌ای ثبت نشده است.</p>
+    }
+  </section>
+
+  @if (detail(); as item) {
+  <section class="flex flex-col gap-2 rounded-xl border bg-card p-4">
+    <h2 class="font-semibold">{{ item.title }}</h2>
+    <p class="text-sm text-muted-foreground">
+      {{ item.seatsTaken | count }} از {{ item.capacity | count }} جای پرشده — {{ item.seatsLeft | count }} جای خالی، {{ item.waitlisted | count }} نفر در انتظار
+    </p>
+    @for (enrollment of item.enrollments; track enrollment.id) {
+    <div class="flex items-center justify-between rounded border p-2 text-sm">
+      <span>
+        {{ enrollment.student?.fullName ?? 'ثبت‌نام شما' }}
+        <span class="text-xs text-muted-foreground">— نوبت {{ enrollment.position | count }}</span>
+      </span>
+      <span class="flex items-center gap-2 text-xs">
+        {{ enrollmentLabel(enrollment.status) }}
+        @if (enrollment.status !== 'CANCELLED') {
+        <button hlmBtn size="sm" variant="destructive" (click)="cancelEnrollment(enrollment.id, item.id)">لغو</button>
+        }
+      </span>
+    </div>
+    }
+  </section>
+  }
+  }
+
+  @if (section() === 'consents') {
+  <section class="flex flex-col gap-2 rounded-xl border bg-card p-4">
+    <h2 class="font-semibold">رضایت‌نامه‌ها</h2>
+    @if (auth.isParent()) {
+    <label hlmLabel class="text-sm">
+      نام و نام خانوادگی برای امضا
+      <input hlmInput [(ngModel)]="signature" placeholder="نام ولی دانش‌آموز" />
+    </label>
+    }
+    @for (form of consents(); track form.id) {
+    <article class="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm">
+      <div>
+        <span class="font-medium">{{ form.activity.title }}</span>
+        <div class="text-xs text-muted-foreground">
+          {{ form.student.fullName }} — {{ statusLabel(form.status) }}
+          @if (form.signedName) { — امضا: {{ form.signedName }} ({{ form.decidedAt | slice:0:10 }}) }
+        </div>
+      </div>
+      @if (auth.isParent() && form.status === 'PENDING') {
+      <div class="flex gap-2">
+        <button hlmBtn size="sm" [disabled]="saving()" (click)="decide(form, 'GRANTED')">موافقم</button>
+        <button hlmBtn size="sm" variant="destructive" [disabled]="saving()" (click)="decide(form, 'DECLINED')">موافق نیستم</button>
+      </div>
+      }
+    </article>
+    } @empty {
+    <p class="p-8 text-center text-muted-foreground">رضایت‌نامه‌ای وجود ندارد.</p>
+    }
+  </section>
+  }
+
+  @if (section() === 'buffet') {
+  @if (canManage()) {
+  <section class="flex flex-col gap-2 rounded-xl border bg-card p-4">
+    <h2 class="font-semibold">منوی روز</h2>
+    <div class="flex flex-wrap gap-2">
+      <label hlmLabel class="text-sm">روز سرو<gam-date-input mode="date" [(ngModel)]="menuForm.serveOn" /></label>
+      <label hlmLabel class="text-sm">مهلت سفارش<gam-date-input mode="datetime" [(ngModel)]="menuForm.orderCutoffAt" /></label>
+    </div>
+    @for (item of menuForm.items; track $index) {
+    <div class="flex gap-2">
+      <input hlmInput class="flex-1" placeholder="نام قلم" [(ngModel)]="item.name" />
+      <input hlmInput class="w-32" gamNumber="money" [min]="0" placeholder="قیمت" [(ngModel)]="item.price" />
+    </div>
+    }
+    <div class="flex gap-2">
+      <button hlmBtn size="sm" variant="outline" (click)="addMenuItem()">افزودن قلم</button>
+      <button hlmBtn size="sm" [disabled]="saving()" (click)="saveMenu()">ذخیره منو</button>
+    </div>
+  </section>
+  }
+
+  <section class="flex flex-col gap-2 rounded-xl border bg-card p-4">
+    <h2 class="font-semibold">منوها</h2>
+    @for (menu of menus(); track menu.id) {
+    <article class="space-y-2 rounded-lg border p-3 text-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-medium">{{ menu.serveOn | slice:0:10 }}</span>
+        <span class="text-xs text-muted-foreground">
+          مهلت سفارش: {{ menu.orderCutoffAt | slice:0:16 }}
+          @if (cutoffPassed(menu)) { — بسته شده }
+          @if (canManage()) { — {{ (menu._count?.orders ?? 0) | count }} سفارش }
+        </span>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        @for (item of menu.items; track item.id) {
+        <button hlmBtn size="sm" variant="outline"
+          [disabled]="saving() || cutoffPassed(menu) || !auth.isStudent()"
+          (click)="order(menu, item.id)">
+          {{ item.name }} — {{ money(item.price) }}
+        </button>
+        }
+      </div>
+    </article>
+    } @empty {
+    <p class="p-8 text-center text-muted-foreground">منویی منتشر نشده است.</p>
+    }
+  </section>
+
+  <section class="flex flex-col gap-2 rounded-xl border bg-card p-4">
+    <h2 class="font-semibold">سفارش‌ها</h2>
+    @for (order of orders(); track order.id) {
+    <div class="flex flex-wrap items-center justify-between gap-2 rounded border p-2 text-sm">
+      <span>
+        {{ order.menu?.serveOn | slice:0:10 }} — {{ order.itemName }} × {{ order.quantity | count }}
+        @if (order.student) { <span class="text-xs text-muted-foreground">({{ order.student.fullName }})</span> }
+      </span>
+      <span class="flex items-center gap-2 text-xs">
+        {{ money(order.total) }} تومان
+        <button hlmBtn size="sm" variant="destructive" (click)="cancelOrder(order.id)">لغو</button>
+      </span>
+    </div>
+    } @empty {
+    <p class="p-6 text-center text-muted-foreground">سفارشی ثبت نشده است.</p>
+    }
+  </section>
+  }
+</div>

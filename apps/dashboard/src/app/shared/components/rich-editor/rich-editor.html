@@ -1,0 +1,17 @@
+<div class="rich-editor" dir="rtl">
+  <div class="rich-editor-media">
+    <button type="button" (click)="pickMedia('image')" [disabled]="uploading()">
+      🖼️ افزودن عکس
+    </button>
+    <button type="button" (click)="pickMedia('video')" [disabled]="uploading()">
+      🎬 افزودن ویدئو
+    </button>
+    @if (uploading()) {
+      <span class="rich-editor-status">در حال آپلود…</span>
+    }
+  </div>
+
+  <div #host class="rich-editor-host"></div>
+
+  <input #fileInput type="file" class="hidden" (change)="onFileChosen($event)" />
+</div>

@@ -1,0 +1,3 @@
+# Live class rooms: not for search engines.
+User-agent: *
+Disallow: /

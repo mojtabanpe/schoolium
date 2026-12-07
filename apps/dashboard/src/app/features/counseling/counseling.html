@@ -1,0 +1,166 @@
+<div class="flex flex-col gap-5" dir="rtl">
+  <header class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-xl font-bold">مشاوره</h1>
+      <p class="text-sm text-muted-foreground">
+        نوبت‌دهی و گفت‌وگوی محرمانه — خارج از دسترس مدیریت و معلمان
+      </p>
+    </div>
+    <nav class="flex flex-wrap gap-2" aria-label="بخش‌های مشاوره">
+      <button hlmBtn size="sm" [variant]="section()==='appointments'?'default':'outline'" (click)="show('appointments')">نوبت‌ها</button>
+      <button hlmBtn size="sm" [variant]="section()==='threads'?'default':'outline'" (click)="show('threads')">گفت‌وگوها</button>
+      @if (isCounselor()) {
+      <button hlmBtn size="sm" [variant]="section()==='availability'?'default':'outline'" (click)="show('availability')">برنامه من</button>
+      }
+    </nav>
+  </header>
+
+  @if (error()) {
+  <div class="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{{ error() }}</div>
+  } @if (success()) {
+  <div class="rounded border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{{ success() }}</div>
+  }
+
+  @if (section() === 'appointments') {
+  @if (!isCounselor()) {
+  <section class="flex flex-col gap-3 rounded-xl border bg-card p-4">
+    <h2 class="font-semibold">رزرو نوبت</h2>
+    <div class="flex flex-wrap items-end gap-2">
+      <label hlmLabel class="text-sm">
+        مشاور
+        <select class="rounded border px-2 py-1" (change)="pickCounselor($any($event.target).value)">
+          <option value="">انتخاب کنید</option>
+          @for (item of counselors(); track item.id) { <option [value]="item.id">{{ item.fullName }}</option> }
+        </select>
+      </label>
+      <label hlmLabel class="text-sm">موضوع<input hlmInput [(ngModel)]="bookingTopic" /></label>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      @for (slot of openSlots(); track slot.startsAt) {
+      <button hlmBtn size="sm" variant="outline" [disabled]="saving()" (click)="book(slot)">
+        {{ slot.startsAt | slice:0:16 }}
+      </button>
+      } @if (selectedCounselorId && !openSlots().length) {
+      <p class="text-sm text-muted-foreground">وقت خالی در دو هفته آینده نیست.</p>
+      }
+    </div>
+  </section>
+  }
+
+  <section class="flex flex-col gap-2 rounded-xl border bg-card p-4">
+    <h2 class="font-semibold">نوبت‌های من</h2>
+    @for (item of appointments(); track item.id) {
+    <article class="space-y-2 rounded-lg border p-3 text-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span>
+          {{ item.startsAt | slice:0:16 }} — {{ isCounselor() ? item.student?.fullName : item.counselor?.fullName }}
+          @if (item.topic) { <span class="text-xs text-muted-foreground">({{ item.topic }})</span> }
+        </span>
+        <span class="text-xs">{{ statusLabel(item.status) }}</span>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        @if (isCounselor()) {
+        <button hlmBtn size="sm" (click)="setStatus(item, 'CONFIRMED')">تأیید</button>
+        <button hlmBtn size="sm" variant="outline" (click)="setStatus(item, 'COMPLETED')">برگزار شد</button>
+        <button hlmBtn size="sm" variant="outline" (click)="setStatus(item, 'NO_SHOW')">عدم حضور</button>
+        }
+        <button hlmBtn size="sm" variant="destructive" (click)="setStatus(item, 'CANCELLED')">لغو</button>
+      </div>
+      @if (isCounselor()) {
+      <div class="flex gap-2">
+        <input hlmInput class="flex-1" placeholder="یادداشت محرمانه (فقط برای شما)" #note [value]="item.privateNote ?? ''" />
+        <button hlmBtn size="sm" variant="outline" (click)="saveNote(item, note.value)">ذخیره</button>
+      </div>
+      }
+    </article>
+    } @if (!appointments().length) {
+    <p class="p-8 text-center text-muted-foreground">نوبتی ثبت نشده است.</p>
+    }
+  </section>
+  }
+
+  @if (section() === 'threads') {
+  <section class="grid gap-4 md:grid-cols-2">
+    <div class="flex flex-col gap-2 rounded-xl border bg-card p-4">
+      <h2 class="font-semibold">گفت‌وگوها</h2>
+      @for (thread of threads(); track thread.id) {
+      <button class="rounded border p-2 text-right text-sm hover:bg-muted" (click)="open(thread.id)">
+        {{ thread.subject }}
+        <span class="block text-xs text-muted-foreground">
+          {{ isCounselor() ? thread.student?.fullName : thread.counselor?.fullName }}
+          — {{ (thread._count?.messages ?? 0) | count }} پیام
+          @if (thread.isClosed) { — بسته }
+        </span>
+      </button>
+      } @if (!threads().length) {
+      <p class="p-6 text-center text-muted-foreground">گفت‌وگویی وجود ندارد.</p>
+      }
+
+      @if (auth.isStudent()) {
+      <div class="space-y-2 rounded-lg border border-dashed p-3">
+        <h3 class="font-medium">گفت‌وگوی تازه</h3>
+        <select class="w-full rounded border px-2 py-1 text-sm" [(ngModel)]="newThread.counselorId">
+          <option value="">انتخاب مشاور</option>
+          @for (item of counselors(); track item.id) { <option [value]="item.id">{{ item.fullName }}</option> }
+        </select>
+        <input hlmInput class="w-full" placeholder="موضوع" [(ngModel)]="newThread.subject" />
+        <input hlmInput class="w-full" placeholder="پیام شما" [(ngModel)]="newThread.body" />
+        <button hlmBtn size="sm" [disabled]="saving()" (click)="startThread()">شروع گفت‌وگو</button>
+      </div>
+      }
+    </div>
+
+    <div class="flex flex-col gap-2 rounded-xl border bg-card p-4">
+      @if (openThread(); as thread) {
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="font-semibold">{{ thread.subject }}</h2>
+        @if (isCounselor() && !thread.isClosed) {
+        <button hlmBtn size="sm" variant="outline" (click)="close(thread.id)">بستن</button>
+        }
+      </div>
+      @for (message of thread.messages ?? []; track message.id) {
+      <div class="rounded border p-2 text-sm">
+        <div class="text-xs text-muted-foreground">{{ message.sender?.fullName }} — {{ message.createdAt | slice:0:16 }}</div>
+        <p class="whitespace-pre-line">{{ message.body }}</p>
+      </div>
+      }
+      @if (!thread.isClosed) {
+      <div class="flex gap-2">
+        <input hlmInput class="flex-1" placeholder="پاسخ" [(ngModel)]="replyBody" />
+        <button hlmBtn size="sm" [disabled]="saving()" (click)="send()">ارسال</button>
+      </div>
+      }
+      } @else {
+      <p class="p-8 text-center text-muted-foreground">یک گفت‌وگو را انتخاب کنید.</p>
+      }
+    </div>
+  </section>
+  }
+
+  @if (section() === 'availability' && isCounselor()) {
+  <section class="flex flex-col gap-3 rounded-xl border bg-card p-4">
+    <h2 class="font-semibold">ساعت‌های مشاوره من</h2>
+    @for (slot of availabilityDraft; track $index) {
+    <div class="flex flex-wrap items-center gap-2 rounded border p-2 text-sm">
+      <span>{{ weekdayLabel(slot.weekday) }}</span>
+      <span>{{ time(slot.startMinute) }} تا {{ time(slot.endMinute) }}</span>
+      <span class="text-xs text-muted-foreground">هر {{ slot.slotMinutes | count }} دقیقه</span>
+      <button hlmBtn size="sm" variant="destructive" (click)="removeSlot($index)">حذف</button>
+    </div>
+    }
+    <div class="flex flex-wrap items-end gap-2 rounded-lg border border-dashed p-3">
+      <label hlmLabel class="text-sm">
+        روز
+        <select class="rounded border px-2 py-1" [(ngModel)]="slotDraft.weekday">
+          @for (day of weekdays; track day.value) { <option [value]="day.value">{{ day.label }}</option> }
+        </select>
+      </label>
+      <label hlmLabel class="text-sm">از<input hlmInput type="time" [(ngModel)]="slotDraft.startTime" /></label>
+      <label hlmLabel class="text-sm">تا<input hlmInput type="time" [(ngModel)]="slotDraft.endTime" /></label>
+      <label hlmLabel class="text-sm">طول نوبت<input hlmInput gamNumber [min]="10" [max]="180" [(ngModel)]="slotDraft.slotMinutes" /></label>
+      <button hlmBtn size="sm" variant="outline" (click)="addSlot()">افزودن</button>
+      <button hlmBtn size="sm" [disabled]="saving()" (click)="saveAvailability()">ذخیره برنامه</button>
+    </div>
+  </section>
+  }
+</div>

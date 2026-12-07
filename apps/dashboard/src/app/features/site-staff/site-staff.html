@@ -1,0 +1,129 @@
+<div class="space-y-4" dir="rtl">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-xl font-bold text-gray-800">کادر مدرسه</h1>
+      <p class="text-sm text-gray-500 mt-1">
+        عکس و مشخصات همکاران در بخش «کادر مدرسه» وب‌سایت نمایش داده می‌شود.
+        ترتیب نمایش با عدد «ترتیب» تعیین می‌شود؛ عدد کوچک‌تر جلوتر می‌آید.
+      </p>
+    </div>
+    <button hlmBtn (click)="openModal()">عضو جدید</button>
+  </div>
+
+  @if (loading()) {
+    <gam-skeleton-rows />
+  } @else if (items().length === 0) {
+    <div class="bg-white rounded-xl p-8 text-center text-gray-500 shadow-sm">هنوز عضوی ثبت نشده است</div>
+  } @else {
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      @for (m of items(); track m.id) {
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden flex flex-col">
+          <img [src]="m.photo_url" [alt]="m.full_name" class="w-full h-56 object-cover bg-gray-50" />
+          <div class="p-4 flex-1 flex flex-col gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <span class="font-medium text-sm">{{ m.full_name }}</span>
+              <span
+                class="px-2 py-1 rounded-full text-xs font-medium shrink-0"
+                [class.bg-green-100]="m.is_active"
+                [class.text-green-700]="m.is_active"
+                [class.bg-gray-100]="!m.is_active"
+                [class.text-gray-600]="!m.is_active"
+              >
+                {{ m.is_active ? 'فعال' : 'غیرفعال' }}
+              </span>
+            </div>
+
+            @if (m.role_title) {
+              <p class="text-xs text-gray-600">{{ m.role_title }}</p>
+            }
+            @if (m.credentials) {
+              <p class="text-xs text-gray-500 leading-6 whitespace-pre-line">{{ m.credentials }}</p>
+            }
+            <div class="text-xs text-gray-400">ترتیب: {{ m.sort_order | count }}</div>
+
+            <div class="flex flex-wrap gap-2 mt-auto">
+              <button hlmBtn size="sm" variant="outline" (click)="editMember(m)">ویرایش</button>
+              <button hlmBtn size="sm" variant="outline" (click)="toggleActive(m)">
+                {{ m.is_active ? 'غیرفعال کردن' : 'فعال کردن' }}
+              </button>
+              <button hlmBtn size="sm" variant="outline" class="text-red-600" (click)="confirmDelete(m)">حذف</button>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
+
+@if (showModal()) {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" dir="rtl">
+    <div class="bg-white rounded-xl p-6 w-full max-w-lg shadow-xl max-h-[90vh] overflow-y-auto">
+      <h2 class="text-lg font-bold mb-4">{{ editingId() ? 'ویرایش عضو کادر' : 'عضو جدید' }}</h2>
+      <div class="space-y-4">
+        <div class="space-y-1.5">
+          <label hlmLabel>عکس پرسنلی</label>
+          <input
+            type="file"
+            accept="image/*"
+            (change)="onFilePicked($event)"
+            class="w-full text-sm file:ml-3 file:rounded-md file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:text-sm file:font-medium"
+          />
+          <p class="text-xs text-gray-500">حداکثر ۵ مگابایت — عکس مربعی و از نزدیک بهترین نتیجه را می‌دهد</p>
+        </div>
+
+        @if (preview(); as src) {
+          <img [src]="src" alt="پیش‌نمایش" class="w-40 h-40 object-cover rounded-lg bg-gray-50 mx-auto" />
+        }
+
+        <div class="space-y-1.5">
+          <label hlmLabel>نام و نام خانوادگی</label>
+          <input hlmInput [(ngModel)]="mForm.full_name" class="w-full" placeholder="مثلاً فاطمه فریدونی" />
+        </div>
+
+        <div class="space-y-1.5">
+          <label hlmLabel>سمت</label>
+          <input hlmInput [(ngModel)]="mForm.role_title" class="w-full" placeholder="مثلاً معاون آموزشی و دبیر ریاضی" />
+        </div>
+
+        <div class="space-y-1.5">
+          <label hlmLabel>مدارک و توضیحات (هر مورد در یک خط)</label>
+          <textarea
+            hlmInput
+            [(ngModel)]="mForm.credentials"
+            rows="4"
+            class="w-full"
+            placeholder="کارشناسی ارشد ریاضی محض&#10;۱۵ سال سابقه تدریس"
+          ></textarea>
+        </div>
+
+        <div class="space-y-1.5">
+          <label hlmLabel>ترتیب نمایش</label>
+          <input hlmInput gamNumber [(ngModel)]="mForm.sort_order" class="w-full" />
+        </div>
+
+        @if (modalError()) {
+          <div class="bg-red-50 border border-red-200 text-red-700 rounded px-3 py-2 text-sm">{{ modalError() }}</div>
+        }
+      </div>
+      <div class="flex gap-2 mt-6 justify-end">
+        <button hlmBtn variant="outline" (click)="closeModal()">انصراف</button>
+        <button hlmBtn (click)="save()" [disabled]="saving()">ذخیره</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (deleting(); as del) {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" dir="rtl">
+    <div class="bg-white rounded-xl p-6 w-full max-w-sm shadow-xl">
+      <h2 class="text-lg font-bold mb-2">حذف عضو کادر</h2>
+      <p class="text-sm text-gray-600 mb-6">
+        آیا از حذف «{{ del.full_name }}» مطمئن هستید؟ عکس هم پاک می‌شود و این عمل قابل بازگشت نیست.
+      </p>
+      <div class="flex gap-2 justify-end">
+        <button hlmBtn variant="outline" (click)="deleting.set(null)">انصراف</button>
+        <button hlmBtn class="bg-red-600 hover:bg-red-700" (click)="doDelete()" [disabled]="saving()">حذف</button>
+      </div>
+    </div>
+  </div>
+}

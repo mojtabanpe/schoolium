@@ -1,0 +1,90 @@
+<gam-navbar />
+
+<main class="page-main">
+  @if (loading()) {
+    <div class="max-w-3xl mx-auto px-4 py-24">
+      <div class="skeleton h-8 w-2/3 mb-6"></div>
+      <div class="skeleton h-4 w-1/4 mb-10"></div>
+      <div class="skeleton h-4 w-full mb-3"></div>
+      <div class="skeleton h-4 w-full mb-3"></div>
+      <div class="skeleton h-4 w-5/6"></div>
+    </div>
+  }
+
+  @if (!loading() && notFound()) {
+    <div class="max-w-3xl mx-auto px-4 py-24 text-center">
+      <div class="font-extrabold text-2xl mb-3" style="color: var(--ink)">این بخش یافت نشد</div>
+      <p class="mb-8" style="color: var(--muted)">ممکن است حذف شده یا هنوز فعال نشده باشد.</p>
+      <a routerLink="/" fragment="facilities" class="btn-grad inline-flex">بازگشت به امکانات</a>
+    </div>
+  }
+
+  @if (!loading() && facility(); as f) {
+    <header class="page-hero">
+      <div class="max-w-3xl mx-auto px-4 relative z-10 text-center">
+        <nav class="crumbs" aria-label="مسیر">
+          <a routerLink="/" fragment="facilities">امکانات</a>
+          @for (a of ancestors(); track a.id) {
+            <span class="crumb-sep" aria-hidden="true">/</span>
+            <a [routerLink]="['/facilities', a.slug]">{{ a.title }}</a>
+          }
+        </nav>
+        <h1 class="page-title">{{ f.title }}</h1>
+        @if (f.summary) {
+          <p class="page-lead">{{ f.summary }}</p>
+        }
+      </div>
+      <svg class="page-hero-wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,30 C420,80 1020,-15 1440,35 L1440,70 L0,70 Z" fill="#ffffff" />
+      </svg>
+    </header>
+
+    @if (content(); as body) {
+      <article class="py-14 px-4" style="background: #fff">
+        <div class="max-w-3xl mx-auto rich-content" [innerHTML]="body"></div>
+      </article>
+    } @else if (children().length === 0) {
+      <div class="max-w-3xl mx-auto px-4 py-16 text-center" style="color: var(--muted)">
+        محتوای این بخش به‌زودی تکمیل می‌شود.
+      </div>
+    }
+
+    @if (children().length > 0) {
+      <section class="py-14 px-4" style="background: var(--bg-soft)">
+        <div class="max-w-6xl mx-auto">
+          <h2 class="font-extrabold text-xl mb-8 text-center" style="color: var(--ink)">
+            زیرمجموعه‌های {{ f.title }}
+          </h2>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
+            @for (c of children(); track c.id) {
+              <a [routerLink]="['/facilities', c.slug]" class="card card-hover child-card">
+                <span class="child-icon" [class.child-icon-plain]="!!c.icon_url" aria-hidden="true">
+                  @if (c.icon_url) {
+                    <img [src]="c.icon_url" [alt]="c.title" loading="lazy" />
+                  } @else {
+                    <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6" />
+                    </svg>
+                  }
+                </span>
+                <span class="child-title">{{ c.title }}</span>
+                @if (c.summary) {
+                  <span class="child-summary">{{ c.summary }}</span>
+                }
+              </a>
+            }
+          </div>
+        </div>
+      </section>
+    }
+
+    <div class="py-12 px-4 text-center" style="background: #fff">
+      <a routerLink="/" fragment="facilities" class="btn-grad">
+        <span aria-hidden="true">→</span>
+        همه‌ی امکانات
+      </a>
+    </div>
+  }
+</main>
+
+<gam-footer />

@@ -1,0 +1,140 @@
+<div class="flex flex-col gap-5" dir="rtl">
+  <header>
+    <h1 class="text-xl font-bold">صدور شهریه</h1>
+    <p class="text-sm text-muted-foreground">
+      انتخاب دانش‌آموز، روش پرداخت و برنامه اقساط — تعریف طرح‌ها در «امور مالی ← طرح‌های شهریه» انجام می‌شود
+    </p>
+  </header>
+
+  @if (!canManage()) {
+  <p class="rounded-xl border bg-card p-8 text-center text-muted-foreground">
+    صدور شهریه در اختیار واحد مالی است.
+  </p>
+  } @else {
+
+  @if (error()) {
+  <div class="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{{ error() }}</div>
+  }
+
+  @if (loading()) {
+  <p class="rounded-xl border bg-card p-8 text-center text-muted-foreground">در حال بارگذاری…</p>
+  } @else {
+  <section class="grid gap-4 lg:grid-cols-2">
+    <div class="flex flex-col gap-3 rounded-xl border bg-card p-4">
+      <h2 class="font-semibold">مشخصات صدور</h2>
+
+      <label hlmLabel class="text-sm">
+        دانش‌آموز
+        <select class="w-full rounded border px-2 py-1 text-sm" [(ngModel)]="form.studentId">
+          <option value="">انتخاب دانش‌آموز</option>
+          @for (item of students(); track item.id) { <option [value]="item.id">{{ item.full_name }}</option> }
+        </select>
+      </label>
+
+      <label hlmLabel class="text-sm">
+        طرح شهریه
+        <select
+          class="w-full rounded border px-2 py-1 text-sm"
+          [(ngModel)]="form.planId"
+          (ngModelChange)="form.planOptionId = ''"
+        >
+          <option value="">انتخاب طرح</option>
+          @for (plan of plans(); track plan.id) { <option [value]="plan.id">{{ plan.title }} — {{ plan.academicYear }}</option> }
+        </select>
+      </label>
+
+      <label hlmLabel class="text-sm">
+        روش پرداخت
+        <select class="w-full rounded border px-2 py-1 text-sm" [(ngModel)]="form.planOptionId">
+          <option value="">انتخاب روش پرداخت</option>
+          @for (option of optionsForSelectedPlan(); track option.id) {
+          <option [value]="option.id">{{ optionLabel(option) }}</option>
+          }
+        </select>
+      </label>
+
+      <label hlmLabel class="text-sm">
+        سررسید اولین قسط
+        <gam-date-input mode="date" [(ngModel)]="form.firstDueDate" />
+      </label>
+
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label hlmLabel class="mb-1 block text-sm" for="installment-count">تعداد اقساط</label>
+          <input
+            id="installment-count"
+            hlmInput
+            class="w-full"
+            gamNumber
+            [min]="1"
+            [max]="24"
+            [(ngModel)]="form.installmentCount"
+          />
+        </div>
+        <div>
+          <label hlmLabel class="mb-1 block text-sm" for="installment-interval">فاصله اقساط (ماه)</label>
+          <input
+            id="installment-interval"
+            hlmInput
+            class="w-full"
+            gamNumber
+            [min]="1"
+            [max]="24"
+            [(ngModel)]="form.installmentIntervalMonths"
+          />
+        </div>
+      </div>
+      <p class="text-xs text-muted-foreground">
+        تعداد اقساط مستقل از مهلت تسویه است — مثلاً یک روش پرداخت ۱۲ ماهه می‌تواند در دو قسط با فاصله ۶ ماه پرداخت شود.
+      </p>
+
+      @if (scheduleError()) {
+      <p class="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">{{ scheduleError() }}</p>
+      }
+
+      <button hlmBtn size="sm" [disabled]="saving() || !!scheduleError() || !form.planOptionId || !form.studentId" (click)="issue()">
+        صدور صورتحساب‌ها
+      </button>
+    </div>
+
+    <div class="flex flex-col gap-3 rounded-xl border bg-card p-4">
+      <h2 class="font-semibold">پیش‌نمایش برنامه پرداخت</h2>
+      @if (preview().length) {
+      <table class="w-full text-sm">
+        <thead class="text-muted-foreground">
+          <tr><th class="p-2 text-right">قسط</th><th class="p-2">مبلغ (تومان)</th><th class="p-2">سررسید</th></tr>
+        </thead>
+        <tbody>
+          @for (row of preview(); track row.number) {
+          <tr class="border-t">
+            <td class="p-2">قسط {{ row.number | count }}</td>
+            <td class="p-2 text-center">{{ money(row.amount) }}</td>
+            <td class="p-2 text-center">{{ row.dueDate | jalali }}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+      <p class="text-xs text-muted-foreground">
+        این صورتحساب‌ها هنوز صادر نشده‌اند. با صدور، به اولیای دانش‌آموز اطلاع داده می‌شود.
+      </p>
+      } @else {
+      <p class="p-6 text-center text-sm text-muted-foreground">
+        برای دیدن برنامه پرداخت، طرح و روش پرداخت را انتخاب کنید.
+      </p>
+      }
+    </div>
+  </section>
+
+  @if (issued().length) {
+  <section class="rounded-xl border border-green-200 bg-green-50 p-4">
+    <h2 class="mb-2 font-semibold text-green-800">{{ issued().length | count }} صورتحساب صادر شد</h2>
+    <ul class="space-y-1 text-sm text-green-900">
+      @for (row of issued(); track row.id) {
+      <li>{{ row.title }} — {{ money(row.amount) }} تومان — سررسید {{ row.dueDate | jalali }}</li>
+      }
+    </ul>
+  </section>
+  }
+  }
+  }
+</div>

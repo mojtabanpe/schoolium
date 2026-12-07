@@ -1,0 +1,98 @@
+@font-face {
+  font-family: 'Vazirmatn';
+  src:
+    url('/fonts/vazirmatn-variable.woff2') format('woff2 supports variations'),
+    url('/fonts/vazirmatn-variable.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ─────────────────────────────────────────────
+   جلسات گام — a dark shell so video is the only bright thing
+   on screen. Brand green/blue carry over from the public site.
+   ───────────────────────────────────────────── */
+:root {
+  --green: #3fae5a;
+  --green-soft: #7ddc96;
+  --blue: #1e88e5;
+  --blue-soft: #6bb6f0;
+  --yellow: #f6c344;
+  --red: #e2564a;
+  --grad: linear-gradient(to left, var(--green), var(--blue));
+
+  --ink: #eef3f9;
+  --muted: #93a3b8;
+  --bg: #101722;
+  --surface: #182231;
+  --surface-2: #212d3f;
+  --line: #2c394d;
+
+  --font: 'Vazirmatn', system-ui, sans-serif;
+  --radius: 14px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  direction: rtl;
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue-soft);
+  outline-offset: 2px;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+input {
+  font-family: inherit;
+}
+
+/*
+ * The school's logo carries dark lettering, which disappears on the room's
+ * dark surfaces — it always sits on its own small white tile.
+ */
+.gam-logo {
+  display: block;
+  flex: none;
+  width: auto;
+  background: #fff;
+
+  &.small {
+    height: 34px;
+    padding: 3px 5px;
+    border-radius: 8px;
+  }
+}
+
+/* the lobby's masthead: the logo and the school's name on one line */
+.gam-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+
+  span {
+    background: var(--grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}

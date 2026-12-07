@@ -1,0 +1,475 @@
+<div class="space-y-4" dir="rtl">
+  <div class="flex items-start justify-between gap-4">
+    <div>
+      <h1 class="text-xl font-bold text-gray-800">صورتحساب طراحی و پشتیبانی</h1>
+      <p class="text-sm text-gray-500 mt-1">
+        هزینه‌های ساخت وب‌سایت و سامانه، پرداخت‌های انجام‌شده و مانده‌ی حساب. این بخش فقط
+        برای مدیر ارشد و با رمز عبور جداگانه قابل مشاهده است.
+      </p>
+    </div>
+    @if (overview()) {
+      <div class="flex items-center gap-2 shrink-0">
+        @if (canWrite()) {
+          <span class="px-2 py-1 rounded-full text-xs bg-blue-100 text-blue-700">حالت ویرایش</span>
+        }
+        <button hlmBtn size="sm" variant="outline" (click)="lock()">قفل کردن</button>
+      </div>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="bg-white rounded-xl p-8 text-center text-gray-500 shadow-sm">در حال بارگذاری…</div>
+  } @else if (configured() === false) {
+    <div class="bg-white rounded-xl p-8 text-center text-gray-500 shadow-sm">
+      این بخش فعال نیست. برای فعال‌سازی، مقدار <code class="font-mono">BILLING_ACCESS_PASSWORD</code>
+      را در فایل <code class="font-mono">.env</code> سرور تنظیم کنید.
+    </div>
+  } @else if (!overview()) {
+    <div class="bg-white rounded-xl p-6 shadow-sm max-w-md">
+      <h2 class="font-bold mb-1">ورود به بخش صورتحساب</h2>
+      <p class="text-sm text-gray-500 mb-4">
+        رمز عبور این بخش را وارد کنید. با رمز ویرایش، امکان ثبت و تغییر اقلام هم فعال می‌شود.
+      </p>
+      <form (ngSubmit)="unlock()" class="space-y-3">
+        <div class="space-y-1.5">
+          <label hlmLabel for="billing-password">رمز عبور</label>
+          <input
+            hlmInput
+            id="billing-password"
+            type="password"
+            class="w-full"
+            autocomplete="off"
+            [(ngModel)]="password"
+            name="password"
+          />
+        </div>
+        @if (error()) {
+          <p class="text-sm text-red-600">{{ error() }}</p>
+        }
+        <button hlmBtn type="submit" [disabled]="unlocking()">
+          {{ unlocking() ? 'در حال بررسی…' : 'مشاهده' }}
+        </button>
+      </form>
+    </div>
+  } @else {
+    @if (error()) {
+      <p class="text-sm text-red-600">{{ error() }}</p>
+    }
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="bg-white rounded-xl p-5 shadow-sm">
+        <div class="text-sm text-gray-500">مبلغ کل</div>
+        <div class="text-lg font-bold mt-1">{{ money(overview()!.summary.total) }}</div>
+        @if (overview()!.summary.supportTotal; as supportTotal) {
+          <div class="text-xs text-gray-600 mt-1">شامل {{ money(supportTotal) }} هزینهٔ پشتیبانی</div>
+        }
+      </div>
+      <div class="bg-white rounded-xl p-5 shadow-sm">
+        <div class="text-sm text-gray-500">پرداخت‌شده</div>
+        <div class="text-lg font-bold mt-1 text-green-700">{{ money(overview()!.summary.paid) }}</div>
+      </div>
+      <div class="bg-white rounded-xl p-5 shadow-sm">
+        <div class="text-sm text-gray-500">مانده</div>
+        <div
+          class="text-lg font-bold mt-1"
+          [class.text-red-600]="overview()!.summary.balance > 0"
+          [class.text-green-700]="overview()!.summary.balance <= 0"
+        >
+          {{ money(overview()!.summary.balance) }}
+        </div>
+        @if (overview()!.summary.overdueCount > 0) {
+          <div class="text-xs text-red-600 mt-1">
+            {{ overview()!.summary.overdueCount | count }} قلم سررسید گذشته
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl p-5 shadow-sm">
+      <div class="flex items-center justify-between gap-3">
+        <h2 class="font-bold">{{ overview()!.subscription?.title ?? 'اشتراک پشتیبانی' }}</h2>
+        <div class="flex items-center gap-2">
+          @if (overview()!.subscription; as sub) {
+            <span
+              class="px-2 py-1 rounded-full text-xs font-medium"
+              [class.bg-green-100]="sub.isActive"
+              [class.text-green-700]="sub.isActive"
+              [class.bg-gray-100]="!sub.isActive"
+              [class.text-gray-600]="!sub.isActive"
+            >
+              {{ sub.isActive ? 'فعال' : 'غیرفعال' }}
+            </span>
+          }
+          @if (canWrite()) {
+            <button hlmBtn size="sm" variant="outline" (click)="openSubscription()">ویرایش</button>
+          }
+        </div>
+      </div>
+      @if (overview()!.subscription; as sub) {
+        <div class="text-sm text-gray-600 mt-2">
+          {{ money(sub.amount) }} هر {{ sub.periodMonths }} ماه
+          @if (sub.nextDueDate) {
+            — سررسید بعدی: {{ sub.nextDueDate | jalali }}
+          }
+        </div>
+        @if (overview()!.summary.unitemizedSupport; as amount) {
+          <p class="text-sm text-gray-600 mt-2">{{ money(amount) }} بابت این دوره در مبلغ کل و مانده منظور شده است.</p>
+        }
+        @if (sub.note) {
+          <p class="text-sm text-gray-500 mt-2">{{ sub.note }}</p>
+        }
+      } @else {
+        <p class="text-sm text-gray-500 mt-2">اشتراک پشتیبانی هنوز ثبت نشده است.</p>
+      }
+    </div>
+
+    @if (canWrite()) {
+      <div class="flex gap-2">
+        <button hlmBtn size="sm" (click)="openItem()">قلم جدید</button>
+        <button hlmBtn size="sm" variant="outline" (click)="openPayment()">ثبت پرداخت</button>
+      </div>
+    }
+
+    @for (group of groups(); track group.title) {
+      <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+        <h2 class="font-bold p-4 border-b">{{ group.title }}</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-gray-50 text-gray-600">
+              <tr>
+                <th class="text-right font-medium p-3">شرح</th>
+                <th class="text-right font-medium p-3">نوع</th>
+                <th class="text-right font-medium p-3">مبلغ</th>
+                <th class="text-right font-medium p-3">پرداخت‌شده</th>
+                <th class="text-right font-medium p-3">سررسید</th>
+                <th class="text-right font-medium p-3">وضعیت</th>
+                @if (canWrite()) {
+                  <th class="text-right font-medium p-3"></th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of group.items; track item.id) {
+                <tr class="border-t" [class.opacity-50]="item.status === 'CANCELLED'">
+                  <td class="p-3">
+                    <div class="font-medium">{{ item.title }}</div>
+                    @if (item.description) {
+                      <div class="text-xs text-gray-500 mt-1">{{ item.description }}</div>
+                    }
+                  </td>
+                  <td class="p-3 text-gray-600">{{ kindLabel(item.kind) }}</td>
+                  <td class="p-3">{{ money(item.amount) }}</td>
+                  <td class="p-3 text-gray-600">{{ money(item.paid) }}</td>
+                  <td class="p-3" [class.text-red-600]="isOverdue(item.dueDate, item.status)">
+                    {{ item.dueDate | jalali }}
+                  </td>
+                  <td class="p-3">
+                    @if (item.status === 'PAID') {
+                      <span class="px-2 py-1 rounded-full text-xs bg-green-100 text-green-700">تسویه شده</span>
+                    } @else if (item.status === 'CANCELLED') {
+                      <span class="px-2 py-1 rounded-full text-xs bg-gray-100 text-gray-600">لغو شده</span>
+                    } @else if (isOverdue(item.dueDate, item.status)) {
+                      <span class="px-2 py-1 rounded-full text-xs bg-red-100 text-red-700">معوق</span>
+                    } @else {
+                      <span class="px-2 py-1 rounded-full text-xs bg-amber-100 text-amber-700">در انتظار پرداخت</span>
+                    }
+                  </td>
+                  @if (canWrite()) {
+                    <td class="p-3 whitespace-nowrap">
+                      <button hlmBtn size="sm" variant="outline" (click)="openItem(item)">ویرایش</button>
+                      <button
+                        hlmBtn
+                        size="sm"
+                        variant="outline"
+                        class="text-red-600 me-2"
+                        (click)="confirmDelete('item', item.id, item.title)"
+                      >
+                        حذف
+                      </button>
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+      <h2 class="font-bold p-4 border-b">پرداخت‌های انجام‌شده</h2>
+      @if (overview()!.payments.length === 0) {
+        <div class="p-8 text-center text-gray-500">هنوز پرداختی ثبت نشده است</div>
+      } @else {
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-gray-50 text-gray-600">
+              <tr>
+                <th class="text-right font-medium p-3">تاریخ</th>
+                <th class="text-right font-medium p-3">مبلغ</th>
+                <th class="text-right font-medium p-3">بابت</th>
+                <th class="text-right font-medium p-3">روش</th>
+                <th class="text-right font-medium p-3">پیگیری</th>
+                <th class="text-right font-medium p-3">توضیح</th>
+                @if (canWrite()) {
+                  <th class="text-right font-medium p-3"></th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (payment of overview()!.payments; track payment.id) {
+                <tr class="border-t">
+                  <td class="p-3">{{ payment.paidAt | jalali }}</td>
+                  <td class="p-3 font-medium">{{ money(payment.amount) }}</td>
+                  <td class="p-3 text-gray-600">{{ payment.itemTitle ?? 'علی‌الحساب' }}</td>
+                  <td class="p-3 text-gray-600">{{ payment.method ?? '—' }}</td>
+                  <td class="p-3 text-gray-600 font-mono text-xs">{{ payment.reference ?? '—' }}</td>
+                  <td class="p-3 text-gray-500">{{ payment.note ?? '—' }}</td>
+                  @if (canWrite()) {
+                    <td class="p-3 whitespace-nowrap">
+                      <button hlmBtn size="sm" variant="outline" (click)="openPayment(payment)">ویرایش</button>
+                      <button
+                        hlmBtn
+                        size="sm"
+                        variant="outline"
+                        class="text-red-600 me-2"
+                        (click)="confirmDelete('payment', payment.id, payment.paidAt)"
+                      >
+                        حذف
+                      </button>
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  }
+</div>
+
+@if (editor() === 'item') {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" dir="rtl">
+    <div class="bg-white rounded-xl p-6 w-full max-w-lg shadow-xl max-h-[90vh] overflow-y-auto">
+      <h2 class="text-lg font-bold mb-4">{{ editingId() ? 'ویرایش قلم' : 'قلم جدید' }}</h2>
+      <form (ngSubmit)="saveItem()" class="space-y-3">
+        <div class="space-y-1.5">
+          <label hlmLabel for="item-title">عنوان</label>
+          <input hlmInput id="item-title" class="w-full" [(ngModel)]="itemForm.title" name="title" />
+        </div>
+        <div class="space-y-1.5">
+          <label hlmLabel for="item-description">توضیح</label>
+          <textarea
+            hlmInput
+            id="item-description"
+            rows="2"
+            class="w-full"
+            [(ngModel)]="itemForm.description"
+            name="description"
+          ></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1.5">
+            <label hlmLabel for="item-kind">نوع</label>
+            <select hlmInput id="item-kind" class="w-full" [(ngModel)]="itemForm.kind" name="kind">
+              @for (kind of kinds; track kind) {
+                <option [value]="kind">{{ kindLabel(kind) }}</option>
+              }
+            </select>
+          </div>
+          <div class="space-y-1.5">
+            <label hlmLabel for="item-status">وضعیت</label>
+            <select hlmInput id="item-status" class="w-full" [(ngModel)]="itemForm.status" name="status">
+              @for (status of statuses; track status) {
+                <option [value]="status">{{ statusLabel(status) }}</option>
+              }
+            </select>
+          </div>
+          <div class="space-y-1.5">
+            <label hlmLabel for="item-amount">مبلغ (تومان)</label>
+            <input
+              hlmInput
+              id="item-amount"
+              gamNumber="money"
+              [min]="0"
+              class="w-full"
+              [(ngModel)]="itemForm.amount"
+              name="amount"
+            />
+          </div>
+          <div class="space-y-1.5">
+            <label hlmLabel for="item-due">سررسید</label>
+            <gam-date-input mode="date" id="item-due" class="w-full" [(ngModel)]="itemForm.dueDate" name="dueDate" />
+          </div>
+        </div>
+        @if (modalError()) {
+          <p class="text-sm text-red-600">{{ modalError() }}</p>
+        }
+        <div class="flex gap-2 pt-2">
+          <button hlmBtn type="submit" [disabled]="saving()">
+            {{ saving() ? 'در حال ذخیره…' : 'ذخیره' }}
+          </button>
+          <button hlmBtn type="button" variant="outline" (click)="closeEditor()">انصراف</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (editor() === 'payment') {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" dir="rtl">
+    <div class="bg-white rounded-xl p-6 w-full max-w-lg shadow-xl max-h-[90vh] overflow-y-auto">
+      <h2 class="text-lg font-bold mb-4">{{ editingId() ? 'ویرایش پرداخت' : 'ثبت پرداخت' }}</h2>
+      <form (ngSubmit)="savePayment()" class="space-y-3">
+        <div class="space-y-1.5">
+          <label hlmLabel for="payment-item">بابت</label>
+          <select hlmInput id="payment-item" class="w-full" [(ngModel)]="paymentForm.itemId" name="itemId">
+            <option [ngValue]="null">علی‌الحساب (بدون قلم مشخص)</option>
+            @for (item of overview()?.items ?? []; track item.id) {
+              <option [ngValue]="item.id">{{ item.title }}</option>
+            }
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1.5">
+            <label hlmLabel for="payment-amount">مبلغ (تومان)</label>
+            <input
+              hlmInput
+              id="payment-amount"
+              gamNumber="money"
+              [min]="0"
+              class="w-full"
+              [(ngModel)]="paymentForm.amount"
+              name="amount"
+            />
+          </div>
+          <div class="space-y-1.5">
+            <label hlmLabel for="payment-date">تاریخ پرداخت</label>
+            <gam-date-input mode="date" id="payment-date" class="w-full" [(ngModel)]="paymentForm.paidAt" name="paidAt" />
+          </div>
+          <div class="space-y-1.5">
+            <label hlmLabel for="payment-method">روش</label>
+            <input hlmInput id="payment-method" class="w-full" [(ngModel)]="paymentForm.method" name="method" />
+          </div>
+          <div class="space-y-1.5">
+            <label hlmLabel for="payment-reference">کد پیگیری</label>
+            <input
+              hlmInput
+              id="payment-reference"
+              class="w-full"
+              [(ngModel)]="paymentForm.reference"
+              name="reference"
+            />
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          <label hlmLabel for="payment-note">توضیح</label>
+          <textarea
+            hlmInput
+            id="payment-note"
+            rows="2"
+            class="w-full"
+            [(ngModel)]="paymentForm.note"
+            name="note"
+          ></textarea>
+        </div>
+        @if (modalError()) {
+          <p class="text-sm text-red-600">{{ modalError() }}</p>
+        }
+        <div class="flex gap-2 pt-2">
+          <button hlmBtn type="submit" [disabled]="saving()">
+            {{ saving() ? 'در حال ذخیره…' : 'ذخیره' }}
+          </button>
+          <button hlmBtn type="button" variant="outline" (click)="closeEditor()">انصراف</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (editor() === 'subscription') {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" dir="rtl">
+    <div class="bg-white rounded-xl p-6 w-full max-w-lg shadow-xl max-h-[90vh] overflow-y-auto">
+      <h2 class="text-lg font-bold mb-4">اشتراک پشتیبانی</h2>
+      <form (ngSubmit)="saveSubscription()" class="space-y-3">
+        <div class="space-y-1.5">
+          <label hlmLabel for="sub-title">عنوان</label>
+          <input hlmInput id="sub-title" class="w-full" [(ngModel)]="subscriptionForm.title" name="title" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1.5">
+            <label hlmLabel for="sub-amount">مبلغ (تومان)</label>
+            <input
+              hlmInput
+              id="sub-amount"
+              gamNumber="money"
+              [min]="0"
+              class="w-full"
+              [(ngModel)]="subscriptionForm.amount"
+              name="amount"
+            />
+          </div>
+          <div class="space-y-1.5">
+            <label hlmLabel for="sub-period">دوره (ماه)</label>
+            <input
+              hlmInput
+              id="sub-period"
+              gamNumber
+              [min]="1"
+              class="w-full"
+              [(ngModel)]="subscriptionForm.periodMonths"
+              name="periodMonths"
+            />
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          <label hlmLabel for="sub-due">سررسید بعدی</label>
+          <gam-date-input mode="date" id="sub-due" class="w-full" [(ngModel)]="subscriptionForm.nextDueDate" name="nextDueDate" />
+        </div>
+        <div class="space-y-1.5">
+          <label hlmLabel for="sub-note">توضیح</label>
+          <textarea
+            hlmInput
+            id="sub-note"
+            rows="2"
+            class="w-full"
+            [(ngModel)]="subscriptionForm.note"
+            name="note"
+          ></textarea>
+        </div>
+        <label class="flex items-center gap-2 text-sm">
+          <input type="checkbox" [(ngModel)]="subscriptionForm.isActive" name="isActive" />
+          اشتراک فعال است
+        </label>
+        @if (modalError()) {
+          <p class="text-sm text-red-600">{{ modalError() }}</p>
+        }
+        <div class="flex gap-2 pt-2">
+          <button hlmBtn type="submit" [disabled]="saving()">
+            {{ saving() ? 'در حال ذخیره…' : 'ذخیره' }}
+          </button>
+          <button hlmBtn type="button" variant="outline" (click)="closeEditor()">انصراف</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (deleting(); as target) {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" dir="rtl">
+    <div class="bg-white rounded-xl p-6 w-full max-w-sm shadow-xl">
+      <h2 class="text-lg font-bold mb-2">حذف</h2>
+      <p class="text-sm text-gray-600 mb-4">
+        «{{ target.label }}» حذف شود؟
+        @if (target.kind === 'item') {
+          پرداخت‌های ثبت‌شده برای این قلم حذف نمی‌شوند و به «علی‌الحساب» تبدیل می‌شوند.
+        }
+      </p>
+      <div class="flex gap-2">
+        <button hlmBtn class="bg-red-600" [disabled]="saving()" (click)="remove()">حذف</button>
+        <button hlmBtn variant="outline" (click)="deleting.set(null)">انصراف</button>
+      </div>
+    </div>
+  </div>
+}

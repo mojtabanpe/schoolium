@@ -1,0 +1,49 @@
+:host {
+  display: block;
+}
+
+.stats-section {
+  position: relative;
+  z-index: 20;
+  /* pull the cards up over the hero's curved edge */
+  margin-top: -5.5rem;
+  padding-bottom: 1rem;
+}
+
+.stat-card {
+  animation: fadeInUp 0.8s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.stat-icon {
+  width: 3.6rem;
+  height: 3.6rem;
+  margin: 0 auto 0.9rem;
+  border-radius: 999px;
+  border: 2px solid var(--green);
+  color: var(--green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.3s ease, color 0.3s ease, transform 0.3s ease;
+
+  svg {
+    width: 1.7rem;
+    height: 1.7rem;
+  }
+}
+
+.stat-card:hover .stat-icon {
+  background: var(--grad);
+  border-color: transparent;
+  color: #fff;
+  transform: scale(1.1) rotate(-6deg);
+}
+
+.stat-number {
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  font-weight: 900;
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

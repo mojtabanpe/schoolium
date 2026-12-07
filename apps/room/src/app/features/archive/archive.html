@@ -1,0 +1,144 @@
+@if (playing(); as item) {
+  <div class="player">
+    <header class="bar">
+      <button type="button" class="back" (click)="playing.set(null)">
+        ← بازگشت به آرشیو
+      </button>
+      <h1>{{ item.title }}</h1>
+      <span class="meta">{{ recordedOn(item.recordedAt) }}</span>
+    </header>
+
+    @if (item.playbackUrl) {
+      <video
+        [src]="item.playbackUrl"
+        controls
+        controlsList="{{ item.allowDownload ? '' : 'nodownload' }}"
+        preload="metadata"
+      ></video>
+    } @else {
+      <p class="empty">فایل این جلسه در دسترس نیست.</p>
+    }
+  </div>
+} @else {
+  <div class="wrap">
+    <header class="head">
+      <div>
+        <div class="brand">مدرسه نمونه اسکولیوم</div>
+        <h1>آرشیو کلاس‌های ضبط‌شده</h1>
+      </div>
+      <button type="button" class="ghost" (click)="backHome()">صفحهٔ اصلی</button>
+    </header>
+
+    @if (session.user(); as user) {
+      <p class="who">
+        <strong>{{ user.fullName }}</strong>
+        <button type="button" class="link" (click)="signOut()">خروج از حساب</button>
+      </p>
+
+      <form class="search" (ngSubmit)="applySearch()">
+        <input
+          name="search"
+          [(ngModel)]="search"
+          placeholder="جست‌وجو در عنوان کلاس‌ها"
+        />
+        <button type="submit" class="ghost">جست‌وجو</button>
+      </form>
+
+      @if (error(); as e) {
+        <p class="error">{{ e }}</p>
+      }
+
+      @if (loading()) {
+        <p class="empty">در حال بارگذاری…</p>
+      } @else if (filtered().length === 0) {
+        <p class="empty">
+          هنوز کلاس ضبط‌شده‌ای برای شما نیست.
+        </p>
+      } @else {
+        <ul class="list">
+          @for (item of filtered(); track item.id) {
+            <li class="item">
+              <button type="button" class="play" (click)="playing.set(item)">
+                ▶
+              </button>
+              <div class="info">
+                <h2>{{ item.title }}</h2>
+                <!--
+                  Two spans rather than one string with a separator in it: a
+                  bare "·" between two runs is bidi-neutral and gets reordered
+                  into the middle of the duration.
+                -->
+                <p class="meta">
+                  <span>{{ recordedOn(item.recordedAt) }}</span>
+                  <span>{{ duration(item.durationSeconds) }}</span>
+                </p>
+              </div>
+              @if (item.allowDownload && item.playbackUrl) {
+                <a class="ghost" [href]="item.playbackUrl" download>دانلود</a>
+              }
+            </li>
+          }
+        </ul>
+      }
+
+      @if (files().length) {
+        <h2 class="files-title">فایل‌های درس</h2>
+        <ul class="list">
+          @for (f of files(); track f.id) {
+            <li class="item">
+              <div class="info">
+                <h2>{{ f.name }}</h2>
+                <p class="meta">
+                  <span>{{ recordedOn(f.createdAt) }}</span>
+                  <span>{{ sizeLabel(f.size) }}</span>
+                  <span>{{ f.uploaderName }}</span>
+                </p>
+              </div>
+              @if (f.allowDownload) {
+                <button type="button" class="ghost" (click)="openFile(f, true)">دانلود</button>
+              } @else {
+                <!-- listed so the class knows it exists; the API serves it to staff only -->
+                <span class="locked" title="دانلود این فایل بسته است">🔒</span>
+              }
+            </li>
+          }
+        </ul>
+      }
+    } @else {
+      <form class="card" (ngSubmit)="signIn()">
+        <p class="sub">برای دیدن کلاس‌های ضبط‌شده وارد حساب خود شوید.</p>
+
+        <label for="identifier">نام کاربری یا ایمیل</label>
+        <input
+          id="identifier"
+          name="identifier"
+          [(ngModel)]="credentials.identifier"
+          required
+          autocomplete="username"
+        />
+
+        <label for="password">رمز عبور</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          [(ngModel)]="credentials.password"
+          required
+          autocomplete="current-password"
+        />
+
+        @if (error(); as e) {
+          <p class="error">{{ e }}</p>
+        }
+
+        <button
+          type="submit"
+          class="primary"
+          [disabled]="!credentials.identifier.trim() || !credentials.password"
+        >
+          ورود
+        </button>
+      </form>
+    }
+  </div>
+}

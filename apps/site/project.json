@@ -2,16 +2,21 @@
   "name": "site",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "projectType": "application",
-  "prefix": "app",
+  "prefix": "gam",
   "sourceRoot": "apps/site/src",
-  "tags": ["type:app", "scope:site"],
+  "tags": [],
   "targets": {
     "build": {
       "executor": "@angular/build:application",
-      "outputs": ["{options.outputPath}"],
+      "outputs": [
+        "{options.outputPath}"
+      ],
       "options": {
         "outputPath": "dist/apps/site",
         "browser": "apps/site/src/main.ts",
+        "server": "apps/site/src/main.server.ts",
+        "outputMode": "static",
+        "prerender": true,
         "tsConfig": "apps/site/tsconfig.app.json",
         "inlineStyleLanguage": "scss",
         "assets": [
@@ -20,14 +25,16 @@
             "input": "apps/site/public"
           }
         ],
-        "styles": ["apps/site/src/styles.scss"]
+        "styles": [
+          "apps/site/src/styles.scss"
+        ]
       },
       "configurations": {
         "production": {
           "fileReplacements": [
             {
               "replace": "apps/site/src/environments/environment.ts",
-              "with": "apps/site/src/environments/environment.prod.ts"
+              "with": "apps/site/src/environments/environment.production.ts"
             }
           ],
           "budgets": [
@@ -38,8 +45,8 @@
             },
             {
               "type": "anyComponentStyle",
-              "maximumWarning": "8kb",
-              "maximumError": "20kb"
+              "maximumWarning": "4kb",
+              "maximumError": "8kb"
             }
           ],
           "outputHashing": "all"
@@ -55,7 +62,6 @@
     "serve": {
       "continuous": true,
       "executor": "@angular/build:dev-server",
-      "dependsOn": ["api:serve"],
       "configurations": {
         "production": {
           "buildTarget": "site:build:production"
@@ -66,12 +72,17 @@
       },
       "defaultConfiguration": "development",
       "options": {
-        "port": 4202,
-        "proxyConfig": "apps/site/proxy.conf.json"
+        "port": 4202
       }
     },
     "lint": {
       "executor": "@nx/eslint:lint"
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm exec ngc -p apps/site/tsconfig.app.json --noEmit"
+      }
     },
     "test": {
       "executor": "@angular/build:unit-test",
@@ -84,6 +95,7 @@
       "executor": "@nx/web:file-server",
       "options": {
         "buildTarget": "site:build",
+        "port": 4202,
         "staticFilePath": "dist/apps/site/browser",
         "spa": true
       }

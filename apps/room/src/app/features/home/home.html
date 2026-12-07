@@ -1,0 +1,31 @@
+<div class="wrap">
+  <form class="card" (ngSubmit)="go()">
+    <div class="gam-brand">
+      <img class="gam-logo small" src="logo.png" alt="" />
+      <span>مدرسه نمونه اسکولیوم</span>
+    </div>
+    <h1>جلسات مجازی</h1>
+    <p class="sub">
+      اگر لینک دعوت دارید همان را باز کنید. در غیر این صورت شناسهٔ جلسه را
+      این‌جا وارد کنید.
+    </p>
+
+    <label for="slug">شناسهٔ جلسه</label>
+    <input
+      id="slug"
+      name="slug"
+      [(ngModel)]="slug"
+      placeholder="standup"
+      dir="ltr"
+      autocomplete="off"
+    />
+
+    @if (error(); as e) {
+      <p class="error">{{ e }}</p>
+    }
+
+    <button type="submit" class="primary" [disabled]="!slug.trim()">ادامه</button>
+
+    <a class="archive-link" routerLink="/archive">آرشیو کلاس‌های ضبط‌شده</a>
+  </form>
+</div>

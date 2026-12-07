@@ -1,0 +1,102 @@
+<div class="space-y-4" dir="rtl">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-xl font-bold text-gray-800">مقالات سایت</h1>
+      <p class="text-sm text-gray-500 mt-1">این مقالات در بخش «مقالات» وب‌سایت مدرسه نمایش داده می‌شوند</p>
+    </div>
+    <button hlmBtn (click)="openModal()">مقاله جدید</button>
+  </div>
+
+  @if (loading()) {
+    <gam-skeleton-rows />
+  } @else if (items().length === 0) {
+    <div class="bg-white rounded-xl p-8 text-center text-gray-500 shadow-sm">هنوز مقاله‌ای ثبت نشده است</div>
+  } @else {
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 border-b border-gray-200">
+            <tr>
+              <th class="text-right px-4 py-3 font-medium text-gray-600">عنوان</th>
+              <th class="text-right px-4 py-3 font-medium text-gray-600 hidden md:table-cell">خلاصه</th>
+              <th class="text-right px-4 py-3 font-medium text-gray-600">وضعیت</th>
+              <th class="text-right px-4 py-3 font-medium text-gray-600">تاریخ</th>
+              <th class="text-right px-4 py-3 font-medium text-gray-600">عملیات</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (a of items(); track a.id) {
+              <tr class="border-b border-gray-100 hover:bg-gray-50">
+                <td class="px-4 py-3 font-medium">{{ a.title }}</td>
+                <td class="px-4 py-3 text-gray-500 text-xs hidden md:table-cell max-w-xs truncate">{{ a.summary }}</td>
+                <td class="px-4 py-3">
+                  <span class="px-2 py-1 rounded-full text-xs font-medium"
+                    [class.bg-green-100]="a.is_published" [class.text-green-700]="a.is_published"
+                    [class.bg-gray-100]="!a.is_published" [class.text-gray-600]="!a.is_published">
+                    {{ a.is_published ? 'منتشر' : 'پیش‌نویس' }}
+                  </span>
+                </td>
+                <td class="px-4 py-3 text-gray-500 text-xs">{{ a.created_at.substring(0, 10) }}</td>
+                <td class="px-4 py-3">
+                  <div class="flex gap-2">
+                    <button hlmBtn size="sm" variant="outline" (click)="editArticle(a)">ویرایش</button>
+                    <button hlmBtn size="sm" variant="outline" (click)="togglePublish(a)">
+                      {{ a.is_published ? 'پنهان' : 'انتشار' }}
+                    </button>
+                    <button hlmBtn size="sm" variant="outline" class="text-red-600" (click)="confirmDelete(a)">حذف</button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>
+
+@if (showModal()) {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" dir="rtl">
+    <div class="bg-white rounded-xl p-6 w-full max-w-3xl shadow-xl max-h-[92vh] overflow-y-auto">
+      <h2 class="text-lg font-bold mb-4">{{ editingId() ? 'ویرایش مقاله' : 'مقاله جدید' }}</h2>
+      <div class="space-y-4">
+        <div class="space-y-1.5">
+          <label hlmLabel>عنوان</label>
+          <input hlmInput [(ngModel)]="mForm.title" class="w-full" placeholder="عنوان مقاله" />
+        </div>
+        <div class="space-y-1.5">
+          <label hlmLabel>خلاصه</label>
+          <input hlmInput [(ngModel)]="mForm.summary" class="w-full" placeholder="یک خط معرفی برای نمایش در سایت" />
+        </div>
+        <div class="space-y-1.5">
+          <label hlmLabel>متن کامل</label>
+          <gam-rich-editor
+            [(html)]="mForm.body"
+            [uploading]="uploading()"
+            (requestUpload)="onEditorUpload($event)"
+          />
+        </div>
+        @if (modalError()) {
+          <div class="bg-red-50 border border-red-200 text-red-700 rounded px-3 py-2 text-sm">{{ modalError() }}</div>
+        }
+      </div>
+      <div class="flex gap-2 mt-6 justify-end">
+        <button hlmBtn variant="outline" (click)="closeModal()">انصراف</button>
+        <button hlmBtn (click)="save()" [disabled]="saving() || uploading()">ذخیره</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (deleting(); as del) {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" dir="rtl">
+    <div class="bg-white rounded-xl p-6 w-full max-w-sm shadow-xl">
+      <h2 class="text-lg font-bold mb-2">حذف مقاله</h2>
+      <p class="text-sm text-gray-600 mb-6">آیا از حذف «{{ del.title }}» مطمئن هستید؟ این عمل قابل بازگشت نیست.</p>
+      <div class="flex gap-2 justify-end">
+        <button hlmBtn variant="outline" (click)="deleting.set(null)">انصراف</button>
+        <button hlmBtn class="bg-red-600 hover:bg-red-700" (click)="doDelete()" [disabled]="saving()">حذف</button>
+      </div>
+    </div>
+  </div>
+}

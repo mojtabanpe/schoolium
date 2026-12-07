@@ -1,0 +1,78 @@
+<section id="articles" class="relative py-20 px-4 overflow-hidden" style="background: #fff">
+  <div class="dots-blue w-24 h-24 top-10 right-10" aria-hidden="true"></div>
+
+  <div class="max-w-6xl mx-auto relative z-10">
+    <div class="animate-on-scroll">
+      <h2 class="section-title">مقالات</h2>
+      <div class="section-bar"></div>
+      <p class="text-center mt-4 mb-12" style="color: var(--muted)">
+        مطالب کاربردی برای موفقیت تحصیلی دانش‌آموزان
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
+      <!-- Accordion (right in RTL) -->
+      <div class="animate-from-right space-y-4">
+        @for (article of renderedArticles(); track article.title; let i = $index) {
+          <div class="acc-item" [class.open]="openIndex() === i">
+            <button class="acc-head" (click)="toggle(i)">
+              <span class="font-bold text-sm" style="color: var(--ink)">{{ article.title }}</span>
+              <span class="acc-toggle" aria-hidden="true">
+                {{ openIndex() === i ? '✕' : '+' }}
+              </span>
+            </button>
+            <div class="acc-body">
+              <div class="overflow-hidden">
+                <div class="acc-content rich-content rich-content-compact" [innerHTML]="article.body"></div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Photo (left in RTL) -->
+      <div class="animate-from-left flex justify-center">
+        <div class="articles-photo-wrap float-soft-slow" aria-hidden="true">
+          <div class="articles-photo-frame"></div>
+          <div class="articles-photo articles-scene">
+            <svg viewBox="0 0 300 220" fill="none">
+              <!-- desk -->
+              <rect x="20" y="178" width="260" height="10" rx="5" fill="rgba(255,255,255,0.55)" />
+              <!-- book stack -->
+              <rect x="58" y="148" width="110" height="22" rx="6" fill="#fff" />
+              <rect x="70" y="124" width="110" height="22" rx="6" fill="#F6C344" />
+              <rect x="62" y="100" width="110" height="22" rx="6" fill="#fff" opacity="0.92" />
+              <!-- open book -->
+              <path d="M150 84c14-9 34-9 46 0v-46c-12-9-32-9-46 0v46z" fill="#fff" />
+              <path d="M242 84c-14-9-34-9-46 0v-46c12-9 32-9 46 0v46z" fill="#E7F2FC" />
+              <line x1="196" y1="40" x2="196" y2="84" stroke="#1E88E5" stroke-width="2.5" />
+              <g stroke="#9bbbd8" stroke-width="2" stroke-linecap="round">
+                <line x1="160" y1="50" x2="186" y2="46" />
+                <line x1="160" y1="60" x2="186" y2="56" />
+                <line x1="160" y1="70" x2="186" y2="66" />
+                <line x1="206" y1="46" x2="232" y2="50" />
+                <line x1="206" y1="56" x2="232" y2="60" />
+              </g>
+              <!-- pencil -->
+              <g transform="rotate(-28 230 140)">
+                <rect x="212" y="132" width="56" height="11" rx="3" fill="#F6C344" />
+                <polygon points="268,132 280,137.5 268,143" fill="#27313F" />
+                <rect x="206" y="132" width="9" height="11" rx="3" fill="#e2566b" />
+              </g>
+              <!-- floating sparks -->
+              <circle cx="52" cy="62" r="5" fill="#F6C344">
+                <animate attributeName="cy" values="62;52;62" dur="4s" repeatCount="indefinite" />
+              </circle>
+              <circle cx="262" cy="100" r="4" fill="#fff" opacity="0.85">
+                <animate attributeName="cy" values="100;90;100" dur="5s" repeatCount="indefinite" />
+              </circle>
+              <path d="M96 48l4 8 8 4-8 4-4 8-4-8-8-4 8-4 4-8z" fill="#fff" opacity="0.9">
+                <animateTransform attributeName="transform" type="rotate" values="0 96 64;25 96 64;0 96 64" dur="6s" repeatCount="indefinite" />
+              </path>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

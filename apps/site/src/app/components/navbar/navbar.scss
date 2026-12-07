@@ -1,0 +1,256 @@
+:host {
+  display: block;
+}
+
+.navbar {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition:
+    box-shadow 0.3s ease,
+    background 0.3s ease;
+
+  &.scrolled {
+    background: rgba(255, 255, 255, 0.97);
+    box-shadow: 0 4px 24px rgba(30, 90, 160, 0.12);
+  }
+}
+
+.mobile-dashboard-cta {
+  // `display` is scoped to the breakpoint on purpose. The element also carries
+  // Tailwind's `lg:hidden`, and that utility is a plain class selector too — so
+  // an unconditional `display: inline-flex` here has equal specificity and
+  // simply wins on source order, leaving the mobile CTA on screen next to the
+  // desktop one. Two "ورود به سامانه" buttons in the header is what that looks
+  // like. Keep this inside the query so the utility stays in charge above lg.
+  @media (max-width: 1023.98px) {
+    display: inline-flex;
+  }
+
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.8rem;
+  border-radius: 999px;
+  background: var(--yellow);
+  box-shadow: 0 5px 14px rgba(255, 193, 7, 0.28);
+  color: #5c4503;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:hover {
+    box-shadow: 0 7px 18px rgba(255, 193, 7, 0.36);
+    transform: translateY(-1px);
+  }
+}
+
+.mobile-menu-trigger {
+  flex: 0 0 auto;
+}
+
+.logo-mark {
+  width: 3.4rem;
+  height: 3.4rem;
+  object-fit: contain;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.3, 1.4);
+}
+button:hover .logo-mark {
+  transform: rotate(-8deg) scale(1.08);
+}
+
+@media (max-width: 63.999rem) {
+  .navbar-row {
+    gap: 0.5rem;
+  }
+
+  .navbar-brand {
+    min-width: 0;
+    gap: 0.5rem;
+  }
+
+  .logo-mark {
+    flex: 0 0 auto;
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .brand-copy {
+    min-width: 0;
+  }
+
+  .brand-title,
+  .brand-tagline {
+    white-space: nowrap;
+  }
+
+  .brand-title {
+    font-size: 0.82rem;
+  }
+
+  .brand-tagline {
+    font-size: 0.55rem;
+  }
+}
+
+@media (max-width: 21.25rem) {
+  .brand-copy {
+    display: none;
+  }
+}
+
+.nav-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--ink);
+  transition:
+    color 0.2s ease,
+    background 0.2s ease;
+
+  &:hover,
+  &.active {
+    color: var(--blue);
+    background: var(--blue-soft);
+  }
+}
+
+.chevron {
+  width: 0.85rem;
+  height: 0.85rem;
+  transition: transform 0.22s ease;
+
+  &.flipped {
+    transform: rotate(180deg);
+  }
+}
+
+.nav-group {
+  position: relative;
+  /* bridges the gap to the panel so hover-out doesn't close it mid-travel */
+  padding-bottom: 0.4rem;
+  margin-bottom: -0.4rem;
+}
+
+.dropdown {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  min-width: 15rem;
+  padding: 0.5rem;
+  border-radius: 1rem;
+  background: #fff;
+  border: 1px solid #eef3f8;
+  box-shadow: 0 18px 36px rgba(30, 90, 160, 0.16);
+  animation: dropdownIn 0.18s ease both;
+}
+
+@keyframes dropdownIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dropdown-item {
+  display: block;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.75rem;
+  color: var(--ink);
+  transition:
+    background 0.18s ease,
+    color 0.18s ease;
+
+  &:hover {
+    background: var(--blue-soft);
+    color: var(--blue);
+  }
+}
+
+.dropdown-label {
+  display: block;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.dropdown-hint {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.mobile-sub {
+  margin: 0.1rem 0.25rem 0.35rem;
+  padding-right: 0.75rem;
+  border-right: 2px solid var(--blue-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.mobile-menu {
+  background: #fff;
+  box-shadow: 0 18px 30px rgba(30, 90, 160, 0.14);
+  border-top: 1px solid #eef3f8;
+
+  /* fixed panel height so expanding a group scrolls inside the menu instead of
+     growing it — 4.5rem is the navbar row above it. dvh keeps it right while
+     the mobile browser chrome hides/shows. */
+  height: calc(90vh - 4.5rem);
+  height: calc(90dvh - 4.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.mobile-link {
+  color: var(--ink);
+
+  &:hover {
+    background: var(--blue-soft);
+    color: var(--blue);
+  }
+}
+
+.back-to-top {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 1.5rem;
+  z-index: 40;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  background: var(--grad);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 22px rgba(30, 136, 229, 0.4);
+  animation: fadeInUp 0.4s ease both;
+  transition: transform 0.25s ease;
+
+  &:hover {
+    transform: translateY(-4px) scale(1.06);
+  }
+}

@@ -1,0 +1,56 @@
+@if (loading() || staff().length > 0) {
+  <section id="staff" class="relative py-20 px-4 overflow-hidden" style="background: var(--bg-soft)">
+    <div class="dots-green w-28 h-28 top-12 right-6" aria-hidden="true"></div>
+    <div class="dots-blue w-24 h-24 bottom-10 left-8" aria-hidden="true"></div>
+
+    <div class="max-w-6xl mx-auto relative z-10">
+      <div class="animate-on-scroll">
+        <h2 class="section-title">کادر مدرسه</h2>
+        <div class="section-bar"></div>
+        <p class="text-center mt-4 mb-14" style="color: var(--muted)">
+          همکاران ما همواره در تلاش برای ارائه‌ی بهترین خدمات آموزشی و تربیتی هستند
+        </p>
+      </div>
+
+      @if (loading()) {
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          @for (s of skeletons; track s) {
+            <div class="card staff-card staff-skeleton"></div>
+          }
+        </div>
+      } @else {
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          @for (member of visible(); track member.id; let i = $index) {
+            <div
+              class="animate-on-scroll card card-hover staff-card"
+              [style.transition-delay]="((i % 4) * 0.08) + 's'"
+            >
+              <span class="staff-photo" aria-hidden="true">
+                <img [src]="member.photo_url" [alt]="member.full_name" loading="lazy" />
+              </span>
+              <h3 class="staff-name">{{ member.full_name }}</h3>
+              @if (member.role_title) {
+                <p class="staff-role">{{ member.role_title }}</p>
+              }
+              @if (lines(member).length > 0) {
+                <ul class="staff-lines">
+                  @for (line of lines(member); track line) {
+                    <li>{{ line }}</li>
+                  }
+                </ul>
+              }
+            </div>
+          }
+        </div>
+
+        @if (hasMore()) {
+          <div class="flex justify-center mt-12">
+            <button type="button" class="staff-more" (click)="toggle()">
+              {{ expanded() ? 'بستن فهرست' : 'سایر اعضای کادر' }}
+            </button>
+          </div>
+        }
+      }
+    </div>
+  </section>
+}

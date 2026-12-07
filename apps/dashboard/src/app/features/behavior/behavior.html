@@ -1,0 +1,74 @@
+<div class="flex flex-col gap-5" dir="rtl">
+  <header>
+    <h1 class="text-xl font-bold">گزارش‌های رفتاری</h1>
+    <p class="text-sm text-muted-foreground">گزارش انضباطی، آموزشی و سلامت — پیش‌نویس تا زمان ارسال به خانواده</p>
+  </header>
+
+  @if (error()) {
+  <div class="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{{ error() }}</div>
+  } @if (success()) {
+  <div class="rounded border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{{ success() }}</div>
+  }
+
+  @if (canFile()) {
+  <section class="flex flex-col gap-2 rounded-xl border bg-card p-4">
+    <h2 class="font-semibold">گزارش تازه</h2>
+    <div class="grid gap-2 md:grid-cols-4">
+      <label hlmLabel class="text-sm">
+        دانش‌آموز
+        <select class="w-full rounded border px-2 py-1" [(ngModel)]="form.studentId">
+          <option value="">انتخاب کنید</option>
+          @for (item of students(); track item.id) { <option [value]="item.id">{{ item.full_name }}</option> }
+        </select>
+      </label>
+      <label hlmLabel class="text-sm">
+        نوع
+        <select class="w-full rounded border px-2 py-1" [(ngModel)]="form.kind">
+          <option value="DISCIPLINARY">انضباطی</option>
+          <option value="ACADEMIC">آموزشی</option>
+          <option value="WELLBEING">سلامت و رفاه</option>
+        </select>
+      </label>
+      <label hlmLabel class="text-sm">تاریخ رویداد<gam-date-input mode="date" [(ngModel)]="form.occurredOn" /></label>
+      <label hlmLabel class="text-sm">شدت (۱ تا ۵)<input hlmInput gamNumber [min]="1" [max]="5" [(ngModel)]="form.severity" /></label>
+    </div>
+    <input hlmInput placeholder="عنوان" [(ngModel)]="form.title" />
+    <input hlmInput placeholder="شرح" [(ngModel)]="form.body" />
+    <div><button hlmBtn size="sm" [disabled]="saving()" (click)="create()">ثبت پیش‌نویس</button></div>
+  </section>
+  }
+
+  <section class="flex flex-col gap-2 rounded-xl border bg-card p-4">
+    @for (report of reports(); track report.id) {
+    <article class="space-y-2 rounded-lg border p-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="font-medium">{{ report.title }}</h3>
+          <p class="text-xs text-muted-foreground">
+            {{ kindLabel(report.kind) }} — شدت {{ report.severity | count }} — {{ report.occurredOn | slice:0:10 }}
+            @if (report.student) { — {{ report.student.fullName }} }
+            @if (report.reportedBy) { — ثبت: {{ report.reportedBy.fullName }} }
+          </p>
+        </div>
+        <span class="text-xs">
+          @if (!report.sharedAt) { پیش‌نویس }
+          @else if (report.acknowledgedAt) { مشاهده شده }
+          @else { ارسال شده }
+        </span>
+      </div>
+      <p class="whitespace-pre-line text-sm">{{ report.body }}</p>
+      <div class="flex flex-wrap gap-2">
+        @if (canFile() && !report.sharedAt) {
+        <button hlmBtn size="sm" (click)="share(report)">ارسال به خانواده</button>
+        <button hlmBtn size="sm" variant="destructive" (click)="remove(report)">حذف</button>
+        }
+        @if (!canFile() && report.sharedAt && !report.acknowledgedAt) {
+        <button hlmBtn size="sm" variant="outline" (click)="acknowledge(report)">مشاهده کردم</button>
+        }
+      </div>
+    </article>
+    } @if (!reports().length) {
+    <p class="p-8 text-center text-muted-foreground">گزارشی وجود ندارد.</p>
+    }
+  </section>
+</div>

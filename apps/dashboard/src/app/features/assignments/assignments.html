@@ -1,0 +1,402 @@
+<div class="space-y-4" dir="rtl">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-xl font-bold text-gray-800">تکالیف</h1>
+    <nav class="flex flex-wrap gap-2" aria-label="بخش‌های تکالیف">
+      @if (canEdit()) {
+      <button hlmBtn size="sm" [variant]="view()==='list'?'default':'outline'" (click)="show('list')">فهرست</button>
+      <button hlmBtn size="sm" [variant]="view()==='rubrics'?'default':'outline'" (click)="show('rubrics')">کارنامه ارزیابی</button>
+      <button hlmBtn size="sm" [variant]="view()==='report'?'default':'outline'" (click)="show('report')">گزارش تحویل</button>
+      } @else {
+      <button hlmBtn size="sm" [variant]="view()==='mine'?'default':'outline'" (click)="show('mine')">تکالیف من</button>
+      }
+      @if (canEdit()) {
+      <button hlmBtn (click)="openModal()">افزودن تکلیف</button>
+      }
+    </nav>
+  </div>
+
+  @if (error()) {
+  <div class="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{{ error() }}</div>
+  } @if (success()) {
+  <div class="rounded border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{{ success() }}</div>
+  }
+
+  @if (view() === 'list') {
+  <div class="flex flex-wrap items-end gap-3 rounded-xl border bg-white p-4">
+    <div class="space-y-1.5">
+      <label hlmLabel for="assignment-class-filter">کلاس</label>
+      <select hlmInput id="assignment-class-filter" [ngModel]="filterClassId()" (ngModelChange)="filterClassId.set($event)">
+        <option value="">همهٔ کلاس‌ها</option>
+        @for (item of classes(); track item.id) {
+          <option [value]="item.id">{{ item.name }}</option>
+        }
+      </select>
+    </div>
+    @if (auth.isSuperAdmin() || auth.isAdmin()) {
+    <div class="space-y-1.5">
+      <label hlmLabel for="assignment-teacher-filter">معلم</label>
+      <select hlmInput id="assignment-teacher-filter" [ngModel]="filterTeacherId()" (ngModelChange)="filterTeacherId.set($event)">
+        <option value="">همهٔ معلم‌ها</option>
+        @for (item of assignmentTeachers(); track item.id) {
+          <option [value]="item.id">{{ item.name }}</option>
+        }
+      </select>
+    </div>
+    }
+    @if (filterClassId() || filterTeacherId()) {
+      <button hlmBtn variant="outline" (click)="filterClassId.set(''); filterTeacherId.set('')">پاک کردن فیلترها</button>
+    }
+    <p class="text-sm text-gray-500" role="status">{{ filteredAssignments().length | count }} تکلیف</p>
+  </div>
+  <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+    @if (loading()) {
+      <gam-skeleton-rows />
+    } @else if (filteredAssignments().length === 0) {
+      <div class="p-8 text-center text-gray-500">برای این انتخاب تکلیفی ثبت نشده است.</div>
+    } @else {
+      <div class="grid gap-4 p-4">
+        @for (a of filteredAssignments(); track a.id) {
+          <div class="border border-gray-200 rounded-lg p-4 hover:bg-gray-50">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="font-semibold text-gray-800">{{ a.title }}</h3>
+                <gam-owner-files ownerType="ASSIGNMENT" [ownerId]="a.id" [writable]="canEdit()" />
+                <p class="text-sm text-gray-500 mt-1">{{ a.description }}</p>
+                <div class="flex flex-wrap gap-4 mt-2 text-xs text-gray-500">
+                  <span>کلاس: {{ a.class_name }}</span>
+                  <span>درس: {{ a.subject_name }}</span>
+                  <span>معلم: {{ a.teacher_name || 'ثبت نشده' }}</span>
+                  @if (a.due_date) { <span>مهلت: {{ a.due_date | jalali }}</span> }
+                </div>
+              </div>
+              @if (canEdit()) {
+                <div class="flex gap-2 shrink-0">
+                  <button hlmBtn size="sm" variant="outline" (click)="openMarking(a.id)">پاسخ‌ها و تصحیح</button>
+                  <button hlmBtn size="sm" variant="outline" (click)="editAssignment(a)">ویرایش</button>
+                  <button hlmBtn size="sm" variant="destructive" (click)="deleteAssignment(a.id)">حذف</button>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+  }
+
+  @if (view() === 'marking' && marking(); as view) {
+  <section class="space-y-3 rounded-xl bg-white p-4 shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="font-semibold">{{ view.assignment.title }}</h2>
+      <div class="flex items-center gap-2">
+        <select class="rounded border px-2 py-1 text-sm" (change)="attachRubric($any($event.target).value)">
+          <option value="">کارنامه ارزیابی: {{ view.rubric?.title ?? 'ندارد' }}</option>
+          @for (rubric of rubrics(); track rubric.id) {
+          <option [value]="rubric.id">{{ rubric.title }}</option>
+          }
+        </select>
+        <button hlmBtn size="sm" variant="outline" (click)="show('list')">بازگشت</button>
+      </div>
+    </div>
+
+    @for (submission of view.submissions; track submission.id) {
+    <article class="space-y-2 rounded-lg border p-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-medium">{{ submission.student?.fullName }}</span>
+        <span class="text-xs text-gray-500">
+          {{ submission.submittedAt | jalali }} @if (submission.isLate) { — با تأخیر }
+        </span>
+      </div>
+      @if (submission.text) {
+      <p class="text-sm whitespace-pre-line">{{ submission.text }}</p>
+      }
+      @for (file of submission.attachments; track file.id) {
+      <a class="block text-sm text-primary underline" [href]="file.url" target="_blank" rel="noopener">{{ file.fileName }}</a>
+      }
+      @if (view.rubric) {
+      <div class="grid gap-2 md:grid-cols-2">
+        @for (criterion of view.rubric.criteria; track criterion.id) {
+        <label hlmLabel class="text-sm">
+          {{ criterion.title }} (از {{ criterion.maxScore | num }})
+          <input hlmInput gamNumber [decimals]="2" [min]="0" [max]="criterion.maxScore"
+            [(ngModel)]="gradeDraft[submission.id].criteria[criterion.id]" />
+        </label>
+        }
+      </div>
+      } @else {
+      <label hlmLabel class="text-sm">
+        نمره (از ۲۰)
+        <input hlmInput gamNumber [decimals]="2" [min]="0" [max]="20" [(ngModel)]="gradeDraft[submission.id].score" />
+      </label>
+      }
+      <label hlmLabel class="text-sm">
+        بازخورد
+        <input hlmInput [(ngModel)]="gradeDraft[submission.id].feedback" />
+      </label>
+      <div class="flex items-center gap-2">
+        <button hlmBtn size="sm" [disabled]="saving()" (click)="saveGrade(submission.id)">ثبت نمره</button>
+        @if (submission.grade) {
+        <span class="text-xs text-gray-500">
+          نمره فعلی: {{ submission.grade.score | num }} از {{ submission.grade.maxScore | num }}
+        </span>
+        }
+      </div>
+    </article>
+    } @if (!view.submissions.length) {
+    <p class="p-6 text-center text-gray-500">هنوز پاسخی ثبت نشده است.</p>
+    } @if (view.missing.length) {
+    <p class="text-sm text-gray-500">
+      تحویل نداده‌اند: @for (student of view.missing; track student.id) { {{ student.fullName }} }
+    </p>
+    }
+  </section>
+  }
+
+  @if (view() === 'mine') {
+  <section class="space-y-3 rounded-xl bg-white p-4 shadow-sm">
+    @for (row of mine(); track row.assignment.id + row.student.id) {
+    <article class="space-y-2 rounded-lg border p-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="font-semibold">{{ row.assignment.title }}</h3>
+          <gam-owner-files ownerType="ASSIGNMENT" [ownerId]="row.assignment.id" />
+          <p class="text-xs text-gray-500">
+            {{ row.student.fullName }} @if (row.assignment.dueDate) { — مهلت: {{ row.assignment.dueDate | jalali }} }
+          </p>
+        </div>
+        <span class="text-xs" [class.text-red-600]="row.overdue">
+          @if (row.submission?.grade) { نمره: {{ row.submission?.grade?.score | num }} از {{ row.submission?.grade?.maxScore | num }} }
+          @else if (row.submission) { ثبت شده — در انتظار تصحیح }
+          @else if (row.overdue) { تحویل نشده و مهلت گذشته }
+          @else { تحویل نشده }
+        </span>
+      </div>
+      @if (row.submission?.attachments?.length) {
+      <div class="space-y-1 text-xs text-gray-600">
+        <p class="font-medium">فایل‌های ارسال‌شده ({{ row.submission!.attachments.length | count }} فایل):</p>
+        <div class="flex flex-wrap gap-2">
+          @for (file of row.submission!.attachments; track file.id) {
+          <a class="text-primary underline" [href]="file.url" target="_blank" rel="noopener">{{ file.fileName }}</a>
+          }
+        </div>
+      </div>
+      }
+      @if (row.submission?.grade?.feedback) {
+      <p class="text-sm">بازخورد: {{ row.submission?.grade?.feedback }}</p>
+      }
+      @if (!row.submission?.grade && auth.isStudent()) {
+        @if (submitDraft.assignmentId === row.assignment.id) {
+        <div class="space-y-2">
+          <input hlmInput class="w-full" placeholder="پاسخ شما" [(ngModel)]="submitDraft.text" />
+          <input type="file" multiple (change)="chooseSubmitFile($event)" />
+          @if (submitDraft.files.length) {
+          <div class="space-y-1 rounded-md border bg-gray-50 p-2 text-xs">
+            <p class="font-medium text-gray-700">{{ submitDraft.files.length | count }} فایل انتخاب شده</p>
+            <ul class="space-y-1">
+              @for (file of submitDraft.files; track $index) {
+              <li class="flex items-center justify-between gap-2">
+                <span class="truncate">{{ file.name }}</span>
+                <button type="button" class="text-red-600 hover:underline shrink-0" (click)="removeSubmitFile($index)">حذف</button>
+              </li>
+              }
+            </ul>
+          </div>
+          }
+          <div class="flex gap-2">
+            <button hlmBtn size="sm" [disabled]="saving()" (click)="submitAnswer()">ثبت پاسخ</button>
+            <button hlmBtn size="sm" variant="outline" (click)="openSubmit('')">انصراف</button>
+          </div>
+        </div>
+        } @else {
+        <button hlmBtn size="sm" variant="outline" (click)="openSubmit(row.assignment.id)">
+          {{ row.submission ? 'ویرایش پاسخ' : 'ثبت پاسخ' }}
+        </button>
+        }
+      }
+    </article>
+    } @if (!mine().length) {
+    <p class="p-8 text-center text-gray-500">تکلیفی برای شما ثبت نشده است.</p>
+    }
+  </section>
+  }
+
+  @if (view() === 'rubrics') {
+  <section class="space-y-4 rounded-xl bg-white p-4 shadow-sm">
+    <h2 class="font-semibold">کارنامه‌های ارزیابی</h2>
+    @for (rubric of rubrics(); track rubric.id) {
+    <article class="rounded-lg border p-3">
+      <div class="flex items-start justify-between gap-2">
+        <h3 class="font-medium">{{ rubric.title }}</h3>
+        @if (canDeleteRubric()) {
+        <button hlmBtn size="sm" variant="destructive" (click)="deletingRubric.set(rubric)">حذف</button>
+        }
+      </div>
+      <ul class="mt-1 text-sm text-gray-600">
+        @for (criterion of rubric.criteria; track criterion.id) {
+        <li>{{ criterion.title }} — از {{ criterion.maxScore | num }}</li>
+        }
+      </ul>
+    </article>
+    } @empty {
+    <p class="text-sm text-gray-500">هنوز کارنامهٔ ارزیابی‌ای ساخته نشده است.</p>
+    }
+    <div class="space-y-2 rounded-lg border border-dashed p-3">
+      <h3 class="font-medium">کارنامه تازه</h3>
+      <input hlmInput class="w-full" placeholder="عنوان" [(ngModel)]="rubricForm.title" />
+      <input hlmInput class="w-full" placeholder="توضیح" [(ngModel)]="rubricForm.description" />
+      @for (criterion of rubricForm.criteria; track $index) {
+      <div class="flex gap-2">
+        <input hlmInput class="flex-1" placeholder="عنوان معیار" [(ngModel)]="criterion.title" />
+        <input hlmInput class="w-24" gamNumber [decimals]="2" [min]="0.5" [(ngModel)]="criterion.maxScore" />
+        <button
+          hlmBtn
+          size="sm"
+          variant="ghost"
+          type="button"
+          aria-label="حذف معیار"
+          [disabled]="rubricForm.criteria.length === 1"
+          (click)="removeCriterion($index)"
+        >
+          حذف
+        </button>
+      </div>
+      }
+      <div class="flex gap-2">
+        <button hlmBtn size="sm" variant="outline" (click)="addCriterion()">افزودن معیار</button>
+        <button hlmBtn size="sm" [disabled]="saving()" (click)="saveRubric()">ذخیره کارنامه</button>
+      </div>
+    </div>
+  </section>
+  }
+
+  @if (view() === 'report' && report(); as data) {
+  <section class="space-y-4 rounded-xl bg-white p-4 shadow-sm">
+    <h2 class="font-semibold">گزارش تحویل تکالیف</h2>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="text-gray-500">
+          <tr><th class="p-2 text-right">تکلیف</th><th class="p-2">تحویل</th><th class="p-2">با تأخیر</th><th class="p-2">تصحیح‌شده</th><th class="p-2">تحویل‌نداده</th><th class="p-2">میانگین</th></tr>
+        </thead>
+        <tbody>
+          @for (row of data.assignments; track row.assignmentId) {
+          <tr class="border-t">
+            <td class="p-2">{{ row.title }}</td>
+            <td class="p-2 text-center">{{ row.submitted | count }} / {{ row.expected | count }}</td>
+            <td class="p-2 text-center">{{ row.late | count }}</td>
+            <td class="p-2 text-center">{{ row.graded | count }}</td>
+            <td class="p-2 text-center">{{ row.missing }}</td>
+            <td class="p-2 text-center">{{ row.averagePercent | percent1 }}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="text-gray-500">
+          <tr><th class="p-2 text-right">دانش‌آموز</th><th class="p-2">تحویل</th><th class="p-2">با تأخیر</th><th class="p-2">میانگین</th></tr>
+        </thead>
+        <tbody>
+          @for (row of data.students; track row.studentId) {
+          <tr class="border-t">
+            <td class="p-2">{{ row.studentName }}</td>
+            <td class="p-2 text-center">{{ row.submitted | count }} / {{ row.expected | count }}</td>
+            <td class="p-2 text-center">{{ row.late | count }}</td>
+            <td class="p-2 text-center">{{ row.averagePercent | percent1 }}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+  }
+</div>
+
+@if (deletingRubric(); as rubric) {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50" dir="rtl">
+    <div class="bg-white rounded-xl p-6 w-full max-w-sm shadow-xl">
+      <h2 class="text-lg font-bold mb-2">حذف کارنامه ارزیابی</h2>
+      <p class="text-sm text-gray-600 leading-6">
+        «{{ rubric.title }}» از فهرست کارنامه‌های ارزیابی برداشته می‌شود و دیگر به تکلیفی وصل نمی‌شود.
+        نمره‌هایی که پیش‌تر با آن ثبت شده‌اند دست‌نخورده می‌مانند.
+      </p>
+      <div class="flex gap-2 mt-6 justify-end">
+        <button hlmBtn variant="outline" [disabled]="saving()" (click)="deletingRubric.set(null)">انصراف</button>
+        <button hlmBtn variant="destructive" [disabled]="saving()" (click)="deleteRubric()">حذف</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (showModal()) {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50" dir="rtl">
+    <div class="bg-white rounded-xl p-6 w-full max-w-md shadow-xl">
+      <h2 class="text-lg font-bold mb-4">{{ editingId() ? 'ویرایش تکلیف' : 'افزودن تکلیف' }}</h2>
+      <div class="space-y-4">
+        <div class="space-y-1.5">
+          <label hlmLabel>عنوان</label>
+          <input hlmInput [(ngModel)]="mForm.title" class="w-full" placeholder="عنوان تکلیف" />
+        </div>
+        <div class="space-y-1.5">
+          <label hlmLabel>توضیحات</label>
+          <input hlmInput [(ngModel)]="mForm.description" class="w-full" placeholder="توضیحات" />
+        </div>
+        <div class="space-y-1.5">
+          <label hlmLabel>{{ editingId() ? 'کلاس' : 'کلاس‌ها' }}</label>
+          <div class="max-h-40 space-y-1 overflow-y-auto rounded-md border border-input p-2">
+            @for (c of classes(); track c.id) {
+              <label class="flex items-center gap-2 text-sm">
+                <input
+                  class="size-4"
+                  [type]="editingId() ? 'radio' : 'checkbox'"
+                  [checked]="isClassPicked(c.id)"
+                  (change)="toggleClass(c.id)"
+                />
+                <span>{{ c.name }}</span>
+              </label>
+            } @empty {
+              <p class="text-xs text-gray-400">کلاسی برای شما تعریف نشده است.</p>
+            }
+          </div>
+          @if (!editingId()) {
+            <p class="text-xs text-gray-400 leading-6">
+              این تکلیف برای هر کلاس انتخاب‌شده جداگانه ثبت می‌شود.
+            </p>
+          }
+        </div>
+        <div class="space-y-1.5">
+          <label hlmLabel>درس</label>
+          <select class="h-10 w-full rounded-md border border-input bg-background px-3" [ngModel]="mForm.subject_id" (ngModelChange)="mForm.subject_id = $event">
+            <option value="">انتخاب درس</option>
+              @for (s of classSubjectOptions(); track s.id) { <option [value]="s.id">{{ s.name }}</option> }
+          </select>
+          @if (mForm.class_ids.length && !subjectsScoped()) {
+            <p class="text-xs text-gray-400 leading-6">
+              درس‌های این کلاس در صفحهٔ «کلاس‌ها» تعریف نشده، بنابراین همهٔ درس‌های مدرسه نمایش داده می‌شود.
+            </p>
+          } @else if (mForm.class_ids.length && auth.isTeacher() && !subjectsMine()) {
+            <p class="text-xs text-gray-400 leading-6">
+              در برنامهٔ درسی این کلاس درسی به نام شما ثبت نشده، بنابراین همهٔ درس‌های کلاس نمایش داده می‌شود.
+            </p>
+          }
+          @if (mForm.class_ids.length > 1 && !subjectsShared()) {
+            <p class="text-xs text-amber-600 leading-6">
+              کلاس‌های انتخاب‌شده درس مشترکی ندارند؛ فهرست بالا درس‌های همهٔ آن‌هاست.
+            </p>
+          }
+        </div>
+        <div class="space-y-1.5">
+          <label hlmLabel>مهلت تحویل</label>
+          <gam-date-input mode="date" class="w-full" [(ngModel)]="mForm.due_date" />
+        </div>
+        @if (modalError()) {
+          <div class="bg-red-50 border border-red-200 text-red-700 rounded px-3 py-2 text-sm">{{ modalError() }}</div>
+        }
+      </div>
+      <div class="flex gap-2 mt-6 justify-end">
+        <button hlmBtn variant="outline" (click)="closeModal()">انصراف</button>
+        <button hlmBtn (click)="save()" [disabled]="saving()">ذخیره</button>
+      </div>
+    </div>
+  </div>
+}

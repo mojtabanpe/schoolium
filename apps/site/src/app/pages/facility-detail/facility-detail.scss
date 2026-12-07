@@ -1,0 +1,132 @@
+:host {
+  display: block;
+}
+
+.page-main {
+  padding-top: 4.5rem;
+  background: #fff;
+  min-height: 60vh;
+}
+
+.page-hero {
+  position: relative;
+  padding: 3.5rem 0 5.5rem;
+  background: var(--grad);
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.14) 2px, transparent 2px);
+    background-size: 22px 22px;
+  }
+}
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+
+  a {
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: none;
+
+    &:hover {
+      color: #fff;
+      text-decoration: underline;
+    }
+  }
+}
+
+.crumb-sep {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.page-title {
+  margin: 0.9rem 0 0;
+  font-size: clamp(1.4rem, 3.5vw, 2.1rem);
+  font-weight: 900;
+  color: #fff;
+  line-height: 1.6;
+}
+
+.page-lead {
+  margin: 0.7rem 0 0;
+  font-size: 0.92rem;
+  line-height: 2;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.page-hero-wave {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 3.2rem;
+}
+
+.child-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 10rem;
+  padding: 1.5rem 1rem;
+  text-align: center;
+  text-decoration: none;
+}
+
+.child-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.2rem;
+  height: 3.2rem;
+  margin-bottom: 0.3rem;
+  border-radius: 0.9rem;
+  color: #fff;
+  background: var(--grad);
+  box-shadow: 0 8px 18px rgba(30, 90, 160, 0.22);
+
+  svg {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  img {
+    width: 2rem;
+    height: 2rem;
+    object-fit: contain;
+  }
+}
+
+/* Uploaded logo shows on its own — no green gradient behind it. */
+.child-icon-plain {
+  background: none;
+  box-shadow: none;
+  width: 4rem;
+  height: 4rem;
+
+  img {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.child-title {
+  font-size: 0.88rem;
+  font-weight: 800;
+  line-height: 1.9;
+  color: var(--ink);
+}
+
+.child-summary {
+  font-size: 0.72rem;
+  line-height: 1.9;
+  color: var(--muted);
+}

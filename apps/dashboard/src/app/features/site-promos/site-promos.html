@@ -1,0 +1,140 @@
+<div class="space-y-4" dir="rtl">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-xl font-bold text-gray-800">پاپ‌آپ تبلیغاتی سایت</h1>
+      <p class="text-sm text-gray-500 mt-1">
+        تصویر فعال، هنگام باز شدن وب‌سایت مدرسه به صورت پاپ‌آپ نمایش داده می‌شود. هر بازدیدکننده
+        پس از بستن آن، تا یک ماه دوباره همان تصویر را نمی‌بیند.
+      </p>
+    </div>
+    <button hlmBtn (click)="openModal()">تصویر جدید</button>
+  </div>
+
+  @if (loading()) {
+    <gam-skeleton-rows />
+  } @else if (items().length === 0) {
+    <div class="bg-white rounded-xl p-8 text-center text-gray-500 shadow-sm">هنوز تصویری ثبت نشده است</div>
+  } @else {
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      @for (p of items(); track p.id) {
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden flex flex-col">
+          <img [src]="p.image_url" [alt]="p.title" class="w-full h-56 object-contain bg-gray-50" />
+          <div class="p-4 flex-1 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-medium text-sm truncate">{{ p.title || 'بدون عنوان' }}</span>
+              <span
+                class="px-2 py-1 rounded-full text-xs font-medium shrink-0"
+                [class.bg-green-100]="p.is_active"
+                [class.text-green-700]="p.is_active"
+                [class.bg-gray-100]="!p.is_active"
+                [class.text-gray-600]="!p.is_active"
+              >
+                {{ p.is_active ? 'فعال' : 'غیرفعال' }}
+              </span>
+            </div>
+
+            @if (p.starts_at || p.ends_at) {
+              <div class="text-xs text-gray-500">
+                {{ p.starts_at ? 'از ' + p.starts_at.substring(0, 10) : '' }}
+                {{ p.ends_at ? ' تا ' + p.ends_at.substring(0, 10) : '' }}
+              </div>
+            }
+
+            <div class="flex gap-2 mt-auto">
+              <button hlmBtn size="sm" variant="outline" (click)="editPromo(p)">ویرایش</button>
+              <button hlmBtn size="sm" variant="outline" (click)="toggleActive(p)">
+                {{ p.is_active ? 'غیرفعال کردن' : 'فعال کردن' }}
+              </button>
+              <button hlmBtn size="sm" variant="outline" class="text-red-600" (click)="confirmDelete(p)">حذف</button>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
+
+@if (showModal()) {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" dir="rtl">
+    <div class="bg-white rounded-xl p-6 w-full max-w-lg shadow-xl max-h-[90vh] overflow-y-auto">
+      <h2 class="text-lg font-bold mb-4">{{ editingId() ? 'ویرایش تصویر' : 'تصویر جدید' }}</h2>
+      <div class="space-y-4">
+        <div class="space-y-1.5">
+          <label hlmLabel>تصویر پاپ‌آپ</label>
+          <input
+            type="file"
+            accept="image/*"
+            (change)="onFilePicked($event)"
+            class="w-full text-sm file:ml-3 file:rounded-md file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:text-sm file:font-medium"
+          />
+          <p class="text-xs text-gray-500">حداکثر ۵ مگابایت — تصویر عمودی (مثل پوستر) بهترین نتیجه را می‌دهد</p>
+        </div>
+
+        @if (preview(); as src) {
+          <img [src]="src" alt="پیش‌نمایش" class="w-full max-h-64 object-contain rounded-lg bg-gray-50" />
+        }
+
+        <div class="space-y-1.5">
+          <label hlmLabel>عنوان (فقط برای مدیریت داخلی)</label>
+          <input hlmInput [(ngModel)]="mForm.title" class="w-full" placeholder="مثلاً پوستر ثبت‌نام تابستان" />
+        </div>
+
+        <div class="space-y-1.5">
+          <label hlmLabel>مقصد لینک (اختیاری)</label>
+          <select
+            [(ngModel)]="mForm.linkChoice"
+            class="w-full h-9 rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <option value="">بدون لینک</option>
+            @for (t of targets; track t.url) {
+              <option [value]="t.url">{{ t.label }}</option>
+            }
+            <option [value]="custom">آدرس دلخواه…</option>
+          </select>
+          <p class="text-xs text-gray-500">با کلیک روی تصویر، بازدیدکننده به این مقصد می‌رود</p>
+        </div>
+
+        @if (mForm.linkChoice === custom) {
+          <div class="space-y-1.5">
+            <label hlmLabel>آدرس دلخواه</label>
+            <input hlmInput [(ngModel)]="mForm.customLink" class="w-full" dir="ltr" placeholder="https://..." />
+          </div>
+        }
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1.5">
+            <label hlmLabel>نمایش از تاریخ (اختیاری)</label>
+            <gam-date-input mode="date" class="w-full" [(ngModel)]="mForm.starts_at" />
+          </div>
+          <div class="space-y-1.5">
+            <label hlmLabel>نمایش تا تاریخ (اختیاری)</label>
+            <gam-date-input mode="date" class="w-full" [(ngModel)]="mForm.ends_at" />
+          </div>
+        </div>
+
+        @if (modalError()) {
+          <div class="bg-red-50 border border-red-200 text-red-700 rounded px-3 py-2 text-sm">{{ modalError() }}</div>
+        }
+      </div>
+      <div class="flex gap-2 mt-6 justify-end">
+        <button hlmBtn variant="outline" (click)="closeModal()">انصراف</button>
+        <button hlmBtn (click)="save()" [disabled]="saving()">ذخیره</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (deleting(); as del) {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" dir="rtl">
+    <div class="bg-white rounded-xl p-6 w-full max-w-sm shadow-xl">
+      <h2 class="text-lg font-bold mb-2">حذف تصویر</h2>
+      <p class="text-sm text-gray-600 mb-6">
+        آیا از حذف «{{ del.title || 'بدون عنوان' }}» مطمئن هستید؟ فایل تصویر هم پاک می‌شود و این عمل قابل بازگشت نیست.
+      </p>
+      <div class="flex gap-2 justify-end">
+        <button hlmBtn variant="outline" (click)="deleting.set(null)">انصراف</button>
+        <button hlmBtn class="bg-red-600 hover:bg-red-700" (click)="doDelete()" [disabled]="saving()">حذف</button>
+      </div>
+    </div>
+  </div>
+}

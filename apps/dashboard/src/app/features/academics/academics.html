@@ -1,0 +1,264 @@
+<div class="flex flex-col gap-5" dir="rtl">
+  <header class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      @if (teacherOnly()) {
+      <h1 class="text-xl font-bold">برنامه هفتگی</h1>
+      <p class="text-sm text-muted-foreground">روز، ساعت و درس شما با هر کلاس</p>
+      } @else {
+      <h1 class="text-xl font-bold">برنامه و کارنامه</h1>
+      <p class="text-sm text-muted-foreground">برنامه هفتگی، کارنامه ماهانه و نوبت‌ها، و روند پیشرفت</p>
+      }
+    </div>
+    <nav class="flex flex-wrap gap-2" aria-label="بخش‌ها">
+      @if (!teacherOnly()) {
+      <button hlmBtn size="sm" [variant]="section()==='schedule'?'default':'outline'" (click)="show('schedule')">برنامه هفتگی</button>
+      <button hlmBtn size="sm" [variant]="section()==='curriculum'?'default':'outline'" (click)="show('curriculum')">درس‌های کلاس</button>
+      <button hlmBtn size="sm" [variant]="section()==='report'?'default':'outline'" (click)="show('report')">کارنامه و پیشرفت</button>
+      }
+    </nav>
+  </header>
+
+  @if (error()) {
+  <div class="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{{ error() }}</div>
+  } @if (success()) {
+  <div class="rounded border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{{ success() }}</div>
+  }
+
+  <!-- P9-9: the standing answer to "which subjects, and who teaches each" -->
+  @if (section() === 'curriculum') {
+  <section class="flex flex-col gap-3 rounded-xl border bg-card p-4">
+    <p class="text-sm text-muted-foreground">
+      درس‌های هر کلاس و معلم هر درس. تعریف و ویرایش این فهرست از صفحهٔ «کلاس‌ها» انجام می‌شود.
+    </p>
+    @if (curriculum().length === 0) {
+    <p class="p-6 text-center text-muted-foreground">درسی برای کلاس شما ثبت نشده است.</p>
+    } @else {
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="text-muted-foreground">
+          <tr>
+            @if (showsClassColumn()) { <th class="p-2 text-right">کلاس</th> }
+            <th class="p-2 text-right">درس</th>
+            <th class="p-2 text-right">معلم</th>
+            <th class="p-2 text-right">ساعت هفتگی</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of curriculum(); track row.id) {
+          <tr class="border-t">
+            @if (showsClassColumn()) { <td class="p-2">{{ className(row.classId) }}</td> }
+            <td class="p-2">{{ row.subjectName || subjectName(row.subjectId) }}</td>
+            <td class="p-2">{{ row.teacher?.fullName ?? '—' }}</td>
+            <td class="p-2">{{ row.weeklyHours ? (row.weeklyHours | count) : '—' }}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </section>
+  }
+
+  @if (section() === 'schedule') {
+  <section class="flex flex-col gap-3 rounded-xl border bg-card p-4">
+    @if (canEditSchedule()) {
+    <div class="flex flex-wrap items-end gap-2">
+      <label hlmLabel class="text-sm">
+        کلاس
+        <select class="rounded border px-2 py-1" [(ngModel)]="selectedClassId" (ngModelChange)="loadSchedule()">
+          <option value="">همه</option>
+          @for (item of classes(); track item.id) { <option [value]="item.id">{{ item.name }}</option> }
+        </select>
+      </label>
+      @if (selectedClassId) {
+      <button hlmBtn size="sm" [disabled]="saving()" (click)="saveSchedule()">ذخیره برنامه</button>
+      }
+    </div>
+    }
+
+    @if (canEditSchedule() && selectedClassId) {
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="text-muted-foreground">
+          <tr>
+            <th class="p-2 text-right">زنگ</th>
+            @for (day of weekdays; track day.value) { <th class="p-2">{{ day.label }}</th> }
+          </tr>
+        </thead>
+        <tbody>
+          @for (period of periods(); track period.id) {
+          <tr class="border-t align-top">
+            <td class="p-2 font-medium">{{ period.name }}</td>
+            @for (day of weekdays; track day.value) {
+            <td class="p-2">
+              <select class="mb-1 w-full rounded border px-1 py-0.5 text-xs"
+                [ngModel]="cell(day.value, period.id).subjectId"
+                (ngModelChange)="setCell(day.value, period.id, { subjectId: $event })">
+                <option value="">—</option>
+                @for (subject of subjects(); track subject.id) { <option [value]="subject.id">{{ subject.name }}{{ subject.code ? ' (' + subject.code + ')' : '' }}</option> }
+              </select>
+              <select class="w-full rounded border px-1 py-0.5 text-xs"
+                [ngModel]="cell(day.value, period.id).teacherId"
+                (ngModelChange)="setCell(day.value, period.id, { teacherId: $event })">
+                <option value="">بدون معلم</option>
+                @for (teacher of teachers(); track teacher.id) { <option [value]="teacher.id">{{ teacher.full_name }}</option> }
+              </select>
+            </td>
+            }
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    } @else if (!canEditSchedule()) {
+    @if (scheduleGrid(); as grid) {
+    @if (grid.periods.length) {
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[36rem] border-collapse text-sm">
+        <thead class="bg-muted/50 text-muted-foreground">
+          <tr>
+            <th class="border p-2 text-right font-medium">زنگ</th>
+            @for (day of grid.days; track day.value) { <th class="border p-2 font-medium">{{ day.label }}</th> }
+          </tr>
+        </thead>
+        <tbody>
+          @for (period of grid.periods; track period.id) {
+          <tr class="align-top">
+            <th scope="row" class="border p-2 text-right font-medium">
+              {{ period.name }}
+              <span class="block text-xs font-normal text-muted-foreground" dir="ltr">{{ periodTime(period) }}</span>
+            </th>
+            @for (day of grid.days; track day.value) {
+            <td class="border p-2 text-center">
+              @for (entry of grid.cells.get(day.value + ':' + period.id) ?? []; track entry.id) {
+              <div class="font-medium">{{ subjectName(entry.subjectId, entry.subjectName) }}</div>
+              @if (auth.isTeacher()) {
+              <div class="text-xs text-muted-foreground">{{ entry.className ?? className(entry.classId) }}</div>
+              } @else if (entry.teacher) {
+              <div class="text-xs text-muted-foreground">{{ entry.teacher.fullName }}</div>
+              }
+              } @empty {
+              <span class="text-muted-foreground">—</span>
+              }
+            </td>
+            }
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    } @else {
+    <p class="p-8 text-center text-muted-foreground">برنامه‌ای ثبت نشده است.</p>
+    }
+    }
+    } @else {
+    <div class="flex flex-col gap-2">
+      @for (entry of entries(); track entry.id) {
+      <div class="flex flex-wrap items-center justify-between gap-2 rounded border p-2 text-sm">
+        <span>{{ weekdayLabel(entry.weekday) }} — {{ entry.period.name }}</span>
+        <span class="text-xs text-muted-foreground">
+          {{ subjectName(entry.subjectId, entry.subjectName) }}
+          @if (entry.teacher) { — {{ entry.teacher.fullName }} }
+          — {{ className(entry.classId) }}
+        </span>
+      </div>
+      } @if (!entries().length) {
+      <p class="p-8 text-center text-muted-foreground">برنامه‌ای ثبت نشده است.</p>
+      }
+    </div>
+    }
+  </section>
+  }
+
+  @if (section() === 'report') {
+  <section class="flex flex-col gap-4 rounded-xl border bg-card p-4">
+    @if (canPickStudent()) {
+    <div class="flex flex-wrap items-end gap-2">
+      <label hlmLabel class="text-sm">
+        دانش‌آموز
+        <select class="rounded border px-2 py-1" [(ngModel)]="selectedStudentId">
+          <option value="">انتخاب کنید</option>
+          @for (item of students(); track item.id) { <option [value]="item.id">{{ item.full_name }}</option> }
+        </select>
+      </label>
+      <button hlmBtn size="sm" (click)="loadReport()">نمایش کارنامه</button>
+    </div>
+    } @else if (children().length > 1) {
+    <div class="flex flex-wrap items-end gap-2">
+      <label hlmLabel class="text-sm">
+        فرزند
+        <select class="rounded border px-2 py-1" [(ngModel)]="selectedStudentId">
+          @for (child of children(); track child.id) { <option [value]="child.id">{{ child.full_name }}</option> }
+        </select>
+      </label>
+      <button hlmBtn size="sm" (click)="loadReport()">نمایش کارنامه</button>
+    </div>
+    } @else {
+    <button hlmBtn size="sm" (click)="loadReport()">نمایش کارنامه</button>
+    }
+
+    @if (reportCard(); as card) {
+    <div>
+      <h2 class="font-semibold">کارنامه {{ card.student.fullName }}</h2>
+      <div class="mt-2 grid gap-2 md:grid-cols-3">
+        <div class="rounded border p-3 text-sm">
+          میانگین آزمون‌ها: {{ card.exams.averagePercent | percent1 }}
+          <span class="block text-xs text-muted-foreground">{{ card.exams.marked | count }} آزمون تصحیح‌شده</span>
+        </div>
+        <div class="rounded border p-3 text-sm">
+          میانگین تکالیف: {{ card.assignments.averagePercent | percent1 }}
+          <span class="block text-xs text-muted-foreground">{{ card.assignments.graded | count }} از {{ card.assignments.total | count }} تصحیح‌شده</span>
+        </div>
+        <div class="rounded border p-3 text-sm">
+          تحویل با تأخیر: {{ card.assignments.late | count }}
+        </div>
+      </div>
+
+      <div class="mt-3 overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="text-muted-foreground">
+            <tr><th class="p-2 text-right">درس</th><th class="p-2">نوبت‌ها</th><th class="p-2">میانگین نوبت</th><th class="p-2">میانگین آزمون</th></tr>
+          </thead>
+          <tbody>
+            @for (row of card.subjects; track row.subjectId) {
+            <tr class="border-t">
+              <td class="p-2">{{ subjectName(row.subjectId, row.subjectName) }}</td>
+              <td class="p-2 text-center">
+                @for (term of row.terms; track term.term) { <span class="mx-1">{{ termLabel(term.term) }}: {{ term.score | num }}</span> }
+              </td>
+              <td class="p-2 text-center">{{ row.termAverage | num }}</td>
+              <td class="p-2 text-center">{{ row.examAveragePercent | percent1 }}</td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+    }
+
+    @if (progress(); as data) {
+    <div>
+      <h2 class="font-semibold">روند پیشرفت</h2>
+      <div class="mt-2 flex h-40 items-end gap-2 border-b border-s p-2">
+        @for (month of data.months; track month.month) {
+        <div class="flex flex-1 flex-col items-center justify-end gap-1" [title]="month.averagePercent + '٪'">
+          <div class="w-full rounded-t bg-primary" [style.height]="barHeight(month.averagePercent)"></div>
+          <span class="text-[10px] text-muted-foreground">{{ month.month | slice:5:7 }}</span>
+        </div>
+        }
+      </div>
+      <div class="mt-2 flex flex-col gap-1">
+        @for (point of data.points; track point.at) {
+        <div class="flex justify-between rounded border p-2 text-xs">
+          <span>{{ point.title }} <span class="text-muted-foreground">({{ point.source === 'exam' ? 'آزمون' : 'تکلیف' }})</span></span>
+          <span>{{ point.percent | percent1 }} — {{ point.at | slice:0:10 }}</span>
+        </div>
+        } @if (!data.points.length) {
+        <p class="p-6 text-center text-muted-foreground">هنوز نمره‌ای برای رسم روند وجود ندارد.</p>
+        }
+      </div>
+    </div>
+    }
+  </section>
+  }
+</div>

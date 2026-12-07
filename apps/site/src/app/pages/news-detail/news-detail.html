@@ -1,0 +1,94 @@
+<gam-navbar />
+
+<main class="page-main">
+  @if (loading()) {
+  <div class="max-w-3xl mx-auto px-4 py-24">
+    <div class="skeleton h-8 w-2/3 mb-6"></div>
+    <div class="skeleton h-4 w-1/4 mb-10"></div>
+    <div class="skeleton h-4 w-full mb-3"></div>
+    <div class="skeleton h-4 w-full mb-3"></div>
+    <div class="skeleton h-4 w-5/6"></div>
+  </div>
+  } @if (!loading() && notFound()) {
+  <div class="max-w-3xl mx-auto px-4 py-24 text-center">
+    <div class="font-extrabold text-2xl mb-3" style="color: var(--ink)">
+      خبر مورد نظر یافت نشد
+    </div>
+    <p class="mb-8" style="color: var(--muted)">
+      ممکن است این خبر حذف یا هنوز منتشر نشده باشد.
+    </p>
+    <a routerLink="/news" class="btn-grad inline-flex">بازگشت به اخبار</a>
+  </div>
+  } @if (!loading() && item(); as news) {
+  <!-- header -->
+  <header class="page-hero">
+    <div class="max-w-3xl mx-auto px-4 relative z-10 text-center">
+      <span class="detail-date">{{ faDate(news.created_at) }}</span>
+      <h1 class="page-title">{{ news.title }}</h1>
+    </div>
+    <svg
+      class="page-hero-wave"
+      viewBox="0 0 1440 70"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M0,30 C420,80 1020,-15 1440,35 L1440,70 L0,70 Z"
+        fill="#ffffff"
+      />
+    </svg>
+  </header>
+
+  <article class="py-14 px-4" style="background: #fff">
+    <div class="max-w-3xl mx-auto">
+      @if (news.image_url) {
+      <img class="detail-cover" [src]="news.image_url" [alt]="news.title" />
+      } @if (content(); as richBody) {
+      <div class="rich-content" [innerHTML]="richBody"></div>
+      } @else {
+      <p class="detail-body">{{ news.body }}</p>
+      }
+
+      <div class="mt-10 flex flex-wrap gap-4">
+        <a routerLink="/news" class="btn-grad">
+          <span aria-hidden="true">→</span>
+          همه اخبار
+        </a>
+      </div>
+    </div>
+  </article>
+
+  <!-- other news -->
+  @if (others().length > 0) {
+  <section class="py-14 px-4" style="background: var(--bg-soft)">
+    <div class="max-w-6xl mx-auto">
+      <h2
+        class="font-extrabold text-xl mb-8 text-center"
+        style="color: var(--ink)"
+      >
+        سایر اخبار
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        @for (o of others(); track o.id) {
+        <a
+          [routerLink]="['/news', o.id]"
+          class="card card-hover p-6 no-underline block"
+        >
+          <span class="text-xs font-bold" style="color: var(--green)"
+            >{{ faDate(o.created_at) }}</span
+          >
+          <h3
+            class="font-extrabold text-sm mt-2 mb-0"
+            style="color: var(--ink)"
+          >
+            {{ o.title }}
+          </h3>
+        </a>
+        }
+      </div>
+    </div>
+  </section>
+  } }
+</main>
+
+<gam-footer />

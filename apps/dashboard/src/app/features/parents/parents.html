@@ -1,0 +1,191 @@
+<div class="space-y-5" dir="rtl">
+  <header>
+    <h1 class="text-xl font-bold text-gray-800">اولیا</h1>
+    <p class="text-sm text-gray-500 mt-1">
+      حساب پدر، مادر یا سرپرست؛ نام کاربری و رمز اولیهٔ هر ولی کد ملی خود اوست. ولی‌ها را از فایل اکسل وارد کنید، یا تک‌تک از «پرونده دانش‌آموز».
+    </p>
+  </header>
+
+  <!-- Import -->
+  <section class="bg-white rounded-xl shadow-sm p-4 space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h2 class="font-semibold">ورود اولیا از اکسل</h2>
+      @if (stage() !== 'idle' && stage() !== 'running') {
+        <button hlmBtn size="sm" variant="outline" (click)="reset()">فایل دیگر</button>
+      }
+    </div>
+
+    @if (stage() === 'idle') {
+      <ol class="text-sm text-gray-600 leading-7 list-decimal pr-5">
+        <li>فهرست کد ملی دانش‌آموزان را بگیرید؛ برای هر کد ملی یک ردیف پدر و یک ردیف مادر دارد.</li>
+        <li>نام، موبایل و کد ملی ولی را جلوی هر ردیف بنویسید. ردیف‌های خالی نادیده گرفته می‌شوند.</li>
+        <li>فایل را بارگذاری کنید. پیش از ثبت، گزارش هر ردیف را می‌بینید و هنوز چیزی ذخیره نشده است.</li>
+      </ol>
+      <div class="flex flex-wrap gap-2">
+        <button hlmBtn variant="outline" [disabled]="busy() !== null" (click)="downloadStudentList()">
+          {{ busy() === 'list' ? 'در حال ساخت فایل…' : 'دریافت فهرست دانش‌آموزان برای تکمیل' }}
+        </button>
+        <button hlmBtn [disabled]="busy() !== null" (click)="picker.click()">
+          {{ busy() === 'read' ? 'در حال بررسی فایل…' : 'بارگذاری فایل اکسل' }}
+        </button>
+        <input #picker type="file" class="hidden" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" (change)="onFile($event)" />
+      </div>
+    }
+
+    @if (error()) {
+      <div class="bg-red-50 border border-red-200 text-red-700 rounded px-3 py-2 text-sm leading-6">{{ error() | fa }}</div>
+    }
+
+    @if (summary(); as counts) {
+      <div class="flex flex-wrap items-center gap-2 text-sm">
+        @if (fileName()) { <span class="text-gray-500 ml-2">{{ fileName() }}</span> }
+        <span class="px-2 py-1 rounded-full bg-green-100 text-green-800">حساب جدید: {{ counts.create | count }}</span>
+        <span class="px-2 py-1 rounded-full bg-blue-100 text-blue-800">اتصال به حساب موجود: {{ counts.link | count }}</span>
+        <span class="px-2 py-1 rounded-full bg-gray-100 text-gray-700">از قبل ثبت شده: {{ counts.exists | count }}</span>
+        <span class="px-2 py-1 rounded-full bg-red-100 text-red-700">خطا: {{ counts.error | count }}</span>
+        @if (counts.error) {
+          <label class="flex items-center gap-1 mr-auto text-gray-600">
+            <input type="checkbox" [ngModel]="errorsOnly()" (ngModelChange)="errorsOnly.set($event)" />
+            فقط خطاها
+          </label>
+        }
+      </div>
+    }
+
+    @if (stage() === 'preview') {
+      <div class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900 leading-6">
+        این فقط پیش‌نمایش است و هنوز چیزی ذخیره نشده.
+        @if (summary()?.error) {
+          ردیف‌های خطادار ثبت نمی‌شوند. اگر می‌خواهید آن‌ها هم ثبت شوند، فایل را اصلاح کنید و دوباره بارگذاری کنید.
+        }
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button hlmBtn [disabled]="!runnable()" (click)="commit()">ثبت {{ runnable() | count }} ردیف</button>
+      </div>
+    }
+
+    @if (stage() === 'running') {
+      <div class="space-y-2" role="status" aria-live="polite">
+        <div class="text-sm text-gray-600">
+          در حال ثبت… {{ progress().done | count }} از {{ progress().total | count }}. تا پایان این صفحه را نبندید.
+        </div>
+        <div class="h-2 rounded-full bg-gray-100 overflow-hidden">
+          <div class="h-full bg-green-600 transition-all"
+               [style.width.%]="progress().total ? (progress().done / progress().total) * 100 : 0"></div>
+        </div>
+      </div>
+    }
+
+    @if (stage() === 'done') {
+      <div class="rounded-lg border border-green-200 bg-green-50 px-3 py-3 text-sm text-green-900 space-y-2 leading-6">
+        <p>ثبت انجام شد.</p>
+        @if (created()) {
+          <p class="font-medium">
+            رمز {{ created() | count }} حساب ساخته‌شده یا اصلاح‌شده فقط همین یک بار نمایش داده می‌شود. پیش از ترک این صفحه فایل نام کاربری و رمز را بگیرید.
+          </p>
+          <button hlmBtn size="sm" (click)="downloadCredentials()">
+            {{ downloaded() ? 'دریافت دوبارهٔ فایل نام کاربری و رمز' : 'دریافت فایل نام کاربری و رمز' }}
+          </button>
+        }
+      </div>
+    }
+
+    @if (results().length && stage() !== 'running') {
+      <div class="overflow-x-auto border rounded-lg">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 border-b border-gray-200">
+            <tr>
+              <th class="text-right px-3 py-2 font-medium text-gray-600">ردیف</th>
+              <th class="text-right px-3 py-2 font-medium text-gray-600">دانش‌آموز</th>
+              <th class="text-right px-3 py-2 font-medium text-gray-600">نسبت</th>
+              <th class="text-right px-3 py-2 font-medium text-gray-600">نام ولی</th>
+              <th class="text-right px-3 py-2 font-medium text-gray-600">موبایل</th>
+              <th class="text-right px-3 py-2 font-medium text-gray-600">نام کاربری (کد ملی)</th>
+              <th class="text-right px-3 py-2 font-medium text-gray-600">نتیجه</th>
+              @if (created()) { <th class="text-right px-3 py-2 font-medium text-gray-600">رمز</th> }
+              <th class="text-right px-3 py-2 font-medium text-gray-600">توضیح</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of shown(); track row.line) {
+              <tr class="border-b border-gray-100 align-top">
+                <td class="px-3 py-2 text-gray-500">{{ row.line | count }}</td>
+                <td class="px-3 py-2">{{ row.studentName ?? '—' }}</td>
+                <td class="px-3 py-2">{{ row.relation ? relationLabels[row.relation] : '—' }}</td>
+                <td class="px-3 py-2">{{ row.fullName ?? '—' }}</td>
+                <td class="px-3 py-2 text-gray-600" dir="ltr">{{ (row.mobile ?? '—') | fa }}</td>
+                <td class="px-3 py-2 text-gray-600" dir="ltr">{{ (row.username ?? '—') | fa }}</td>
+                <td class="px-3 py-2">
+                  <span class="px-2 py-0.5 rounded-full text-xs whitespace-nowrap" [class]="outcomeClass(row.outcome)">
+                    {{ outcomeLabels[row.outcome] }}
+                  </span>
+                </td>
+                @if (created()) { <td class="px-3 py-2 font-mono" dir="ltr">{{ row.password ?? '' }}</td> }
+                <td class="px-3 py-2 text-gray-600">{{ (row.message ?? '') | fa }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+  <!-- Accounts -->
+  <section class="bg-white rounded-xl shadow-sm overflow-hidden">
+    <div class="flex flex-wrap items-center justify-between gap-3 p-4">
+      <h2 class="font-semibold">حساب‌های اولیا ({{ parents().length | count }})</h2>
+      <input hlmInput class="w-full max-w-xs" placeholder="جستجوی نام، موبایل یا فرزند…"
+             [ngModel]="search()" (ngModelChange)="search.set($event)" />
+    </div>
+    @if (listError()) {
+      <div class="mx-4 mb-4 bg-red-50 border border-red-200 text-red-700 rounded px-3 py-2 text-sm">{{ listError() }}</div>
+    }
+    @if (loading()) {
+      <gam-skeleton-rows />
+    } @else if (!filtered().length) {
+      <div class="p-8 text-center text-gray-500">
+        {{ parents().length ? 'ولی‌ای با این مشخصات پیدا نشد' : 'هنوز حساب ولی‌ای ساخته نشده است' }}
+      </div>
+    } @else {
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 border-y border-gray-200">
+            <tr>
+              <th class="text-right px-4 py-3 font-medium text-gray-600">نام</th>
+              <th class="text-right px-4 py-3 font-medium text-gray-600">نام کاربری / موبایل</th>
+              <th class="text-right px-4 py-3 font-medium text-gray-600">فرزندان</th>
+              <th class="text-right px-4 py-3 font-medium text-gray-600">آخرین ورود</th>
+              @if (auth.isSuperAdmin()) { <th class="text-right px-4 py-3 font-medium text-gray-600">عملیات</th> }
+            </tr>
+          </thead>
+          <tbody>
+            @for (parent of filtered(); track parent.id) {
+              <tr class="border-b border-gray-100 hover:bg-gray-50 align-top">
+                <td class="px-4 py-3 font-medium">
+                  {{ parent.fullName }}
+                  @if (!parent.isActive) { <span class="mr-1 text-xs text-red-600">(غیرفعال)</span> }
+                </td>
+                <td class="px-4 py-3 text-gray-600" dir="ltr">{{ parent.username | fa }} / {{ parent.mobile | fa }}</td>
+                <td class="px-4 py-3 text-gray-600">
+                  @for (child of parent.children; track child.id; let last = $last) {
+                    {{ child.fullName }}@if (child.relation) {<span class="text-gray-400"> ({{ relationLabels[child.relation] }})</span>}@if (!last) {<span>، </span>}
+                  } @empty { <span class="text-gray-400">بدون فرزند</span> }
+                </td>
+                <td class="px-4 py-3 text-gray-500">{{ parent.lastLoginAt | jalali }}</td>
+                @if (auth.isSuperAdmin()) {
+                  <td class="px-4 py-3">
+                    <button hlmBtn size="sm" variant="outline" (click)="passwordFor.set({ id: parent.id, full_name: parent.fullName })">تغییر رمز</button>
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>
+
+@if (passwordFor(); as person) {
+  <gam-set-password-dialog [user]="person" (closed)="passwordFor.set(null)" />
+}

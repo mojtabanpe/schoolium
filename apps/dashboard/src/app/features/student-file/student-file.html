@@ -1,0 +1,249 @@
+<div class="flex flex-col gap-5" dir="rtl">
+  <header class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="text-xl font-bold">پرونده دانش‌آموز</h1>
+      <p class="text-sm text-muted-foreground">
+        هویت، سلامت، سوابق و خلاصه‌ای از حضور، آموزش، انضباط و مالی
+      </p>
+    </div>
+    @if (canEdit()) {
+    <div class="flex items-end gap-2">
+      <label hlmLabel class="text-sm">
+        دانش‌آموز
+        <select class="rounded border px-2 py-1" [(ngModel)]="selectedStudentId" (ngModelChange)="load()">
+          <option value="">انتخاب کنید</option>
+          @for (item of students(); track item.id) { <option [value]="item.id">{{ item.full_name }}</option> }
+        </select>
+      </label>
+    </div>
+    } @else if (children().length > 1) {
+    <label hlmLabel class="text-sm">
+      فرزند
+      <select class="rounded border px-2 py-1" [(ngModel)]="selectedStudentId" (ngModelChange)="load()">
+        @for (child of children(); track child.id) { <option [value]="child.id">{{ child.full_name }}</option> }
+      </select>
+    </label>
+    }
+  </header>
+
+  @if (error()) {
+  <div class="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{{ error() }}</div>
+  } @if (success()) {
+  <div class="rounded border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{{ success() }}</div>
+  }
+
+  @if (file(); as data) {
+  <section class="grid gap-3 md:grid-cols-4">
+    <div class="rounded-xl border bg-card p-3 text-sm">
+      <div class="font-medium">{{ data.student.fullName }}</div>
+      <div class="text-xs text-muted-foreground">{{ data.student.phone ?? data.student.email }}</div>
+    </div>
+    <div class="rounded-xl border bg-card p-3 text-sm">
+      حضور: {{ data.attendance.present | count }} / {{ data.attendance.total | count }}
+      <span class="block text-xs text-muted-foreground">
+        {{ data.attendance.absent | count }} غیبت، {{ data.attendance.late | count }} تأخیر
+      </span>
+    </div>
+    <div class="rounded-xl border bg-card p-3 text-sm">
+      میانگین آزمون: {{ data.academic.examAveragePercent | percent1 }}
+      <span class="block text-xs text-muted-foreground">
+        تکالیف: {{ data.academic.assignmentAveragePercent | percent1 }} ({{ data.academic.assignmentsLate | count }} با تأخیر)
+      </span>
+    </div>
+    <div class="rounded-xl border bg-card p-3 text-sm">
+      مانده مالی: {{ money(data.finance.outstanding) }}
+      <span class="block text-xs text-muted-foreground">{{ data.finance.invoices | count }} صورتحساب</span>
+      @if (data.risk) {
+      <span class="block text-xs">نمره ریسک: {{ data.risk.score | num }} ({{ data.risk.band }})</span>
+      }
+    </div>
+  </section>
+
+  @if (canEdit()) {
+  <section class="flex flex-col gap-3 rounded-xl border bg-card p-4">
+    <h2 class="font-semibold">هویت و تماس</h2>
+    <div class="grid gap-2 md:grid-cols-4">
+      <label hlmLabel class="text-sm">کد ملی<input hlmInput [(ngModel)]="profileForm.nationalId" /></label>
+      <label hlmLabel class="text-sm">تاریخ تولد<gam-date-input mode="date" [(ngModel)]="profileForm.birthDate" /></label>
+      <label hlmLabel class="text-sm">محل تولد<input hlmInput [(ngModel)]="profileForm.birthPlace" /></label>
+      <label hlmLabel class="text-sm">کد پستی<input hlmInput [(ngModel)]="profileForm.postalCode" /></label>
+      <label hlmLabel class="text-sm md:col-span-4">نشانی<input hlmInput [(ngModel)]="profileForm.address" /></label>
+      <label hlmLabel class="text-sm">نام پدر<input hlmInput [(ngModel)]="profileForm.fatherName" /></label>
+      <label hlmLabel class="text-sm">تلفن پدر<input hlmInput [(ngModel)]="profileForm.fatherPhone" /></label>
+      <label hlmLabel class="text-sm">نام مادر<input hlmInput [(ngModel)]="profileForm.motherName" /></label>
+      <label hlmLabel class="text-sm">تلفن مادر<input hlmInput [(ngModel)]="profileForm.motherPhone" /></label>
+      <label hlmLabel class="text-sm">تماس اضطراری<input hlmInput [(ngModel)]="profileForm.emergencyContactName" /></label>
+      <label hlmLabel class="text-sm">تلفن اضطراری<input hlmInput [(ngModel)]="profileForm.emergencyContactPhone" /></label>
+      <label hlmLabel class="text-sm">نسبت<input hlmInput [(ngModel)]="profileForm.emergencyRelation" /></label>
+      <label hlmLabel class="text-sm">گروه خونی<input hlmInput [(ngModel)]="profileForm.bloodType" /></label>
+    </div>
+
+    <h2 class="font-semibold">سلامت</h2>
+    <div class="grid gap-2 md:grid-cols-2">
+      <label hlmLabel class="text-sm">حساسیت‌ها<input hlmInput [(ngModel)]="profileForm.allergies" /></label>
+      <label hlmLabel class="text-sm">بیماری‌های زمینه‌ای<input hlmInput [(ngModel)]="profileForm.chronicConditions" /></label>
+      <label hlmLabel class="text-sm">داروها<input hlmInput [(ngModel)]="profileForm.medications" /></label>
+      <label hlmLabel class="text-sm">شماره بیمه<input hlmInput [(ngModel)]="profileForm.insuranceNumber" /></label>
+      <label hlmLabel class="text-sm md:col-span-2">یادداشت سلامت<input hlmInput [(ngModel)]="profileForm.healthNote" /></label>
+    </div>
+    <div><button hlmBtn size="sm" [disabled]="saving()" (click)="saveProfile()">ذخیره پرونده</button></div>
+  </section>
+  } @else if (data.profile) {
+  <section class="grid gap-2 rounded-xl border bg-card p-4 text-sm md:grid-cols-3">
+    <div>کد ملی: {{ data.profile.nationalId ?? '—' }}</div>
+    <div>تاریخ تولد: {{ data.profile.birthDate | slice:0:10 }}</div>
+    <div>گروه خونی: {{ data.profile.bloodType ?? '—' }}</div>
+    <div>تماس اضطراری: {{ data.profile.emergencyContactName ?? '—' }} {{ data.profile.emergencyContactPhone }}</div>
+    <div class="md:col-span-2">حساسیت‌ها: {{ data.profile.allergies ?? '—' }}</div>
+  </section>
+  }
+
+  @if (canEdit()) {
+  <!-- P11-2: the family accounts of this student -->
+  <section class="flex flex-col gap-3 rounded-xl border bg-card p-4">
+    <div>
+      <h2 class="font-semibold">اولیا</h2>
+      <p class="text-xs text-muted-foreground mt-1">
+        نام کاربری و رمز اولیهٔ ولی کد ملی خود اوست. حساب قبلی با همین کد ملی به این دانش‌آموز هم وصل می‌شود.
+      </p>
+    </div>
+
+    @for (parent of parents(); track parent.linkId) {
+    <div class="flex flex-wrap items-center justify-between gap-2 rounded border p-2 text-sm">
+      <div>
+        <span class="font-medium">{{ parent.fullName }}</span>
+        @if (parent.relation) { <span class="text-muted-foreground"> — {{ relationLabels[parent.relation] }}</span> }
+        @if (!parent.isActive) { <span class="text-xs text-red-600"> (غیرفعال)</span> }
+        <span class="block text-xs text-muted-foreground" dir="ltr">{{ parent.mobile | fa }}</span>
+      </div>
+      <button hlmBtn size="sm" variant="outline" class="text-red-600" [disabled]="parentBusy()" (click)="unlinking.set(parent)">
+        جدا کردن
+      </button>
+    </div>
+    } @empty {
+    <p class="text-sm text-muted-foreground">هنوز ولی‌ای به این دانش‌آموز وصل نشده است.</p>
+    }
+
+    @if (parentCreated(); as created) {
+    <div class="rounded border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-900 leading-6" role="status">
+      @if (created.linked) {
+        حساب موجود «{{ created.fullName }}» به این دانش‌آموز وصل شد؛ رمزش تغییر نکرد.
+      } @else {
+        حساب «{{ created.fullName }}» ثبت شد. نام کاربری: <span dir="ltr" class="font-mono">{{ created.username }}</span>
+        — رمز: <span dir="ltr" class="font-mono font-medium">{{ created.password }}</span>
+        <span class="block text-xs">این رمز فقط همین یک بار نمایش داده می‌شود؛ آن را یادداشت کنید و به ولی بدهید.</span>
+      }
+    </div>
+    }
+    @if (parentError()) {
+    <div class="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{{ parentError() | fa }}</div>
+    }
+
+    <div class="grid gap-2 rounded-lg border border-dashed p-3 md:grid-cols-5">
+      <label hlmLabel class="text-sm">
+        نسبت
+        <select class="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm" [(ngModel)]="parentForm.relation">
+          <option value="father">پدر</option>
+          <option value="mother">مادر</option>
+          <option value="guardian">سرپرست</option>
+        </select>
+      </label>
+      <label hlmLabel class="text-sm">نام و نام خانوادگی<input hlmInput [(ngModel)]="parentForm.fullName" /></label>
+      <label hlmLabel class="text-sm">موبایل<input hlmInput dir="ltr" inputmode="tel" placeholder="09121234567" [(ngModel)]="parentForm.mobile" /></label>
+      <label hlmLabel class="text-sm">شغل (اختیاری)<input hlmInput [(ngModel)]="parentForm.job" /></label>
+      <label hlmLabel class="text-sm">
+        کد ملی ولی
+        <input hlmInput dir="ltr" inputmode="numeric" placeholder="کد ملی ۱۰ رقمی ولی" [(ngModel)]="parentForm.parentNationalId" />
+      </label>
+      <div class="md:col-span-5">
+        <button hlmBtn size="sm" [disabled]="parentBusy() || !parentForm.fullName.trim() || !parentForm.mobile.trim() || !parentForm.parentNationalId.trim()" (click)="addParent()">
+          {{ parentBusy() ? 'در حال ثبت…' : 'افزودن ولی' }}
+        </button>
+      </div>
+    </div>
+  </section>
+  }
+
+  <section class="grid gap-4 md:grid-cols-2">
+    <div class="flex flex-col gap-2 rounded-xl border bg-card p-4">
+      <h2 class="font-semibold">سوابق تحصیلی و انتقال</h2>
+      @for (event of data.history; track event.id) {
+      <div class="rounded border p-2 text-sm">
+        {{ eventLabel(event.kind) }} — {{ event.occurredOn | slice:0:10 }}
+        <span class="block text-xs text-muted-foreground">
+          @if (event.academicYear) { سال {{ event.academicYear }} }
+          @if (event.otherSchool) { — {{ event.otherSchool }} }
+          @if (event.note) { — {{ event.note }} }
+        </span>
+      </div>
+      } @empty {
+      <p class="text-sm text-muted-foreground">سابقه‌ای ثبت نشده است.</p>
+      }
+      @if (canEdit()) {
+      <div class="space-y-2 rounded-lg border border-dashed p-3">
+        <select class="w-full rounded border px-2 py-1 text-sm" [(ngModel)]="eventForm.kind">
+          <option value="ENROLLED">ثبت‌نام</option>
+          <option value="TRANSFERRED_IN">انتقال به این مدرسه</option>
+          <option value="TRANSFERRED_OUT">انتقال به مدرسه دیگر</option>
+          <option value="PROMOTED">ارتقا به پایه بعد</option>
+          <option value="GRADUATED">فارغ‌التحصیلی</option>
+          <option value="WITHDRAWN">ترک تحصیل</option>
+        </select>
+        <div class="flex gap-2">
+          <gam-date-input mode="date" class="w-40" [(ngModel)]="eventForm.occurredOn" />
+          <input hlmInput class="w-32" placeholder="سال تحصیلی" [(ngModel)]="eventForm.academicYear" />
+        </div>
+        <input hlmInput class="w-full" placeholder="مدرسه مبدأ/مقصد" [(ngModel)]="eventForm.otherSchool" />
+        <input hlmInput class="w-full" placeholder="توضیح" [(ngModel)]="eventForm.note" />
+        <button hlmBtn size="sm" [disabled]="saving()" (click)="addEvent()">افزودن رویداد</button>
+      </div>
+      }
+    </div>
+
+    <div class="flex flex-col gap-2 rounded-xl border bg-card p-4">
+      <h2 class="font-semibold">مدارک، رفتار و فوق‌برنامه</h2>
+      @for (doc of data.documents; track doc.id) {
+      <a class="text-sm text-primary underline" [href]="doc.url" target="_blank" rel="noopener">{{ doc.fileName }}</a>
+      }
+      @for (report of data.behavior; track report.id) {
+      <div class="rounded border p-2 text-sm">
+        {{ report.title }}
+        <span class="block text-xs text-muted-foreground">{{ report.occurredOn | slice:0:10 }} — شدت {{ report.severity | count }}</span>
+      </div>
+      }
+      @for (item of data.activities; track item.id) {
+      <div class="rounded border p-2 text-sm">
+        {{ item.activity.title }}
+        <span class="block text-xs text-muted-foreground">{{ item.status }} — {{ item.activity.startsAt | slice:0:10 }}</span>
+      </div>
+      }
+      @for (consent of data.consents; track consent.id) {
+      <div class="rounded border p-2 text-xs text-muted-foreground">
+        رضایت‌نامه {{ consent.activity.title }}: {{ consent.status }}
+        @if (consent.signedName) { — {{ consent.signedName }} }
+      </div>
+      }
+    </div>
+  </section>
+  } @else {
+  <p class="p-8 text-center text-muted-foreground">یک دانش‌آموز را انتخاب کنید.</p>
+  }
+</div>
+
+@if (unlinking(); as parent) {
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" dir="rtl">
+  <div class="w-full max-w-md rounded-xl bg-white p-6 shadow-xl" role="alertdialog" aria-labelledby="unlink-title">
+    <h2 id="unlink-title" class="mb-2 text-lg font-bold">جدا کردن ولی</h2>
+    <p class="text-sm leading-6 text-gray-600">
+      «{{ parent.fullName }}» دیگر به اطلاعات این دانش‌آموز دسترسی نخواهد داشت. حساب او حذف نمی‌شود و اگر فرزند دیگری
+      در مدرسه دارد، همچنان به آن دسترسی دارد.
+    </p>
+    <div class="mt-6 flex justify-end gap-2">
+      <button hlmBtn variant="outline" (click)="unlinking.set(null)">انصراف</button>
+      <button hlmBtn class="bg-red-600" [disabled]="parentBusy()" (click)="doUnlink()">
+        {{ parentBusy() ? 'در حال انجام…' : 'جدا کردن' }}
+      </button>
+    </div>
+  </div>
+</div>
+}

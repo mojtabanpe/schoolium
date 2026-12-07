@@ -1,0 +1,392 @@
+<div class="flex flex-col gap-5" dir="rtl">
+  <header class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-xl font-bold">آزمون‌ها</h1>
+      <p class="text-sm text-muted-foreground">
+        آزمون، آزمونک و تمرین — با تصحیح خودکار سؤال‌های چندگزینه‌ای
+      </p>
+    </div>
+    <nav class="flex flex-wrap gap-2" aria-label="بخش‌های آزمون">
+      @if (canAuthor()) {
+      <button hlmBtn size="sm" [variant]="section()==='exams'?'default':'outline'" (click)="show('exams')">آزمون‌ها</button>
+      @if (canSet()) {
+      <button hlmBtn size="sm" [variant]="section()==='banks'?'default':'outline'" (click)="show('banks')">بانک سؤال</button>
+      }
+      } @else {
+      <button hlmBtn size="sm" [variant]="section()==='mine'?'default':'outline'" (click)="show('mine')">آزمون‌های من</button>
+      }
+      <button hlmBtn size="sm" [variant]="section()==='calendar'?'default':'outline'" (click)="show('calendar')">تقویم</button>
+    </nav>
+  </header>
+
+  @if (error()) {
+  <div class="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{{ error() }}</div>
+  } @if (success()) {
+  <div class="rounded border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{{ success() }}</div>
+  }
+
+  @if (section() === 'exams') {
+  @if (!canSet()) {
+  <p class="rounded-lg bg-muted p-3 text-sm text-muted-foreground">
+    آزمون‌ها را کادر مدرسه تعریف می‌کند. اینجا آزمون‌های درس‌های شما در کلاس‌هایتان آمده است؛ پاسخ‌برگ‌ها را باز کنید و تصحیح کنید.
+  </p>
+  } @else {
+  <section class="flex flex-col gap-3 rounded-xl border bg-card p-4">
+    <h2 class="font-semibold">آزمون تازه</h2>
+    <div class="grid gap-2 md:grid-cols-4">
+      <label hlmLabel class="text-sm">عنوان<input hlmInput [(ngModel)]="examForm.title" /></label>
+      <fieldset class="text-sm md:col-span-2">
+        <legend class="font-medium">کلاس‌ها <span class="text-xs font-normal text-muted-foreground">(برای آزمون مشترک چند کلاس را انتخاب کنید)</span></legend>
+        <div class="mt-1 flex max-h-32 flex-wrap gap-x-4 gap-y-1 overflow-y-auto rounded border p-2">
+          @for (item of classes(); track item.id) {
+          <label class="flex items-center gap-1">
+            <input type="checkbox" [checked]="examForm.classIds.includes(item.id)" (change)="toggleExamClass(item.id, $any($event.target).checked)" />
+            {{ item.name }}
+          </label>
+          } @empty { <span class="text-muted-foreground">کلاسی تعریف نشده است.</span> }
+        </div>
+      </fieldset>
+      <!-- P9-10: the class's own subjects. An exam filed under no subject never
+           reaches the per-subject side of the report card. -->
+      <label hlmLabel class="text-sm">
+        درس
+        <select class="w-full rounded border px-2 py-1" [(ngModel)]="examForm.subjectId" [disabled]="!examForm.classIds.length || subjectsLoading()">
+          <option value="">بدون درس</option>
+          @for (subject of classSubjectOptions(); track subject.id) {
+          <option [value]="subject.id">{{ subject.name }}{{ subject.code ? ' (' + subject.code + ')' : '' }}</option>
+          }
+        </select>
+        @if (examForm.classIds.length && !subjectsLoading() && !subjectsScoped()) {
+        <span class="text-xs text-muted-foreground">
+          {{ subjectsFallbackAll()
+            ? 'درس‌های این کلاس تعریف نشده؛ همهٔ درس‌های مدرسه نمایش داده می‌شود.'
+            : 'برنامهٔ درسی بعضی از کلاس‌های انتخاب‌شده تعریف نشده؛ فقط درس‌های کلاس‌های دارای برنامه نمایش داده می‌شود.' }}
+        </span>
+        }
+      </label>
+      <label hlmLabel class="text-sm">
+        نوع
+        <select class="w-full rounded border px-2 py-1" [(ngModel)]="examForm.kind">
+          <option value="EXAM">آزمون</option>
+          <option value="QUIZ">آزمونک</option>
+          <option value="PRACTICE">تمرین</option>
+        </select>
+      </label>
+      <label hlmLabel class="text-sm">زمان برگزاری (به وقت تهران)<gam-date-input mode="datetime" [(ngModel)]="examForm.scheduledAt" /></label>
+      <label hlmLabel class="text-sm">مدت (دقیقه)<input hlmInput gamNumber [min]="1" [(ngModel)]="examForm.durationMinutes" /></label>
+      <label hlmLabel class="text-sm">
+        نمرهٔ کل (آزمون با فایل PDF)
+        <input hlmInput gamNumber [decimals]="2" [min]="0.25" [(ngModel)]="examForm.totalPoints" />
+      </label>
+    </div>
+    <label hlmLabel>انتخاب بانک سؤال
+      <select class="rounded border p-2" [ngModel]="selectedBankId" (ngModelChange)="openBank($event)">
+        <option value="">انتخاب بانک</option>
+        @for (bank of banks(); track bank.id) { <option [value]="bank.id">{{ bank.title }}</option> }
+      </select>
+    </label>
+    @for (question of questions(); track question.id) {
+      <label class="flex items-center gap-2 text-sm"><input type="checkbox" [checked]="selected(question)" (change)="toggleQuestion(question)" />{{ question.text }}</label>
+    }
+    <p class="text-sm">{{ selectedQuestions().length | count }} سؤال برای آزمون انتخاب شده است. پس از ساخت آزمون می‌توانید PDF و فایل‌های دیگر را پیوست کنید.</p>
+    <p class="text-xs text-muted-foreground leading-6">
+      تعریف سؤال اجباری نیست: می‌توانید بدون انتخاب سؤال آزمون را بسازید، فقط فایل PDF سؤالات را پیوست کنید و منتشر کنید.
+      دانش‌آموزان پاسخ را روی کاغذ می‌نویسند و عکس آن را بارگذاری می‌کنند، و شما یک نمره از «نمرهٔ کل» به آن می‌دهید.
+    </p>
+    <button hlmBtn variant="outline" size="sm" (click)="show('banks')">نوشتن یا ویرایش سؤال</button>
+    <div><button hlmBtn size="sm" [disabled]="saving()" (click)="createExam()">{{ selectedQuestions().length ? 'ساخت آزمون با سؤال‌های انتخاب‌شده' : 'ساخت آزمون (سؤالات در فایل PDF)' }}</button></div>
+  </section>
+  }
+
+  <section class="flex flex-col gap-3 rounded-xl border bg-card p-4">
+    @for (exam of exams(); track exam.id) {
+    <article class="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3">
+      <div>
+        <h3 class="font-medium">{{ exam.title }} <span class="text-xs text-muted-foreground">({{ kindLabel(exam.kind) }})</span></h3>
+        <p class="text-xs text-muted-foreground">
+          {{ examClassNames(exam) }} — {{ (exam._count?.questions ?? 0) | count }} سؤال، {{ (exam._count?.attempts ?? 0) | count }} شرکت‌کننده
+          @if (exam.scheduledAt) { — {{ exam.scheduledAt | jalali: 'school-datetime' }} }
+          @if (!exam.isPublished) { — منتشر نشده }
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button hlmBtn size="sm" variant="outline" (click)="openPaper(exam.id)">سؤال‌ها</button>
+        <button hlmBtn size="sm" variant="outline" (click)="openAttempts(exam.id)">پاسخ‌برگ‌ها</button>
+        @if (!exam.isPublished && canSet()) {
+        <button hlmBtn size="sm" (click)="publish(exam.id)">انتشار</button>
+        } @if (canSet() && canDelete(exam)) {
+        <button hlmBtn size="sm" variant="destructive" [disabled]="saving()" (click)="deleteExam(exam)">حذف</button>
+        }
+      </div>
+    </article>
+    } @if (!exams().length) {
+    <p class="p-8 text-center text-muted-foreground">{{ canSet() ? 'هنوز آزمونی ساخته نشده است.' : 'آزمونی برای درس‌های شما ثبت نشده است.' }}</p>
+    }
+  </section>
+
+  @if (paper(); as open) {
+  <section class="flex flex-col gap-3 rounded-xl border bg-card p-4">
+    <h2 class="font-semibold">سؤال‌های «{{ open.exam.title }}»</h2>
+    <gam-owner-files ownerType="EXAM" [ownerId]="open.exam.id" [writable]="canSet() && !open.exam.isPublished" />
+    @for (row of open.questions; track row.id) {
+    <div class="rounded border p-2 text-sm">
+      {{ row.sortOrder + 1 | count }}. {{ row.question.text }}
+      <span class="text-xs text-muted-foreground">— بارم {{ row.points | num }}</span>
+      @if (canSet() && !open.exam.isPublished) { <button hlmBtn size="sm" variant="outline" (click)="editQuestion(row.question)">ویرایش سؤال</button> }
+    </div>
+    } @if (!open.questions.length) {
+    <p class="text-sm text-muted-foreground leading-6">
+      سؤال متنی روی این آزمون نیست — سؤالات از فایل پیوست خوانده می‌شود و پاسخ، عکس پاسخ‌برگ دانش‌آموز است
+      (نمرهٔ کل: {{ (open.exam.totalPoints ?? 20) | num }}). برای انتشار، دست‌کم یک فایل پیوست کنید یا سؤالی اضافه کنید.
+    </p>
+    }
+    @if (canSet() && !open.exam.isPublished) {
+    <div class="rounded-lg border border-dashed p-3">
+      <h3 class="mb-2 font-medium">افزودن از بانک سؤال</h3>
+      <select class="rounded border px-2 py-1 text-sm" (change)="openBank($any($event.target).value)">
+        <option value="">انتخاب بانک</option>
+        @for (bank of banks(); track bank.id) { <option [value]="bank.id">{{ bank.title }}</option> }
+      </select>
+      <div class="mt-2 flex flex-col gap-1">
+        @for (question of questions(); track question.id) {
+        <button class="rounded border p-2 text-right text-sm hover:bg-muted" [disabled]="saving()" (click)="addToPaper(question.id)">
+          {{ question.text }}
+        </button>
+        }
+      </div>
+    </div>
+    }
+  </section>
+  }
+
+  @if (attempts(); as view) {
+  <section class="flex flex-col gap-3 rounded-xl border bg-card p-4">
+    <h2 class="font-semibold">پاسخ‌برگ‌های «{{ view.exam.title }}»</h2>
+    @for (attempt of view.attempts; track attempt.id) {
+    <article class="space-y-2 rounded-lg border p-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-medium">{{ attempt.student?.fullName }}</span>
+        <span class="text-xs text-muted-foreground">
+          {{ statusLabel(attempt.status) }} — {{ attempt.score | num }} از {{ attempt.maxScore | num }}
+        </span>
+      </div>
+      @for (answer of attempt.answers ?? []; track answer.id) {
+      <div class="rounded border p-2 text-sm">
+        <p>{{ answer.examQuestion.question.text }}</p>
+        @if (answer.examQuestion.question.kind === 'MULTIPLE_CHOICE') {
+        <p class="text-xs" [class.text-green-600]="answer.isCorrect" [class.text-red-600]="answer.isCorrect === false">
+          گزینه {{ answer.selectedOptionId ?? '—' }} — {{ answer.isCorrect ? 'درست' : 'نادرست' }} ({{ answer.score | num }})
+        </p>
+        } @else {
+        <p class="my-1 whitespace-pre-line text-sm">{{ answer.text }}</p>
+        <div class="flex flex-wrap gap-2">
+          <input hlmInput class="w-24" gamNumber [decimals]="2" [min]="0" [max]="answer.examQuestion.points"
+            placeholder="از {{ answer.examQuestion.points | num }}" [(ngModel)]="marks[answer.id].score" />
+          <input hlmInput class="flex-1" placeholder="توضیح" [(ngModel)]="marks[answer.id].comment" />
+        </div>
+        }
+      </div>
+      }
+      @if ((attempt.answerFiles ?? []).length) {
+      <gam-owner-files ownerType="EXAM_ANSWER" [ownerId]="attempt.id" title="پاسخ‌برگ دانش‌آموز" [previews]="true" />
+      }
+      @for (file of attempt.markedPapers ?? []; track file.id) {
+      <a class="block text-sm text-primary underline" [href]="file.url" target="_blank" rel="noopener">{{ file.fileName }}</a>
+      }
+      @if (filePaper(attempt)) {
+      <div class="flex flex-wrap items-end gap-2">
+        <label hlmLabel class="text-sm">
+          نمره از {{ attempt.maxScore | num }}
+          <input hlmInput class="w-28" gamNumber [decimals]="2" [min]="0" [max]="attempt.maxScore" [(ngModel)]="wholeMarks[attempt.id].score" />
+        </label>
+        <input hlmInput class="min-w-48 flex-1" placeholder="بازخورد (اختیاری)" [(ngModel)]="wholeMarks[attempt.id].feedback" />
+        <button hlmBtn size="sm" [disabled]="saving()" (click)="saveMarks(attempt)">ثبت نمره</button>
+      </div>
+      } @else {
+      <button hlmBtn size="sm" [disabled]="saving()" (click)="saveMarks(attempt)">ثبت نمره‌های تشریحی</button>
+      }
+    </article>
+    } @if (view.absent.length) {
+    <p class="text-sm text-muted-foreground">
+      شرکت نکرده‌اند: @for (student of view.absent; track student.id) { {{ student.fullName }} }
+    </p>
+    }
+  </section>
+  }
+  }
+
+  @if (section() === 'banks') {
+  <section class="grid gap-4 md:grid-cols-2">
+    <div class="flex flex-col gap-3 rounded-xl border bg-card p-4">
+      <h2 class="font-semibold">بانک‌های سؤال</h2>
+      @for (bank of banks(); track bank.id) {
+      <div class="flex items-center gap-2">
+        <button class="flex-1 rounded border p-2 text-right text-sm hover:bg-muted" [class.bg-muted]="selectedBankId === bank.id" (click)="openBank(bank.id)">
+          {{ bank.title }} <span class="text-xs text-muted-foreground">({{ (bank._count?.questions ?? 0) | count }} سؤال)</span>
+        </button>
+        <button hlmBtn size="sm" variant="destructive" [disabled]="saving()" (click)="deleteBank(bank.id)">حذف بانک</button>
+      </div>
+      }
+      <div class="space-y-2 rounded-lg border border-dashed p-3">
+        <input hlmInput class="w-full" placeholder="عنوان بانک" [(ngModel)]="bankForm.title" />
+        <input hlmInput class="w-full" placeholder="توضیح" [(ngModel)]="bankForm.description" />
+        <button hlmBtn size="sm" [disabled]="saving()" (click)="createBank()">ساخت بانک</button>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-3 rounded-xl border bg-card p-4">
+      <h2 class="font-semibold">سؤال‌ها</h2>
+      @for (question of questions(); track question.id) {
+      <div class="rounded border p-2 text-sm">
+        {{ question.text }}
+        <span class="text-xs text-muted-foreground">
+          — {{ question.kind === 'MULTIPLE_CHOICE' ? 'چندگزینه‌ای' : 'تشریحی' }}
+          @if (question.topic) { — {{ question.topic }} }
+        </span>
+        <button hlmBtn size="sm" variant="outline" (click)="editQuestion(question)">ویرایش</button>
+        <button hlmBtn size="sm" variant="destructive" [disabled]="saving()" (click)="deleteQuestion(question)">حذف</button>
+        <button hlmBtn size="sm" variant="outline" (click)="toggleQuestion(question)">{{ selected(question) ? 'حذف از انتخاب آزمون' : 'انتخاب برای آزمون' }}</button>
+      </div>
+      }
+      @if (selectedBankId) {
+      <div class="space-y-2 rounded-lg border border-dashed p-3">
+        <h3 class="font-medium">{{ editingQuestionId() ? 'ویرایش سؤال' : 'سؤال تازه' }}</h3>
+        <select class="w-full rounded border px-2 py-1 text-sm" [(ngModel)]="questionForm.kind">
+          <option value="MULTIPLE_CHOICE">چندگزینه‌ای</option>
+          <option value="FREE_RESPONSE">تشریحی</option>
+        </select>
+        <input hlmInput class="w-full" placeholder="صورت سؤال" [(ngModel)]="questionForm.text" />
+        <div class="flex gap-2">
+          <input hlmInput class="flex-1" placeholder="مبحث" [(ngModel)]="questionForm.topic" />
+          <input hlmInput class="w-24" gamNumber [decimals]="2" [min]="0.25" [(ngModel)]="questionForm.defaultPoints" />
+        </div>
+        @if (questionForm.kind === 'MULTIPLE_CHOICE') {
+        @for (option of questionForm.options; track option.id) {
+        <div class="flex items-center gap-2">
+          <input type="radio" name="correct" [value]="option.id" [(ngModel)]="questionForm.correctOptionId" />
+          <input hlmInput class="flex-1" [placeholder]="'گزینه ' + option.id" [(ngModel)]="option.text" />
+        </div>
+        }
+        }
+        <button hlmBtn size="sm" [disabled]="saving()" (click)="addQuestion()">{{ editingQuestionId() ? 'ذخیره ویرایش' : 'ذخیره و انتخاب سؤال برای آزمون' }}</button>
+        @if (editingQuestionId()) { <button hlmBtn size="sm" variant="outline" (click)="cancelEdit()">انصراف از ویرایش</button> }
+      </div>
+      }
+    </div>
+  </section>
+  }
+
+  @if (section() === 'calendar') {
+  <section class="flex flex-col gap-2 rounded-xl border bg-card p-4">
+    <h2 class="font-semibold">تقویم آزمون‌ها</h2>
+    @for (entry of calendar(); track entry.id) {
+    <div class="flex flex-wrap items-center justify-between gap-2 rounded border p-2 text-sm">
+      <span>{{ entry.title }} <span class="text-xs text-muted-foreground">({{ kindLabel(entry.kind) }})</span></span>
+      <span class="text-xs text-muted-foreground">
+        {{ entry.scheduledAt | jalali: 'school-datetime' }} @if (entry.durationMinutes) { — {{ entry.durationMinutes | count }} دقیقه }
+      </span>
+    </div>
+    } @if (!calendar().length) {
+    <p class="p-6 text-center text-muted-foreground">آزمونی در این بازه زمان‌بندی نشده است.</p>
+    }
+  </section>
+  }
+
+  @if (section() === 'mine') {
+  @if (sitting(); as paper) {
+  <section class="flex flex-col gap-3 rounded-xl border bg-card p-4">
+    <h2 class="font-semibold">{{ paper.exam.title }}</h2>
+    <gam-owner-files ownerType="EXAM" [ownerId]="paper.exam.id" title="فایل سؤالات" />
+    @if (!paper.questions.length) {
+    <p class="text-sm leading-6">
+      سؤالات این آزمون در فایل بالاست. پاسخ‌ها را روی کاغذ بنویسید، از برگه‌ها عکس بگیرید و پایین همین صفحه بارگذاری کنید.
+    </p>
+    }
+    @for (row of paper.questions; track row.id) {
+    <article class="space-y-2 rounded-lg border p-3">
+      <p class="text-sm">{{ row.sortOrder + 1 | count }}. {{ row.question.text }} <span class="text-xs text-muted-foreground">({{ row.points | num }} نمره)</span></p>
+      @if (row.question.kind === 'MULTIPLE_CHOICE') {
+      @for (option of row.question.options ?? []; track option.id) {
+      <label class="flex items-center gap-2 text-sm">
+        <input type="radio" [name]="row.id" [checked]="answers[row.id]?.selectedOptionId === option.id" (change)="choose(row.id, option.id)" />
+        {{ option.text }}
+      </label>
+      }
+      } @else {
+      <input hlmInput class="w-full" placeholder="پاسخ شما" [(ngModel)]="answers[row.id].text" [ngModelOptions]="{ standalone: true }" />
+      }
+    </article>
+    }
+    @if (sittingAttemptId(); as attemptId) {
+    <!-- capture-friendly: on a phone image/* offers the camera alongside the gallery -->
+    <gam-owner-files
+      ownerType="EXAM_ANSWER"
+      [ownerId]="attemptId"
+      [writable]="true"
+      [previews]="true"
+      accept="image/*,application/pdf"
+      [title]="paper.questions.length ? 'تصویر پاسخ‌برگ (اختیاری)' : 'تصویر پاسخ‌برگ'"
+      uploadLabel="عکس برگه‌های پاسخ را انتخاب کنید (چند عکس هم می‌شود)"
+    />
+    }
+    <div><button hlmBtn [disabled]="saving()" (click)="submitSitting()">ثبت پاسخ‌ها</button></div>
+  </section>
+  }
+
+  <section class="flex flex-col gap-2 rounded-xl border bg-card p-4">
+    <h2 class="font-semibold">آزمون‌های پیش‌رو</h2>
+    @for (entry of calendar(); track entry.id) {
+    <div class="flex flex-wrap items-center justify-between gap-2 rounded border p-2 text-sm">
+      <span>{{ entry.title }} <span class="text-xs text-muted-foreground">({{ kindLabel(entry.kind) }})</span></span>
+      <span class="flex items-center gap-2">
+        <span class="text-xs text-muted-foreground">{{ entry.scheduledAt | jalali: 'school-datetime' }}</span>
+        @if (auth.isStudent()) {
+        <button hlmBtn size="sm" variant="outline" (click)="sit(entry.id)">شرکت</button>
+        }
+      </span>
+    </div>
+    }
+  </section>
+
+  <section class="flex flex-col gap-2 rounded-xl border bg-card p-4">
+    <h2 class="font-semibold">نتیجه‌ها</h2>
+    @for (attempt of myAttempts(); track attempt.id) {
+    <div class="flex flex-wrap items-center justify-between gap-2 rounded border p-2 text-sm">
+      <span>{{ attempt.exam?.title }} — {{ attempt.student?.fullName }}</span>
+      <span class="flex items-center gap-2 text-xs text-muted-foreground">
+        {{ statusLabel(attempt.status) }}
+        @if (attempt.status === 'MARKED') { — {{ attempt.score | num }} از {{ attempt.maxScore | num }} }
+        <button hlmBtn size="sm" variant="outline" (click)="openResult(attempt.id)">جزئیات</button>
+      </span>
+    </div>
+    } @if (!myAttempts().length) {
+    <p class="p-6 text-center text-muted-foreground">هنوز در آزمونی شرکت نکرده‌اید.</p>
+    }
+  </section>
+
+  @if (openAttempt(); as attempt) {
+  <section class="flex flex-col gap-2 rounded-xl border bg-card p-4">
+    <h2 class="font-semibold">{{ attempt.exam?.title }}</h2>
+    @if (attempt.feedback) { <p class="text-sm">بازخورد: {{ attempt.feedback }}</p> }
+    @for (answer of attempt.answers ?? []; track answer.id) {
+    <div class="rounded border p-2 text-sm">
+      <p>{{ answer.examQuestion.question.text }}</p>
+      <p class="text-xs text-muted-foreground">
+        پاسخ شما: {{ answer.selectedOptionId ?? answer.text ?? '—' }} — نمره: {{ answer.score | num: { empty: 'در انتظار تصحیح' } }}
+      </p>
+      @if (answer.comment) { <p class="text-xs">{{ answer.comment }}</p> }
+    </div>
+    }
+    @if (attempt.status === 'MARKED' && !(attempt.answers ?? []).length) {
+    <p class="text-sm">نمره: {{ attempt.score | num }} از {{ attempt.maxScore | num }}</p>
+    }
+    @if ((attempt.answerFiles ?? []).length) {
+    <gam-owner-files ownerType="EXAM_ANSWER" [ownerId]="attempt.id" title="پاسخ‌برگ" [previews]="true" />
+    }
+    @for (file of attempt.markedPapers ?? []; track file.id) {
+    <a class="text-sm text-primary underline" [href]="file.url" target="_blank" rel="noopener">برگه تصحیح‌شده: {{ file.fileName }}</a>
+    }
+  </section>
+  }
+  }
+</div>

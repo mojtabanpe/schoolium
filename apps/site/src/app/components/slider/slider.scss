@@ -1,0 +1,144 @@
+:host {
+  display: block;
+}
+
+.slider-section {
+  /* clears the fixed navbar — this section is the first thing on the page */
+  padding: 6rem 0 2.5rem;
+  background: #fff;
+}
+
+.slider-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.slider-rail {
+  flex: 1;
+  min-width: 0; /* let the rail shrink instead of pushing the end arrow off-screen */
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.slide {
+  position: relative;
+  flex: none;
+  width: 100%;
+  aspect-ratio: 16 / 7;
+  scroll-snap-align: center;
+  border-radius: 1.25rem;
+  overflow: hidden;
+  background: var(--bg-soft);
+  box-shadow: var(--card-shadow);
+  text-decoration: none;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+}
+
+a.slide:hover img {
+  transform: scale(1.03);
+}
+
+.slide-caption {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  display: block;
+  padding: 2.5rem 1.75rem 1.5rem;
+  text-align: right;
+  color: #fff;
+  background: linear-gradient(to top, rgba(9, 30, 50, 0.8), rgba(9, 30, 50, 0));
+}
+
+.slide-title {
+  display: block;
+  font-weight: 800;
+  font-size: clamp(1rem, 2.4vw, 1.5rem);
+  line-height: 1.9;
+}
+
+.slide-subtitle {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: clamp(0.8rem, 1.6vw, 1rem);
+  line-height: 1.9;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.slider-arrow {
+  flex: none;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 1px solid rgba(30, 90, 160, 0.15);
+  border-radius: 999px;
+  cursor: pointer;
+  color: var(--blue);
+  background: #fff;
+  box-shadow: var(--card-shadow);
+  transition: background 0.2s ease, color 0.2s ease;
+
+  svg {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  &:hover {
+    background: var(--blue);
+    color: #fff;
+  }
+}
+
+.slider-dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.slider-dot {
+  width: 1.6rem;
+  height: 0.42rem;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: #d7e2ec;
+  cursor: pointer;
+  transition: background 0.25s ease, width 0.25s ease;
+
+  &.is-active {
+    width: 2.8rem;
+    background: var(--green);
+  }
+}
+
+@media (max-width: 640px) {
+  .slider-section {
+    padding-top: 5.5rem;
+  }
+
+  .slide {
+    aspect-ratio: 4 / 3;
+    border-radius: 1rem;
+  }
+
+  .slider-arrow {
+    display: none;
+  }
+}

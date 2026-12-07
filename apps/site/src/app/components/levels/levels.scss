@@ -1,0 +1,97 @@
+:host {
+  display: block;
+}
+
+.tab-pill {
+  padding: 0.65rem 2.4rem;
+  border-radius: 14px;
+  border: none;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #fff;
+  background: #3a4a63;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.3s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+
+  &.active {
+    background: var(--grad);
+    box-shadow: 0 10px 22px rgba(30, 136, 229, 0.35);
+  }
+}
+
+.field-img {
+  height: 10rem;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  transition: transform 0.3s ease;
+}
+
+.field-card:hover .field-img {
+  animation: wiggle 0.5s ease;
+}
+
+.field-card {
+  text-decoration: none;
+}
+
+/* fallback when a field has no artwork yet */
+.field-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 10rem;
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+
+.field-more {
+  display: block;
+  margin-top: 0.9rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--blue);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.field-card:hover .field-more,
+.field-card:focus-visible .field-more {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.field-skeleton {
+  height: 15.5rem;
+  background: linear-gradient(100deg, #eef3f8 30%, #f7fafc 50%, #eef3f8 70%);
+  background-size: 220% 100%;
+  animation: fieldShimmer 1.3s ease-in-out infinite;
+}
+
+@keyframes fieldShimmer {
+  to {
+    background-position: -220% 0;
+  }
+}
+
+/* entrance animation — replays whenever the tab re-creates the cards */
+.field-enter {
+  animation: fieldPop 0.55s cubic-bezier(0.2, 0.8, 0.3, 1.15) both;
+}
+
+@keyframes fieldPop {
+  from {
+    opacity: 0;
+    transform: scale(0.8) translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}

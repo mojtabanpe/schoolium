@@ -1,0 +1,79 @@
+<div class="space-y-4" dir="rtl">
+  <div>
+    <h1 class="text-xl font-bold text-gray-800">درخواست‌های همکاری</h1>
+    <p class="text-sm text-gray-500 mt-1">
+      فرم‌هایی که متقاضیان همکاری از طریق وب‌سایت مدرسه ارسال کرده‌اند.
+    </p>
+  </div>
+
+  @if (loading()) {
+    <gam-skeleton-rows />
+  } @else if (items().length === 0) {
+    <div class="bg-white rounded-xl p-8 text-center text-gray-500 shadow-sm">هنوز درخواستی ثبت نشده است</div>
+  } @else {
+    <div class="bg-white rounded-xl shadow-sm overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 border-b border-gray-200">
+          <tr>
+            <th class="text-right px-4 py-3 font-medium text-gray-600">نام متقاضی</th>
+            <th class="text-right px-4 py-3 font-medium text-gray-600 hidden md:table-cell">بخش مورد تقاضا</th>
+            <th class="text-right px-4 py-3 font-medium text-gray-600">شماره همراه</th>
+            <th class="text-right px-4 py-3 font-medium text-gray-600">وضعیت</th>
+            <th class="text-right px-4 py-3 font-medium text-gray-600 hidden sm:table-cell">تاریخ</th>
+            <th class="text-right px-4 py-3 font-medium text-gray-600">عملیات</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (a of items(); track a.id) {
+            <tr class="border-b border-gray-100 hover:bg-gray-50">
+              <td class="px-4 py-3 font-medium">{{ a.full_name }}</td>
+              <td class="px-4 py-3 text-gray-500 text-xs hidden md:table-cell">{{ a.desired_role || '—' }}</td>
+              <td class="px-4 py-3 text-gray-600 text-xs" dir="ltr">{{ a.phone }}</td>
+              <td class="px-4 py-3">
+                <select
+                  class="text-xs border border-gray-200 rounded-md px-2 py-1 bg-white"
+                  [value]="a.status"
+                  (change)="setStatus(a, $any($event.target).value)"
+                >
+                  @for (s of statuses; track s) {
+                    <option [value]="s">{{ statusLabels[s] }}</option>
+                  }
+                </select>
+              </td>
+              <td class="px-4 py-3 text-gray-500 text-xs hidden sm:table-cell">{{ a.created_at.substring(0, 10) }}</td>
+              <td class="px-4 py-3">
+                <div class="flex gap-2">
+                  <button hlmBtn size="sm" variant="outline" (click)="selected.set(a)">مشاهده</button>
+                  <button hlmBtn size="sm" variant="outline" class="text-red-600" (click)="confirmDelete(a)">حذف</button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
+@if (selected(); as sel) {
+  <gam-submission-detail
+    [heading]="'درخواست همکاری — ' + sel.full_name"
+    [sections]="detailSections()"
+    (closed)="selected.set(null)"
+  />
+}
+
+@if (deleting(); as del) {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" dir="rtl">
+    <div class="bg-white rounded-xl p-6 w-full max-w-sm shadow-xl">
+      <h2 class="text-lg font-bold mb-2">حذف درخواست</h2>
+      <p class="text-sm text-gray-600 mb-6">
+        آیا از حذف درخواست «{{ del.full_name }}» مطمئن هستید؟ این عمل قابل بازگشت نیست.
+      </p>
+      <div class="flex gap-2 justify-end">
+        <button hlmBtn variant="outline" (click)="deleting.set(null)">انصراف</button>
+        <button hlmBtn class="bg-red-600 hover:bg-red-700" (click)="doDelete()" [disabled]="busy()">حذف</button>
+      </div>
+    </div>
+  </div>
+}
