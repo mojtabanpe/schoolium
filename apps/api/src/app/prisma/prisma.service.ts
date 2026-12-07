@@ -2,7 +2,12 @@ import { Injectable, NotFoundException, OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { Prisma, PrismaClient } from '../../generated/prisma/client';
-import { getCurrentSchoolId, runWithSchoolId } from '../tenant/tenant-context';
+import {
+  getCurrentSchoolId,
+  getCurrentTxClient,
+  runWithSchoolId,
+  runWithTxClient,
+} from '../tenant/tenant-context';
 
 /** Models with a direct `schoolId` column. */
 const DIRECT_TENANT_MODELS = new Set<string>([
@@ -113,7 +118,7 @@ function mapNotFound(err: unknown): never {
  * active `TenantContext` to avoid recursive `$extends` calls.
  */
 async function assertTenantRefs(
-  client: PrismaClient,
+  rawClient: PrismaClient,
   schoolId: string,
   model: string,
   payloads: Record<string, unknown>[],
@@ -125,6 +130,8 @@ async function assertTenantRefs(
   ) {
     return;
   }
+
+  const client = getCurrentTxClient<PrismaClient>() ?? rawClient;
 
   await runWithSchoolId(undefined, async () => {
     for (const payload of payloads) {
@@ -280,7 +287,7 @@ async function assertTenantRefs(
 }
 
 function buildTenantExtension(rawClient: PrismaClient) {
-  return rawClient.$extends({
+  const extended = rawClient.$extends({
     client: {
       async onModuleDestroy() {
         await rawClient.$disconnect();
@@ -475,6 +482,30 @@ function buildTenantExtension(rawClient: PrismaClient) {
           return query(args);
         },
       },
+    },
+  });
+  return new Proxy(extended, {
+    get(target, prop, receiver) {
+      if (prop === '$transaction') {
+        const origTx = Reflect.get(target, prop, receiver) as (
+          arg: unknown,
+          options?: unknown,
+        ) => unknown;
+        return (arg: unknown, options?: unknown) => {
+          if (typeof arg === 'function') {
+            return origTx.call(
+              target,
+              (tx: unknown) =>
+                runWithTxClient(tx, () =>
+                  (arg as (client: unknown) => unknown)(tx),
+                ),
+              options,
+            );
+          }
+          return origTx.call(target, arg, options);
+        };
+      }
+      return Reflect.get(target, prop, receiver);
     },
   });
 }
