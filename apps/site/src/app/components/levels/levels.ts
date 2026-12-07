@@ -7,6 +7,7 @@ import {
   computed,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { formatCount } from '@schoolium/numerals';
 import type { StudyField, StudyFieldCategory } from '@schoolium/models';
 import { database } from '../../core/database';
 import { SsrCache } from '../../core/ssr-cache';
@@ -30,13 +31,18 @@ export class LevelsComponent {
   private allFields = signal<StudyField[]>([]);
 
   visibleFields = computed(() =>
-    this.allFields().filter((f) => f.category === this.activeTab())
+    this.allFields().filter((f) => f.category === this.activeTab()),
   );
 
   skeletons = [1, 2, 3, 4, 5, 6];
 
   setTab(tab: StudyFieldCategory): void {
     this.activeTab.set(tab);
+  }
+
+  faIndex(n: number): string {
+    const s = formatCount(n);
+    return n < 10 ? `۰${s}` : s;
   }
 
   constructor() {
@@ -51,11 +57,11 @@ export class LevelsComponent {
             }
           });
         },
-        { threshold: 0.15 }
+        { threshold: 0.15 },
       );
 
       const elements = this.el.nativeElement.querySelectorAll(
-        '.animate-on-scroll, .animate-zoom-in'
+        '.animate-on-scroll, .animate-zoom-in',
       );
       elements.forEach((el: Element) => observer.observe(el));
     });

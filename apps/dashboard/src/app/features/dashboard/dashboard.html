@@ -243,17 +243,19 @@
 
   <!-- Upcoming assignments and exams (P2-14) -->
   @if (upcoming(); as due) { @if (due.assignments.length || due.exams.length) {
-  <div class="bg-white rounded-xl p-5 border border-[#e3e5e3]">
+  <div
+    class="bg-white rounded-xl p-4 sm:p-5 border border-[#e3e5e3] overflow-hidden"
+  >
     <h3 class="font-bold text-neutral-800 mb-4">تکالیف و آزمون‌های پیش‌رو</h3>
     <div class="grid gap-4 md:grid-cols-2">
-      <div class="space-y-2">
+      <div class="space-y-2 min-w-0">
         @for (item of due.assignments; track item.id) {
         <a
           routerLink="/assignments"
-          class="flex items-center justify-between gap-3 rounded-lg border border-[#e3e5e3] p-3 text-sm hover:bg-[#eaf3ed]/60 hover:border-[#c9dfd1] transition-colors"
+          class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 rounded-lg border border-[#e3e5e3] p-3 text-sm hover:bg-[#eaf3ed]/60 hover:border-[#c9dfd1] transition-colors min-w-0"
         >
           <span
-            class="flex items-center gap-2 min-w-0 text-neutral-800 font-medium"
+            class="flex items-center gap-2 min-w-0 flex-1 text-neutral-800 font-medium"
           >
             <app-icon
               name="lucideFileText"
@@ -271,14 +273,14 @@
         <p class="text-sm text-neutral-500">تکلیفی در پیش نیست.</p>
         }
       </div>
-      <div class="space-y-2">
+      <div class="space-y-2 min-w-0">
         @for (item of due.exams; track item.id) {
         <a
           routerLink="/exams"
-          class="flex items-center justify-between gap-3 rounded-lg border border-[#e3e5e3] p-3 text-sm hover:bg-[#eaf3ed]/60 hover:border-[#c9dfd1] transition-colors"
+          class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 rounded-lg border border-[#e3e5e3] p-3 text-sm hover:bg-[#eaf3ed]/60 hover:border-[#c9dfd1] transition-colors min-w-0"
         >
           <span
-            class="flex items-center gap-2 min-w-0 text-neutral-800 font-medium"
+            class="flex items-center gap-2 min-w-0 flex-1 text-neutral-800 font-medium"
           >
             <app-icon
               name="lucideBookOpen"
