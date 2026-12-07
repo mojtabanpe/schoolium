@@ -29,6 +29,9 @@ services:
       # Same-origin behind nginx; keep explicit anyway.
       API_CORS_ORIGINS: https://schoolium.ir,https://www.schoolium.ir,https://dashboard.schoolium.ir
       SCHOOL_TIMEZONE: Asia/Tehran
+      STORAGE_ROOT: /repo/storage
+    volumes:
+      - schoolium_storage:/repo/storage
     ports:
       - '127.0.0.1:3005:3000'
     depends_on:
@@ -38,6 +41,7 @@ services:
 
 volumes:
   schoolium_pgdata:
+  schoolium_storage:
 
 networks:
   schoolium:
