@@ -199,6 +199,17 @@ export class DataService {
       if (operation === 'select')
         return await this.select(query, scope, tenantId);
       const writeSchoolId = await this.requireSchoolId(user, tenantId);
+      if (operation === 'insert' && PUBLIC_INSERT.has(query.table)) {
+        const targetSchool = await this.prisma.school?.findUnique({
+          where: { id: writeSchoolId },
+          select: { isDemo: true },
+        });
+        if (targetSchool?.isDemo) {
+          throw new ForbiddenException(
+            'این سایت نمونه است و امکان ثبت اطلاعات در آن وجود ندارد.',
+          );
+        }
+      }
       if (query.table === 'monthly_grades') {
         if (operation !== 'upsert')
           throw new BadRequestException(

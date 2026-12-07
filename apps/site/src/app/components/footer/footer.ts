@@ -94,8 +94,14 @@ export class FooterComponent {
       // 23505 = unique violation → already subscribed, treat as success
       if (error && error.code !== '23505') throw error;
       this.newsletterDone.set(true);
-    } catch {
-      this.newsletterError.set('ثبت ایمیل ناموفق بود؛ دوباره تلاش کنید.');
+    } catch (err) {
+      const msg =
+        err && typeof err === 'object' && 'message' in err
+          ? String((err as { message?: unknown }).message ?? '')
+          : '';
+      this.newsletterError.set(
+        msg.includes('نمونه') ? msg : 'ثبت ایمیل ناموفق بود؛ دوباره تلاش کنید.',
+      );
     } finally {
       this.subscribing.set(false);
     }

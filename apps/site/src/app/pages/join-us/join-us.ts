@@ -12,13 +12,7 @@ import { database } from '../../core/database';
   imports: [FormsModule, NavbarComponent, FooterComponent],
 })
 export class JoinUsPage {
-  readonly degrees = [
-    'دیپلم',
-    'کاردانی',
-    'کارشناسی',
-    'کارشناسی ارشد',
-    'دکتری',
-  ];
+  readonly degrees = ['دیپلم', 'کاردانی', 'کارشناسی', 'کارشناسی ارشد', 'دکتری'];
 
   readonly roles = [
     'معلم هنرستان',
@@ -85,40 +79,128 @@ export class JoinUsPage {
     const filled = (value: string) => value.trim().length > 0;
 
     return [
-      { id: 'ja-name', label: 'نام و نام خانوادگی', answered: filled(f.full_name) },
+      {
+        id: 'ja-name',
+        label: 'نام و نام خانوادگی',
+        answered: filled(f.full_name),
+      },
       { id: 'ja-father', label: 'نام پدر', answered: filled(f.father_name) },
       { id: 'ja-nid', label: 'کد ملی', answered: filled(f.national_id) },
       { id: 'ja-birth', label: 'تاریخ تولد', answered: filled(f.birth_date) },
       { id: 'ja-gender', label: 'جنسیت', answered: filled(f.gender) },
-      { id: 'ja-marital', label: 'وضعیت تأهل', answered: filled(f.marital_status) },
+      {
+        id: 'ja-marital',
+        label: 'وضعیت تأهل',
+        answered: filled(f.marital_status),
+      },
       { id: 'ja-phone', label: 'شماره همراه', answered: filled(f.phone) },
-      { id: 'ja-emergency', label: 'شماره تماس اضطراری', answered: filled(f.emergency_phone) },
+      {
+        id: 'ja-emergency',
+        label: 'شماره تماس اضطراری',
+        answered: filled(f.emergency_phone),
+      },
       { id: 'ja-city', label: 'شهر محل سکونت', answered: filled(f.city) },
-      { id: 'ja-address', label: 'آدرس محل سکونت', answered: filled(f.address) },
+      {
+        id: 'ja-address',
+        label: 'آدرس محل سکونت',
+        answered: filled(f.address),
+      },
 
-      { id: 'ja-degree', label: 'آخرین مدرک تحصیلی', answered: filled(f.degree) },
-      { id: 'ja-field', label: 'رشته تحصیلی', answered: filled(f.field_of_study) },
+      {
+        id: 'ja-degree',
+        label: 'آخرین مدرک تحصیلی',
+        answered: filled(f.degree),
+      },
+      {
+        id: 'ja-field',
+        label: 'رشته تحصیلی',
+        answered: filled(f.field_of_study),
+      },
       { id: 'ja-spec', label: 'گرایش', answered: filled(f.specialization) },
-      { id: 'ja-uni', label: 'نام دانشگاه / مرکز آموزشی', answered: filled(f.university) },
-      { id: 'ja-gradyear', label: 'سال فارغ‌التحصیلی', answered: filled(f.graduation_year) },
-      { id: 'ja-gpa', label: 'معدل آخرین مدرک تحصیلی', answered: filled(f.gpa) },
+      {
+        id: 'ja-uni',
+        label: 'نام دانشگاه / مرکز آموزشی',
+        answered: filled(f.university),
+      },
+      {
+        id: 'ja-gradyear',
+        label: 'سال فارغ‌التحصیلی',
+        answered: filled(f.graduation_year),
+      },
+      {
+        id: 'ja-gpa',
+        label: 'معدل آخرین مدرک تحصیلی',
+        answered: filled(f.gpa),
+      },
 
-      { id: 'ja-role', label: 'بخش مورد تقاضا برای همکاری', answered: filled(f.desired_role) },
-      { id: 'ja-roleother', label: 'بخش مورد نظر شما', answered: f.desired_role !== 'سایر' || filled(f.desired_role_other) },
-      { id: 'ja-subjects', label: 'درس یا حوزه تخصصی قابل تدریس', answered: filled(f.teachable_subjects) },
-      { id: 'ja-grades', label: 'پایه‌های قابل تدریس', answered: filled(f.teachable_grades) },
+      {
+        id: 'ja-role',
+        label: 'بخش مورد تقاضا برای همکاری',
+        answered: filled(f.desired_role),
+      },
+      {
+        id: 'ja-roleother',
+        label: 'بخش مورد نظر شما',
+        answered: f.desired_role !== 'سایر' || filled(f.desired_role_other),
+      },
+      {
+        id: 'ja-subjects',
+        label: 'درس یا حوزه تخصصی قابل تدریس',
+        answered: filled(f.teachable_subjects),
+      },
+      {
+        id: 'ja-grades',
+        label: 'پایه‌های قابل تدریس',
+        answered: filled(f.teachable_grades),
+      },
 
-      { id: 'ja-hasexp', label: 'سابقه تدریس', answered: f.has_experience !== null },
-      { id: 'ja-years', label: 'تعداد سال‌های سابقه تدریس', answered: !f.has_experience || filled(f.years_experience) },
-      { id: 'ja-workplace', label: 'آخرین محل فعالیت آموزشی', answered: !f.has_experience || filled(f.last_workplace) },
-      { id: 'ja-levels', label: 'مقطع و پایه دانش‌آموزان قبلی', answered: !f.has_experience || filled(f.previous_levels) },
+      {
+        id: 'ja-hasexp',
+        label: 'سابقه تدریس',
+        answered: f.has_experience !== null,
+      },
+      {
+        id: 'ja-years',
+        label: 'تعداد سال‌های سابقه تدریس',
+        answered: !f.has_experience || filled(f.years_experience),
+      },
+      {
+        id: 'ja-workplace',
+        label: 'آخرین محل فعالیت آموزشی',
+        answered: !f.has_experience || filled(f.last_workplace),
+      },
+      {
+        id: 'ja-levels',
+        label: 'مقطع و پایه دانش‌آموزان قبلی',
+        answered: !f.has_experience || filled(f.previous_levels),
+      },
 
-      { id: 'ja-courses', label: 'دوره‌ها و مدارک آموزشی گذرانده شده', answered: filled(f.courses) },
-      { id: 'ja-skills', label: 'مهارت‌های جانبی', answered: filled(f.extra_skills) },
+      {
+        id: 'ja-courses',
+        label: 'دوره‌ها و مدارک آموزشی گذرانده شده',
+        answered: filled(f.courses),
+      },
+      {
+        id: 'ja-skills',
+        label: 'مهارت‌های جانبی',
+        answered: filled(f.extra_skills),
+      },
 
-      { id: 'ja-traits', label: 'ویژگی‌های یک معلم موفق', answered: filled(f.successful_teacher_traits) },
-      { id: 'ja-motivation', label: 'روش ایجاد انگیزه در دانش‌آموزان', answered: filled(f.motivation_method) },
-      { id: 'ja-why', label: 'دلیل علاقه به همکاری با مدرسه نمونه اسکولیوم', answered: filled(f.why_gam) },
+      {
+        id: 'ja-traits',
+        label: 'ویژگی‌های یک معلم موفق',
+        answered: filled(f.successful_teacher_traits),
+      },
+      {
+        id: 'ja-motivation',
+        label: 'روش ایجاد انگیزه در دانش‌آموزان',
+        answered: filled(f.motivation_method),
+      },
+      {
+        id: 'ja-why',
+        label: 'دلیل علاقه به همکاری با مدرسه نمونه اسکولیوم',
+        answered: filled(f.why_gam),
+      },
     ];
   }
 
@@ -138,7 +220,9 @@ export class JoinUsPage {
 
     const missing = this.checks().find((check) => !check.answered);
     if (missing) {
-      this.error.set(`پاسخ به همه‌ی سؤال‌ها الزامی است — «${missing.label}» را کامل کنید.`);
+      this.error.set(
+        `پاسخ به همه‌ی سؤال‌ها الزامی است — «${missing.label}» را کامل کنید.`,
+      );
       this.reveal(missing.id);
       return;
     }
@@ -160,7 +244,9 @@ export class JoinUsPage {
         ? this.form.years_experience
         : '',
       last_workplace: this.form.has_experience ? this.form.last_workplace : '',
-      previous_levels: this.form.has_experience ? this.form.previous_levels : '',
+      previous_levels: this.form.has_experience
+        ? this.form.previous_levels
+        : '',
       desired_role_other:
         this.form.desired_role === 'سایر' ? this.form.desired_role_other : '',
     };
@@ -172,7 +258,11 @@ export class JoinUsPage {
     this.submitting.set(false);
 
     if (error) {
-      this.error.set('ثبت درخواست ناموفق بود. لطفاً دوباره تلاش کنید.');
+      this.error.set(
+        error.message?.includes('نمونه')
+          ? error.message
+          : 'ثبت درخواست ناموفق بود. لطفاً دوباره تلاش کنید.',
+      );
       return;
     }
 

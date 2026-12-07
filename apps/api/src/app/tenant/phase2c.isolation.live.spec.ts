@@ -533,4 +533,71 @@ describeLive('Phase 2C multi-tenant A/B isolation (live PostgreSQL)', () => {
     );
     expect(b4).toContain('قبلاً اجرا شده');
   });
+
+  it('blocks public form inserts on isDemo schools (explicit and fallback) while allowing non-demo schools', async () => {
+    const demoSchoolId = randomUUID();
+    await prisma.school.create({
+      data: {
+        id: demoSchoolId,
+        code: `p2c-demo-${tag}`,
+        name: `مدرسه نمونه ${tag}`,
+        subdomain: `p2c-demo-${tag}`,
+        isDemo: true,
+        published: true,
+      },
+    });
+
+    try {
+      for (const table of [
+        'student_preregistrations',
+        'teacher_applications',
+        'newsletter_subscribers',
+      ]) {
+        await expect(
+          runWithSchoolId(demoSchoolId, () =>
+            data.execute({
+              table,
+              operation: 'insert',
+              values: { email: `p2c-${tag}@test.local`, full_name: 'تست دمو' },
+            }),
+          ),
+        ).rejects.toThrow('این سایت نمونه است');
+
+        const stored = await runWithSchoolId(demoSchoolId, () =>
+          data.findMany(table, []),
+        );
+        expect(stored).toEqual([]);
+      }
+
+      // No-subdomain fallback (resolves to default isDemo school when present in DB)
+      const defaultSchool = await prisma.school.findFirst({
+        orderBy: [{ isDemo: 'desc' }, { createdAt: 'asc' }],
+        select: { isDemo: true },
+      });
+      if (defaultSchool?.isDemo) {
+        await expect(
+          data.execute({
+            table: 'newsletter_subscribers',
+            operation: 'insert',
+            values: { email: `fallback-${tag}@test.local` },
+          }),
+        ).rejects.toBeInstanceOf(ForbiddenException);
+      }
+
+      // Non-demo school (schoolAId) still accepts public form inserts
+      const allowed = await runWithSchoolId(schoolAId, () =>
+        data.execute({
+          table: 'newsletter_subscribers',
+          operation: 'insert',
+          values: { email: `ok-${tag}@test.local` },
+        }),
+      );
+      expect(allowed.error).toBeNull();
+    } finally {
+      await prisma.appRecord.deleteMany({
+        where: { schoolId: demoSchoolId },
+      });
+      await prisma.school.delete({ where: { id: demoSchoolId } });
+    }
+  });
 });

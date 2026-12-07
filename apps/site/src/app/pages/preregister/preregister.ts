@@ -167,54 +167,203 @@ export class PreregisterPage {
     const filled = (value: string) => value.trim().length > 0;
 
     return [
-      { id: 'pr-name', label: 'نام و نام خانوادگی دانش‌آموز', answered: filled(f.student_name) },
-      { id: 'pr-nid', label: 'کد ملی دانش‌آموز', answered: filled(f.national_id) },
+      {
+        id: 'pr-name',
+        label: 'نام و نام خانوادگی دانش‌آموز',
+        answered: filled(f.student_name),
+      },
+      {
+        id: 'pr-nid',
+        label: 'کد ملی دانش‌آموز',
+        answered: filled(f.national_id),
+      },
       { id: 'pr-birth', label: 'تاریخ تولد', answered: filled(f.birth_date) },
-      { id: 'pr-level', label: 'مقطع تحصیلی مورد درخواست', answered: filled(f.requested_level) },
-      { id: 'pr-grade', label: 'پایه تحصیلی مورد درخواست', answered: filled(f.requested_grade) },
+      {
+        id: 'pr-level',
+        label: 'مقطع تحصیلی مورد درخواست',
+        answered: filled(f.requested_level),
+      },
+      {
+        id: 'pr-grade',
+        label: 'پایه تحصیلی مورد درخواست',
+        answered: filled(f.requested_grade),
+      },
 
-      { id: 'pr-school', label: 'مدرسه محل تحصیل فعلی', answered: filled(f.current_school) },
-      { id: 'pr-cgrade', label: 'پایه تحصیلی فعلی', answered: filled(f.current_grade) },
-      { id: 'pr-gpa', label: 'معدل یا وضعیت تحصیلی سال گذشته', answered: filled(f.last_year_gpa) },
-      { id: 'pr-special', label: 'تحصیل در مدارس خاص، نمونه یا تیزهوشان', answered: f.special_school !== null },
-      { id: 'pr-specialnote', label: 'توضیحات مدرسه خاص', answered: !f.special_school || filled(f.special_school_note) },
+      {
+        id: 'pr-school',
+        label: 'مدرسه محل تحصیل فعلی',
+        answered: filled(f.current_school),
+      },
+      {
+        id: 'pr-cgrade',
+        label: 'پایه تحصیلی فعلی',
+        answered: filled(f.current_grade),
+      },
+      {
+        id: 'pr-gpa',
+        label: 'معدل یا وضعیت تحصیلی سال گذشته',
+        answered: filled(f.last_year_gpa),
+      },
+      {
+        id: 'pr-special',
+        label: 'تحصیل در مدارس خاص، نمونه یا تیزهوشان',
+        answered: f.special_school !== null,
+      },
+      {
+        id: 'pr-specialnote',
+        label: 'توضیحات مدرسه خاص',
+        answered: !f.special_school || filled(f.special_school_note),
+      },
 
-      { id: 'pr-fname', label: 'نام و نام خانوادگی پدر', answered: filled(f.father_name) },
-      { id: 'pr-fphone', label: 'شماره تماس پدر', answered: filled(f.father_phone) },
+      {
+        id: 'pr-fname',
+        label: 'نام و نام خانوادگی پدر',
+        answered: filled(f.father_name),
+      },
+      {
+        id: 'pr-fphone',
+        label: 'شماره تماس پدر',
+        answered: filled(f.father_phone),
+      },
       { id: 'pr-fjob', label: 'شغل پدر', answered: filled(f.father_job) },
-      { id: 'pr-fedu', label: 'سطح تحصیلات پدر', answered: filled(f.father_education) },
-      { id: 'pr-mname', label: 'نام و نام خانوادگی مادر', answered: filled(f.mother_name) },
-      { id: 'pr-mphone', label: 'شماره تماس مادر', answered: filled(f.mother_phone) },
+      {
+        id: 'pr-fedu',
+        label: 'سطح تحصیلات پدر',
+        answered: filled(f.father_education),
+      },
+      {
+        id: 'pr-mname',
+        label: 'نام و نام خانوادگی مادر',
+        answered: filled(f.mother_name),
+      },
+      {
+        id: 'pr-mphone',
+        label: 'شماره تماس مادر',
+        answered: filled(f.mother_phone),
+      },
       { id: 'pr-mjob', label: 'شغل مادر', answered: filled(f.mother_job) },
-      { id: 'pr-medu', label: 'سطح تحصیلات مادر', answered: filled(f.mother_education) },
+      {
+        id: 'pr-medu',
+        label: 'سطح تحصیلات مادر',
+        answered: filled(f.mother_education),
+      },
 
-      { id: 'pr-phone', label: 'شماره تماس اصلی جهت پیگیری', answered: filled(f.primary_phone) },
-      { id: 'pr-ephone', label: 'شماره تماس اضطراری', answered: filled(f.emergency_phone) },
-      { id: 'pr-address', label: 'آدرس محل سکونت', answered: filled(f.address) },
+      {
+        id: 'pr-phone',
+        label: 'شماره تماس اصلی جهت پیگیری',
+        answered: filled(f.primary_phone),
+      },
+      {
+        id: 'pr-ephone',
+        label: 'شماره تماس اضطراری',
+        answered: filled(f.emergency_phone),
+      },
+      {
+        id: 'pr-address',
+        label: 'آدرس محل سکونت',
+        answered: filled(f.address),
+      },
 
-      { id: 'pr-interests', label: 'زمینه‌های علاقه‌مندی دانش‌آموز', answered: this.interests().size > 0 },
+      {
+        id: 'pr-interests',
+        label: 'زمینه‌های علاقه‌مندی دانش‌آموز',
+        answered: this.interests().size > 0,
+      },
 
-      { id: 'pr-support', label: 'نیاز به برنامه تقویتی یا آموزشی خاص', answered: f.needs_support !== null },
-      { id: 'pr-supportnote', label: 'توضیحات برنامه تقویتی', answered: !f.needs_support || filled(f.support_note) },
-      { id: 'pr-expectations', label: 'مهم‌ترین انتظار شما از مدرسه', answered: this.expectations().size > 0 },
+      {
+        id: 'pr-support',
+        label: 'نیاز به برنامه تقویتی یا آموزشی خاص',
+        answered: f.needs_support !== null,
+      },
+      {
+        id: 'pr-supportnote',
+        label: 'توضیحات برنامه تقویتی',
+        answered: !f.needs_support || filled(f.support_note),
+      },
+      {
+        id: 'pr-expectations',
+        label: 'مهم‌ترین انتظار شما از مدرسه',
+        answered: this.expectations().size > 0,
+      },
 
-      { id: 'pr-traits', label: 'سه ویژگی مثبت دانش‌آموز', answered: filled(f.positive_traits) },
-      { id: 'pr-improve', label: 'زمینه‌هایی که نیاز به تقویت دارد', answered: filled(f.areas_to_improve) },
-      { id: 'pr-goal', label: 'هدف شما از انتخاب مدرسه نمونه اسکولیوم', answered: filled(f.goal_from_gam) },
+      {
+        id: 'pr-traits',
+        label: 'سه ویژگی مثبت دانش‌آموز',
+        answered: filled(f.positive_traits),
+      },
+      {
+        id: 'pr-improve',
+        label: 'زمینه‌هایی که نیاز به تقویت دارد',
+        answered: filled(f.areas_to_improve),
+      },
+      {
+        id: 'pr-goal',
+        label: 'هدف شما از انتخاب مدرسه نمونه اسکولیوم',
+        answered: filled(f.goal_from_gam),
+      },
 
-      { id: 'pr-heard', label: 'نحوه آشنایی با مدرسه نمونه اسکولیوم', answered: filled(f.heard_from) },
-      { id: 'pr-heardother', label: 'توضیح نحوه آشنایی', answered: f.heard_from !== OTHER || filled(f.heard_from_other) },
-      { id: 'pr-visited', label: 'بازدید از مدرسه نمونه اسکولیوم', answered: f.has_visited !== null },
+      {
+        id: 'pr-heard',
+        label: 'نحوه آشنایی با مدرسه نمونه اسکولیوم',
+        answered: filled(f.heard_from),
+      },
+      {
+        id: 'pr-heardother',
+        label: 'توضیح نحوه آشنایی',
+        answered: f.heard_from !== OTHER || filled(f.heard_from_other),
+      },
+      {
+        id: 'pr-visited',
+        label: 'بازدید از مدرسه نمونه اسکولیوم',
+        answered: f.has_visited !== null,
+      },
 
-      { id: 'pr-studyfield', label: 'رشته تحصیلی مورد نظر دانش‌آموز', answered: filled(f.study_field) },
-      { id: 'pr-vocfield', label: 'رشته فنی و حرفه‌ای', answered: f.study_field !== 'فنی و حرفه‌ای' || filled(f.vocational_field) },
-      { id: 'pr-confidence', label: 'اطمینان از انتخاب رشته تحصیلی', answered: filled(f.field_confidence) },
-      { id: 'pr-unifield', label: 'رشته یا حوزه تحصیلی مورد علاقه در دانشگاه', answered: filled(f.university_field) },
-      { id: 'pr-job', label: 'شغل یا حوزه کاری مورد علاقه در آینده', answered: filled(f.dream_job) },
-      { id: 'pr-counseling', label: 'نیاز به مشاوره برای انتخاب رشته و مسیر شغلی', answered: f.needs_counseling !== null },
-      { id: 'pr-reasons', label: 'مهم‌ترین دلیل انتخاب این رشته', answered: this.fieldReasons().size > 0 },
-      { id: 'pr-career', label: 'اطلاعات درباره آینده شغلی رشته مورد نظر', answered: filled(f.career_knowledge) },
-      { id: 'pr-future', label: 'توضیحات یا اهداف دانش‌آموز درباره آینده تحصیلی و شغلی', answered: filled(f.future_notes) },
+      {
+        id: 'pr-studyfield',
+        label: 'رشته تحصیلی مورد نظر دانش‌آموز',
+        answered: filled(f.study_field),
+      },
+      {
+        id: 'pr-vocfield',
+        label: 'رشته فنی و حرفه‌ای',
+        answered:
+          f.study_field !== 'فنی و حرفه‌ای' || filled(f.vocational_field),
+      },
+      {
+        id: 'pr-confidence',
+        label: 'اطمینان از انتخاب رشته تحصیلی',
+        answered: filled(f.field_confidence),
+      },
+      {
+        id: 'pr-unifield',
+        label: 'رشته یا حوزه تحصیلی مورد علاقه در دانشگاه',
+        answered: filled(f.university_field),
+      },
+      {
+        id: 'pr-job',
+        label: 'شغل یا حوزه کاری مورد علاقه در آینده',
+        answered: filled(f.dream_job),
+      },
+      {
+        id: 'pr-counseling',
+        label: 'نیاز به مشاوره برای انتخاب رشته و مسیر شغلی',
+        answered: f.needs_counseling !== null,
+      },
+      {
+        id: 'pr-reasons',
+        label: 'مهم‌ترین دلیل انتخاب این رشته',
+        answered: this.fieldReasons().size > 0,
+      },
+      {
+        id: 'pr-career',
+        label: 'اطلاعات درباره آینده شغلی رشته مورد نظر',
+        answered: filled(f.career_knowledge),
+      },
+      {
+        id: 'pr-future',
+        label: 'توضیحات یا اهداف دانش‌آموز درباره آینده تحصیلی و شغلی',
+        answered: filled(f.future_notes),
+      },
     ];
   }
 
@@ -234,7 +383,9 @@ export class PreregisterPage {
 
     const missing = this.checks().find((check) => !check.answered);
     if (missing) {
-      this.error.set(`پاسخ به همه‌ی سؤال‌ها الزامی است — «${missing.label}» را کامل کنید.`);
+      this.error.set(
+        `پاسخ به همه‌ی سؤال‌ها الزامی است — «${missing.label}» را کامل کنید.`,
+      );
       this.reveal(missing.id);
       return;
     }
@@ -277,7 +428,11 @@ export class PreregisterPage {
     this.submitting.set(false);
 
     if (error) {
-      this.error.set('ثبت درخواست ناموفق بود. لطفاً دوباره تلاش کنید.');
+      this.error.set(
+        error.message?.includes('نمونه')
+          ? error.message
+          : 'ثبت درخواست ناموفق بود. لطفاً دوباره تلاش کنید.',
+      );
       return;
     }
 

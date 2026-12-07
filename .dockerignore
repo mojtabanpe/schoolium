@@ -5,7 +5,10 @@ dist
 .nx
 .git
 screenshots
-apps/api/.env
 .env
+.env.*
+**/.env
+**/.env.*
+!**/.env.example
 *.log
 .DS_Store
