@@ -1,8 +1,10 @@
+import { isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   inject,
   type OnInit,
+  PLATFORM_ID,
   signal,
 } from '@angular/core';
 import { SchoolsService } from '@schoolium/data-access';
@@ -48,12 +50,15 @@ import { AppButton, AppCard, FaNumberPipe } from '@schoolium/ui';
 })
 export class SchoolsComponent implements OnInit {
   private readonly schoolsService = inject(SchoolsService);
+  private readonly platformId = inject(PLATFORM_ID);
 
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   readonly schools = signal<School[]>([]);
 
   ngOnInit() {
+    // Build-time prerender has no relative /api server; fetch live data in the browser.
+    if (!isPlatformBrowser(this.platformId)) return;
     this.schoolsService.list().subscribe({
       next: (data) => {
         this.schools.set(data);

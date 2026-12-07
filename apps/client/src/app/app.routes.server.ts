@@ -1,0 +1,16 @@
+import { RenderMode, ServerRoute } from '@angular/ssr';
+
+/**
+ * Static prerender routes for `apps/client` (`outputMode: static`):
+ * - `/` and `/schools` are public indexable pages rendered to static HTML.
+ * - `/404` is prerendered with `noindex, nofollow` so nginx can serve it as
+ *   `error_page 404 /404/index.html` with a true HTTP 404 status.
+ * - `/login` and unknown client paths stay client-rendered.
+ */
+export const serverRoutes: ServerRoute[] = [
+  { path: '', renderMode: RenderMode.Prerender },
+  { path: 'schools', renderMode: RenderMode.Prerender },
+  { path: '404', renderMode: RenderMode.Prerender },
+  { path: 'login', renderMode: RenderMode.Prerender },
+  { path: '**', renderMode: RenderMode.Client },
+];

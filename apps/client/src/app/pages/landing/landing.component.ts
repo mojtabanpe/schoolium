@@ -9,6 +9,7 @@ import { RouterLink } from '@angular/router';
 import { RequestService } from '@schoolium/data-access';
 import { AppDialog, AppIcon, AppInput } from '@schoolium/ui';
 import { environment } from '../../../environments/environment';
+import { LANDING_FAQS, type LandingFaq } from './landing.seo-data';
 
 interface Feature {
   icon: string;
@@ -32,10 +33,6 @@ interface Plan {
   features: string[];
   highlight?: boolean;
   cta: string;
-}
-interface Faq {
-  q: string;
-  a: string;
 }
 
 @Component({
@@ -187,28 +184,7 @@ export class LandingComponent {
     },
   ];
 
-  readonly faqs: Faq[] = [
-    {
-      q: 'راه‌اندازی سایت مدرسه چقدر طول می‌کشد؟',
-      a: 'سایت و پنل مدیریت مدرسه‌ی شما حداکثر ۳ روز پس از تکمیل درخواست، با تمام امکانات آماده‌ی بهره‌برداری تحویل داده می‌شود.',
-    },
-    {
-      q: 'آیا دامنه‌ی اختصاصی ارائه می‌دهید؟',
-      a: 'بله. برای هر مدرسه دامنه‌ی اختصاصی و گواهی امنیتی فعال می‌شود و هویت بصری مدرسه روی سایت اعمال می‌گردد.',
-    },
-    {
-      q: 'پنل مدیریت چه امکاناتی دارد؟',
-      a: 'مدیریت مدارس، کلاس‌ها، معلمان، دانش‌آموزان، نمرات و کارنامه و نقش‌های کاربری — همه به‌صورت یکپارچه در اختیار مدرسه قرار می‌گیرد.',
-    },
-    {
-      q: 'داده‌ها امن هستند؟',
-      a: 'بله. احراز هویت مبتنی بر JWT با رفرش‌توکن‌های قابل‌ابطال، گاردهای نقش‌محور و ذخیره‌ی رمزنگاری‌شده‌ی رمز عبور اعمال شده است.',
-    },
-    {
-      q: 'امکان ارتقا یا تغییر پلن وجود دارد؟',
-      a: 'بله، هر زمان می‌توانید به پلن بالاتر ارتقا دهید یا پلن سازمانی سفارشی درخواست کنید.',
-    },
-  ];
+  readonly faqs: LandingFaq[] = LANDING_FAQS;
 
   toggleMenu(): void {
     this.menuOpen.update((v) => !v);

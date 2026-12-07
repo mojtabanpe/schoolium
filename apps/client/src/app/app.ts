@@ -7,6 +7,7 @@ import {
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
+import { SeoService } from './core/seo.service';
 import { HeaderComponent } from './layout/header.component';
 
 /** Landing is '/', ignoring any query string or #fragment. */
@@ -23,11 +24,13 @@ function isLanding(url: string): boolean {
 })
 export class App {
   private readonly router = inject(Router);
+  private readonly seo = inject(SeoService);
 
   /** The landing page is full-bleed with its own nav, so hide the app chrome there. */
   readonly showChrome = signal(!isLanding(this.router.url));
 
   constructor() {
+    this.seo.init();
     this.router.events
       .pipe(
         filter((e): e is NavigationEnd => e instanceof NavigationEnd),
