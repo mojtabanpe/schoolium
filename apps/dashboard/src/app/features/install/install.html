@@ -1,36 +1,50 @@
 <div class="max-w-4xl mx-auto space-y-6 pb-12">
   <!-- Header Card -->
-  <div class="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row items-center gap-6 text-center sm:text-right">
+  <div
+    class="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row items-center gap-6 text-center sm:text-right"
+  >
     <img
       src="/icon-192.png"
       alt="لوگوی مدرسه نمونه اسکولیوم"
       class="w-24 h-24 rounded-2xl shadow-md border border-gray-100 object-contain p-2 bg-white flex-shrink-0"
     />
     <div class="space-y-2 flex-1">
-      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-        <h1 class="text-2xl font-bold text-gray-800">نصب اپلیکیشن مدرسه نمونه اسکولیوم</h1>
+      <div
+        class="flex flex-wrap items-center justify-center sm:justify-start gap-2"
+      >
+        <h1 class="text-2xl font-bold text-gray-800">
+          نصب اپلیکیشن مدرسه نمونه اسکولیوم
+        </h1>
         @if (isInstalled()) {
-        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+        <span
+          class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800"
+        >
           ✓ نصب شده روی این دستگاه
         </span>
         }
       </div>
       <p class="text-gray-600 text-sm leading-6">
-        برای دسترسی آسان، بدون باز کردن مرورگر و ورود تمام‌صفحه، می‌توانید نسخه وب‌اپلیکیشن (PWA) یا فایل نصبی اندروید (APK) را دریافت کنید.
+        برای دسترسی آسان، بدون باز کردن مرورگر و ورود تمام‌صفحه، می‌توانید نسخه
+        وب‌اپلیکیشن (PWA) یا فایل نصبی اندروید (APK) را دریافت کنید.
       </p>
     </div>
   </div>
 
   <!-- Direct Install Action Banner (if browser fired beforeinstallprompt) -->
   @if (deferredPrompt()) {
-  <div class="bg-gradient-to-r from-blue-600 to-sky-600 rounded-2xl p-6 text-white shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
+  <div
+    class="bg-gradient-to-r from-blue-600 to-sky-600 rounded-2xl p-6 text-white shadow-md flex flex-col sm:flex-row items-center justify-between gap-4"
+  >
     <div class="space-y-1 text-center sm:text-right">
-      <h2 class="text-lg font-bold flex items-center justify-center sm:justify-start gap-2">
+      <h2
+        class="text-lg font-bold flex items-center justify-center sm:justify-start gap-2"
+      >
         <span>✨</span>
         <span>مرورگر شما آماده نصب مستقیم برنامه است</span>
       </h2>
       <p class="text-blue-100 text-xs sm:text-sm">
-        بدون نیاز به دانلود فایل یا مراجعه به استور، اپلیکیشن را با یک کلیک به صفحه اصلی اضافه کنید.
+        بدون نیاز به دانلود فایل یا مراجعه به استور، اپلیکیشن را با یک کلیک به
+        صفحه اصلی اضافه کنید.
       </p>
     </div>
     <button
@@ -45,7 +59,9 @@
   }
 
   <!-- Platform Selector Tabs -->
-  <div class="flex items-center justify-center sm:justify-start gap-2 border-b border-gray-200 pb-3">
+  <div
+    class="flex items-center justify-center sm:justify-start gap-2 border-b border-gray-200 pb-3"
+  >
     <button
       type="button"
       (click)="activeTab.set('android')"
@@ -90,17 +106,24 @@
   @if (activeTab() === 'android') {
   <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
     <!-- Option A: Native APK -->
-    <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm flex flex-col justify-between space-y-4">
+    <div
+      class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm flex flex-col justify-between space-y-4"
+    >
       <div class="space-y-3">
         <div class="flex items-center justify-between">
           <span class="text-2xl">📦</span>
-          <span class="text-xs bg-emerald-50 text-emerald-700 font-medium px-2.5 py-1 rounded-full border border-emerald-200">
+          <span
+            class="text-xs bg-emerald-50 text-emerald-700 font-medium px-2.5 py-1 rounded-full border border-emerald-200"
+          >
             نسخه بومی Flutter
           </span>
         </div>
-        <h3 class="text-lg font-bold text-gray-800">دانلود مستقیم فایل نصبی (APK)</h3>
+        <h3 class="text-lg font-bold text-gray-800">
+          دانلود مستقیم فایل نصبی (APK)
+        </h3>
         <p class="text-gray-600 text-xs sm:text-sm leading-6">
-          نسخه بومی و اختصاصی با عملکرد روان، مدیریت دکمه بازگشت اندروید و دسترسی دائمی بدون وابستگی به مرورگر.
+          نسخه بومی و اختصاصی با عملکرد روان، مدیریت دکمه بازگشت اندروید و
+          دسترسی دائمی بدون وابستگی به مرورگر.
         </p>
 
         <div class="bg-gray-50 rounded-xl p-3 text-xs text-gray-500 space-y-1">
@@ -114,46 +137,61 @@
           </div>
           <div class="flex justify-between">
             <span>نوع پردازنده:</span>
-            <span class="font-medium text-gray-700">Universal (تمامی گوشی‌ها)</span>
+            <span class="font-medium text-gray-700"
+              >Universal (تمامی گوشی‌ها)</span
+            >
           </div>
         </div>
       </div>
 
       <div class="pt-2">
         <a
-          href="/downloads/Gam.apk"
-          download="Gam.apk"
+          href="/downloads/Schoolium.apk"
+          download="Schoolium.apk"
           class="w-full inline-flex justify-center items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl shadow transition-colors text-sm"
         >
           <span class="text-base">⬇️</span>
           <span>دانلود مستقیم فایل APK</span>
         </a>
         <p class="text-[11px] text-gray-400 text-center mt-2">
-          پس از دانلود، فایل را باز کرده و در صورت درخواست سیستم، اجازهٔ «نصب از این منبع» را فعال کنید.
+          پس از دانلود، فایل را باز کرده و در صورت درخواست سیستم، اجازهٔ «نصب از
+          این منبع» را فعال کنید.
         </p>
       </div>
     </div>
 
     <!-- Option B: Android PWA -->
-    <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm flex flex-col justify-between space-y-4">
+    <div
+      class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm flex flex-col justify-between space-y-4"
+    >
       <div class="space-y-3">
         <div class="flex items-center justify-between">
           <span class="text-2xl">🌐</span>
-          <span class="text-xs bg-blue-50 text-blue-700 font-medium px-2.5 py-1 rounded-full border border-blue-200">
+          <span
+            class="text-xs bg-blue-50 text-blue-700 font-medium px-2.5 py-1 rounded-full border border-blue-200"
+          >
             وب‌اپلیکیشن (PWA)
           </span>
         </div>
         <h3 class="text-lg font-bold text-gray-800">نصب به صورت وب‌اپلیکیشن</h3>
         <p class="text-gray-600 text-xs sm:text-sm leading-6">
-          بدون نیاز به دانلود فایل و بدون اشغال حافظه. آیکون برنامه در کنار سایر برنامه‌های گوشی قرار گرفته و تمام‌صفحه باز می‌شود.
+          بدون نیاز به دانلود فایل و بدون اشغال حافظه. آیکون برنامه در کنار سایر
+          برنامه‌های گوشی قرار گرفته و تمام‌صفحه باز می‌شود.
         </p>
 
         <!-- Steps -->
         <ol class="space-y-2.5 text-xs text-gray-600 pr-4 list-decimal">
           <li>سامانه را در مرورگر <strong>Chrome</strong> گوشی باز کنید.</li>
-          <li>روی آیکون سه‌نقطه (<strong>⋮</strong>) در بالای مرورگر ضربه بزنید.</li>
-          <li>گزینه <strong>«نصب برنامه» (Install app)</strong> یا <strong>«افزودن به صفحه اصلی»</strong> را انتخاب کنید.</li>
-          <li>در پنجره باز شده دکمه <strong>«نصب» (Install)</strong> را بزنید.</li>
+          <li>
+            روی آیکون سه‌نقطه (<strong>⋮</strong>) در بالای مرورگر ضربه بزنید.
+          </li>
+          <li>
+            گزینه <strong>«نصب برنامه» (Install app)</strong> یا
+            <strong>«افزودن به صفحه اصلی»</strong> را انتخاب کنید.
+          </li>
+          <li>
+            در پنجره باز شده دکمه <strong>«نصب» (Install)</strong> را بزنید.
+          </li>
         </ol>
       </div>
 
@@ -182,63 +220,98 @@
 
   <!-- TAB 2: IOS (IPHONE / IPAD) -->
   @if (activeTab() === 'ios') {
-  <div class="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-sm space-y-6">
+  <div
+    class="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-sm space-y-6"
+  >
     <div class="space-y-2">
       <div class="flex items-center gap-2">
         <span class="text-2xl">🍏</span>
-        <h3 class="text-lg font-bold text-gray-800">راهنمای نصب در آیفون و آیپد (iOS)</h3>
+        <h3 class="text-lg font-bold text-gray-800">
+          راهنمای نصب در آیفون و آیپد (iOS)
+        </h3>
       </div>
       <p class="text-gray-600 text-sm leading-6">
-        در دستگاه‌های اپل، وب‌اپلیکیشن پیش‌رونده (PWA) از طریق مرورگر <strong>سافاری (Safari)</strong> به راحتی نصب می‌شود و بدون نوارهای اضافه و مانند یک اپلیکیشن اپ استور عمل می‌کند.
+        در دستگاه‌های اپل، وب‌اپلیکیشن پیش‌رونده (PWA) از طریق مرورگر
+        <strong>سافاری (Safari)</strong> به راحتی نصب می‌شود و بدون نوارهای
+        اضافه و مانند یک اپلیکیشن اپ استور عمل می‌کند.
       </p>
     </div>
 
     <!-- 4 Step Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-      <div class="border border-gray-100 bg-gray-50/70 rounded-xl p-4 space-y-2">
+      <div
+        class="border border-gray-100 bg-gray-50/70 rounded-xl p-4 space-y-2"
+      >
         <div class="flex items-center gap-2 text-blue-600 font-bold text-sm">
-          <span class="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center text-xs">۱</span>
+          <span
+            class="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center text-xs"
+            >۱</span
+          >
           <span>باز کردن در سافاری</span>
         </div>
         <p class="text-xs text-gray-600 leading-5">
-          آدرس سامانه را در مرورگر پیش‌فرض آیفون یعنی <strong>Safari</strong> باز کنید.
+          آدرس سامانه را در مرورگر پیش‌فرض آیفون یعنی
+          <strong>Safari</strong> باز کنید.
         </p>
       </div>
 
-      <div class="border border-gray-100 bg-gray-50/70 rounded-xl p-4 space-y-2">
+      <div
+        class="border border-gray-100 bg-gray-50/70 rounded-xl p-4 space-y-2"
+      >
         <div class="flex items-center gap-2 text-blue-600 font-bold text-sm">
-          <span class="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center text-xs">۲</span>
+          <span
+            class="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center text-xs"
+            >۲</span
+          >
           <span>لمس دکمه Share</span>
         </div>
         <p class="text-xs text-gray-600 leading-5">
-          در پایین صفحه (یا بالای آیپد)، روی آیکون <strong>اشتراک‌گذاری (Share)</strong> که به شکل یک مربع با فلش رو به بالا است ضربه بزنید.
+          در پایین صفحه (یا بالای آیپد)، روی آیکون
+          <strong>اشتراک‌گذاری (Share)</strong> که به شکل یک مربع با فلش رو به
+          بالا است ضربه بزنید.
         </p>
       </div>
 
-      <div class="border border-gray-100 bg-gray-50/70 rounded-xl p-4 space-y-2">
+      <div
+        class="border border-gray-100 bg-gray-50/70 rounded-xl p-4 space-y-2"
+      >
         <div class="flex items-center gap-2 text-blue-600 font-bold text-sm">
-          <span class="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center text-xs">۳</span>
+          <span
+            class="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center text-xs"
+            >۳</span
+          >
           <span>افزودن به صفحه اصلی</span>
         </div>
         <p class="text-xs text-gray-600 leading-5">
-          منو را کمی به پایین اسکرول کرده و گزینه <strong>Add to Home Screen (افزودن به صفحه اصلی)</strong> را انتخاب کنید.
+          منو را کمی به پایین اسکرول کرده و گزینه
+          <strong>Add to Home Screen (افزودن به صفحه اصلی)</strong> را انتخاب
+          کنید.
         </p>
       </div>
 
-      <div class="border border-gray-100 bg-gray-50/70 rounded-xl p-4 space-y-2">
+      <div
+        class="border border-gray-100 bg-gray-50/70 rounded-xl p-4 space-y-2"
+      >
         <div class="flex items-center gap-2 text-blue-600 font-bold text-sm">
-          <span class="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center text-xs">۴</span>
+          <span
+            class="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center text-xs"
+            >۴</span
+          >
           <span>تأیید نهایی</span>
         </div>
         <p class="text-xs text-gray-600 leading-5">
-          در گوشه بالای پنجره، دکمه <strong>Add (افزودن)</strong> را بزنید. آیکون برنامه اسکولیوم بلافاصله روی صفحه گوشی شما ظاهر می‌شود.
+          در گوشه بالای پنجره، دکمه <strong>Add (افزودن)</strong> را بزنید.
+          آیکون برنامه اسکولیوم بلافاصله روی صفحه گوشی شما ظاهر می‌شود.
         </p>
       </div>
     </div>
 
-    <div class="bg-blue-50 border border-blue-100 rounded-xl p-4 flex items-center justify-between gap-4">
+    <div
+      class="bg-blue-50 border border-blue-100 rounded-xl p-4 flex items-center justify-between gap-4"
+    >
       <div class="text-xs text-blue-800 leading-5">
-        <strong>نکته:</strong> لینک سامانه را کپی کرده و مستقیماً در مرورگر Safari باز کنید:
+        <strong>نکته:</strong> لینک سامانه را کپی کرده و مستقیماً در مرورگر
+        Safari باز کنید:
       </div>
       <button
         (click)="copyDashboardUrl()"
@@ -252,42 +325,58 @@
 
   <!-- TAB 3: DESKTOP (WINDOWS / MAC) -->
   @if (activeTab() === 'desktop') {
-  <div class="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-sm space-y-6">
+  <div
+    class="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-sm space-y-6"
+  >
     <div class="space-y-2">
       <div class="flex items-center gap-2">
         <span class="text-2xl">💻</span>
-        <h3 class="text-lg font-bold text-gray-800">نصب در کامپیوتر و لپ‌تاپ (ویندوز و مک)</h3>
+        <h3 class="text-lg font-bold text-gray-800">
+          نصب در کامپیوتر و لپ‌تاپ (ویندوز و مک)
+        </h3>
       </div>
       <p class="text-gray-600 text-sm leading-6">
-        در مرورگرهای مدرن دسکتاپ (Google Chrome و Microsoft Edge)، داشبورد می‌تواند مانند یک نرم‌افزار دسکتاپ مستقل با آیکون در تسک‌بار یا منوی استارت نصب شود.
+        در مرورگرهای مدرن دسکتاپ (Google Chrome و Microsoft Edge)، داشبورد
+        می‌تواند مانند یک نرم‌افزار دسکتاپ مستقل با آیکون در تسک‌بار یا منوی
+        استارت نصب شود.
       </p>
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      <div class="border border-gray-100 bg-gray-50/70 rounded-xl p-4 space-y-2">
+      <div
+        class="border border-gray-100 bg-gray-50/70 rounded-xl p-4 space-y-2"
+      >
         <div class="text-blue-600 font-bold text-sm flex items-center gap-2">
           <span>۱. نوار آدرس</span>
         </div>
         <p class="text-xs text-gray-600 leading-5">
-          در سمت راست نوار آدرس بالای مرورگر، آیکون <strong>نصب برنامه (یک مانیتور با فلش روبه‌پایین)</strong> را مشاهده می‌کنید.
+          در سمت راست نوار آدرس بالای مرورگر، آیکون
+          <strong>نصب برنامه (یک مانیتور با فلش روبه‌پایین)</strong> را مشاهده
+          می‌کنید.
         </p>
       </div>
 
-      <div class="border border-gray-100 bg-gray-50/70 rounded-xl p-4 space-y-2">
+      <div
+        class="border border-gray-100 bg-gray-50/70 rounded-xl p-4 space-y-2"
+      >
         <div class="text-blue-600 font-bold text-sm flex items-center gap-2">
           <span>۲. کلیک و تأیید</span>
         </div>
         <p class="text-xs text-gray-600 leading-5">
-          روی آیکون کلیک کرده و گزینه <strong>Install (نصب)</strong> را انتخاب کنید.
+          روی آیکون کلیک کرده و گزینه <strong>Install (نصب)</strong> را انتخاب
+          کنید.
         </p>
       </div>
 
-      <div class="border border-gray-100 bg-gray-50/70 rounded-xl p-4 space-y-2">
+      <div
+        class="border border-gray-100 bg-gray-50/70 rounded-xl p-4 space-y-2"
+      >
         <div class="text-blue-600 font-bold text-sm flex items-center gap-2">
           <span>۳. پنجره مستقل</span>
         </div>
         <p class="text-xs text-gray-600 leading-5">
-          سامانه از این پس در پنجره‌ای مجزا و با آیکون رسمی اسکولیوم روی دسکتاپ و تسک‌بار اجرا خواهد شد.
+          سامانه از این پس در پنجره‌ای مجزا و با آیکون رسمی اسکولیوم روی دسکتاپ
+          و تسک‌بار اجرا خواهد شد.
         </p>
       </div>
     </div>
@@ -308,22 +397,35 @@
 
   <!-- Feature Highlights -->
   <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-    <div class="bg-white rounded-xl border border-gray-200 p-4 text-center space-y-2 shadow-sm">
+    <div
+      class="bg-white rounded-xl border border-gray-200 p-4 text-center space-y-2 shadow-sm"
+    >
       <span class="text-2xl">⚡</span>
       <h4 class="font-bold text-sm text-gray-800">ورود سریع با یک لمس</h4>
-      <p class="text-xs text-gray-500 leading-5">دسترسی مستقیم از صفحه اصلی گوشی بدون نیاز به ورود مجدد به مرورگر.</p>
+      <p class="text-xs text-gray-500 leading-5">
+        دسترسی مستقیم از صفحه اصلی گوشی بدون نیاز به ورود مجدد به مرورگر.
+      </p>
     </div>
 
-    <div class="bg-white rounded-xl border border-gray-200 p-4 text-center space-y-2 shadow-sm">
+    <div
+      class="bg-white rounded-xl border border-gray-200 p-4 text-center space-y-2 shadow-sm"
+    >
       <span class="text-2xl">📱</span>
       <h4 class="font-bold text-sm text-gray-800">تجربه تمام‌صفحه</h4>
-      <p class="text-xs text-gray-500 leading-5">حذف نوار آدرس و دکمه‌های مرورگر و نمایش گسترده‌تر محتوای داشبورد.</p>
+      <p class="text-xs text-gray-500 leading-5">
+        حذف نوار آدرس و دکمه‌های مرورگر و نمایش گسترده‌تر محتوای داشبورد.
+      </p>
     </div>
 
-    <div class="bg-white rounded-xl border border-gray-200 p-4 text-center space-y-2 shadow-sm">
+    <div
+      class="bg-white rounded-xl border border-gray-200 p-4 text-center space-y-2 shadow-sm"
+    >
       <span class="text-2xl">🔄</span>
       <h4 class="font-bold text-sm text-gray-800">به‌روزرسانی خودکار</h4>
-      <p class="text-xs text-gray-500 leading-5">همیشه به جدیدترین امکانات سامانه دسترسی خواهید داشت بدون نیاز به آپدیت دستی.</p>
+      <p class="text-xs text-gray-500 leading-5">
+        همیشه به جدیدترین امکانات سامانه دسترسی خواهید داشت بدون نیاز به آپدیت
+        دستی.
+      </p>
     </div>
   </div>
 </div>

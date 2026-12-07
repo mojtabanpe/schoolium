@@ -5,7 +5,13 @@
 .hero {
   display: flex;
   align-items: center;
-  background: linear-gradient(118deg, #1565c0 0%, #1e88e5 30%, #2a9d8a 65%, #3fae5a 100%);
+  background: linear-gradient(
+    118deg,
+    #1565c0 0%,
+    #1e88e5 30%,
+    #2a9d8a 65%,
+    #3fae5a 100%
+  );
 }
 
 .hero-media {
@@ -60,7 +66,10 @@
 .hero-grid {
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.13) 2px, transparent 2px);
+  background-image: radial-gradient(
+    rgba(255, 255, 255, 0.13) 2px,
+    transparent 2px
+  );
   background-size: 28px 28px;
 }
 
@@ -76,7 +85,7 @@
   backdrop-filter: blur(6px);
 }
 
-/* «گام» highlighted on the gradient — light green stays legible over green→blue */
+/* School name highlighted on the gradient — light green stays legible over green→blue */
 .hero-green {
   color: #b7f5cb;
 }

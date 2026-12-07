@@ -49,7 +49,11 @@ export class AuthService {
     const user = await this.prisma.user.findFirst({
       where: { OR: [{ email: normalized }, { username: normalized }] },
     });
-    if (!user?.isActive || !(await compare(password, user.passwordHash))) {
+    if (
+      !user?.isActive ||
+      user.isDemo ||
+      !(await compare(password, user.passwordHash))
+    ) {
       throw new UnauthorizedException('نام کاربری یا رمز عبور نادرست است');
     }
 
@@ -223,7 +227,9 @@ export class AuthService {
     // existing account is locked out. Other roles still add the two: a teacher made a
     // counsellor keeps everything a teacher has.
     const rows =
-      user.role === Role.ADMIN && userRows.length ? userRows : [...roleRows, ...userRows];
+      user.role === Role.ADMIN && userRows.length
+        ? userRows
+        : [...roleRows, ...userRows];
     return [...new Set(rows.map(({ permissionKey }) => permissionKey))];
   }
 

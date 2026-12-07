@@ -1,11 +1,11 @@
 import { Module, OnModuleInit } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
-import { DemoReadOnlyGuard } from './auth/demo-readonly.guard';
+import { DemoReadOnlyInterceptor } from './auth/demo-readonly.guard';
 import { OtpService } from './auth/otp.service';
 import { BillingModule } from './billing/billing.module';
 import { validateEnvironment } from './config/environment';
@@ -83,7 +83,7 @@ import { MetricsModule } from './metrics/metrics.module';
     AppService,
     // Global, so a route has to opt out rather than remember to opt in.
     { provide: APP_GUARD, useClass: ThrottlerGuard },
-    { provide: APP_GUARD, useClass: DemoReadOnlyGuard },
+    { provide: APP_INTERCEPTOR, useClass: DemoReadOnlyInterceptor },
   ],
 })
 export class AppModule implements OnModuleInit {

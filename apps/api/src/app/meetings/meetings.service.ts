@@ -1,9 +1,23 @@
-import { BadGatewayException, BadRequestException, ForbiddenException, HttpException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadGatewayException,
+  BadRequestException,
+  ForbiddenException,
+  HttpException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { teacherClassIds } from '../academics/teaching-scope';
-import { AttendanceService, writableRecords } from '../attendance/attendance.service';
+import {
+  AttendanceService,
+  writableRecords,
+} from '../attendance/attendance.service';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'node:crypto';
-import { AttendanceStatus, PeriodKind, Role } from '../../generated/prisma/enums';
+import {
+  AttendanceStatus,
+  PeriodKind,
+  Role,
+} from '../../generated/prisma/enums';
 import type { AuthenticatedUser } from '../auth/auth.types';
 import { DataService } from '../data/data.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -47,19 +61,36 @@ const ALLOWED_FILE_TYPES: { extensions: string[]; mimePrefixes: string[] }[] = [
   { extensions: ['pdf'], mimePrefixes: ['application/pdf'] },
   {
     extensions: ['doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx'],
-    mimePrefixes: ['application/msword', 'application/vnd.ms-', 'application/vnd.openxmlformats-'],
+    mimePrefixes: [
+      'application/msword',
+      'application/vnd.ms-',
+      'application/vnd.openxmlformats-',
+    ],
   },
-  { extensions: ['png', 'jpg', 'jpeg', 'gif', 'webp'], mimePrefixes: ['image/'] },
+  {
+    extensions: ['png', 'jpg', 'jpeg', 'gif', 'webp'],
+    mimePrefixes: ['image/'],
+  },
   { extensions: ['mp3', 'wav', 'ogg', 'm4a'], mimePrefixes: ['audio/'] },
   { extensions: ['mp4', 'webm', 'mov', 'mkv'], mimePrefixes: ['video/'] },
   {
     extensions: ['zip'],
-    mimePrefixes: ['application/zip', 'application/x-zip', 'application/octet-stream'],
+    mimePrefixes: [
+      'application/zip',
+      'application/x-zip',
+      'application/octet-stream',
+    ],
   },
 ];
 const GUEST_ATTEMPT_WINDOW_MS = 10 * 60 * 1000;
 
-export const MODERATION_ACTIONS = ['mute', 'remove', 'speak', 'camera', 'silence'] as const;
+export const MODERATION_ACTIONS = [
+  'mute',
+  'remove',
+  'speak',
+  'camera',
+  'silence',
+] as const;
 export type ModerationAction = (typeof MODERATION_ACTIONS)[number];
 
 export interface MeetingReportStudent {
@@ -92,7 +123,10 @@ type PublishSource = 'microphone' | 'camera';
 @Injectable()
 export class MeetingsService {
   /** wrong-passcode counter per ip+slug. In-memory on purpose: the API is one process. */
-  private readonly attempts = new Map<string, { count: number; until: number }>();
+  private readonly attempts = new Map<
+    string,
+    { count: number; until: number }
+  >();
 
   constructor(
     private readonly data: DataService,
@@ -113,29 +147,46 @@ export class MeetingsService {
     ip: string,
   ) {
     if (!body.slug) throw new BadRequestException('شناسهٔ جلسه الزامی است.');
-    let meeting = await this.data.findOne('meetings', [{ column: 'slug', operator: 'eq', value: body.slug }]);
-    if (!meeting || !meeting.is_active) throw new ForbiddenException('جلسه پیدا نشد یا برگزار نمی‌شود.');
+    let meeting = await this.data.findOne('meetings', [
+      { column: 'slug', operator: 'eq', value: body.slug },
+    ]);
+    if (!meeting || !meeting.is_active)
+      throw new ForbiddenException('جلسه پیدا نشد یا برگزار نمی‌شود.');
 
-    const role = user ? await this.roleFor(meeting, user) : this.guestRole(meeting, body, ip);
-    const identity = user ? `u-${user.id}` : `guest-${randomUUID().slice(0, 12)}`;
+    const role = user
+      ? await this.roleFor(meeting, user)
+      : this.guestRole(meeting, body, ip);
+    const identity = user
+      ? `u-${user.id}`
+      : `guest-${randomUUID().slice(0, 12)}`;
     const name = (user ? user.fullName : body.displayName?.trim()) || '';
     if (!name) throw new BadRequestException('نام الزامی است.');
 
     if (this.bannedIdentities(meeting).includes(identity)) {
-      throw new ForbiddenException('دسترسی شما به این جلسه توسط مدرس بسته شده است.');
+      throw new ForbiddenException(
+        'دسترسی شما به این جلسه توسط مدرس بسته شده است.',
+      );
     }
     this.assertJoinWindow(meeting, role);
-    if (role === 'attendee' || role === 'guest') meeting = await this.expireGrant(meeting, identity);
+    if (role === 'attendee' || role === 'guest')
+      meeting = await this.expireGrant(meeting, identity);
     const attendance = await this.canTakeAttendance(meeting, user);
 
     const sources = this.publishSources(meeting, role, identity);
     const canPublish = sources === null || sources.length > 0;
-    const minted = await this.roomkit<Row>('POST', `/api/v1/rooms/${encodeURIComponent(String(body.slug))}/tokens`, {
-      // `sources` keeps a mic-only grant mic-only across a rejoin. An older
-      // RoomKit drops the field and the grant widens to every source — the
-      // teacher's own controls still apply, so that fails open, not shut.
-      identity, name, canPublish, ...(sources?.length ? { sources } : {}),
-    });
+    const minted = await this.roomkit<Row>(
+      'POST',
+      `/api/v1/rooms/${encodeURIComponent(String(body.slug))}/tokens`,
+      {
+        // `sources` keeps a mic-only grant mic-only across a rejoin. An older
+        // RoomKit drops the field and the grant widens to every source — the
+        // teacher's own controls still apply, so that fails open, not shut.
+        identity,
+        name,
+        canPublish,
+        ...(sources?.length ? { sources } : {}),
+      },
+    );
 
     const observer =
       !!user &&
@@ -146,19 +197,32 @@ export class MeetingsService {
           meeting.teacher_id !== user.id));
 
     const session = await this.data.insertOne('meeting_sessions', {
-      meeting_id: meeting.id, meeting_slug: meeting.slug,
-      user_id: user?.id ?? null, identity, display_name: name, role,
+      meeting_id: meeting.id,
+      meeting_slug: meeting.slug,
+      user_id: user?.id ?? null,
+      identity,
+      display_name: name,
+      role,
       observer,
-      joined_at: new Date().toISOString(), left_at: null,
+      joined_at: new Date().toISOString(),
+      left_at: null,
     });
 
     return {
-      token: minted.token, serverUrl: minted.serverUrl, identity: minted.identity,
-      title: meeting.title, meetingId: meeting.id, role, canPublish, sources,
+      token: minted.token,
+      serverUrl: minted.serverUrl,
+      identity: minted.identity,
+      title: meeting.title,
+      meetingId: meeting.id,
+      role,
+      canPublish,
+      sources,
       chatMode: (meeting.chat_mode as string) ?? 'everyone',
-      displayName: name, sessionId: String(session.id),
+      displayName: name,
+      sessionId: String(session.id),
       observer,
-      startsAt: meeting.starts_at ?? null, endsAt: meeting.ends_at ?? null,
+      startsAt: meeting.starts_at ?? null,
+      endsAt: meeting.ends_at ?? null,
       attendance,
     };
   }
@@ -168,16 +232,27 @@ export class MeetingsService {
    * `release` is a deliberate leave: the student hands back the teacher's grant
    * at once, rather than keeping it for the rejoin grace.
    */
-  async endSession(sessionId: string, user: AuthenticatedUser | null, release = false) {
-    const session = await this.data.findOne('meeting_sessions', [{ column: 'id', operator: 'eq', value: sessionId }]);
+  async endSession(
+    sessionId: string,
+    user: AuthenticatedUser | null,
+    release = false,
+  ) {
+    const session = await this.data.findOne('meeting_sessions', [
+      { column: 'id', operator: 'eq', value: sessionId },
+    ]);
     if (!session) throw new NotFoundException('نشست پیدا نشد.');
-    if (session.user_id && user && session.user_id !== user.id) throw new ForbiddenException('این نشست متعلق به شما نیست.');
+    if (session.user_id && user && session.user_id !== user.id)
+      throw new ForbiddenException('این نشست متعلق به شما نیست.');
     if (release && (session.role === 'attendee' || session.role === 'guest')) {
-      const meeting = await this.data.findOne('meetings', [{ column: 'id', operator: 'eq', value: session.meeting_id }]);
+      const meeting = await this.data.findOne('meetings', [
+        { column: 'id', operator: 'eq', value: session.meeting_id },
+      ]);
       if (meeting) await this.revokeGrant(meeting, String(session.identity));
     }
     if (session.left_at) return { ok: true };
-    await this.data.updateOne('meeting_sessions', sessionId, { left_at: new Date().toISOString() });
+    await this.data.updateOne('meeting_sessions', sessionId, {
+      left_at: new Date().toISOString(),
+    });
     return { ok: true };
   }
 
@@ -191,7 +266,12 @@ export class MeetingsService {
    */
   async addFile(
     slug: string,
-    file: { originalname: string; mimetype: string; size: number; buffer: Buffer },
+    file: {
+      originalname: string;
+      mimetype: string;
+      size: number;
+      buffer: Buffer;
+    },
     allowDownload: boolean,
     user: AuthenticatedUser,
   ) {
@@ -199,8 +279,12 @@ export class MeetingsService {
     if ((await this.roleFor(meeting, user)) !== 'host') {
       throw new ForbiddenException('فقط مدرس یا مدیر می‌تواند فایل بگذارد.');
     }
-    if (!file?.buffer?.length) throw new BadRequestException('فایلی فرستاده نشد.');
-    this.assertAllowedType(String(file.originalname ?? ''), String(file.mimetype ?? ''));
+    if (!file?.buffer?.length)
+      throw new BadRequestException('فایلی فرستاده نشد.');
+    this.assertAllowedType(
+      String(file.originalname ?? ''),
+      String(file.mimetype ?? ''),
+    );
 
     // The stored name is ours, not the uploader's: an attacker-chosen filename
     // is the classic way to walk out of the bucket. The original is kept only
@@ -210,12 +294,19 @@ export class MeetingsService {
     await this.storage.save(MEETING_FILE_BUCKET, path, file.buffer);
 
     const row = await this.data.insertOne('meeting_files', {
-      meeting_id: meeting.id, meeting_slug: meeting.slug,
-      class_id: meeting.class_id ?? null, class_ids: meetingClassIds(meeting), subject_id: meeting.subject_id ?? null,
+      meeting_id: meeting.id,
+      meeting_slug: meeting.slug,
+      class_id: meeting.class_id ?? null,
+      class_ids: meetingClassIds(meeting),
+      subject_id: meeting.subject_id ?? null,
       audience: meeting.audience ?? 'classes',
-      name: label, path, mime: String(file.mimetype ?? 'application/octet-stream'),
+      name: label,
+      path,
+      mime: String(file.mimetype ?? 'application/octet-stream'),
       size: Number(file.size ?? file.buffer.length),
-      allow_download: allowDownload, uploaded_by: user.id, uploader_name: user.fullName,
+      allow_download: allowDownload,
+      uploaded_by: user.id,
+      uploader_name: user.fullName,
       created_at: new Date().toISOString(),
     });
     return this.fileView(row);
@@ -244,54 +335,84 @@ export class MeetingsService {
    * keep it. What it honestly buys is a file the class can look at without a
    * download button, not a file they cannot obtain.
    */
-  async fileContent(id: string, sessionId: string, user: AuthenticatedUser | null) {
-    const row = await this.data.findOne('meeting_files', [{ column: 'id', operator: 'eq', value: id }]);
+  async fileContent(
+    id: string,
+    sessionId: string,
+    user: AuthenticatedUser | null,
+  ) {
+    const row = await this.data.findOne('meeting_files', [
+      { column: 'id', operator: 'eq', value: id },
+    ]);
     if (!row) throw new NotFoundException('فایل پیدا نشد.');
-    const meeting = await this.data.findOne('meetings', [{ column: 'id', operator: 'eq', value: row.meeting_id }]);
+    const meeting = await this.data.findOne('meetings', [
+      { column: 'id', operator: 'eq', value: row.meeting_id },
+    ]);
     if (!meeting) throw new NotFoundException('جلسه پیدا نشد.');
 
     const role = user
       ? await this.roleFor(meeting, user)
-      : (await this.requireSession(String(meeting.slug), sessionId)).session.role;
+      : (await this.requireSession(String(meeting.slug), sessionId)).session
+          .role;
     if (role !== 'host' && row.allow_download === false) {
       throw new ForbiddenException('دانلود این فایل بسته است.');
     }
     return {
       stream: await this.storage.open(MEETING_FILE_BUCKET, String(row.path)),
-      name: String(row.name), mime: String(row.mime ?? 'application/octet-stream'),
+      name: String(row.name),
+      mime: String(row.mime ?? 'application/octet-stream'),
     };
   }
 
-  async updateFile(id: string, patch: { allowDownload?: boolean }, user: AuthenticatedUser) {
+  async updateFile(
+    id: string,
+    patch: { allowDownload?: boolean },
+    user: AuthenticatedUser,
+  ) {
     const { row } = await this.requireFileHost(id, user);
-    if (typeof patch.allowDownload !== 'boolean') throw new BadRequestException('تغییری فرستاده نشد.');
-    await this.data.updateOne('meeting_files', String(row.id), { allow_download: patch.allowDownload });
+    if (typeof patch.allowDownload !== 'boolean')
+      throw new BadRequestException('تغییری فرستاده نشد.');
+    await this.data.updateOne('meeting_files', String(row.id), {
+      allow_download: patch.allowDownload,
+    });
     return { ok: true, allowDownload: patch.allowDownload };
   }
 
   /** The row goes and so do the bytes — an orphaned file nobody can reach is just disk. */
   async deleteFile(id: string, user: AuthenticatedUser) {
     const { row } = await this.requireFileHost(id, user);
-    await this.storage.remove(MEETING_FILE_BUCKET, [String(row.path)]).catch(() => undefined);
+    await this.storage
+      .remove(MEETING_FILE_BUCKET, [String(row.path)])
+      .catch(() => undefined);
     await this.data.deleteOne('meeting_files', String(row.id));
     return { ok: true };
   }
 
   private async requireFileHost(id: string, user: AuthenticatedUser) {
-    const row = await this.data.findOne('meeting_files', [{ column: 'id', operator: 'eq', value: id }]);
+    const row = await this.data.findOne('meeting_files', [
+      { column: 'id', operator: 'eq', value: id },
+    ]);
     if (!row) throw new NotFoundException('فایل پیدا نشد.');
-    const meeting = await this.data.findOne('meetings', [{ column: 'id', operator: 'eq', value: row.meeting_id }]);
+    const meeting = await this.data.findOne('meetings', [
+      { column: 'id', operator: 'eq', value: row.meeting_id },
+    ]);
     if (!meeting) throw new NotFoundException('جلسه پیدا نشد.');
     if ((await this.roleFor(meeting, user)) !== 'host') {
-      throw new ForbiddenException('فقط مدرس یا مدیر می‌تواند فایل را تغییر دهد.');
+      throw new ForbiddenException(
+        'فقط مدرس یا مدیر می‌تواند فایل را تغییر دهد.',
+      );
     }
     return { row, meeting };
   }
 
   private assertAllowedType(name: string, mime: string): void {
     const extension = name.slice(name.lastIndexOf('.') + 1).toLowerCase();
-    const match = ALLOWED_FILE_TYPES.find((type) => type.extensions.includes(extension));
-    if (!match || !match.mimePrefixes.some((prefix) => mime.startsWith(prefix))) {
+    const match = ALLOWED_FILE_TYPES.find((type) =>
+      type.extensions.includes(extension),
+    );
+    if (
+      !match ||
+      !match.mimePrefixes.some((prefix) => mime.startsWith(prefix))
+    ) {
       throw new BadRequestException(
         'این نوع فایل پذیرفته نمی‌شود. PDF، Word، PowerPoint، Excel، تصویر، صوت، ویدئو و ZIP مجاز است.',
       );
@@ -301,9 +422,13 @@ export class MeetingsService {
   /** `path` never leaves the API — the client asks for content by row id. */
   private fileView(row: Row) {
     return {
-      id: String(row.id), name: row.name, mime: row.mime, size: row.size,
+      id: String(row.id),
+      name: row.name,
+      mime: row.mime,
+      size: row.size,
       allowDownload: row.allow_download !== false,
-      uploaderName: row.uploader_name, createdAt: row.created_at,
+      uploaderName: row.uploader_name,
+      createdAt: row.created_at,
     };
   }
 
@@ -323,16 +448,28 @@ export class MeetingsService {
     const { meeting, session } = await this.requireSession(slug, sessionId);
 
     const mode = String(meeting.chat_mode ?? 'everyone');
-    if (mode === 'disabled') throw new ForbiddenException('گفتگو در این جلسه بسته است.');
-    if (mode === 'teacher_only' && session.role !== 'host' && session.role !== 'presenter') {
-      throw new ForbiddenException('در این جلسه فقط مدرس می‌تواند در گفتگو بنویسد.');
+    if (mode === 'disabled')
+      throw new ForbiddenException('گفتگو در این جلسه بسته است.');
+    if (
+      mode === 'teacher_only' &&
+      session.role !== 'host' &&
+      session.role !== 'presenter'
+    ) {
+      throw new ForbiddenException(
+        'در این جلسه فقط مدرس می‌تواند در گفتگو بنویسد.',
+      );
     }
 
     const row = await this.data.insertOne('meeting_messages', {
-      meeting_id: meeting.id, meeting_slug: meeting.slug,
-      session_id: session.id, user_id: session.user_id ?? null,
-      identity: session.identity, display_name: session.display_name,
-      body: trimmed, created_at: new Date().toISOString(), deleted_at: null,
+      meeting_id: meeting.id,
+      meeting_slug: meeting.slug,
+      session_id: session.id,
+      user_id: session.user_id ?? null,
+      identity: session.identity,
+      display_name: session.display_name,
+      body: trimmed,
+      created_at: new Date().toISOString(),
+      deleted_at: null,
       occurrence: meeting.starts_at ?? null,
     });
     return { id: String(row.id) };
@@ -354,8 +491,11 @@ export class MeetingsService {
       .filter((row) => !row.deleted_at && this.sameOccurrence(row, meeting))
       .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)))
       .map((row) => ({
-        id: String(row.id), identity: row.identity,
-        from: row.display_name, text: row.body, at: row.created_at,
+        id: String(row.id),
+        identity: row.identity,
+        from: row.display_name,
+        text: row.body,
+        at: row.created_at,
       }));
   }
 
@@ -369,8 +509,13 @@ export class MeetingsService {
     const startsAt = meeting.starts_at ? String(meeting.starts_at) : null;
     if (!startsAt) return true;
     if ('occurrence' in row) return row.occurrence === startsAt;
-    const opensAt = new Date(startsAt).getTime() - Number(meeting.early_join_minutes ?? 10) * 60_000;
-    return Number.isFinite(opensAt) && new Date(String(row.created_at)).getTime() >= opensAt;
+    const opensAt =
+      new Date(startsAt).getTime() -
+      Number(meeting.early_join_minutes ?? 10) * 60_000;
+    return (
+      Number.isFinite(opensAt) &&
+      new Date(String(row.created_at)).getTime() >= opensAt
+    );
   }
 
   /**
@@ -387,7 +532,11 @@ export class MeetingsService {
     return [
       ...new Set(
         rows
-          .filter((row) => (row.role === 'host' || row.role === 'presenter') && row.observer !== true)
+          .filter(
+            (row) =>
+              (row.role === 'host' || row.role === 'presenter') &&
+              row.observer !== true,
+          )
           .map((row) => String(row.identity)),
       ),
     ];
@@ -399,15 +548,22 @@ export class MeetingsService {
    * and by whom — which is the point of keeping a transcript at all.
    */
   async deleteMessage(id: string, user: AuthenticatedUser) {
-    const row = await this.data.findOne('meeting_messages', [{ column: 'id', operator: 'eq', value: id }]);
+    const row = await this.data.findOne('meeting_messages', [
+      { column: 'id', operator: 'eq', value: id },
+    ]);
     if (!row) throw new NotFoundException('پیام پیدا نشد.');
-    const meeting = await this.data.findOne('meetings', [{ column: 'id', operator: 'eq', value: row.meeting_id }]);
+    const meeting = await this.data.findOne('meetings', [
+      { column: 'id', operator: 'eq', value: row.meeting_id },
+    ]);
     if (!meeting) throw new NotFoundException('جلسه پیدا نشد.');
     if ((await this.roleFor(meeting, user)) !== 'host') {
-      throw new ForbiddenException('فقط مدرس یا مدیر می‌تواند پیام را حذف کند.');
+      throw new ForbiddenException(
+        'فقط مدرس یا مدیر می‌تواند پیام را حذف کند.',
+      );
     }
     await this.data.updateOne('meeting_messages', id, {
-      deleted_at: new Date().toISOString(), deleted_by: user.id,
+      deleted_at: new Date().toISOString(),
+      deleted_by: user.id,
     });
     return { ok: true, identity: row.identity };
   }
@@ -418,14 +574,19 @@ export class MeetingsService {
    * last one, a student who left could keep writing into the class chat.
    */
   private async requireSession(slug: string, sessionId: string) {
-    if (!sessionId) throw new ForbiddenException('برای گفتگو باید در جلسه باشید.');
+    if (!sessionId)
+      throw new ForbiddenException('برای گفتگو باید در جلسه باشید.');
     const meeting = await this.requireMeeting(slug);
-    const session = await this.data.findOne('meeting_sessions', [{ column: 'id', operator: 'eq', value: sessionId }]);
+    const session = await this.data.findOne('meeting_sessions', [
+      { column: 'id', operator: 'eq', value: sessionId },
+    ]);
     if (!session || String(session.meeting_id) !== String(meeting.id)) {
       throw new ForbiddenException('این نشست به این جلسه تعلق ندارد.');
     }
     if (session.left_at || !this.isLive(session)) {
-      throw new ForbiddenException('نشست شما بسته شده است — دوباره وارد جلسه شوید.');
+      throw new ForbiddenException(
+        'نشست شما بسته شده است — دوباره وارد جلسه شوید.',
+      );
     }
     return { meeting, session };
   }
@@ -439,23 +600,39 @@ export class MeetingsService {
   async myGrant(slug: string, sessionId: string) {
     const meeting = await this.requireMeeting(slug);
     const session = sessionId
-      ? await this.data.findOne('meeting_sessions', [{ column: 'id', operator: 'eq', value: sessionId }])
+      ? await this.data.findOne('meeting_sessions', [
+          { column: 'id', operator: 'eq', value: sessionId },
+        ])
       : null;
     if (!session || String(session.meeting_id) !== String(meeting.id)) {
       throw new ForbiddenException('این نشست به این جلسه تعلق ندارد.');
     }
-    return { sources: this.publishSources(meeting, session.role as MeetingRole, String(session.identity)) };
+    return {
+      sources: this.publishSources(
+        meeting,
+        session.role as MeetingRole,
+        String(session.identity),
+      ),
+    };
   }
 
   /** Who is in the room right now, from our own records — RoomKit exposes no participant list. */
   async participants(slug: string, user: AuthenticatedUser) {
     const meeting = await this.requireMeeting(slug);
     const role = await this.roleFor(meeting, user);
-    if (role !== 'host') throw new ForbiddenException('فقط مدرس یا مدیر می‌تواند فهرست شرکت‌کنندگان را ببیند.');
+    if (role !== 'host')
+      throw new ForbiddenException(
+        'فقط مدرس یا مدیر می‌تواند فهرست شرکت‌کنندگان را ببیند.',
+      );
     const rows = await this.sessionsOf(meeting);
     return rows.map((row) => ({
-      id: row.id, identity: row.identity, displayName: row.display_name, role: row.role,
-      userId: row.user_id, joinedAt: row.joined_at, leftAt: row.left_at,
+      id: row.id,
+      identity: row.identity,
+      displayName: row.display_name,
+      role: row.role,
+      userId: row.user_id,
+      joinedAt: row.joined_at,
+      leftAt: row.left_at,
       live: this.isLive(row),
     }));
   }
@@ -467,16 +644,23 @@ export class MeetingsService {
    */
   async ban(slug: string, identity: string, user: AuthenticatedUser) {
     const meeting = await this.requireMeeting(slug);
-    if ((await this.roleFor(meeting, user)) !== 'host') throw new ForbiddenException('فقط مدرس یا مدیر می‌تواند کاربر را اخراج کند.');
+    if ((await this.roleFor(meeting, user)) !== 'host')
+      throw new ForbiddenException(
+        'فقط مدرس یا مدیر می‌تواند کاربر را اخراج کند.',
+      );
     if (!identity) throw new BadRequestException('شناسهٔ کاربر الزامی است.');
     const banned = this.bannedIdentities(meeting);
     if (!banned.includes(identity)) banned.push(identity);
-    await this.data.updateOne('meetings', String(meeting.id), { banned_identities: banned });
+    await this.data.updateOne('meetings', String(meeting.id), {
+      banned_identities: banned,
+    });
 
     const disconnected = await this.roomkit(
       'DELETE',
       `/api/v1/rooms/${encodeURIComponent(slug)}/participants/${encodeURIComponent(identity)}`,
-    ).then(() => true).catch(() => false);
+    )
+      .then(() => true)
+      .catch(() => false);
     return { ok: true, bannedIdentities: banned, disconnected };
   }
 
@@ -484,7 +668,9 @@ export class MeetingsService {
   async banned(slug: string, user: AuthenticatedUser) {
     const meeting = await this.requireMeeting(slug);
     if ((await this.roleFor(meeting, user)) !== 'host') {
-      throw new ForbiddenException('فقط مدرس یا مدیر می‌تواند فهرست اخراج‌شده‌ها را ببیند.');
+      throw new ForbiddenException(
+        'فقط مدرس یا مدیر می‌تواند فهرست اخراج‌شده‌ها را ببیند.',
+      );
     }
     const ids = this.bannedIdentities(meeting);
     if (!ids.length) return [];
@@ -495,18 +681,25 @@ export class MeetingsService {
       const name = String(row.display_name ?? '').trim();
       if (id && name) names.set(id, name);
     }
-    return ids.map((identity) => ({ identity, displayName: names.get(identity) ?? identity }));
+    return ids.map((identity) => ({
+      identity,
+      displayName: names.get(identity) ?? identity,
+    }));
   }
 
   /** Host-only: remove someone from the meeting's ban list so they can rejoin. */
   async unban(slug: string, identity: string, user: AuthenticatedUser) {
     const meeting = await this.requireMeeting(slug);
     if ((await this.roleFor(meeting, user)) !== 'host') {
-      throw new ForbiddenException('فقط مدرس یا مدیر می‌تواند اخراج کاربر را لغو کند.');
+      throw new ForbiddenException(
+        'فقط مدرس یا مدیر می‌تواند اخراج کاربر را لغو کند.',
+      );
     }
     if (!identity) throw new BadRequestException('شناسهٔ کاربر الزامی است.');
     const next = this.bannedIdentities(meeting).filter((id) => id !== identity);
-    await this.data.updateOne('meetings', String(meeting.id), { banned_identities: next });
+    await this.data.updateOne('meetings', String(meeting.id), {
+      banned_identities: next,
+    });
     return { ok: true, bannedIdentities: next };
   }
 
@@ -531,10 +724,13 @@ export class MeetingsService {
   ) {
     const meeting = await this.requireMeeting(slug);
     if ((await this.roleFor(meeting, user)) !== 'host') {
-      throw new ForbiddenException('فقط مدرس یا مدیر می‌تواند جلسه را مدیریت کند.');
+      throw new ForbiddenException(
+        'فقط مدرس یا مدیر می‌تواند جلسه را مدیریت کند.',
+      );
     }
     if (!identity) throw new BadRequestException('شناسهٔ کاربر الزامی است.');
-    if (identity === `u-${user.id}`) throw new BadRequestException('این کار روی خودتان معنا ندارد.');
+    if (identity === `u-${user.id}`)
+      throw new BadRequestException('این کار روی خودتان معنا ندارد.');
 
     if (action === 'remove') return this.ban(slug, identity, user);
 
@@ -544,33 +740,55 @@ export class MeetingsService {
       const muted = await this.roomkit(
         'POST',
         `/api/v1/rooms/${encodeURIComponent(slug)}/participants/${encodeURIComponent(identity)}/mute`,
-      ).then(() => true).catch(() => false);
+      )
+        .then(() => true)
+        .catch(() => false);
       return { ok: true, muted };
     }
 
     const grant = (list: string[], add: boolean) =>
-      add ? [...new Set([...list, identity])] : list.filter((id) => id !== identity);
-    const speakers = action === 'camera'
-      ? this.speakerIdentities(meeting)
-      : grant(this.speakerIdentities(meeting), action === 'speak');
-    const cameras = action === 'speak'
-      ? this.cameraIdentities(meeting)
-      : grant(this.cameraIdentities(meeting), action === 'camera');
+      add
+        ? [...new Set([...list, identity])]
+        : list.filter((id) => id !== identity);
+    const speakers =
+      action === 'camera'
+        ? this.speakerIdentities(meeting)
+        : grant(this.speakerIdentities(meeting), action === 'speak');
+    const cameras =
+      action === 'speak'
+        ? this.cameraIdentities(meeting)
+        : grant(this.cameraIdentities(meeting), action === 'camera');
     await this.data.updateOne('meetings', String(meeting.id), {
-      speaker_identities: speakers, camera_identities: cameras,
+      speaker_identities: speakers,
+      camera_identities: cameras,
     });
 
     // The same answer `join` would give this person now, so the live
     // connection and the next token never disagree. A silenced student loses
     // publishing even where the meeting lets everyone publish by default.
-    const sources = action === 'silence'
-      ? []
-      : this.publishSources({ ...meeting, speaker_identities: speakers, camera_identities: cameras }, 'attendee', identity);
+    const sources =
+      action === 'silence'
+        ? []
+        : this.publishSources(
+            {
+              ...meeting,
+              speaker_identities: speakers,
+              camera_identities: cameras,
+            },
+            'attendee',
+            identity,
+          );
     const live = await this.roomkit(
       'POST',
       `/api/v1/rooms/${encodeURIComponent(slug)}/participants/${encodeURIComponent(identity)}/permissions`,
-      sources === null ? { canPublish: true } : sources.length ? { canPublish: true, sources } : { canPublish: false },
-    ).then(() => true).catch(() => false);
+      sources === null
+        ? { canPublish: true }
+        : sources.length
+          ? { canPublish: true, sources }
+          : { canPublish: false },
+    )
+      .then(() => true)
+      .catch(() => false);
 
     if (!live && action === 'silence') {
       await this.roomkit(
@@ -578,7 +796,12 @@ export class MeetingsService {
         `/api/v1/rooms/${encodeURIComponent(slug)}/participants/${encodeURIComponent(identity)}/mute`,
       ).catch(() => undefined);
     }
-    return { ok: true, speakerIdentities: speakers, cameraIdentities: cameras, reconnect: !live };
+    return {
+      ok: true,
+      speakerIdentities: speakers,
+      cameraIdentities: cameras,
+      reconnect: !live,
+    };
   }
 
   /**
@@ -591,18 +814,26 @@ export class MeetingsService {
    * configured; `presenceMinutes` clamps a still-open row only as the fallback
    * for when it is not.
    */
-  async attendancePreview(slug: string, user: AuthenticatedUser, selectedPeriodId?: string) {
+  async attendancePreview(
+    slug: string,
+    user: AuthenticatedUser,
+    selectedPeriodId?: string,
+  ) {
     const meeting = await this.requireMeeting(slug);
     if (!(await this.canTakeAttendance(meeting, user))) {
-      throw new ForbiddenException('فقط معلم این جلسه، کادر مدرسه و مدیران به حضور و غیاب دسترسی دارند.');
+      throw new ForbiddenException(
+        'فقط معلم این جلسه، کادر مدرسه و مدیران به حضور و غیاب دسترسی دارند.',
+      );
     }
     const classIds = meetingClassIds(meeting);
     const periodId = await this.attendancePeriodId(meeting, selectedPeriodId);
-    const periods = meeting.period_id ? null : await this.prisma.schoolPeriod.findMany({
-      where: { isActive: true, kind: PeriodKind.CLASS },
-      select: { id: true, name: true },
-      orderBy: { sortOrder: 'asc' },
-    });
+    const periods = meeting.period_id
+      ? null
+      : await this.prisma.schoolPeriod.findMany({
+          where: { isActive: true, kind: PeriodKind.CLASS },
+          select: { id: true, name: true },
+          orderBy: { sortOrder: 'asc' },
+        });
     const roster = await this.rosterOf(meeting);
     const sessions = await this.sessionsOf(meeting);
     const now = Date.now();
@@ -622,37 +853,56 @@ export class MeetingsService {
       const prev = firstJoin.get(id);
       if (prev === undefined || at < prev) firstJoin.set(id, at);
     }
-    const rawStartMs = meeting.starts_at ? new Date(String(meeting.starts_at)).getTime() : NaN;
+    const rawStartMs = meeting.starts_at
+      ? new Date(String(meeting.starts_at)).getTime()
+      : NaN;
     const rawEndMs = meeting.ends_at
       ? new Date(String(meeting.ends_at)).getTime()
       : rawStartMs + OPEN_ENDED_SESSION_MS;
     const occStartMs = Number.isFinite(rawStartMs)
-      ? currentOccurrence(rawStartMs, rawEndMs, meeting.weekly === true, now).startsAt
+      ? currentOccurrence(rawStartMs, rawEndMs, meeting.weekly === true, now)
+          .startsAt
       : NaN;
     const lateCutoffMs =
       Number.isFinite(occStartMs) && now - occStartMs <= STALE_SESSION_MS
         ? occStartMs + 10 * 60_000
         : NaN;
     const threshold = this.expectedMinutes(meeting) * PRESENT_RATIO;
-    const date = new Date(String(meeting.starts_at ?? meeting.created_at ?? new Date().toISOString()));
+    const date = new Date(
+      String(
+        meeting.starts_at ?? meeting.created_at ?? new Date().toISOString(),
+      ),
+    );
     date.setUTCHours(0, 0, 0, 0);
     // one register per class: a merged lesson is still each class's own period
-    const saved = periodId ? (await this.prisma.attendanceSession.findMany({
-      where: { classId: { in: classIds }, periodId, date },
-      include: { records: true },
-    })).flatMap((session) => session.records) : [];
-    const students = await this.prisma.user.findMany({ where: { id: { in: [...roster.keys()] } }, select: { id: true, fullName: true }, orderBy: { fullName: 'asc' } });
+    const saved = periodId
+      ? (
+          await this.prisma.attendanceSession.findMany({
+            where: { classId: { in: classIds }, periodId, date },
+            include: { records: true },
+          })
+        ).flatMap((session) => session.records)
+      : [];
+    const students = await this.prisma.user.findMany({
+      where: { id: { in: [...roster.keys()] } },
+      select: { id: true, fullName: true },
+      orderBy: { fullName: 'asc' },
+    });
     return {
       periods,
       students: students.map((student) => {
         const minutes = Math.round(totals.get(student.id) ?? 0);
         const online = onlineIds.has(student.id);
-        const savedStatus = saved.find((row) => row.studentId === student.id)?.status;
+        const savedStatus = saved.find(
+          (row) => row.studentId === student.id,
+        )?.status;
         const joinedAt = firstJoin.get(student.id);
         const smartStatus = online
-          ? (Number.isFinite(lateCutoffMs) && joinedAt !== undefined && joinedAt > lateCutoffMs
-              ? AttendanceStatus.LATE
-              : AttendanceStatus.PRESENT)
+          ? Number.isFinite(lateCutoffMs) &&
+            joinedAt !== undefined &&
+            joinedAt > lateCutoffMs
+            ? AttendanceStatus.LATE
+            : AttendanceStatus.PRESENT
           : (totals.get(student.id) ?? 0) >= threshold
             ? AttendanceStatus.PRESENT
             : AttendanceStatus.ABSENT;
@@ -666,24 +916,50 @@ export class MeetingsService {
     };
   }
 
-  async syncAttendance(slug: string, user: AuthenticatedUser, records?: { studentId: string; status: AttendanceStatus }[], selectedPeriodId?: string) {
+  async syncAttendance(
+    slug: string,
+    user: AuthenticatedUser,
+    records?: { studentId: string; status: AttendanceStatus }[],
+    selectedPeriodId?: string,
+  ) {
     const meeting = await this.requireMeeting(slug);
     if (!(await this.canTakeAttendance(meeting, user))) {
-      throw new ForbiddenException('فقط معلم این جلسه، کادر مدرسه و مدیران می‌توانند حضور و غیاب را ثبت کنند.');
+      throw new ForbiddenException(
+        'فقط معلم این جلسه، کادر مدرسه و مدیران می‌توانند حضور و غیاب را ثبت کنند.',
+      );
     }
     const classIds = meetingClassIds(meeting);
     const periodId = await this.attendancePeriodId(meeting, selectedPeriodId);
-    if (!periodId) throw new BadRequestException('برای ثبت حضور و غیاب، زنگ را انتخاب کنید.');
+    if (!periodId)
+      throw new BadRequestException(
+        'برای ثبت حضور و غیاب، زنگ را انتخاب کنید.',
+      );
 
     const roster = await this.rosterOf(meeting);
     const members = new Set(roster.keys());
-    if (records && (!Array.isArray(records) || records.length !== members.size || new Set(records.map((row) => row?.studentId)).size !== members.size ||
-      records.some((row) => !row || !members.has(row.studentId) || !Object.values(AttendanceStatus).includes(row.status)))) {
-      throw new BadRequestException('فهرست حضور و غیاب باید همه دانش‌آموزان کلاس را بدون تکرار داشته باشد');
+    if (
+      records &&
+      (!Array.isArray(records) ||
+        records.length !== members.size ||
+        new Set(records.map((row) => row?.studentId)).size !== members.size ||
+        records.some(
+          (row) =>
+            !row ||
+            !members.has(row.studentId) ||
+            !Object.values(AttendanceStatus).includes(row.status),
+        ))
+    ) {
+      throw new BadRequestException(
+        'فهرست حضور و غیاب باید همه دانش‌آموزان کلاس را بدون تکرار داشته باشد',
+      );
     }
     const totals = await this.presenceMinutes(meeting);
     const threshold = this.expectedMinutes(meeting) * PRESENT_RATIO;
-    const date = new Date(String(meeting.starts_at ?? meeting.created_at ?? new Date().toISOString()));
+    const date = new Date(
+      String(
+        meeting.starts_at ?? meeting.created_at ?? new Date().toISOString(),
+      ),
+    );
     date.setUTCHours(0, 0, 0, 0);
 
     // Each class keeps its own register for the period, even when the lesson was merged.
@@ -692,22 +968,44 @@ export class MeetingsService {
       for (const classId of classIds) {
         const row = await tx.attendanceSession.upsert({
           where: { classId_periodId_date: { classId, periodId, date } },
-          create: { classId, periodId, date, teacherId: user.role === Role.TEACHER ? user.id : null, createdById: user.id },
+          create: {
+            classId,
+            periodId,
+            date,
+            teacherId: user.role === Role.TEACHER ? user.id : null,
+            createdById: user.id,
+          },
           update: {},
         });
-        const proposed = [...members].filter((studentId) => roster.get(studentId) === classId).map((studentId) => ({
-          studentId,
-          status: records?.find((item) => item.studentId === studentId)?.status ?? ((totals.get(studentId) ?? 0) >= threshold ? AttendanceStatus.PRESENT : AttendanceStatus.ABSENT),
-        }));
-        const saved = await tx.attendanceRecord.findMany({ where: { sessionId: row.id }, select: { studentId: true, status: true } });
-        for (const { studentId, status } of writableRecords(proposed, saved, user)) {
+        const proposed = [...members]
+          .filter((studentId) => roster.get(studentId) === classId)
+          .map((studentId) => ({
+            studentId,
+            status:
+              records?.find((item) => item.studentId === studentId)?.status ??
+              ((totals.get(studentId) ?? 0) >= threshold
+                ? AttendanceStatus.PRESENT
+                : AttendanceStatus.ABSENT),
+          }));
+        const saved = await tx.attendanceRecord.findMany({
+          where: { sessionId: row.id },
+          select: { studentId: true, status: true },
+        });
+        for (const { studentId, status } of writableRecords(
+          proposed,
+          saved,
+          user,
+        )) {
           await tx.attendanceRecord.upsert({
             where: { sessionId_studentId: { sessionId: row.id, studentId } },
             create: {
               sessionId: row.id,
               studentId,
               status,
-              note: user.role === Role.TEACHER ? 'ثبت توسط معلم از کلاس آنلاین' : 'ثبت توسط کادر از کلاس آنلاین',
+              note:
+                user.role === Role.TEACHER
+                  ? 'ثبت توسط معلم از کلاس آنلاین'
+                  : 'ثبت توسط کادر از کلاس آنلاین',
               recordedById: user.id,
             },
             update: { status, recordedById: user.id, recordedAt: new Date() },
@@ -717,15 +1015,36 @@ export class MeetingsService {
       }
       return written;
     });
-    for (const session of sessions) await this.attendance.syncParentNotifications(session.id, session.classId, date);
-    return { sessionId: sessions[0]?.id, sessionIds: sessions.map((session) => session.id), students: members.size, present: records ? records.filter((row) => row.status === AttendanceStatus.PRESENT).length : [...members].filter((id) => (totals.get(id) ?? 0) >= threshold).length };
+    for (const session of sessions)
+      await this.attendance.syncParentNotifications(
+        session.id,
+        session.classId,
+        date,
+      );
+    return {
+      sessionId: sessions[0]?.id,
+      sessionIds: sessions.map((session) => session.id),
+      students: members.size,
+      present: records
+        ? records.filter((row) => row.status === AttendanceStatus.PRESENT)
+            .length
+        : [...members].filter((id) => (totals.get(id) ?? 0) >= threshold)
+            .length,
+    };
   }
 
-  private async canTakeAttendance(meeting: Row, user: AuthenticatedUser | null): Promise<boolean> {
+  private async canTakeAttendance(
+    meeting: Row,
+    user: AuthenticatedUser | null,
+  ): Promise<boolean> {
     if (!user || audienceOf(meeting) !== 'classes') return false;
     const classIds = meetingClassIds(meeting);
     if (!classIds.length) return false;
-    if (user.role === Role.STAFF || user.role === Role.ADMIN || user.role === Role.SUPER_ADMIN) {
+    if (
+      user.role === Role.STAFF ||
+      user.role === Role.ADMIN ||
+      user.role === Role.SUPER_ADMIN
+    ) {
       return true;
     }
     if (user.role !== Role.TEACHER) return false;
@@ -734,7 +1053,10 @@ export class MeetingsService {
     return classIds.every((id) => assigned.has(id));
   }
 
-  private async attendancePeriodId(meeting: Row, selectedPeriodId?: string): Promise<string | null> {
+  private async attendancePeriodId(
+    meeting: Row,
+    selectedPeriodId?: string,
+  ): Promise<string | null> {
     if (meeting.period_id) return String(meeting.period_id);
     if (selectedPeriodId === undefined) return null;
     if (typeof selectedPeriodId !== 'string' || !selectedPeriodId.trim()) {
@@ -754,7 +1076,10 @@ export class MeetingsService {
    * (never `ends_at`, never an automatic timeout). Strictly read-only: never writes
    * to manual attendance registers or triggers parent SMS notifications.
    */
-  async classReport(slug: string, user: AuthenticatedUser): Promise<MeetingAttendanceReport> {
+  async classReport(
+    slug: string,
+    user: AuthenticatedUser,
+  ): Promise<MeetingAttendanceReport> {
     this.assertCanReadReport(user);
     const meeting = await this.requireMeeting(slug);
     const [sessions, classes, subjects, roster] = await Promise.all([
@@ -775,9 +1100,20 @@ export class MeetingsService {
         })
       : [];
     const usersById = new Map(users.map((u) => [u.id, u]));
-    const classesById = new Map(classes.map((c) => [String(c.id), String(c.name ?? '')]));
-    const subjectsById = new Map(subjects.map((s) => [String(s.id), String(s.name ?? '')]));
-    return this.buildClassReport(meeting, sessions, usersById, classesById, subjectsById, roster);
+    const classesById = new Map(
+      classes.map((c) => [String(c.id), String(c.name ?? '')]),
+    );
+    const subjectsById = new Map(
+      subjects.map((s) => [String(s.id), String(s.name ?? '')]),
+    );
+    return this.buildClassReport(
+      meeting,
+      sessions,
+      usersById,
+      classesById,
+      subjectsById,
+      roster,
+    );
   }
 
   /**
@@ -785,7 +1121,9 @@ export class MeetingsService {
    * Admins and school staff see all ended class sessions; teachers see their own.
    * Students and parents have no access.
    */
-  async classReports(user: AuthenticatedUser): Promise<MeetingAttendanceReport[]> {
+  async classReports(
+    user: AuthenticatedUser,
+  ): Promise<MeetingAttendanceReport[]> {
     this.assertCanReadReport(user);
     const [meetings, allSessions, classes, subjects] = await Promise.all([
       this.data.findMany('meetings', []),
@@ -833,18 +1171,30 @@ export class MeetingsService {
         })
       : [];
     const usersById = new Map(users.map((u) => [u.id, u]));
-    const classesById = new Map(classes.map((c) => [String(c.id), String(c.name ?? '')]));
-    const subjectsById = new Map(subjects.map((s) => [String(s.id), String(s.name ?? '')]));
+    const classesById = new Map(
+      classes.map((c) => [String(c.id), String(c.name ?? '')]),
+    );
+    const subjectsById = new Map(
+      subjects.map((s) => [String(s.id), String(s.name ?? '')]),
+    );
 
     const reports: MeetingAttendanceReport[] = [];
     for (const meeting of eligibleMeetings) {
       const sessions = sessionsByMeeting.get(String(meeting.id)) ?? [];
       if (!sessions.length) continue;
-      const report = this.buildClassReport(meeting, sessions, usersById, classesById, subjectsById);
+      const report = this.buildClassReport(
+        meeting,
+        sessions,
+        usersById,
+        classesById,
+        subjectsById,
+      );
       if (report.ended) reports.push(report);
     }
 
-    return reports.sort((a, b) => String(b.endedAt ?? '').localeCompare(String(a.endedAt ?? '')));
+    return reports.sort((a, b) =>
+      String(b.endedAt ?? '').localeCompare(String(a.endedAt ?? '')),
+    );
   }
 
   private assertCanReadReport(user: AuthenticatedUser): void {
@@ -853,7 +1203,9 @@ export class MeetingsService {
       user.role !== Role.ADMIN &&
       !this.isSchoolStaff(user)
     ) {
-      throw new ForbiddenException('فقط کادر آموزشی و مدیران به گزارش کلاس دسترسی دارند.');
+      throw new ForbiddenException(
+        'فقط کادر آموزشی و مدیران به گزارش کلاس دسترسی دارند.',
+      );
     }
   }
 
@@ -870,14 +1222,18 @@ export class MeetingsService {
         .map((id) => classesById.get(id) ?? null)
         .filter((name): name is string => !!name)
         .join('، ') || null;
-    const subjectName = meeting.subject_id ? (subjectsById.get(String(meeting.subject_id)) ?? null) : null;
+    const subjectName = meeting.subject_id
+      ? (subjectsById.get(String(meeting.subject_id)) ?? null)
+      : null;
 
     // Identify the teacher's stays. When `teacher_id` is set, only that user's
     // non-observer stays count; otherwise fall back to TEACHER host/presenter stays.
     let teacherSessions: Row[];
     if (meeting.teacher_id) {
       const tid = String(meeting.teacher_id);
-      teacherSessions = sessions.filter((row) => row.observer !== true && String(row.user_id ?? '') === tid);
+      teacherSessions = sessions.filter(
+        (row) => row.observer !== true && String(row.user_id ?? '') === tid,
+      );
     } else {
       const explicitTeacher = sessions.filter(
         (row) =>
@@ -888,7 +1244,10 @@ export class MeetingsService {
       );
       teacherSessions = explicitTeacher.length
         ? explicitTeacher
-        : sessions.filter((row) => row.observer !== true && row.role === 'host' && !!row.user_id);
+        : sessions.filter(
+            (row) =>
+              row.observer !== true && row.role === 'host' && !!row.user_id,
+          );
     }
 
     const orderedTeacher = teacherSessions
@@ -940,7 +1299,9 @@ export class MeetingsService {
     while (sittingStartIdx > 0) {
       const prev = orderedTeacher[sittingStartIdx - 1];
       const curr = orderedTeacher[sittingStartIdx];
-      const prevEnd = Number.isFinite(prev.leftMs) ? prev.leftMs : prev.joinedMs;
+      const prevEnd = Number.isFinite(prev.leftMs)
+        ? prev.leftMs
+        : prev.joinedMs;
       if (curr.joinedMs - prevEnd <= STALE_SESSION_MS) {
         sittingStartIdx -= 1;
       } else {
@@ -958,7 +1319,9 @@ export class MeetingsService {
 
     const endedAtMs = Math.max(
       latest.leftMs,
-      ...sitting.map((item) => (Number.isFinite(item.leftMs) ? item.leftMs : latest.leftMs)),
+      ...sitting.map((item) =>
+        Number.isFinite(item.leftMs) ? item.leftMs : latest.leftMs,
+      ),
     );
     const prevSittingEndMs =
       sittingStartIdx > 0
@@ -967,23 +1330,44 @@ export class MeetingsService {
             return Number.isFinite(prev.leftMs) ? prev.leftMs : prev.joinedMs;
           })()
         : -Infinity;
-    const windowStartMs = this.sittingWindowStart(meeting, startedAtMs, prevSittingEndMs);
+    const windowStartMs = this.sittingWindowStart(
+      meeting,
+      startedAtMs,
+      prevSittingEndMs,
+    );
 
-    const studentStays = new Map<string, { intervals: [number, number][]; firstJoinedMs: number; fallbackName: string }>();
+    const studentStays = new Map<
+      string,
+      {
+        intervals: [number, number][];
+        firstJoinedMs: number;
+        fallbackName: string;
+      }
+    >();
     for (const row of sessions) {
-      if (!row.user_id || row.observer === true || row.role !== 'attendee') continue;
+      if (!row.user_id || row.observer === true || row.role !== 'attendee')
+        continue;
       const uid = String(row.user_id);
       if (uid === teacherId) continue;
       const userRecord = usersById.get(uid);
-      const isStudent = userRecord?.role !== undefined ? userRecord.role === Role.STUDENT : (roster?.has(uid) ?? false);
+      const isStudent =
+        userRecord?.role !== undefined
+          ? userRecord.role === Role.STUDENT
+          : (roster?.has(uid) ?? false);
       if (!isStudent) continue;
 
       const from = new Date(String(row.joined_at)).getTime();
       // Ignore stale stays from previous days/sittings (even if their `left_at` is null
       // or was stamped days later when the room finished).
-      if (!Number.isFinite(from) || from < windowStartMs || from >= endedAtMs) continue;
-      const rawTo = row.left_at ? new Date(String(row.left_at)).getTime() : endedAtMs;
-      const to = Math.min(Number.isFinite(rawTo) ? rawTo : endedAtMs, endedAtMs);
+      if (!Number.isFinite(from) || from < windowStartMs || from >= endedAtMs)
+        continue;
+      const rawTo = row.left_at
+        ? new Date(String(row.left_at)).getTime()
+        : endedAtMs;
+      const to = Math.min(
+        Number.isFinite(rawTo) ? rawTo : endedAtMs,
+        endedAtMs,
+      );
       // Measure presence within the actual class span [startedAtMs, endedAtMs] so
       // early-join waiting time never pushes a student past the class duration.
       const spanFrom = Math.max(from, startedAtMs);
@@ -996,17 +1380,25 @@ export class MeetingsService {
         if (from < entry.firstJoinedMs) entry.firstJoinedMs = from;
         if (displayName) entry.fallbackName = displayName;
       } else {
-        studentStays.set(uid, { intervals: [[spanFrom, to]], firstJoinedMs: from, fallbackName: displayName });
+        studentStays.set(uid, {
+          intervals: [[spanFrom, to]],
+          firstJoinedMs: from,
+          fallbackName: displayName,
+        });
       }
     }
 
     const students: MeetingReportStudent[] = [...studentStays.entries()]
       .map(([studentId, { intervals, firstJoinedMs, fallbackName }]) => {
         const merged = mergeIntervals(intervals);
-        const totalMs = merged.reduce((sum, [start, end]) => sum + (end - start), 0);
+        const totalMs = merged.reduce(
+          (sum, [start, end]) => sum + (end - start),
+          0,
+        );
         return {
           studentId,
-          fullName: usersById.get(studentId)?.fullName || fallbackName || studentId,
+          fullName:
+            usersById.get(studentId)?.fullName || fallbackName || studentId,
           minutes: Math.round(totalMs / 60_000),
           firstJoinedAt: new Date(firstJoinedMs).toISOString(),
           lastLeftAt: new Date(merged[merged.length - 1][1]).toISOString(),
@@ -1020,7 +1412,10 @@ export class MeetingsService {
       ended: true,
       startedAt: new Date(startedAtMs).toISOString(),
       endedAt: new Date(endedAtMs).toISOString(),
-      durationMinutes: Math.max(0, Math.round((endedAtMs - startedAtMs) / 60_000)),
+      durationMinutes: Math.max(
+        0,
+        Math.round((endedAtMs - startedAtMs) / 60_000),
+      ),
       students,
     };
   }
@@ -1029,10 +1424,16 @@ export class MeetingsService {
    * Recording is host-only and proxied: the RoomKit API key never leaves the
    * API, so the teacher's browser asks us and we ask RoomKit.
    */
-  async recording(slug: string, action: 'start' | 'stop' | 'list', user: AuthenticatedUser) {
+  async recording(
+    slug: string,
+    action: 'start' | 'stop' | 'list',
+    user: AuthenticatedUser,
+  ) {
     const meeting = await this.requireMeeting(slug);
     if ((await this.roleFor(meeting, user)) !== 'host') {
-      throw new ForbiddenException('فقط مدرس یا مدیر می‌تواند ضبط را کنترل کند.');
+      throw new ForbiddenException(
+        'فقط مدرس یا مدیر می‌تواند ضبط را کنترل کند.',
+      );
     }
     const base = `/api/v1/rooms/${encodeURIComponent(slug)}/recordings`;
     if (action === 'list') return this.roomkit('GET', base);
@@ -1051,17 +1452,28 @@ export class MeetingsService {
       { column: 'status', operator: 'eq', value: 'complete' },
     ]);
     const staff =
-      user.role === Role.SUPER_ADMIN || user.role === Role.ADMIN || this.isSchoolStaff(user);
+      user.role === Role.SUPER_ADMIN ||
+      user.role === Role.ADMIN ||
+      this.isSchoolStaff(user);
     const visible = staff ? rows : await this.filterToOwnClasses(rows, user);
 
     const now = Date.now();
     return visible
-      .filter((row) => !row.expires_at || new Date(String(row.expires_at)).getTime() > now)
-      .sort((a, b) => String(b.recorded_at).localeCompare(String(a.recorded_at)))
+      .filter(
+        (row) =>
+          !row.expires_at || new Date(String(row.expires_at)).getTime() > now,
+      )
+      .sort((a, b) =>
+        String(b.recorded_at).localeCompare(String(a.recorded_at)),
+      )
       .map((row) => ({
-        id: row.id, title: row.title, meetingSlug: row.meeting_slug,
-        classId: row.class_id, subjectId: row.subject_id,
-        durationSeconds: row.duration_seconds, recordedAt: row.recorded_at,
+        id: row.id,
+        title: row.title,
+        meetingSlug: row.meeting_slug,
+        classId: row.class_id,
+        subjectId: row.subject_id,
+        durationSeconds: row.duration_seconds,
+        recordedAt: row.recorded_at,
         playbackUrl: row.playback_url,
         allowDownload: row.allow_download === true,
       }));
@@ -1076,7 +1488,9 @@ export class MeetingsService {
   async fileArchive(user: AuthenticatedUser) {
     const rows = await this.data.findMany('meeting_files', []);
     const staff =
-      user.role === Role.SUPER_ADMIN || user.role === Role.ADMIN || this.isSchoolStaff(user);
+      user.role === Role.SUPER_ADMIN ||
+      user.role === Role.ADMIN ||
+      this.isSchoolStaff(user);
     const visible = staff ? rows : await this.filterToOwnClasses(rows, user);
     return visible
       .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))
@@ -1088,14 +1502,25 @@ export class MeetingsService {
       }));
   }
 
-  private async filterToOwnClasses(rows: Row[], user: AuthenticatedUser): Promise<Row[]> {
-    const studentIds = user.role === Role.PARENT ? await this.childIds(user.id) : [user.id];
-    const students = await this.data.findMany('profiles', [{ column: 'id', operator: 'in', value: studentIds }]);
-    const myClasses = new Set(students.flatMap((row) => (row.class_id ? [String(row.class_id)] : [])));
+  private async filterToOwnClasses(
+    rows: Row[],
+    user: AuthenticatedUser,
+  ): Promise<Row[]> {
+    const studentIds =
+      user.role === Role.PARENT ? await this.childIds(user.id) : [user.id];
+    const students = await this.data.findMany('profiles', [
+      { column: 'id', operator: 'in', value: studentIds },
+    ]);
+    const myClasses = new Set(
+      students.flatMap((row) => (row.class_id ? [String(row.class_id)] : [])),
+    );
     // A recording with no class is a webinar — it belongs to nobody's roster,
     // so it is not something a student gets by default. Nor is a parents' meeting.
-    return rows.filter((row) => meetingClassIds(row).some((id) => myClasses.has(id))
-      && !(user.role === Role.STUDENT && row.audience === 'parents'));
+    return rows.filter(
+      (row) =>
+        meetingClassIds(row).some((id) => myClasses.has(id)) &&
+        !(user.role === Role.STUDENT && row.audience === 'parents'),
+    );
   }
 
   /**
@@ -1111,14 +1536,27 @@ export class MeetingsService {
       { column: 'id', operator: 'eq', value: id },
     ]);
     if (!row) throw new NotFoundException('ضبط پیدا نشد.');
-    await this.roomkit('DELETE', `/api/v1/recordings/${encodeURIComponent(String(row.recording_id))}`)
-      .catch(() => undefined);
+    await this.roomkit(
+      'DELETE',
+      `/api/v1/recordings/${encodeURIComponent(String(row.recording_id))}`,
+    ).catch(() => undefined);
     await this.data.deleteOne('meeting_recordings', id);
     return { ok: true };
   }
 
   async admin(body: Row, user: AuthenticatedUser) {
-    if (body.action === 'usage') return this.roomkit('GET', '/api/v1/usage');
+    if (body.action === 'usage') {
+      if (user.isDemo && !this.config.get<string>('ROOMKIT_API_KEY')) {
+        return {
+          planMode: 'unlimited',
+          includedUnits: 0,
+          usedUnits: 0,
+          creditLimitUnits: 0,
+          remainingUnits: null,
+        };
+      }
+      return this.roomkit('GET', '/api/v1/usage');
+    }
     if (body.action === 'create') return this.create(body, user.id);
     if (body.action === 'update') return this.update(body);
     if (body.action === 'delete') return this.remove(body);
@@ -1146,19 +1584,28 @@ export class MeetingsService {
   async myClassSessions(user: AuthenticatedUser) {
     let mine: (meeting: Row) => boolean;
     if (this.isSchoolStaff(user)) {
-      mine = (meeting) => meeting.teacher_id === user.id
-        || (user.role === Role.STAFF && audienceOf(meeting) === 'classes')
-        || audienceOf(meeting) === 'parents'
-        || (audienceOf(meeting) === 'staff' && staffIds(meeting).includes(user.id));
+      mine = (meeting) =>
+        meeting.teacher_id === user.id ||
+        (user.role === Role.STAFF && audienceOf(meeting) === 'classes') ||
+        audienceOf(meeting) === 'parents' ||
+        (audienceOf(meeting) === 'staff' &&
+          staffIds(meeting).includes(user.id));
     } else if (user.role === Role.STUDENT || user.role === Role.PARENT) {
       // a parent is called to the parents' meetings, not to sit in the child's lessons
       const wanted = user.role === Role.PARENT ? 'parents' : 'classes';
-      const studentIds = user.role === Role.PARENT ? await this.childIds(user.id) : [user.id];
+      const studentIds =
+        user.role === Role.PARENT ? await this.childIds(user.id) : [user.id];
       const students = studentIds.length
-        ? await this.data.findMany('profiles', [{ column: 'id', operator: 'in', value: studentIds }])
+        ? await this.data.findMany('profiles', [
+            { column: 'id', operator: 'in', value: studentIds },
+          ])
         : [];
-      const classIds = new Set(students.flatMap((row) => (row.class_id ? [String(row.class_id)] : [])));
-      mine = (meeting) => audienceOf(meeting) === wanted && meetingClassIds(meeting).some((id) => classIds.has(id));
+      const classIds = new Set(
+        students.flatMap((row) => (row.class_id ? [String(row.class_id)] : [])),
+      );
+      mine = (meeting) =>
+        audienceOf(meeting) === wanted &&
+        meetingClassIds(meeting).some((id) => classIds.has(id));
     } else {
       return [];
     }
@@ -1169,80 +1616,132 @@ export class MeetingsService {
       this.data.findMany('classes', []),
       this.data.findMany('subjects', []),
     ]);
-    const nameOf = (rows: Row[], id: unknown) => (id ? (rows.find((row) => row.id === id)?.name as string) ?? null : null);
+    const nameOf = (rows: Row[], id: unknown) =>
+      id ? ((rows.find((row) => row.id === id)?.name as string) ?? null) : null;
 
     return meetings
-      .filter((meeting) => meeting.is_active && meeting.starts_at && mine(meeting))
+      .filter(
+        (meeting) => meeting.is_active && meeting.starts_at && mine(meeting),
+      )
       .flatMap((meeting) => {
         const rawStart = new Date(String(meeting.starts_at)).getTime();
-        const rawEnd = meeting.ends_at ? new Date(String(meeting.ends_at)).getTime() : rawStart + OPEN_ENDED_SESSION_MS;
-        const { startsAt, endsAt } = currentOccurrence(rawStart, rawEnd, meeting.weekly === true, now);
-        if (!Number.isFinite(startsAt) || endsAt <= now || startsAt > now + UPCOMING_WINDOW_MS) return [];
+        const rawEnd = meeting.ends_at
+          ? new Date(String(meeting.ends_at)).getTime()
+          : rawStart + OPEN_ENDED_SESSION_MS;
+        const { startsAt, endsAt } = currentOccurrence(
+          rawStart,
+          rawEnd,
+          meeting.weekly === true,
+          now,
+        );
+        if (
+          !Number.isFinite(startsAt) ||
+          endsAt <= now ||
+          startsAt > now + UPCOMING_WINDOW_MS
+        )
+          return [];
         const early = Number(meeting.early_join_minutes ?? 10) * 60_000;
-        const hosting = this.isSchoolStaff(user) && (meeting.teacher_id === user.id || audienceOf(meeting) === 'classes');
-        return [{
-          id: String(meeting.id),
-          slug: String(meeting.slug),
-          title: String(meeting.title ?? ''),
-          className: meetingClassIds(meeting).map((id) => nameOf(classes, id)).filter(Boolean).join('، ') || null,
-          subjectName: nameOf(subjects, meeting.subject_id),
-          audience: audienceOf(meeting),
-          startsAt: new Date(startsAt).toISOString(),
-          endsAt: meeting.ends_at ? new Date(endsAt).toISOString() : null,
-          weekly: meeting.weekly === true,
-          live: startsAt <= now,
-          // A teacher may open their own room any time; everyone else — students, parents,
-          // and teachers coming to a staff or parents' meeting — from the early-join window.
-          canJoin: hosting || now >= startsAt - early,
-        }];
+        const hosting =
+          this.isSchoolStaff(user) &&
+          (meeting.teacher_id === user.id || audienceOf(meeting) === 'classes');
+        return [
+          {
+            id: String(meeting.id),
+            slug: String(meeting.slug),
+            title: String(meeting.title ?? ''),
+            className:
+              meetingClassIds(meeting)
+                .map((id) => nameOf(classes, id))
+                .filter(Boolean)
+                .join('، ') || null,
+            subjectName: nameOf(subjects, meeting.subject_id),
+            audience: audienceOf(meeting),
+            startsAt: new Date(startsAt).toISOString(),
+            endsAt: meeting.ends_at ? new Date(endsAt).toISOString() : null,
+            weekly: meeting.weekly === true,
+            live: startsAt <= now,
+            // A teacher may open their own room any time; everyone else — students, parents,
+            // and teachers coming to a staff or parents' meeting — from the early-join window.
+            canJoin: hosting || now >= startsAt - early,
+          },
+        ];
       })
       .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
   }
 
-  private async roleFor(meeting: Row, user: AuthenticatedUser): Promise<MeetingRole> {
-    if (user.role === Role.SUPER_ADMIN || user.role === Role.ADMIN) return 'host';
+  private async roleFor(
+    meeting: Row,
+    user: AuthenticatedUser,
+  ): Promise<MeetingRole> {
+    if (user.role === Role.SUPER_ADMIN || user.role === Role.ADMIN)
+      return 'host';
     if (audienceOf(meeting) === 'parents') {
       // The school's teachers all may come; the children may not.
-      if (this.isSchoolStaff(user)) return meeting.teacher_id === user.id ? 'host' : 'presenter';
-      if (user.role !== Role.PARENT) throw new ForbiddenException('این جلسه ویژهٔ اولیا و مربیان است.');
+      if (this.isSchoolStaff(user))
+        return meeting.teacher_id === user.id ? 'host' : 'presenter';
+      if (user.role !== Role.PARENT)
+        throw new ForbiddenException('این جلسه ویژهٔ اولیا و مربیان است.');
       const members = await this.rosterOf(meeting);
-      if (!(await this.childIds(user.id)).some((id) => members.has(id))) throw new ForbiddenException('فرزند شما در کلاس‌های این جلسه نیست.');
+      if (!(await this.childIds(user.id)).some((id) => members.has(id)))
+        throw new ForbiddenException('فرزند شما در کلاس‌های این جلسه نیست.');
       return 'attendee';
     }
     if (isStaffMeeting(meeting)) {
       // The principal runs it with the teachers they invited; one may be named its host.
-      if (!this.isSchoolStaff(user)) throw new ForbiddenException('این جلسه ویژهٔ کادر مدرسه است.');
+      if (!this.isSchoolStaff(user))
+        throw new ForbiddenException('این جلسه ویژهٔ کادر مدرسه است.');
       if (meeting.teacher_id === user.id) return 'host';
-      if (!staffIds(meeting).includes(user.id)) throw new ForbiddenException('شما به این جلسه دعوت نشده‌اید.');
+      if (!staffIds(meeting).includes(user.id))
+        throw new ForbiddenException('شما به این جلسه دعوت نشده‌اید.');
       return 'attendee';
     }
     if (this.isSchoolStaff(user)) {
-      return !meeting.teacher_id || meeting.teacher_id === user.id ? 'host' : 'presenter';
+      return !meeting.teacher_id || meeting.teacher_id === user.id
+        ? 'host'
+        : 'presenter';
     }
     if (!meetingClassIds(meeting).length) return 'attendee';
     if (user.role === Role.STUDENT) {
-      if (!(await this.rosterOf(meeting)).has(user.id)) throw new ForbiddenException('شما در این کلاس ثبت‌نام نشده‌اید.');
+      if (!(await this.rosterOf(meeting)).has(user.id))
+        throw new ForbiddenException('شما در این کلاس ثبت‌نام نشده‌اید.');
       return 'attendee';
     }
     if (user.role === Role.PARENT) {
       const children = await this.childIds(user.id);
       const members = await this.rosterOf(meeting);
-      if (!children.some((id) => members.has(id))) throw new ForbiddenException('فرزند شما در این کلاس نیست.');
+      if (!children.some((id) => members.has(id)))
+        throw new ForbiddenException('فرزند شما در این کلاس نیست.');
       return 'attendee';
     }
     return 'attendee';
   }
 
-  private guestRole(meeting: Row, body: { passcode?: string }, ip: string): MeetingRole {
-    if (meeting.allow_guests === false) throw new ForbiddenException('برای ورود به این کلاس باید با حساب کاربری خود وارد شوید.');
+  private guestRole(
+    meeting: Row,
+    body: { passcode?: string },
+    ip: string,
+  ): MeetingRole {
+    if (meeting.allow_guests === false)
+      throw new ForbiddenException(
+        'برای ورود به این کلاس باید با حساب کاربری خود وارد شوید.',
+      );
     const key = `${ip}:${String(meeting.slug)}`;
     const entry = this.attempts.get(key);
-    if (entry && entry.until > Date.now() && entry.count >= GUEST_ATTEMPT_LIMIT) {
-      throw new ForbiddenException('تلاش‌های ناموفق زیاد بود. چند دقیقه دیگر دوباره تلاش کنید.');
+    if (
+      entry &&
+      entry.until > Date.now() &&
+      entry.count >= GUEST_ATTEMPT_LIMIT
+    ) {
+      throw new ForbiddenException(
+        'تلاش‌های ناموفق زیاد بود. چند دقیقه دیگر دوباره تلاش کنید.',
+      );
     }
     if (!body.passcode || meeting.passcode !== body.passcode) {
       const count = entry && entry.until > Date.now() ? entry.count + 1 : 1;
-      this.attempts.set(key, { count, until: Date.now() + GUEST_ATTEMPT_WINDOW_MS });
+      this.attempts.set(key, {
+        count,
+        until: Date.now() + GUEST_ATTEMPT_WINDOW_MS,
+      });
       throw new ForbiddenException('جلسه پیدا نشد یا رمز اشتباه است.');
     }
     this.attempts.delete(key);
@@ -1253,12 +1752,18 @@ export class MeetingsService {
    * What this person may send: `null` for everything, otherwise the sources the
    * teacher granted them one by one — an empty list is a listener.
    */
-  private publishSources(meeting: Row, role: MeetingRole, identity: string): PublishSource[] | null {
+  private publishSources(
+    meeting: Row,
+    role: MeetingRole,
+    identity: string,
+  ): PublishSource[] | null {
     if (role === 'host' || role === 'presenter') return null;
     if (this.everyoneMayPublish(meeting)) return null;
     const sources: PublishSource[] = [];
-    if (this.speakerIdentities(meeting).includes(identity)) sources.push('microphone');
-    if (this.cameraIdentities(meeting).includes(identity)) sources.push('camera');
+    if (this.speakerIdentities(meeting).includes(identity))
+      sources.push('microphone');
+    if (this.cameraIdentities(meeting).includes(identity))
+      sources.push('camera');
     return sources;
   }
 
@@ -1270,20 +1775,28 @@ export class MeetingsService {
    * forces, a refresh, another tab still open.
    */
   private async expireGrant(meeting: Row, identity: string): Promise<Row> {
-    const granted = this.speakerIdentities(meeting).includes(identity)
-      || this.cameraIdentities(meeting).includes(identity);
+    const granted =
+      this.speakerIdentities(meeting).includes(identity) ||
+      this.cameraIdentities(meeting).includes(identity);
     if (!granted) return meeting;
-    const stays = (await this.sessionsOf(meeting)).filter((row) => row.identity === identity);
-    const sameSitting = stays.some((row) =>
-      this.isLive(row)
-      || (!!row.left_at && Date.now() - new Date(String(row.left_at)).getTime() < GRANT_GRACE_MS));
+    const stays = (await this.sessionsOf(meeting)).filter(
+      (row) => row.identity === identity,
+    );
+    const sameSitting = stays.some(
+      (row) =>
+        this.isLive(row) ||
+        (!!row.left_at &&
+          Date.now() - new Date(String(row.left_at)).getTime() <
+            GRANT_GRACE_MS),
+    );
     return sameSitting ? meeting : this.revokeGrant(meeting, identity);
   }
 
   private async revokeGrant(meeting: Row, identity: string): Promise<Row> {
     const speakers = this.speakerIdentities(meeting);
     const cameras = this.cameraIdentities(meeting);
-    if (!speakers.includes(identity) && !cameras.includes(identity)) return meeting;
+    if (!speakers.includes(identity) && !cameras.includes(identity))
+      return meeting;
     const change = {
       speaker_identities: speakers.filter((id) => id !== identity),
       camera_identities: cameras.filter((id) => id !== identity),
@@ -1299,38 +1812,59 @@ export class MeetingsService {
   }
 
   private speakerIdentities(meeting: Row): string[] {
-    return Array.isArray(meeting.speaker_identities) ? meeting.speaker_identities.map(String) : [];
+    return Array.isArray(meeting.speaker_identities)
+      ? meeting.speaker_identities.map(String)
+      : [];
   }
 
   private cameraIdentities(meeting: Row): string[] {
-    return Array.isArray(meeting.camera_identities) ? meeting.camera_identities.map(String) : [];
+    return Array.isArray(meeting.camera_identities)
+      ? meeting.camera_identities.map(String)
+      : [];
   }
 
   private assertJoinWindow(meeting: Row, role: MeetingRole): void {
     if (role === 'host' || role === 'presenter' || !meeting.starts_at) return;
     const early = Number(meeting.early_join_minutes ?? 10);
     const rawStart = new Date(String(meeting.starts_at)).getTime();
-    const rawEnd = meeting.ends_at ? new Date(String(meeting.ends_at)).getTime() : rawStart + OPEN_ENDED_SESSION_MS;
-    const { startsAt } = currentOccurrence(rawStart, rawEnd, meeting.weekly === true, Date.now());
+    const rawEnd = meeting.ends_at
+      ? new Date(String(meeting.ends_at)).getTime()
+      : rawStart + OPEN_ENDED_SESSION_MS;
+    const { startsAt } = currentOccurrence(
+      rawStart,
+      rawEnd,
+      meeting.weekly === true,
+      Date.now(),
+    );
     const opensAt = startsAt - early * 60_000;
     if (Number.isFinite(opensAt) && Date.now() < opensAt) {
-      throw new ForbiddenException(audienceOf(meeting) === 'classes' ? 'هنوز زمان ورود به کلاس نرسیده است.' : 'هنوز زمان ورود به جلسه نرسیده است.');
+      throw new ForbiddenException(
+        audienceOf(meeting) === 'classes'
+          ? 'هنوز زمان ورود به کلاس نرسیده است.'
+          : 'هنوز زمان ورود به جلسه نرسیده است.',
+      );
     }
   }
 
   private bannedIdentities(meeting: Row): string[] {
-    return Array.isArray(meeting.banned_identities) ? meeting.banned_identities.map(String) : [];
+    return Array.isArray(meeting.banned_identities)
+      ? meeting.banned_identities.map(String)
+      : [];
   }
 
   // ------------------------------------------------------------- presence
 
   private sessionsOf(meeting: Row) {
-    return this.data.findMany('meeting_sessions', [{ column: 'meeting_id', operator: 'eq', value: meeting.id }]);
+    return this.data.findMany('meeting_sessions', [
+      { column: 'meeting_id', operator: 'eq', value: meeting.id },
+    ]);
   }
 
   private isLive(row: Row): boolean {
     if (row.left_at) return false;
-    return Date.now() - new Date(String(row.joined_at)).getTime() < STALE_SESSION_MS;
+    return (
+      Date.now() - new Date(String(row.joined_at)).getTime() < STALE_SESSION_MS
+    );
   }
 
   /** minutes each user was connected, merged across overlapping stays in the current sitting. */
@@ -1338,17 +1872,28 @@ export class MeetingsService {
     return this.sumPresenceMinutes(await this.sessionsOf(meeting), meeting);
   }
 
-  private sumPresenceMinutes(sessions: Row[], meeting?: Row, now = Date.now()): Map<string, number> {
-    const windowStartMs = meeting ? this.occurrenceWindowStart(meeting, now, sessions) : -Infinity;
+  private sumPresenceMinutes(
+    sessions: Row[],
+    meeting?: Row,
+    now = Date.now(),
+  ): Map<string, number> {
+    const windowStartMs = meeting
+      ? this.occurrenceWindowStart(meeting, now, sessions)
+      : -Infinity;
     const staysByUser = new Map<string, [number, number][]>();
     for (const row of sessions) {
       if (!row.user_id) continue;
       const from = new Date(String(row.joined_at)).getTime();
       if (!Number.isFinite(from) || from < windowStartMs) continue;
-      const rawTo = row.left_at ? new Date(String(row.left_at)).getTime() : Math.min(now, from + STALE_SESSION_MS);
+      const rawTo = row.left_at
+        ? new Date(String(row.left_at)).getTime()
+        : Math.min(now, from + STALE_SESSION_MS);
       // Cap even a recorded `left_at` at `from + STALE_SESSION_MS` so an abandoned row
       // closed days later by `room_finished` cannot inflate presence to multi-day totals.
-      const to = Math.min(Number.isFinite(rawTo) ? rawTo : now, from + STALE_SESSION_MS);
+      const to = Math.min(
+        Number.isFinite(rawTo) ? rawTo : now,
+        from + STALE_SESSION_MS,
+      );
       if (!Number.isFinite(to) || to <= from) continue;
       const id = String(row.user_id);
       const list = staysByUser.get(id);
@@ -1358,7 +1903,10 @@ export class MeetingsService {
     const totals = new Map<string, number>();
     for (const [id, intervals] of staysByUser.entries()) {
       const merged = mergeIntervals(intervals);
-      const totalMs = merged.reduce((sum, [start, end]) => sum + (end - start), 0);
+      const totalMs = merged.reduce(
+        (sum, [start, end]) => sum + (end - start),
+        0,
+      );
       totals.set(id, totalMs / 60_000);
     }
     return totals;
@@ -1369,17 +1917,26 @@ export class MeetingsService {
    * Allows the meeting's early-join buffer (and a late teacher when `starts_at` is
    * within `STALE_SESSION_MS`), while excluding abandoned rows from earlier days.
    */
-  private sittingWindowStart(meeting: Row, startedAtMs: number, prevSittingEndMs: number): number {
-    const earlyJoinMs = Math.max(Number(meeting.early_join_minutes ?? 10) || 0, 15) * 60_000;
+  private sittingWindowStart(
+    meeting: Row,
+    startedAtMs: number,
+    prevSittingEndMs: number,
+  ): number {
+    const earlyJoinMs =
+      Math.max(Number(meeting.early_join_minutes ?? 10) || 0, 15) * 60_000;
     let earliest = startedAtMs - earlyJoinMs;
     if (meeting.starts_at) {
       const rawStart = new Date(String(meeting.starts_at)).getTime();
       if (Number.isFinite(rawStart)) {
         const occStart =
           meeting.weekly === true && startedAtMs >= rawStart
-            ? rawStart + Math.floor((startedAtMs - rawStart) / WEEK_MS) * WEEK_MS
+            ? rawStart +
+              Math.floor((startedAtMs - rawStart) / WEEK_MS) * WEEK_MS
             : rawStart;
-        if (occStart <= startedAtMs && startedAtMs - occStart <= STALE_SESSION_MS) {
+        if (
+          occStart <= startedAtMs &&
+          startedAtMs - occStart <= STALE_SESSION_MS
+        ) {
           earliest = Math.min(earliest, occStart - earlyJoinMs);
         }
       }
@@ -1388,16 +1945,24 @@ export class MeetingsService {
   }
 
   /** Earliest join timestamp for the active/latest occurrence of a meeting. */
-  private occurrenceWindowStart(meeting: Row, now: number, sessions?: Row[]): number {
-    const earlyJoinMs = Math.max(Number(meeting.early_join_minutes ?? 10) || 0, 15) * 60_000;
+  private occurrenceWindowStart(
+    meeting: Row,
+    now: number,
+    sessions?: Row[],
+  ): number {
+    const earlyJoinMs =
+      Math.max(Number(meeting.early_join_minutes ?? 10) || 0, 15) * 60_000;
     if (!meeting.starts_at) {
-      return this.hasRecentSession(sessions, now) ? now - STALE_SESSION_MS : -Infinity;
+      return this.hasRecentSession(sessions, now)
+        ? now - STALE_SESSION_MS
+        : -Infinity;
     }
     const rawStart = new Date(String(meeting.starts_at)).getTime();
     if (!Number.isFinite(rawStart)) return -Infinity;
     const occStart =
       meeting.weekly === true && now >= rawStart - earlyJoinMs
-        ? rawStart + Math.floor((now - (rawStart - earlyJoinMs)) / WEEK_MS) * WEEK_MS
+        ? rawStart +
+          Math.floor((now - (rawStart - earlyJoinMs)) / WEEK_MS) * WEEK_MS
         : rawStart;
     const windowStart = occStart - earlyJoinMs;
     // If the scheduled start is still in the future (e.g. room opened early),
@@ -1407,7 +1972,11 @@ export class MeetingsService {
     }
     // For a reused non-weekly meeting with an older `starts_at`, scope active
     // sittings to the recent window so prior-day stays are not summed in.
-    if (meeting.weekly !== true && now - windowStart > STALE_SESSION_MS && this.hasRecentSession(sessions, now)) {
+    if (
+      meeting.weekly !== true &&
+      now - windowStart > STALE_SESSION_MS &&
+      this.hasRecentSession(sessions, now)
+    ) {
       return now - STALE_SESSION_MS;
     }
     return windowStart;
@@ -1417,13 +1986,20 @@ export class MeetingsService {
     if (!sessions?.length) return false;
     return sessions.some((row) => {
       const joinedMs = new Date(String(row.joined_at)).getTime();
-      return Number.isFinite(joinedMs) && joinedMs <= now && now - joinedMs < STALE_SESSION_MS;
+      return (
+        Number.isFinite(joinedMs) &&
+        joinedMs <= now &&
+        now - joinedMs < STALE_SESSION_MS
+      );
     });
   }
 
   private expectedMinutes(meeting: Row): number {
     if (meeting.starts_at && meeting.ends_at) {
-      const span = (new Date(String(meeting.ends_at)).getTime() - new Date(String(meeting.starts_at)).getTime()) / 60_000;
+      const span =
+        (new Date(String(meeting.ends_at)).getTime() -
+          new Date(String(meeting.starts_at)).getTime()) /
+        60_000;
       if (Number.isFinite(span) && span > 0) return span;
     }
     return 45;
@@ -1441,12 +2017,16 @@ export class MeetingsService {
   }
 
   private async childIds(parentId: string): Promise<string[]> {
-    const rows = await this.data.findMany('parent_students', [{ column: 'parent_id', operator: 'eq', value: parentId }]);
+    const rows = await this.data.findMany('parent_students', [
+      { column: 'parent_id', operator: 'eq', value: parentId },
+    ]);
     return rows.map((row) => String(row.student_id));
   }
 
   private async requireMeeting(slug: string): Promise<Row> {
-    const meeting = await this.data.findOne('meetings', [{ column: 'slug', operator: 'eq', value: slug }]);
+    const meeting = await this.data.findOne('meetings', [
+      { column: 'slug', operator: 'eq', value: slug },
+    ]);
     if (!meeting) throw new NotFoundException('جلسه پیدا نشد.');
     return meeting;
   }
@@ -1455,17 +2035,27 @@ export class MeetingsService {
 
   private validate(body: Row): void {
     if (typeof body.slug !== 'string' || !/^[a-zA-Z0-9-]+$/.test(body.slug)) {
-      throw new BadRequestException('شناسهٔ جلسه فقط می‌تواند حرف انگلیسی، رقم و خط تیره داشته باشد.');
+      throw new BadRequestException(
+        'شناسهٔ جلسه فقط می‌تواند حرف انگلیسی، رقم و خط تیره داشته باشد.',
+      );
     }
-    if (typeof body.title !== 'string' || !body.title.trim()) throw new BadRequestException('عنوان جلسه الزامی است.');
-    if (typeof body.passcode !== 'string' || body.passcode.length < 4) throw new BadRequestException('رمز جلسه حداقل ۴ نویسه است.');
+    if (typeof body.title !== 'string' || !body.title.trim())
+      throw new BadRequestException('عنوان جلسه الزامی است.');
+    if (typeof body.passcode !== 'string' || body.passcode.length < 4)
+      throw new BadRequestException('رمز جلسه حداقل ۴ نویسه است.');
     if (body.audience === 'staff' && !requestedIds(body.staffIds).length) {
       throw new BadRequestException('دست‌کم یک معلم را برای جلسه انتخاب کنید.');
     }
     if (body.audience === 'parents' && !this.requestedClassIds(body).length) {
-      throw new BadRequestException('کلاس‌هایی را که اولیایشان دعوت‌اند انتخاب کنید.');
+      throw new BadRequestException(
+        'کلاس‌هایی را که اولیایشان دعوت‌اند انتخاب کنید.',
+      );
     }
-    if (body.startsAt && body.endsAt && String(body.endsAt) <= String(body.startsAt)) {
+    if (
+      body.startsAt &&
+      body.endsAt &&
+      String(body.endsAt) <= String(body.startsAt)
+    ) {
       throw new BadRequestException('پایان کلاس باید بعد از شروع آن باشد.');
     }
   }
@@ -1474,44 +2064,74 @@ export class MeetingsService {
     this.validate(body);
     await this.createRoom(body);
     try {
-      return await this.data.insertOne('meetings', this.record(body, { created_by: userId, is_active: true }));
+      return await this.data.insertOne(
+        'meetings',
+        this.record(body, { created_by: userId, is_active: true }),
+      );
     } catch (error) {
-      await this.roomkit('DELETE', `/api/v1/rooms/${String(body.slug)}`).catch(() => undefined);
+      await this.roomkit('DELETE', `/api/v1/rooms/${String(body.slug)}`).catch(
+        () => undefined,
+      );
       throw error;
     }
   }
 
   private async update(body: Row) {
     this.validate(body);
-    if (typeof body.id !== 'string') throw new BadRequestException('id الزامی است.');
-    const existing = await this.data.findOne('meetings', [{ column: 'id', operator: 'eq', value: body.id }]);
+    if (typeof body.id !== 'string')
+      throw new BadRequestException('id الزامی است.');
+    const existing = await this.data.findOne('meetings', [
+      { column: 'id', operator: 'eq', value: body.id },
+    ]);
     if (!existing) throw new NotFoundException('جلسه پیدا نشد.');
     if (existing.slug !== body.slug) {
       // A new slug is a new room: RoomKit cannot rename one.
-      await this.roomkit('DELETE', `/api/v1/rooms/${String(existing.slug)}`).catch(() => undefined);
+      await this.roomkit(
+        'DELETE',
+        `/api/v1/rooms/${String(existing.slug)}`,
+      ).catch(() => undefined);
       await this.createRoom(body);
-    } else if (existing.passcode !== body.passcode || existing.max_participants !== (body.maxParticipants ?? 20) || existing.title !== body.title) {
+    } else if (
+      existing.passcode !== body.passcode ||
+      existing.max_participants !== (body.maxParticipants ?? 20) ||
+      existing.title !== body.title
+    ) {
       // Edited in place, so a class in progress keeps going; a raised cap
       // applies from the next person who joins.
-      await this.roomkit('PATCH', `/api/v1/rooms/${encodeURIComponent(String(existing.slug))}`, {
-        name: body.title, passcode: body.passcode, maxParticipants: body.maxParticipants ?? 20,
-      });
+      await this.roomkit(
+        'PATCH',
+        `/api/v1/rooms/${encodeURIComponent(String(existing.slug))}`,
+        {
+          name: body.title,
+          passcode: body.passcode,
+          maxParticipants: body.maxParticipants ?? 20,
+        },
+      );
     }
     return this.data.updateOne('meetings', body.id, this.record(body));
   }
 
   private async remove(body: Row) {
-    if (typeof body.id !== 'string') throw new BadRequestException('id الزامی است.');
-    const existing = await this.data.findOne('meetings', [{ column: 'id', operator: 'eq', value: body.id }]);
+    if (typeof body.id !== 'string')
+      throw new BadRequestException('id الزامی است.');
+    const existing = await this.data.findOne('meetings', [
+      { column: 'id', operator: 'eq', value: body.id },
+    ]);
     if (!existing) throw new NotFoundException('جلسه پیدا نشد.');
-    await this.roomkit('DELETE', `/api/v1/rooms/${String(existing.slug)}`).catch(() => undefined);
+    await this.roomkit(
+      'DELETE',
+      `/api/v1/rooms/${String(existing.slug)}`,
+    ).catch(() => undefined);
     await this.data.deleteOne('meetings', body.id);
     return { ok: true };
   }
 
   private createRoom(body: Row) {
     return this.roomkit('POST', '/api/v1/rooms', {
-      slug: body.slug, name: body.title, visibility: 'private', passcode: body.passcode,
+      slug: body.slug,
+      name: body.title,
+      visibility: 'private',
+      passcode: body.passcode,
       maxParticipants: body.maxParticipants ?? 20,
     });
   }
@@ -1521,57 +2141,104 @@ export class MeetingsService {
    * Ids reach `app_records` filters, so anything not shaped like one is dropped.
    */
   private requestedClassIds(body: Row): string[] {
-    return requestedIds(Array.isArray(body.classIds) ? body.classIds : body.classId ? [body.classId] : []);
+    return requestedIds(
+      Array.isArray(body.classIds)
+        ? body.classIds
+        : body.classId
+          ? [body.classId]
+          : [],
+    );
   }
 
   private record(body: Row, extra: Row = {}): Row {
     // Only a class session is a lesson with a subject and a bell. A staff meeting has
     // no class either; a parents' meeting keeps its classes, to know whose parents.
-    const audience = body.audience === 'staff' || body.audience === 'parents' ? body.audience : 'classes';
+    const audience =
+      body.audience === 'staff' || body.audience === 'parents'
+        ? body.audience
+        : 'classes';
     const staff = audience === 'staff';
     const lesson = audience === 'classes';
     const classIds = staff ? [] : this.requestedClassIds(body);
     return {
-      slug: body.slug, title: String(body.title).trim(), description: body.description || null,
-      passcode: body.passcode, max_participants: body.maxParticipants ?? 20,
-      host_name: body.hostName || null, scheduled_at: body.scheduledAt || null,
-      audience, staff_ids: staff ? requestedIds(body.staffIds) : [],
-      class_id: classIds[0] ?? null, class_ids: classIds, subject_id: lesson ? body.subjectId || null : null,
-      teacher_id: body.teacherId || null, period_id: lesson ? body.periodId || null : null,
-      starts_at: body.startsAt || null, ends_at: body.endsAt || null,
+      slug: body.slug,
+      title: String(body.title).trim(),
+      description: body.description || null,
+      passcode: body.passcode,
+      max_participants: body.maxParticipants ?? 20,
+      host_name: body.hostName || null,
+      scheduled_at: body.scheduledAt || null,
+      audience,
+      staff_ids: staff ? requestedIds(body.staffIds) : [],
+      class_id: classIds[0] ?? null,
+      class_ids: classIds,
+      subject_id: lesson ? body.subjectId || null : null,
+      teacher_id: body.teacherId || null,
+      period_id: lesson ? body.periodId || null : null,
+      starts_at: body.startsAt || null,
+      ends_at: body.endsAt || null,
       weekly: body.weekly === true,
       early_join_minutes: Number(body.earlyJoinMinutes ?? 10),
       student_can_publish: body.studentCanPublish === true,
       allow_guests: body.allowGuests !== false,
       chat_mode: body.chatMode ?? 'everyone',
-      updated_at: new Date().toISOString(), ...extra,
+      updated_at: new Date().toISOString(),
+      ...extra,
     };
   }
 
-  private async roomkit<T = unknown>(method: string, path: string, body?: unknown): Promise<T> {
+  private async roomkit<T = unknown>(
+    method: string,
+    path: string,
+    body?: unknown,
+  ): Promise<T> {
     const apiKey = this.config.get<string>('ROOMKIT_API_KEY');
-    if (!apiKey) throw new BadGatewayException('ROOMKIT_API_KEY تنظیم نشده است.');
-    const baseUrl = this.config.get<string>('ROOMKIT_BASE_URL') ?? 'https://roomkit.ir';
+    if (!apiKey)
+      throw new BadGatewayException('ROOMKIT_API_KEY تنظیم نشده است.');
+    const baseUrl =
+      this.config.get<string>('ROOMKIT_BASE_URL') ?? 'https://roomkit.ir';
     const response = await fetch(`${baseUrl}${path}`, {
       method,
-      headers: { 'X-Api-Key': apiKey, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+      headers: {
+        'X-Api-Key': apiKey,
+        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+      },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
-    if (response.status === 402) throw new HttpException('اعتبار روم‌کیت تمام شده است. تا شارژ نشود جلسه‌ای برگزار نمی‌شود.', 402);
+    if (response.status === 402)
+      throw new HttpException(
+        'اعتبار روم‌کیت تمام شده است. تا شارژ نشود جلسه‌ای برگزار نمی‌شود.',
+        402,
+      );
     // A full room (409) or a session past its time cap (410) is an answer for the
     // person joining, not an outage: pass RoomKit's own Persian message through so
     // the room app can show it instead of a gateway error that invites retries.
     if (response.status === 409 || response.status === 410) {
-      throw new HttpException(await roomkitMessage(response, response.status === 409 ? 'ظرفیت این کلاس تکمیل است.' : 'زمان این جلسه به پایان رسیده است.'), response.status);
+      throw new HttpException(
+        await roomkitMessage(
+          response,
+          response.status === 409
+            ? 'ظرفیت این کلاس تکمیل است.'
+            : 'زمان این جلسه به پایان رسیده است.',
+        ),
+        response.status,
+      );
     }
-    if (!response.ok) throw new BadGatewayException(`روم‌کیت خطا داد (HTTP ${response.status})`);
-    return response.status === 204 ? null as T : await response.json() as T;
+    if (!response.ok)
+      throw new BadGatewayException(
+        `روم‌کیت خطا داد (HTTP ${response.status})`,
+      );
+    return response.status === 204
+      ? (null as T)
+      : ((await response.json()) as T);
   }
 }
 
 /** Who the meeting is for; a row from before the field is a class session or webinar. */
 function audienceOf(meeting: Row): 'classes' | 'staff' | 'parents' {
-  return meeting.audience === 'staff' || meeting.audience === 'parents' ? meeting.audience : 'classes';
+  return meeting.audience === 'staff' || meeting.audience === 'parents'
+    ? meeting.audience
+    : 'classes';
 }
 
 /** The school meeting its teachers (`audience: 'staff'`) rather than a class. */
@@ -1587,24 +2254,51 @@ function staffIds(meeting: Row): string[] {
 /** Ids reach `app_records` filters, so anything not shaped like one is dropped. */
 function requestedIds(raw: unknown): string[] {
   const list = Array.isArray(raw) ? raw : [];
-  return [...new Set(list.filter((id): id is string => typeof id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(id)))];
+  return [
+    ...new Set(
+      list.filter(
+        (id): id is string =>
+          typeof id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(id),
+      ),
+    ),
+  ];
 }
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** For weekly recurring sessions, advance (startsAt, endsAt) by whole weeks to the current/next occurrence. */
-function currentOccurrence(startsAt: number, endsAt: number, weekly: boolean, now: number): { startsAt: number; endsAt: number } {
-  if (!weekly || !Number.isFinite(startsAt) || !Number.isFinite(endsAt) || endsAt > now) {
+function currentOccurrence(
+  startsAt: number,
+  endsAt: number,
+  weekly: boolean,
+  now: number,
+): { startsAt: number; endsAt: number } {
+  if (
+    !weekly ||
+    !Number.isFinite(startsAt) ||
+    !Number.isFinite(endsAt) ||
+    endsAt > now
+  ) {
     return { startsAt, endsAt };
   }
   const weeks = Math.floor((now - endsAt) / WEEK_MS) + 1;
-  return { startsAt: startsAt + weeks * WEEK_MS, endsAt: endsAt + weeks * WEEK_MS };
+  return {
+    startsAt: startsAt + weeks * WEEK_MS,
+    endsAt: endsAt + weeks * WEEK_MS,
+  };
 }
 
 /** RoomKit's own error text (Nest's `{ message }` body), or the fallback when it has none. */
-async function roomkitMessage(response: Response, fallback: string): Promise<string> {
-  const body = (await response.json().catch(() => null)) as { message?: unknown } | null;
-  return typeof body?.message === 'string' && body.message.trim() ? body.message : fallback;
+async function roomkitMessage(
+  response: Response,
+  fallback: string,
+): Promise<string> {
+  const body = (await response.json().catch(() => null)) as {
+    message?: unknown;
+  } | null;
+  return typeof body?.message === 'string' && body.message.trim()
+    ? body.message
+    : fallback;
 }
 
 /** Merge overlapping [start, end] stays so two open tabs do not double-count presence time. */

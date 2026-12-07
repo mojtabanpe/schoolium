@@ -23,20 +23,18 @@ const KEY = 'articles.strip';
 // Shown until the database responds (and kept if it fails) so the section is never empty
 const FALLBACK_ARTICLES: Article[] = [
   {
-    title: 'راه‌های کنترل استرس',
-    body: 'با تمرین تنفس عمیق، خواب کافی و برنامه‌ریزی واقع‌بینانه می‌توانید استرس امتحان را به حداقل برسانید و با آرامش بیشتری مطالعه کنید.',
+    title:
+      'یادداشت نمونه ۱: برنامه‌ریزی مطالعه در طول سال تحصیلی (محتوای آزمایشی)',
+    body: 'این متن یک مقالهٔ نمونه در قالب اسکولیوم است. مدیر مدرسه می‌تواند یادداشت‌ها و مقالات آموزشی اختصاصی مدرسه را از پنل مدیریت منتشر کند.',
   },
   {
-    title: 'نمودار فراموشی و مرور به‌موقع',
-    body: 'بر اساس منحنی فراموشی ابینگهاوس، مرور در فاصله‌های زمانی مشخص (یک روز، یک هفته و یک ماه بعد) ماندگاری مطالب را چند برابر می‌کند.',
+    title: 'یادداشت نمونه ۲: همراهی خانواده در مسیر یادگیری (محتوای آزمایشی)',
+    body: 'مقالهٔ نمونه برای نمایش ساختار آکاردئونی بخش مقالات وب‌سایت مدرسه؛ محتوای واقعی هر مدرسه از طریق داشبورد ویرایش می‌شود.',
   },
   {
-    title: 'تکنیک‌های افزایش مهارت‌های فردی و دستیابی به موفقیت',
-    body: 'موفقیت های فردی در ورزش، تحصیل و زندگی شخصی به مجموعه‌ای از مهارت‌ها و تلاش مستمر وابسته است. با هدف‌گذاری هوشمند، تقسیم اهداف بزرگ به گام‌های کوچک و ارزیابی منظم پیشرفت، می‌توانید مسیر رشد خود را هموار کنید.',
-  },
-  {
-    title: 'برنامه‌ریزی هفتگی مطالعه',
-    body: 'یک برنامه هفتگی منعطف با زمان‌های استراحت مشخص، بهره‌وری مطالعه را افزایش می‌دهد و از فرسودگی ذهنی جلوگیری می‌کند.',
+    title:
+      'یادداشت نمونه ۳: استفادهٔ مؤثر از کلاس آنلاین و مخزن درسی (محتوای آزمایشی)',
+    body: 'نمونهٔ راهنمای آموزشی برای دانش‌آموزان و اولیا جهت آشنایی با امکانات دیجیتال مدرسه در سامانهٔ اسکولیوم.',
   },
 ];
 
@@ -62,9 +60,9 @@ export class ArticlesComponent {
     this.articles().map((article) => ({
       title: article.title,
       body: this.sanitizer.bypassSecurityTrustHtml(
-        sanitizeRichHtml(article.body, this.document)
+        sanitizeRichHtml(article.body, this.document),
       ) as SafeHtml,
-    }))
+    })),
   );
 
   toggle(i: number): void {
@@ -84,11 +82,11 @@ export class ArticlesComponent {
             }
           });
         },
-        { threshold: 0.15 }
+        { threshold: 0.15 },
       );
 
       const elements = this.el.nativeElement.querySelectorAll(
-        '.animate-on-scroll, .animate-from-left, .animate-from-right'
+        '.animate-on-scroll, .animate-from-left, .animate-from-right',
       );
       elements.forEach((el: Element) => observer.observe(el));
     });

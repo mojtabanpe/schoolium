@@ -22,14 +22,14 @@ interface ContactInfo {
 
 const DEFAULT_CONTACT: ContactInfo = {
   address: 'تهران، خیابان نمونه، پلاک ۱ (دادهٔ آزمایشی دمو)',
-  phone: '09131787369',
-  email: 'info@demo.schoolium.ir',
-  telegram_url: 'https://t.me/schoolium',
-  rubika: '@schoolium',
-  rubika_url: 'https://rubika.ir/schoolium',
-  instagram: 'demo.schoolium.ir',
-  instagram_url: 'https://www.instagram.com/demo.schoolium.ir/',
-  postal_code: '۷۸۱۵۳۱۶۷۴۰',
+  phone: '021-00000000',
+  email: 'demo@schoolium.ir',
+  telegram_url: '',
+  rubika: '',
+  rubika_url: '',
+  instagram: '',
+  instagram_url: '',
+  postal_code: '0000000000',
 };
 
 /** SsrCache key for the merged contact info. */
@@ -49,7 +49,7 @@ export class ContactComponent {
   /** opens the address in the user's map app */
   readonly mapUrl =
     'https://www.google.com/maps/search/?api=1&query=' +
-    encodeURIComponent('مدرسه نمونه اسکولیوم، بلوار چمران، تهران');
+    encodeURIComponent('تهران');
 
   constructor() {
     afterNextRender(() => this.observeReveal());

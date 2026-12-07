@@ -20,33 +20,35 @@
       <!-- Logo & blurb -->
       <div>
         <div class="flex items-center gap-3 mb-5">
-          <img
-            class="h-9 w-auto"
-            src="/logo.svg"
-            alt="اسکولیوم"
-          />
+          <img class="h-9 w-auto" src="/logo.svg" alt="اسکولیوم" />
           <span class="leading-tight">
             <span class="block font-extrabold text-sm" style="color: var(--ink)"
               >مدرسه نمونه (دمو)</span
             >
             <span class="block text-[0.65rem]" style="color: var(--muted)"
               >قدرت‌گرفته از
-              <span class="font-bold" style="color: var(--green)">اسکولیوم</span></span
+              <span class="font-bold" style="color: var(--green)"
+                >اسکولیوم</span
+              ></span
             >
           </span>
         </div>
         <p class="footer-about text-sm leading-7" style="color: var(--muted)">
-          مدرسه نمونه اسکولیوم با نگاهی نوین به آموزش و پرورش، تلاش می‌کند محیطی پویا، امن
-          و الهام‌بخش برای رشد همه‌جانبه دانش‌آموزان فراهم کند؛ محیطی که در آن
-          آموزش علمی در کنار پرورش مهارت‌های فردی، اجتماعی و خلاقیت قرار
-          می‌گیرد. ما باور داریم هر دانش‌آموز توانایی‌ها و استعدادهای
+          مدرسه نمونه اسکولیوم با نگاهی نوین به آموزش و پرورش، تلاش می‌کند محیطی
+          پویا، امن و الهام‌بخش برای رشد همه‌جانبه دانش‌آموزان فراهم کند؛ محیطی
+          که در آن آموزش علمی در کنار پرورش مهارت‌های فردی، اجتماعی و خلاقیت
+          قرار می‌گیرد. ما باور داریم هر دانش‌آموز توانایی‌ها و استعدادهای
           منحصربه‌فردی دارد و رسالت ما فراهم کردن بستری مناسب برای کشف
           استعدادها، تقویت توانمندی‌ها و ساختن مسیری روشن برای آینده است. در
-          مدرسه نمونه اسکولیوم، با بهره‌گیری از کادر آموزشی مجرب، امکانات آموزشی و کارگاهی
-          مناسب و خدمات مشاوره‌ای و تربیتی، در کنار دانش‌آموزان و خانواده‌ها قدم
-          برمی‌داریم تا مسیر رشد، یادگیری و موفقیت را با اطمینان بیشتری طی کنند.
+          مدرسه نمونه اسکولیوم، با بهره‌گیری از کادر آموزشی مجرب، امکانات آموزشی
+          و کارگاهی مناسب و خدمات مشاوره‌ای و تربیتی، در کنار دانش‌آموزان و
+          خانواده‌ها قدم برمی‌داریم تا مسیر رشد، یادگیری و موفقیت را با اطمینان
+          بیشتری طی کنند.
         </p>
+        @if (settings().instagram_url || settings().telegram_url ||
+        settings().rubika_url) {
         <div class="flex gap-3 mt-6">
+          @if (settings().instagram_url) {
           <a
             [href]="settings().instagram_url"
             target="_blank"
@@ -72,6 +74,7 @@
               />
             </svg>
           </a>
+          } @if (settings().telegram_url) {
           <a
             [href]="settings().telegram_url"
             target="_blank"
@@ -93,6 +96,7 @@
               />
             </svg>
           </a>
+          } @if (settings().rubika_url) {
           <a
             [href]="settings().rubika_url"
             target="_blank"
@@ -101,11 +105,24 @@
             title="روبیکا"
             aria-label="کانال روبیکا"
           >
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+            <svg
+              class="w-4 h-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"
+              />
             </svg>
           </a>
+          }
         </div>
+        }
       </div>
 
       <!-- Quick Links -->
@@ -193,7 +210,8 @@
       class="footer-bottom pt-6 flex flex-col sm:flex-row items-center justify-between gap-4"
     >
       <p class="text-xs m-0" style="color: var(--muted)">
-        مدرسه نمونه اسکولیوم (نسخهٔ دمو) — زیرساخت وب‌سایت و مدیریت مدارس اسکولیوم © ۱۴۰۵
+        مدرسه نمونه اسکولیوم (نسخهٔ دمو) — زیرساخت وب‌سایت و مدیریت مدارس
+        اسکولیوم © ۱۴۰۵
       </p>
     </div>
   </div>

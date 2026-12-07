@@ -60,7 +60,7 @@ export class NavbarComponent {
   menu: NavEntry[] = [
     { label: 'صفحه اصلی', target: 'hero' },
     {
-      label: 'مجتمع گام',
+      label: 'مدرسه نمونه',
       children: [
         { label: 'درباره ما', target: 'why', hint: 'معرفی و چشم‌انداز' },
         { label: 'مقاطع تحصیلی', target: 'levels', hint: 'دوره‌های آموزشی' },
@@ -72,7 +72,11 @@ export class NavbarComponent {
       label: 'اخبار و رسانه',
       children: [
         { label: 'اخبار', target: 'news', hint: 'رویدادهای مجتمع' },
-        { label: 'ویدیوی معرفی', target: 'showreel', hint: 'گام در ۱۵ ثانیه' },
+        {
+          label: 'ویدیوی معرفی',
+          target: 'showreel',
+          hint: 'معرفی کوتاه مدرسه (نمونه)',
+        },
         { label: 'افتخارات', target: 'honors', hint: 'دستاوردهای دانش‌آموزان' },
         { label: 'مقالات', target: 'articles', hint: 'یادداشت‌های آموزشی' },
       ],

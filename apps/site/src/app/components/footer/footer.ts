@@ -14,12 +14,12 @@ interface SiteSettings {
 }
 
 const DEFAULT_SETTINGS: SiteSettings = {
-  instagram_url: 'https://www.instagram.com/demo.schoolium.ir/',
-  telegram_url: 'https://t.me/schoolium',
-  rubika_url: 'https://rubika.ir/schoolium',
+  instagram_url: '',
+  telegram_url: '',
+  rubika_url: '',
   phone: '021-00000000',
-  address: 'تهران، ایران (نمونه دمو)',
-  email: 'info@demo.schoolium.ir',
+  address: 'تهران، خیابان نمونه، پلاک ۱ (دادهٔ آزمایشی دمو)',
+  email: 'demo@schoolium.ir',
 };
 
 /** SsrCache key for the footer's merged site settings. */
