@@ -24,8 +24,9 @@ export class AttendanceModule implements OnModuleInit {
   ) {}
 
   async onModuleInit() {
-    this.attachments.registerOwner(AttachmentOwnerType.ABSENCE_EXCUSE, (ownerId, actor) =>
-      this.attendance.excuseAccess(ownerId, actor),
+    this.attachments.registerOwner(
+      AttachmentOwnerType.ABSENCE_EXCUSE,
+      (ownerId, actor) => this.attendance.excuseAccess(ownerId, actor),
     );
     // The cutoff is a setting, so the schedule is read from the database at start-up
     // and moved by `updateSettings` — see `AttendanceService.updateSettings`.
@@ -33,15 +34,18 @@ export class AttendanceModule implements OnModuleInit {
     this.jobs.register({
       name: MORNING_ROLL_UP_JOB,
       cron: morningRollUpCron(settings.morningCutoffMinute),
+      scope: 'school',
       description: 'بستن زنگ اول و اطلاع غیبت صبحگاهی به اولیا',
       handler: () => this.attendance.morningRollUp(),
     });
     this.jobs.register({
       name: 'attendance.parent-meetings',
       cron: '0 0 19 * * *',
+      scope: 'school',
       description: 'ساخت درخواست جلسه اولیا برای دانش‌آموزان پرغیبت ماه جاری',
       handler: async () => {
-        const { created, updated, monthKey } = await this.attendance.generateParentMeetings();
+        const { created, updated, monthKey } =
+          await this.attendance.generateParentMeetings();
         return `${monthKey}: ${created} درخواست جدید، ${updated} به‌روزرسانی`;
       },
     });

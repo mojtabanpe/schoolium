@@ -23,6 +23,7 @@ export class SiteContentModule implements OnModuleInit {
     this.jobs.register({
       name: 'site.occasion-cleanup',
       cron: '0 30 1 * * *',
+      scope: 'school',
       description: 'حذف خودکار مناسبت‌های گذشتهٔ تایم‌لاین سایت',
       handler: () => this.site.pruneOccasions(),
     });

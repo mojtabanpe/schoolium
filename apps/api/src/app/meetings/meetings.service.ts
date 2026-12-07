@@ -21,7 +21,9 @@ import {
 import type { AuthenticatedUser } from '../auth/auth.types';
 import { DataService } from '../data/data.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { roomkitRoomName } from '../roomkit/roomkit-room';
 import { StorageService } from '../storage/storage.service';
+import { getCurrentSchoolId } from '../tenant/tenant-context';
 import { meetingClassIds } from './meeting-classes';
 
 type Row = Record<string, unknown>;
@@ -176,7 +178,7 @@ export class MeetingsService {
     const canPublish = sources === null || sources.length > 0;
     const minted = await this.roomkit<Row>(
       'POST',
-      `/api/v1/rooms/${encodeURIComponent(String(body.slug))}/tokens`,
+      `/api/v1/rooms/${encodeURIComponent(this.roomName(String(body.slug)))}/tokens`,
       {
         // `sources` keeps a mic-only grant mic-only across a rejoin. An older
         // RoomKit drops the field and the grant widens to every source — the
@@ -290,7 +292,11 @@ export class MeetingsService {
     // is the classic way to walk out of the bucket. The original is kept only
     // as a label to show.
     const label = String(file.originalname ?? 'file').slice(0, 200);
-    const path = `${meeting.id}/${randomUUID()}`;
+    const schoolId = getCurrentSchoolId();
+    const rawPath = `${meeting.id}/${randomUUID()}`;
+    const path = schoolId
+      ? this.storage.tenantPath(schoolId, rawPath)
+      : rawPath;
     await this.storage.save(MEETING_FILE_BUCKET, path, file.buffer);
 
     const row = await this.data.insertOne('meeting_files', {
@@ -356,8 +362,9 @@ export class MeetingsService {
     if (role !== 'host' && row.allow_download === false) {
       throw new ForbiddenException('دانلود این فایل بسته است.');
     }
+    const filePath = this.scopedMeetingFilePath(String(row.path));
     return {
-      stream: await this.storage.open(MEETING_FILE_BUCKET, String(row.path)),
+      stream: await this.storage.open(MEETING_FILE_BUCKET, filePath),
       name: String(row.name),
       mime: String(row.mime ?? 'application/octet-stream'),
     };
@@ -380,8 +387,9 @@ export class MeetingsService {
   /** The row goes and so do the bytes — an orphaned file nobody can reach is just disk. */
   async deleteFile(id: string, user: AuthenticatedUser) {
     const { row } = await this.requireFileHost(id, user);
+    const filePath = this.scopedMeetingFilePath(String(row.path));
     await this.storage
-      .remove(MEETING_FILE_BUCKET, [String(row.path)])
+      .remove(MEETING_FILE_BUCKET, [filePath])
       .catch(() => undefined);
     await this.data.deleteOne('meeting_files', String(row.id));
     return { ok: true };
@@ -657,7 +665,7 @@ export class MeetingsService {
 
     const disconnected = await this.roomkit(
       'DELETE',
-      `/api/v1/rooms/${encodeURIComponent(slug)}/participants/${encodeURIComponent(identity)}`,
+      `/api/v1/rooms/${encodeURIComponent(this.roomName(slug))}/participants/${encodeURIComponent(identity)}`,
     )
       .then(() => true)
       .catch(() => false);
@@ -739,7 +747,7 @@ export class MeetingsService {
       // the endpoint, and the client-side ask still lands over the data channel.
       const muted = await this.roomkit(
         'POST',
-        `/api/v1/rooms/${encodeURIComponent(slug)}/participants/${encodeURIComponent(identity)}/mute`,
+        `/api/v1/rooms/${encodeURIComponent(this.roomName(slug))}/participants/${encodeURIComponent(identity)}/mute`,
       )
         .then(() => true)
         .catch(() => false);
@@ -780,7 +788,7 @@ export class MeetingsService {
           );
     const live = await this.roomkit(
       'POST',
-      `/api/v1/rooms/${encodeURIComponent(slug)}/participants/${encodeURIComponent(identity)}/permissions`,
+      `/api/v1/rooms/${encodeURIComponent(this.roomName(slug))}/participants/${encodeURIComponent(identity)}/permissions`,
       sources === null
         ? { canPublish: true }
         : sources.length
@@ -793,7 +801,7 @@ export class MeetingsService {
     if (!live && action === 'silence') {
       await this.roomkit(
         'POST',
-        `/api/v1/rooms/${encodeURIComponent(slug)}/participants/${encodeURIComponent(identity)}/mute`,
+        `/api/v1/rooms/${encodeURIComponent(this.roomName(slug))}/participants/${encodeURIComponent(identity)}/mute`,
       ).catch(() => undefined);
     }
     return {
@@ -1435,7 +1443,7 @@ export class MeetingsService {
         'فقط مدرس یا مدیر می‌تواند ضبط را کنترل کند.',
       );
     }
-    const base = `/api/v1/rooms/${encodeURIComponent(slug)}/recordings`;
+    const base = `/api/v1/rooms/${encodeURIComponent(this.roomName(slug))}/recordings`;
     if (action === 'list') return this.roomkit('GET', base);
     if (action === 'stop') return this.roomkit('POST', `${base}/stop`);
     return this.roomkit('POST', base, { startedBy: `u-${user.id}` });
@@ -1725,7 +1733,8 @@ export class MeetingsService {
       throw new ForbiddenException(
         'برای ورود به این کلاس باید با حساب کاربری خود وارد شوید.',
       );
-    const key = `${ip}:${String(meeting.slug)}`;
+    const schoolId = getCurrentSchoolId() ?? 'default';
+    const key = `${schoolId}:${ip}:${String(meeting.slug)}`;
     const entry = this.attempts.get(key);
     if (
       entry &&
@@ -2069,9 +2078,10 @@ export class MeetingsService {
         this.record(body, { created_by: userId, is_active: true }),
       );
     } catch (error) {
-      await this.roomkit('DELETE', `/api/v1/rooms/${String(body.slug)}`).catch(
-        () => undefined,
-      );
+      await this.roomkit(
+        'DELETE',
+        `/api/v1/rooms/${encodeURIComponent(this.roomName(String(body.slug)))}`,
+      ).catch(() => undefined);
       throw error;
     }
   }
@@ -2088,7 +2098,7 @@ export class MeetingsService {
       // A new slug is a new room: RoomKit cannot rename one.
       await this.roomkit(
         'DELETE',
-        `/api/v1/rooms/${String(existing.slug)}`,
+        `/api/v1/rooms/${encodeURIComponent(this.roomName(String(existing.slug)))}`,
       ).catch(() => undefined);
       await this.createRoom(body);
     } else if (
@@ -2100,7 +2110,7 @@ export class MeetingsService {
       // applies from the next person who joins.
       await this.roomkit(
         'PATCH',
-        `/api/v1/rooms/${encodeURIComponent(String(existing.slug))}`,
+        `/api/v1/rooms/${encodeURIComponent(this.roomName(String(existing.slug)))}`,
         {
           name: body.title,
           passcode: body.passcode,
@@ -2120,15 +2130,27 @@ export class MeetingsService {
     if (!existing) throw new NotFoundException('جلسه پیدا نشد.');
     await this.roomkit(
       'DELETE',
-      `/api/v1/rooms/${String(existing.slug)}`,
+      `/api/v1/rooms/${encodeURIComponent(this.roomName(String(existing.slug)))}`,
     ).catch(() => undefined);
     await this.data.deleteOne('meetings', body.id);
     return { ok: true };
   }
 
+  private roomName(slug: string): string {
+    return roomkitRoomName(slug, getCurrentSchoolId());
+  }
+
+  private scopedMeetingFilePath(path: string): string {
+    const schoolId = getCurrentSchoolId();
+    if (schoolId && path.startsWith('schools/')) {
+      return this.storage.tenantPath(schoolId, path);
+    }
+    return path;
+  }
+
   private createRoom(body: Row) {
     return this.roomkit('POST', '/api/v1/rooms', {
-      slug: body.slug,
+      slug: this.roomName(String(body.slug)),
       name: body.title,
       visibility: 'private',
       passcode: body.passcode,

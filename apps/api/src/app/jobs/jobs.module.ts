@@ -17,6 +17,7 @@ export class JobsModule implements OnModuleInit {
     this.jobs.register({
       name: 'jobs.prune-runs',
       cron: '0 10 3 * * *',
+      scope: 'platform',
       description: 'حذف سابقهٔ کارهای زمان‌بندی‌شدهٔ قدیمی',
       handler: async () => `${await this.jobs.pruneRuns()} سابقه حذف شد`,
     });

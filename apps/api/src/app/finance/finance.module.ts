@@ -26,12 +26,14 @@ export class FinanceModule implements OnModuleInit {
     // P7-11. The cheque image hangs off the invoice id, so there is no second id to
     // keep in step. Without this registration the attachments controller refuses the
     // owner type outright — a forgotten guard fails closed rather than leaking files.
-    this.attachments.registerOwner(AttachmentOwnerType.INVOICE_CHEQUE, (ownerId, actor) =>
-      this.finance.chequeAccess(ownerId, actor),
+    this.attachments.registerOwner(
+      AttachmentOwnerType.INVOICE_CHEQUE,
+      (ownerId, actor) => this.finance.chequeAccess(ownerId, actor),
     );
     this.jobs.register({
       name: 'finance.overdue-invoices',
       cron: '0 0 10 * * *',
+      scope: 'school',
       description: 'یادآوری صورتحساب‌های سررسیدگذشته به اولیا',
       handler: () => this.finance.remindOverdue(),
     });

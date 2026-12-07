@@ -105,6 +105,7 @@ export class AppModule implements OnModuleInit {
     this.jobs.register({
       name: 'auth.prune-otp',
       cron: '0 20 3 * * *',
+      scope: 'platform',
       description: 'حذف کدهای ورود منقضی‌شده',
       handler: async () => `${await this.otp.prune()} کد حذف شد`,
     });

@@ -1,4 +1,13 @@
-import { Controller, Get, Param, Post, Query, Req, UnauthorizedException, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Param,
+  Post,
+  Query,
+  Req,
+  UnauthorizedException,
+  UseGuards,
+} from '@nestjs/common';
 import { Role } from '../../generated/prisma/enums';
 import { Roles } from '../auth/auth.decorators';
 import type { AuthenticatedRequest } from '../auth/auth.types';
@@ -18,15 +27,23 @@ export class JobsController {
   constructor(private readonly jobs: JobsService) {}
 
   @Get()
-  list() { return this.jobs.list(); }
+  list() {
+    return this.jobs.list();
+  }
 
   @Get('runs')
-  runs(@Query('name') name?: string) { return this.jobs.runs(name); }
+  runs(@Query('name') name?: string, @Query('schoolId') schoolId?: string) {
+    return this.jobs.runs(name, schoolId);
+  }
 
   /** Manual trigger, so a job can be verified without waiting for its next slot. */
   @Post(':name/run')
-  run(@Param('name') name: string, @Req() request: AuthenticatedRequest) {
+  run(
+    @Param('name') name: string,
+    @Req() request: AuthenticatedRequest,
+    @Query('schoolId') schoolId?: string,
+  ) {
     if (!request.user) throw new UnauthorizedException();
-    return this.jobs.run(name, request.user.id);
+    return this.jobs.run(name, request.user.id, schoolId);
   }
 }

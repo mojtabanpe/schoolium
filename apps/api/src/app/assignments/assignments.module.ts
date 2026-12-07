@@ -22,13 +22,18 @@ export class AssignmentsModule implements OnModuleInit {
   ) {}
 
   onModuleInit() {
-    this.attachments.registerOwner(AttachmentOwnerType.ASSIGNMENT, (id, actor) => this.assignments.fileAccess(id, actor));
-    this.attachments.registerOwner(AttachmentOwnerType.ASSIGNMENT_SUBMISSION, (ownerId, actor) =>
-      this.assignments.submissionAccess(ownerId, actor),
+    this.attachments.registerOwner(
+      AttachmentOwnerType.ASSIGNMENT,
+      (id, actor) => this.assignments.fileAccess(id, actor),
+    );
+    this.attachments.registerOwner(
+      AttachmentOwnerType.ASSIGNMENT_SUBMISSION,
+      (ownerId, actor) => this.assignments.submissionAccess(ownerId, actor),
     );
     this.jobs.register({
       name: 'assignments.overdue-reminders',
       cron: '0 0 18 * * *',
+      scope: 'school',
       description: 'یادآوری تکالیف تحویل‌نشده به دانش‌آموز و اولیا',
       handler: () => this.assignments.remindOverdue(),
     });

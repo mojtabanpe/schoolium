@@ -24,6 +24,8 @@ interface HeaderResponse {
   setHeader(name: string, value: string): void;
 }
 
+const PRIVATE_BUCKETS = new Set(['learning-attachments', 'meeting-files']);
+
 @Controller('storage')
 export class StorageController {
   constructor(
@@ -44,7 +46,7 @@ export class StorageController {
     @Body() body: { bucket: string; path: string },
     @Req() request: AuthenticatedRequest & Request,
   ) {
-    if (body.bucket?.toLowerCase() === 'learning-attachments')
+    if (PRIVATE_BUCKETS.has((body.bucket ?? '').toLowerCase()))
       throw new ForbiddenException();
     const schoolId = await this.tenant.resolveForRequest(request.user, request);
     const scopedPath = this.storage.tenantPath(schoolId, body.path);
@@ -58,7 +60,7 @@ export class StorageController {
     @Body() body: { bucket: string; paths: string[] },
     @Req() request: AuthenticatedRequest & Request,
   ) {
-    if (body.bucket?.toLowerCase() === 'learning-attachments')
+    if (PRIVATE_BUCKETS.has((body.bucket ?? '').toLowerCase()))
       throw new ForbiddenException();
     const schoolId = await this.tenant.resolveForRequest(request.user, request);
     const scopedPaths = (body.paths ?? []).map((p) =>
@@ -74,7 +76,7 @@ export class StorageController {
     @Param('path') path: string[],
     @Res({ passthrough: true }) response: HeaderResponse,
   ) {
-    if (bucket.toLowerCase() === 'learning-attachments')
+    if (PRIVATE_BUCKETS.has(bucket.toLowerCase()))
       throw new ForbiddenException('برای دریافت این فایل وارد حساب خود شوید');
     response.setHeader('Cache-Control', 'public, max-age=3600');
     return new StreamableFile(await this.storage.open(bucket, path.join('/')));

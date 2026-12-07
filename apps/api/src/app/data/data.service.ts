@@ -10,6 +10,7 @@ import { Prisma } from '../../generated/prisma/client';
 import { Role } from '../../generated/prisma/enums';
 import type { AuthenticatedUser } from '../auth/auth.types';
 import { PrismaService } from '../prisma/prisma.service';
+import { getCurrentSchoolId } from '../tenant/tenant-context';
 import { TenantService } from '../tenant/tenant.service';
 import { teachingKey, teachingPairs } from '../academics/teaching-scope';
 import type { DataFilter, DataQuery, DataResult } from './data.types';
@@ -162,6 +163,8 @@ export class DataService {
   ): Promise<string | undefined> {
     if (explicitSchoolId) return explicitSchoolId;
     if (user?.schoolId) return user.schoolId;
+    const contextSchoolId = getCurrentSchoolId();
+    if (contextSchoolId) return contextSchoolId;
     if (this.tenant) {
       return this.tenant.resolveForRequest(user);
     }
@@ -228,7 +231,8 @@ export class DataService {
     filters: DataFilter[],
     schoolId?: string,
   ): Promise<Row | null> {
-    const rows = await this.readRows(table, filters, schoolId);
+    const resolved = schoolId ?? getCurrentSchoolId();
+    const rows = await this.readRows(table, filters, resolved);
     return rows.find((row) => this.matches(row, filters)) ?? null;
   }
 
@@ -237,7 +241,8 @@ export class DataService {
     filters: DataFilter[],
     schoolId?: string,
   ): Promise<Row[]> {
-    const rows = await this.readRows(table, filters, schoolId);
+    const resolved = schoolId ?? getCurrentSchoolId();
+    const rows = await this.readRows(table, filters, resolved);
     return rows.filter((row) => this.matches(row, filters));
   }
 
@@ -810,8 +815,9 @@ export class DataService {
     filters: DataFilter[] = [],
     schoolId?: string,
   ): Promise<Row[]> {
-    if (table === 'profiles') return this.readProfiles(filters, schoolId);
-    return this.readAppRecords(table, filters, schoolId);
+    const resolved = schoolId ?? getCurrentSchoolId();
+    if (table === 'profiles') return this.readProfiles(filters, resolved);
+    return this.readAppRecords(table, filters, resolved);
   }
 
   private async readProfiles(

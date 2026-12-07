@@ -22,12 +22,14 @@ export class NotificationsModule implements OnModuleInit {
     this.jobs.register({
       name: 'notifications.sms-delivery',
       cron: '0 * * * * *',
+      scope: 'school',
       description: 'ارسال صف پیامک از طریق ایران‌پیامک',
       handler: () => this.notifications.deliverSms(),
     });
     this.jobs.register({
       name: 'notifications.prune',
       cron: '0 30 3 * * *',
+      scope: 'school',
       description: 'حذف اعلان‌های خوانده‌شده قدیمی‌تر از ۹۰ روز',
       handler: async () => `${await this.notifications.prune()} اعلان حذف شد`,
     });

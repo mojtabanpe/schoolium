@@ -20,6 +20,7 @@ const UNSCOPED_PREFIXES = [
   '/api/requests',
   '/api/billing',
   '/api/jobs',
+  '/api/roomkit/events',
 ];
 
 @Injectable()

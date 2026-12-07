@@ -1,18 +1,32 @@
-import { Injectable, Logger, NotFoundException, OnModuleDestroy } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  NotFoundException,
+  OnModuleDestroy,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { SchedulerRegistry } from '@nestjs/schedule';
 import { CronJob } from 'cron';
 import { JobRunStatus } from '../../generated/prisma/enums';
 import { PrismaService } from '../prisma/prisma.service';
+import { runWithSchoolId } from '../tenant/tenant-context';
 
 /** Return a short human-readable summary; it is stored on the run for staff to read. */
-export type JobHandler = () => Promise<string | void>;
+export type JobHandler = (schoolId?: string) => Promise<string | void>;
+
+/**
+ * - `'platform'`: runs once globally with `JobRun.schoolId = null` (e.g. OTP / JobRun pruning).
+ * - `'school'`: iterates over every school, runs the handler inside `runWithSchoolId(school.id)`,
+ *   and records one `JobRun` per school with `JobRun.schoolId = school.id`.
+ */
+export type JobScope = 'platform' | 'school';
 
 export interface JobDefinition {
   name: string;
   /** Standard 6-field cron, interpreted in `SCHOOL_TIMEZONE`. */
   cron: string;
   description: string;
+  scope?: JobScope;
   handler: JobHandler;
 }
 
@@ -62,7 +76,8 @@ export class JobsService implements OnModuleDestroy {
   reschedule(name: string, cron: string) {
     const definition = this.definitions.get(name);
     const existing = this.cronJobs.get(name);
-    if (!definition || !existing) throw new NotFoundException(`کار زمان‌بندی‌شده «${name}» تعریف نشده است`);
+    if (!definition || !existing)
+      throw new NotFoundException(`کار زمان‌بندی‌شده «${name}» تعریف نشده است`);
     if (definition.cron === cron) return;
     void existing.stop();
     this.scheduler.deleteCronJob(name);
@@ -72,44 +87,97 @@ export class JobsService implements OnModuleDestroy {
   }
 
   list() {
-    return [...this.definitions.values()].map(({ name, cron, description }) => ({
-      name,
-      cron,
-      description,
-      running: this.running.has(name),
-    }));
+    return [...this.definitions.values()].map(
+      ({ name, cron, description, scope }) => ({
+        name,
+        cron,
+        description,
+        scope: scope ?? 'platform',
+        running: this.running.has(name),
+      }),
+    );
   }
 
   /**
    * Execute a job and record the attempt. A throwing handler is caught and stored
    * rather than rethrown: one failing job must not take down the scheduler, and the
    * failure is visible in the run history either way.
+   *
+   * For `scope: 'school'` jobs, iterates over all schools (or the single `schoolId`
+   * passed in), executing each inside `runWithSchoolId(schoolId)` and recording an
+   * independent `JobRun` with `schoolId` set so one failing school never aborts others.
    */
-  async run(name: string, triggeredBy?: string) {
+  async run(name: string, triggeredBy?: string, schoolId?: string) {
     const definition = this.definitions.get(name);
-    if (!definition) throw new NotFoundException(`کار زمان‌بندی‌شده «${name}» تعریف نشده است`);
+    if (!definition)
+      throw new NotFoundException(`کار زمان‌بندی‌شده «${name}» تعریف نشده است`);
     if (this.running.has(name)) {
-      this.logger.warn(`Job "${name}" is already running; skipping this trigger`);
+      this.logger.warn(
+        `Job "${name}" is already running; skipping this trigger`,
+      );
       return { skipped: true as const };
     }
 
     this.running.add(name);
-    const run = await this.prisma.jobRun.create({ data: { name, triggeredBy: triggeredBy ?? null } });
     try {
-      const detail = await definition.handler();
+      if (definition.scope === 'school') {
+        const schoolIds = schoolId
+          ? [schoolId]
+          : (
+              await this.prisma.school.findMany({
+                orderBy: { createdAt: 'asc' },
+                select: { id: true },
+              })
+            ).map((school) => school.id);
+        const results = [];
+        for (const sid of schoolIds) {
+          results.push(await this.runOnce(definition, triggeredBy, sid));
+        }
+        return results;
+      }
+      return await this.runOnce(definition, triggeredBy, schoolId);
+    } finally {
+      this.running.delete(name);
+    }
+  }
+
+  private async runOnce(
+    definition: JobDefinition,
+    triggeredBy?: string,
+    schoolId?: string,
+  ) {
+    const run = await this.prisma.jobRun.create({
+      data: {
+        name: definition.name,
+        schoolId: schoolId ?? null,
+        triggeredBy: triggeredBy ?? null,
+      },
+    });
+    try {
+      const detail = schoolId
+        ? await runWithSchoolId(schoolId, () => definition.handler(schoolId))
+        : await definition.handler();
       return await this.prisma.jobRun.update({
         where: { id: run.id },
-        data: { status: JobRunStatus.SUCCEEDED, detail: detail || null, finishedAt: new Date() },
+        data: {
+          status: JobRunStatus.SUCCEEDED,
+          detail: detail || null,
+          finishedAt: new Date(),
+        },
       });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      this.logger.error(`Job "${name}" failed: ${message}`);
+      this.logger.error(
+        `Job "${definition.name}"${schoolId ? ` (school ${schoolId})` : ''} failed: ${message}`,
+      );
       return await this.prisma.jobRun.update({
         where: { id: run.id },
-        data: { status: JobRunStatus.FAILED, error: message, finishedAt: new Date() },
+        data: {
+          status: JobRunStatus.FAILED,
+          error: message,
+          finishedAt: new Date(),
+        },
       });
-    } finally {
-      this.running.delete(name);
     }
   }
 
@@ -125,21 +193,31 @@ export class JobsService implements OnModuleDestroy {
    * mid-job, which is worth seeing.
    */
   async pruneRuns(succeededDays = 14, failedDays = 90) {
-    const cutoff = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+    const cutoff = (days: number) =>
+      new Date(Date.now() - days * 24 * 60 * 60 * 1000);
     const [succeeded, failed] = await Promise.all([
       this.prisma.jobRun.deleteMany({
-        where: { status: JobRunStatus.SUCCEEDED, startedAt: { lt: cutoff(succeededDays) } },
+        where: {
+          status: JobRunStatus.SUCCEEDED,
+          startedAt: { lt: cutoff(succeededDays) },
+        },
       }),
       this.prisma.jobRun.deleteMany({
-        where: { status: JobRunStatus.FAILED, startedAt: { lt: cutoff(failedDays) } },
+        where: {
+          status: JobRunStatus.FAILED,
+          startedAt: { lt: cutoff(failedDays) },
+        },
       }),
     ]);
     return succeeded.count + failed.count;
   }
 
-  runs(name?: string) {
+  runs(name?: string, schoolId?: string) {
     return this.prisma.jobRun.findMany({
-      where: name ? { name } : {},
+      where: {
+        ...(name ? { name } : {}),
+        ...(schoolId ? { schoolId } : {}),
+      },
       orderBy: { startedAt: 'desc' },
       take: 100,
     });
