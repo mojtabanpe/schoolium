@@ -31,32 +31,26 @@
         </button>
       </div>
     </div>
-
-    @if (menuOpen()) {
-      <div
-        class="mobile-backdrop"
-        (click)="closeMenu()"
-        aria-hidden="true"
-      ></div>
-      <div class="mobile-panel" role="navigation" aria-label="منوی موبایل">
-        @for (l of navLinks; track l.href) {
-          <a [href]="l.href" class="mobile-link" (click)="closeMenu()">{{
-            l.label
-          }}</a>
-        }
-        <a routerLink="/login" class="mobile-link" (click)="closeMenu()"
-          >ورود</a
-        >
-        <button
-          type="button"
-          (click)="openRequest()"
-          class="btn btn-primary w-full"
-        >
-          درخواست سایت مدرسه
-        </button>
-      </div>
-    }
   </header>
+
+  @if (menuOpen()) {
+    <div class="mobile-backdrop" (click)="closeMenu()" aria-hidden="true"></div>
+    <div class="mobile-panel" role="navigation" aria-label="منوی موبایل">
+      @for (l of navLinks; track l.href) {
+        <a [href]="l.href" class="mobile-link" (click)="closeMenu()">{{
+          l.label
+        }}</a>
+      }
+      <a routerLink="/login" class="mobile-link" (click)="closeMenu()">ورود</a>
+      <button
+        type="button"
+        (click)="openRequest()"
+        class="btn btn-primary w-full"
+      >
+        درخواست سایت مدرسه
+      </button>
+    </div>
+  }
 
   <!-- ============ HERO ============ -->
   <section class="hero">
@@ -435,18 +429,29 @@
       </div>
     }
 
-    <div appDialogFooter class="flex w-full flex-wrap justify-end gap-2">
+    <div
+      appDialogFooter
+      class="flex w-full flex-col-reverse gap-2 sm:flex-row sm:justify-end"
+    >
       @if (submitted()) {
-        <button type="button" class="btn btn-primary" (click)="req.close()">
+        <button
+          type="button"
+          class="btn btn-primary w-full sm:w-auto"
+          (click)="req.close()"
+        >
           باشه
         </button>
       } @else {
-        <button type="button" class="btn btn-glass" (click)="req.close()">
+        <button
+          type="button"
+          class="btn btn-glass w-full sm:w-auto"
+          (click)="req.close()"
+        >
           انصراف
         </button>
         <button
           type="button"
-          class="btn btn-primary"
+          class="btn btn-primary w-full sm:w-auto"
           (click)="submitRequest()"
           [disabled]="submitting()"
         >
