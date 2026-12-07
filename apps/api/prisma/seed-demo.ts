@@ -193,27 +193,43 @@ async function main() {
       },
     });
 
-    // 2. Demo user: Role.ADMIN (never SUPER_ADMIN), random unusable password hash
-    const demoUser = await prisma.user.upsert({
-      where: { email: 'demo@schoolium.ir' },
-      update: {
-        username: 'demo',
-        fullName: 'بازدیدکننده دمو (مدیر مدرسه — فقط خواندنی)',
-        role: Role.ADMIN,
-        isActive: true,
-        isDemo: true,
-        phone: null,
+    // 2. Demo user: Role.ADMIN (never SUPER_ADMIN), random unusable password hash.
+    // Match by username OR email so upgrading from `master` (where `demo` had
+    // `demo@example.com`) updates cleanly instead of colliding on `username`.
+    const existingDemo = await prisma.user.findFirst({
+      where: {
+        OR: [{ username: 'demo' }, { email: 'demo@schoolium.ir' }],
       },
-      create: {
-        email: 'demo@schoolium.ir',
-        username: 'demo',
-        passwordHash: await randomPasswordHash(),
-        fullName: 'بازدیدکننده دمو (مدیر مدرسه — فقط خواندنی)',
-        role: Role.ADMIN,
-        isActive: true,
-        isDemo: true,
-        phone: null,
-      },
+    });
+    const demoUser = existingDemo
+      ? await prisma.user.update({
+          where: { id: existingDemo.id },
+          data: {
+            email: 'demo@schoolium.ir',
+            username: 'demo',
+            fullName: 'بازدیدکننده دمو (مدیر مدرسه — فقط خواندنی)',
+            role: Role.ADMIN,
+            isActive: true,
+            isDemo: true,
+            phone: null,
+          },
+        })
+      : await prisma.user.create({
+          data: {
+            email: 'demo@schoolium.ir',
+            username: 'demo',
+            passwordHash: await randomPasswordHash(),
+            fullName: 'بازدیدکننده دمو (مدیر مدرسه — فقط خواندنی)',
+            role: Role.ADMIN,
+            isActive: true,
+            isDemo: true,
+            phone: null,
+          },
+        });
+    // Ensure demo user is scoped exclusively to the synthetic demo school
+    // (removing any legacy membership to migrated schools like SCH-001).
+    await prisma.schoolMembership.deleteMany({
+      where: { userId: demoUser.id, schoolId: { not: school.id } },
     });
 
     // Optional local QA super-admin ONLY when SEED_ADMIN_PASSWORD is explicitly provided
@@ -221,26 +237,34 @@ async function main() {
     let qaAdmin: { id: string; role: Role } | null = null;
     if (adminPassEnv) {
       const adminPassHash = await hash(adminPassEnv, 10);
-      qaAdmin = await prisma.user.upsert({
-        where: { email: 'admin@schoolium.ir' },
-        update: {
-          username: 'admin',
-          passwordHash: adminPassHash,
-          fullName: 'مدیرکل آزمایشی اسکولیوم',
-          role: Role.SUPER_ADMIN,
-          isActive: true,
-          isDemo: false,
-        },
-        create: {
-          email: 'admin@schoolium.ir',
-          username: 'admin',
-          passwordHash: adminPassHash,
-          fullName: 'مدیرکل آزمایشی اسکولیوم',
-          role: Role.SUPER_ADMIN,
-          isActive: true,
-          isDemo: false,
+      const existingAdmin = await prisma.user.findFirst({
+        where: {
+          OR: [{ username: 'admin' }, { email: 'admin@schoolium.ir' }],
         },
       });
+      qaAdmin = existingAdmin
+        ? await prisma.user.update({
+            where: { id: existingAdmin.id },
+            data: {
+              username: 'admin',
+              passwordHash: adminPassHash,
+              fullName: 'مدیرکل آزمایشی اسکولیوم',
+              role: Role.SUPER_ADMIN,
+              isActive: true,
+              isDemo: false,
+            },
+          })
+        : await prisma.user.create({
+            data: {
+              email: 'admin@schoolium.ir',
+              username: 'admin',
+              passwordHash: adminPassHash,
+              fullName: 'مدیرکل آزمایشی اسکولیوم',
+              role: Role.SUPER_ADMIN,
+              isActive: true,
+              isDemo: false,
+            },
+          });
     } else {
       console.log(
         'SEED_ADMIN_PASSWORD not set; skipping super-admin creation.',

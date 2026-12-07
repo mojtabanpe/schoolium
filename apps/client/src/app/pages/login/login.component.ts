@@ -54,7 +54,7 @@ export class LoginComponent {
     this.auth
       .login({ identifier: this.identifier, password: this.password })
       .subscribe({
-        next: () => this.router.navigate(['/schools']),
+        next: () => this.router.navigate(['/']),
         error: (e) => {
           this.loading.set(false);
           this.error.set(e?.error?.message ?? 'ورود ناموفق بود');

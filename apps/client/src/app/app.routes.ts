@@ -3,7 +3,6 @@ import type { RouteSeo } from './core/seo.service';
 import { LandingComponent } from './pages/landing/landing.component';
 import { LoginComponent } from './pages/login/login.component';
 import { NotFoundComponent } from './pages/not-found/not-found.component';
-import { SchoolsComponent } from './pages/schools/schools.component';
 
 const NOT_FOUND_SEO: RouteSeo = {
   title: 'صفحه پیدا نشد | اسکولیوم',
@@ -22,18 +21,6 @@ export const appRoutes: Route[] = [
           'اسکولیوم — وب‌سایت اختصاصی و پنل مدیریت مدرسه، فارسی و راست‌به‌چپ؛ تحویل سایت و پنل در ۳ روز.',
         canonicalPath: '/',
         landingSchema: true,
-      } satisfies RouteSeo,
-    },
-  },
-  {
-    path: 'schools',
-    component: SchoolsComponent,
-    data: {
-      seo: {
-        title: 'فهرست مدارس | اسکولیوم',
-        description: 'فهرست مدارس ثبت‌شده در پلتفرم اسکولیوم.',
-        // Sample data only and empty in the prerendered HTML: keep out of search.
-        noindex: true,
       } satisfies RouteSeo,
     },
   },

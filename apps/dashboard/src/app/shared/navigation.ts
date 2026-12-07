@@ -300,6 +300,12 @@ export const ALL_NAV_ITEMS: NavItem[] = [
     icon: 'lucideSettings',
     group: 'system',
   },
+  {
+    label: 'درخواست‌های سایت',
+    path: '/requests',
+    icon: 'lucideClipboardList',
+    group: 'system',
+  },
   // The vendor ledger, not school finance — `/finance` is the school's own money.
   // Super-admin only, and the page asks for its own passphrase on top of the login,
   // so this role filter is the first of two locks rather than the only one.
@@ -389,6 +395,7 @@ export function navItemsFor(
       (item) =>
         item.path !== '/admin' &&
         item.path !== '/billing' &&
+        item.path !== '/requests' &&
         (!item.permission ||
           hasPermission(item.permission) ||
           item.group === 'primary'),

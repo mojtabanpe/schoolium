@@ -133,7 +133,7 @@ async function importFromLegacy(db: Client): Promise<void> {
         COALESCE(ss.subdomain, lower(regexp_replace(s.code, '[^a-zA-Z0-9-]', '-', 'g'))),
         s.city,
         false,
-        COALESCE(ss.published, true),
+        COALESCE(ss.published, false),
         s."createdAt",
         s."updatedAt"
       FROM legacy_master."School" s

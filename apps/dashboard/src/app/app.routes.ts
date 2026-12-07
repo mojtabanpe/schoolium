@@ -254,6 +254,11 @@ export const appRoutes: Route[] = [
           ),
       },
       {
+        path: 'requests',
+        loadComponent: () =>
+          import('./features/requests/requests').then((m) => m.Requests),
+      },
+      {
         path: 'billing',
         loadComponent: () =>
           import('./features/billing/billing').then((m) => m.Billing),
