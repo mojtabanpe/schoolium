@@ -41,6 +41,22 @@
           l.label
         }}</a>
       }
+      <a
+        [href]="siteDemoUrl"
+        target="_blank"
+        rel="noopener"
+        class="mobile-link"
+        (click)="closeMenu()"
+        >دموی سایت مدرسه</a
+      >
+      <a
+        [href]="demoUrl"
+        target="_blank"
+        rel="noopener"
+        class="mobile-link"
+        (click)="closeMenu()"
+        >دموی پنل مدیریت</a
+      >
       <a routerLink="/login" class="mobile-link" (click)="closeMenu()">ورود</a>
       <button
         type="button"
@@ -52,106 +68,184 @@
     </div>
   }
 
-  <!-- ============ HERO ============ -->
+  <!-- ============ HERO (BENTO) ============ -->
   <section class="hero">
-    <div class="container hero-inner">
-      <div class="flex flex-wrap items-center justify-center gap-2">
-        <span class="pill glass">
-          <app-icon name="lucideSparkles" />
-          پلتفرم وب‌سایت و مدیریت مدارس
-        </span>
-        <span class="pill glass">
-          <app-icon name="lucideClock" />
-          تحویل سایت و پنل در ۳ روز
-        </span>
-      </div>
-
-      <h1 class="hero-title">
-        مدرسه‌ی خود را <span class="text-gradient">آنلاین</span> کنید
-        <br />
-        با یک وب‌سایت کامل و حرفه‌ای
-      </h1>
-
-      <p class="hero-sub">
-        اسکولیوم به مدارس امکان می‌دهد تنها با یک درخواست، وب‌سایت اختصاصی خود
-        را با تمام امکانات یک پلتفرم مدیریت مدرسه داشته باشند — از مدیریت کلاس و
-        دانش‌آموز تا نمرات و کارنامه و پنل مدیریتی مدرن، به‌صورت فارسی و
-        راست‌به‌چپ.
-      </p>
-
-      <div class="hero-cta">
-        <button
-          type="button"
-          (click)="openRequest()"
-          class="btn btn-primary btn-lg"
-        >
-          درخواست راه‌اندازی سایت
-          <app-icon name="lucideArrowLeft" />
-        </button>
-        <a [href]="demoUrl" class="btn btn-glass btn-lg">
-          <app-icon name="lucideLayoutDashboard" />
-          دموی پنل مدیریت
-        </a>
-        <a href="#features" class="btn btn-glass btn-lg">
-          <app-icon name="lucideLayers" />
-          مشاهده امکانات
-        </a>
-      </div>
-
-      <div class="hero-stats">
-        @for (s of stats; track s.label) {
-          <div class="stat glass">
-            <div class="stat-value">{{ s.value }}</div>
-            <div class="stat-label">{{ s.label }}</div>
+    <div class="container">
+      <div class="bento-grid">
+        <!-- Main headline + CTA tile -->
+        <div class="bento-card bento-main glass">
+          <div class="bento-badges">
+            <span class="pill">
+              <app-icon name="lucideSparkles" />
+              پلتفرم وب‌سایت و مدیریت مدارس
+            </span>
+            <span class="pill">
+              <app-icon name="lucideClock" />
+              تحویل در ۳ روز
+            </span>
           </div>
-        }
-      </div>
 
-      <!-- product mock -->
-      <div class="mock glass">
-        <div class="mock-bar">
-          <span class="dot dot-r"></span><span class="dot dot-y"></span
-          ><span class="dot dot-g"></span>
-          <span class="mock-url">my-school.schoolium.ir</span>
+          <h1 class="hero-title">
+            مدرسه‌ی خود را <span class="text-gradient">آنلاین</span> کنید
+            <br />
+            با وب‌سایت و پنل اختصاصی
+          </h1>
+
+          <p class="hero-sub">
+            تنها با یک درخواست، وب‌سایت اختصاصی مدرسه و پنل کامل مدیریت کلاس،
+            دانش‌آموز، حضوروغیاب و کارنامه را به‌صورت فارسی و راست‌به‌چپ تحویل
+            بگیرید.
+          </p>
+
+          <div class="hero-cta">
+            <button
+              type="button"
+              (click)="openRequest()"
+              class="btn btn-primary"
+            >
+              درخواست راه‌اندازی سایت
+              <app-icon name="lucideArrowLeft" />
+            </button>
+            <a
+              [href]="siteDemoUrl"
+              target="_blank"
+              rel="noopener"
+              class="btn btn-glass"
+            >
+              <app-icon name="lucideGlobe" />
+              دموی سایت مدرسه
+            </a>
+            <a
+              [href]="demoUrl"
+              target="_blank"
+              rel="noopener"
+              class="btn btn-glass"
+            >
+              <app-icon name="lucideLayoutDashboard" />
+              دموی پنل مدیریت
+            </a>
+          </div>
+
+          <a href="#features" class="bento-features-link">
+            <app-icon name="lucideLayers" />
+            <span>مشاهده امکانات پلتفرم</span>
+            <app-icon name="lucideArrowLeft" />
+          </a>
         </div>
-        <div class="mock-body">
-          <aside class="mock-side">
-            <div class="side-item active">
-              <app-icon name="lucideLayoutDashboard" /><span>داشبورد</span>
-            </div>
-            <div class="side-item">
-              <app-icon name="lucideUsers" /><span>کلاس‌ها</span>
-            </div>
-            <div class="side-item">
-              <app-icon name="lucideGraduationCap" /><span>دانش‌آموزان</span>
-            </div>
-            <div class="side-item">
-              <app-icon name="lucideClipboardList" /><span>نمرات</span>
-            </div>
-          </aside>
-          <div class="mock-main">
-            <div class="mock-cards">
-              <!-- Real demo-school data (SCH-001 seed): 6 students, 3 classes, avg 17.7 -->
-              <div class="mini glass">
-                <span class="mini-k">دانش‌آموزان</span
-                ><span class="mini-v">۶</span>
-              </div>
-              <div class="mini glass">
-                <span class="mini-k">کلاس‌ها</span><span class="mini-v">۳</span>
-              </div>
-              <div class="mini glass">
-                <span class="mini-k">میانگین نمره</span
-                ><span class="mini-v">۱۷٫۷</span>
+
+        <!-- Live School Site Demo tile -->
+        <a
+          [href]="siteDemoUrl"
+          target="_blank"
+          rel="noopener"
+          class="bento-card bento-demo bento-demo-site glass glass-hover"
+        >
+          <div class="bento-demo-bar">
+            <span class="bento-dots" aria-hidden="true">
+              <span class="dot dot-r"></span>
+              <span class="dot dot-y"></span>
+              <span class="dot dot-g"></span>
+            </span>
+            <span class="bento-url" dir="ltr">demo.schoolium.ir</span>
+            <span class="bento-live-tag">دموی زنده</span>
+          </div>
+
+          <div class="bento-preview bento-preview-site" aria-hidden="true">
+            <div class="pv-site-hero">
+              <div class="pv-site-pill">سایت اختصاصی مدرسه</div>
+              <div class="pv-site-title">مدرسه نمونه اسکولیوم</div>
+              <div class="pv-site-lines">
+                <span></span>
+                <span></span>
               </div>
             </div>
-            <div class="chart">
-              <div class="bar" style="height: 42%"></div>
-              <div class="bar" style="height: 68%"></div>
-              <div class="bar" style="height: 55%"></div>
-              <div class="bar" style="height: 82%"></div>
-              <div class="bar" style="height: 61%"></div>
-              <div class="bar" style="height: 94%"></div>
+            <div class="pv-site-cards">
+              <div class="pv-chip">اخبار و اطلاعیه‌ها</div>
+              <div class="pv-chip">معرفی کادر و افتخارات</div>
+              <div class="pv-chip">پیش‌ثبت‌نام آنلاین</div>
             </div>
+          </div>
+
+          <div class="bento-demo-foot">
+            <div>
+              <div class="bento-demo-title">دموی سایت مدرسه</div>
+              <div class="bento-demo-sub">نمای عمومی دانش‌آموزان و اولیا</div>
+            </div>
+            <span class="bento-arrow" aria-hidden="true">
+              <app-icon name="lucideArrowLeft" />
+            </span>
+          </div>
+        </a>
+
+        <!-- Live Dashboard Demo tile -->
+        <a
+          [href]="demoUrl"
+          target="_blank"
+          rel="noopener"
+          class="bento-card bento-demo bento-demo-panel glass glass-hover"
+        >
+          <div class="bento-demo-bar">
+            <span class="bento-dots" aria-hidden="true">
+              <span class="dot dot-r"></span>
+              <span class="dot dot-y"></span>
+              <span class="dot dot-g"></span>
+            </span>
+            <span class="bento-url" dir="ltr">dashboard.schoolium.ir/demo</span>
+            <span class="bento-live-tag">بدون رمز</span>
+          </div>
+
+          <div class="bento-preview bento-preview-panel" aria-hidden="true">
+            <div class="pv-panel-nav">
+              <span class="pv-nav-item active">داشبورد</span>
+              <span class="pv-nav-item">کلاس‌ها</span>
+              <span class="pv-nav-item">حضوروغیاب</span>
+              <span class="pv-nav-item">نمرات</span>
+            </div>
+            <div class="pv-panel-bars">
+              <span style="height: 44%"></span>
+              <span style="height: 72%"></span>
+              <span style="height: 58%"></span>
+              <span style="height: 86%"></span>
+              <span style="height: 64%"></span>
+              <span style="height: 92%"></span>
+            </div>
+          </div>
+
+          <div class="bento-demo-foot">
+            <div>
+              <div class="bento-demo-title">دموی پنل مدیریت</div>
+              <div class="bento-demo-sub">
+                مدیریت یکپارچه مدرسه (فقط خواندنی)
+              </div>
+            </div>
+            <span class="bento-arrow" aria-hidden="true">
+              <app-icon name="lucideArrowLeft" />
+            </span>
+          </div>
+        </a>
+
+        <!-- 3 compact real-value bento tiles -->
+        <div class="bento-card bento-stat glass">
+          <span class="bento-stat-icon"><app-icon name="lucideClock" /></span>
+          <div>
+            <div class="bento-stat-title">تحویل در ۳ روز</div>
+            <div class="bento-stat-sub">راه‌اندازی کامل سایت و پنل مدرسه</div>
+          </div>
+        </div>
+
+        <div class="bento-card bento-stat glass">
+          <span class="bento-stat-icon"><app-icon name="lucideGlobe" /></span>
+          <div>
+            <div class="bento-stat-title">دامنهٔ اختصاصی</div>
+            <div class="bento-stat-sub">نشانی و هویت بصری ویژهٔ هر مدرسه</div>
+          </div>
+        </div>
+
+        <div class="bento-card bento-stat glass">
+          <span class="bento-stat-icon"><app-icon name="lucidePalette" /></span>
+          <div>
+            <div class="bento-stat-title">فارسی و راست‌به‌چپ</div>
+            <div class="bento-stat-sub">تایپوگرافی وزیرمتن و طراحی RTL</div>
           </div>
         </div>
       </div>
@@ -368,6 +462,10 @@
         </div>
         <div class="footer-col">
           <h4>شروع</h4>
+          <a [href]="siteDemoUrl" target="_blank" rel="noopener"
+            >دموی سایت مدرسه</a
+          >
+          <a [href]="demoUrl" target="_blank" rel="noopener">دموی پنل مدیریت</a>
           <a routerLink="/login">ورود</a>
           <a (click)="openRequest()" role="button" tabindex="0">درخواست سایت</a>
         </div>

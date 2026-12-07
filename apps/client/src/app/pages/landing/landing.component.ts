@@ -50,6 +50,8 @@ export class LandingComponent implements OnDestroy {
 
   /** One-click admin-panel demo (read-only) on the dashboard app. */
   readonly demoUrl = `${environment.dashboardUrl}/demo`;
+  /** Public school site live demo origin. */
+  readonly siteDemoUrl = environment.siteDemoUrl;
 
   readonly menuOpen = signal(false);
   readonly faqOpen = signal<number | null>(0);

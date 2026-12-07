@@ -4,4 +4,6 @@ export const environment = {
   apiUrl: '/api',
   // Dashboard app origin (one-click demo entry lives at /demo there).
   dashboardUrl: 'http://localhost:4201',
+  // Public school site demo origin.
+  siteDemoUrl: 'http://localhost:4202',
 };
