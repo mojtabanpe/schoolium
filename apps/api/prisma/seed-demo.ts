@@ -895,7 +895,9 @@ async function main() {
     ];
     for (const p of periods) {
       await prisma.schoolPeriod.upsert({
-        where: { sortOrder: p.sort },
+        where: {
+          schoolId_sortOrder: { schoolId: IDS.school, sortOrder: p.sort },
+        },
         update: {
           name: p.name,
           kind: p.kind,
@@ -904,6 +906,7 @@ async function main() {
         },
         create: {
           id: p.id,
+          schoolId: IDS.school,
           name: p.name,
           kind: p.kind,
           startMinute: p.start,
@@ -2023,10 +2026,13 @@ async function main() {
 
     const menuTomorrow = utcDay(1);
     const buffetMenu = await prisma.buffetMenu.upsert({
-      where: { serveOn: menuTomorrow },
+      where: {
+        schoolId_serveOn: { schoolId: IDS.school, serveOn: menuTomorrow },
+      },
       update: { isPublished: true },
       create: {
         id: IDS.buffet1,
+        schoolId: IDS.school,
         serveOn: menuTomorrow,
         orderCutoffAt: new Date(menuTomorrow.getTime() - 4 * 3_600_000),
         items: [

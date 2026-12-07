@@ -372,7 +372,7 @@ model AppRecord {
 model SchoolPeriod {
   id              String                @id @default(uuid()) @db.Uuid
   name            String                @db.VarChar(80)
-  sortOrder       Int                   @unique @map("sort_order")
+  sortOrder       Int                   @map("sort_order")
   startMinute     Int                   @map("start_minute")
   endMinute       Int                   @map("end_minute")
   kind            PeriodKind            @default(CLASS)
@@ -382,7 +382,12 @@ model SchoolPeriod {
   sessions        AttendanceSession[]
   scheduleEntries WeeklyScheduleEntry[]
 
+  schoolId                String?               @map("school_id") @db.Uuid
+  school                  School?               @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
   @@index([isActive, sortOrder])
+  @@unique([schoolId, sortOrder])
+  @@index([schoolId])
   @@map("school_periods")
 }
 
@@ -400,11 +405,15 @@ model AttendanceSession {
   createdBy   User               @relation("AttendanceSessionCreator", fields: [createdById], references: [id], onDelete: Restrict)
   records     AttendanceRecord[]
 
+  schoolId                String?               @map("school_id") @db.Uuid
+  school                  School?               @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
   @@unique([classId, periodId, date])
   @@index([periodId])
   @@index([teacherId, date])
   @@index([date, classId])
   @@index([createdById])
+  @@index([schoolId])
   @@map("attendance_sessions")
 }
 
@@ -454,6 +463,10 @@ model AttendanceSetting {
   morningCutoffMinute     Int      @default(450) @map("morning_cutoff_minute")
   updatedAt               DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
+  schoolId                String?               @map("school_id") @db.Uuid
+  school                  School?               @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId])
   @@map("attendance_settings")
 }
 
@@ -654,10 +667,14 @@ model ParentMeetingRequest {
   parent       User?               @relation("ParentMeetingParent", fields: [parentId], references: [id], onDelete: SetNull)
   handledBy    User?               @relation("ParentMeetingHandler", fields: [handledById], references: [id], onDelete: SetNull)
 
+  schoolId                String?               @map("school_id") @db.Uuid
+  school                  School?               @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
   @@unique([studentId, monthKey])
   @@index([status, scheduledAt])
   @@index([parentId])
   @@index([handledById])
+  @@index([schoolId])
   @@map("parent_meeting_requests")
 }
 
@@ -679,9 +696,13 @@ model AssignmentSubmission {
   student      User             @relation("SubmissionStudent", fields: [studentId], references: [id], onDelete: Cascade)
   grade        SubmissionGrade?
 
+  schoolId                String?               @map("school_id") @db.Uuid
+  school                  School?               @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
   @@unique([assignmentId, studentId])
   @@index([studentId, submittedAt])
   @@index([assignmentId, isLate])
+  @@index([schoolId])
   @@map("assignment_submissions")
 }
 
@@ -721,8 +742,12 @@ model Rubric {
   criteria    RubricCriterion[]
   assignments AssignmentRubric[]
 
+  schoolId                String?               @map("school_id") @db.Uuid
+  school                  School?               @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
   @@index([isActive, title])
   @@index([createdById])
+  @@index([schoolId])
   @@map("rubrics")
 }
 
@@ -764,8 +789,12 @@ model AssignmentRubric {
   rubric       Rubric   @relation(fields: [rubricId], references: [id], onDelete: Cascade)
   attachedBy   User     @relation("AssignmentRubricAttacher", fields: [attachedById], references: [id], onDelete: Restrict)
 
+  schoolId                String?               @map("school_id") @db.Uuid
+  school                  School?               @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
   @@index([rubricId])
   @@index([attachedById])
+  @@index([schoolId])
   @@map("assignment_rubrics")
 }
 
@@ -783,8 +812,12 @@ model QuestionBank {
   owner       User       @relation("QuestionBankOwner", fields: [ownerId], references: [id], onDelete: Restrict)
   questions   Question[]
 
+  schoolId                String?               @map("school_id") @db.Uuid
+  school                  School?               @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
   @@index([isActive, title])
   @@index([ownerId])
+  @@index([schoolId])
   @@map("question_banks")
 }
 
@@ -842,10 +875,14 @@ model Exam {
   questions       ExamQuestion[]
   attempts        ExamAttempt[]
 
+  schoolId                String?               @map("school_id") @db.Uuid
+  school                  School?               @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
   @@index([classId, scheduledAt])
   @@index([classIds], type: Gin)
   @@index([kind, isPublished])
   @@index([createdById])
+  @@index([schoolId])
   @@map("exams")
 }
 
@@ -938,9 +975,13 @@ model ClassSubject {
   teacher     User?    @relation("ClassSubjectTeacher", fields: [teacherId], references: [id], onDelete: SetNull)
 
   /// One row per subject per class: "who teaches maths to 10-A" has one answer.
+  schoolId                String?               @map("school_id") @db.Uuid
+  school                  School?               @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
   @@unique([classId, subjectId])
   @@index([teacherId])
   @@index([subjectId])
+  @@index([schoolId])
   @@map("class_subjects")
 }
 
@@ -964,9 +1005,13 @@ model WeeklyScheduleEntry {
   period    SchoolPeriod @relation(fields: [periodId], references: [id], onDelete: Restrict)
   teacher   User?        @relation("ScheduleTeacher", fields: [teacherId], references: [id], onDelete: SetNull)
 
+  schoolId                String?               @map("school_id") @db.Uuid
+  school                  School?               @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
   @@unique([classId, weekday, periodId])
   @@index([teacherId, weekday])
   @@index([periodId])
+  @@index([schoolId])
   @@map("weekly_schedule_entries")
 }
 
@@ -985,8 +1030,12 @@ model CounselorAvailability {
   counselor    User                    @relation("CounselorSlots", fields: [counselorId], references: [id], onDelete: Cascade)
   appointments CounselingAppointment[]
 
+  schoolId                String?               @map("school_id") @db.Uuid
+  school                  School?               @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
   @@unique([counselorId, weekday, startMinute])
   @@index([isActive, weekday])
+  @@index([schoolId])
   @@map("counselor_availability")
 }
 
@@ -1011,11 +1060,15 @@ model CounselingAppointment {
   requestedBy    User                        @relation("AppointmentRequester", fields: [requestedById], references: [id], onDelete: Restrict)
   availability   CounselorAvailability?      @relation(fields: [availabilityId], references: [id], onDelete: SetNull)
 
+  schoolId                String?               @map("school_id") @db.Uuid
+  school                  School?               @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
   @@unique([counselorId, startsAt])
   @@index([studentId, startsAt])
   @@index([status, startsAt])
   @@index([requestedById])
   @@index([availabilityId])
+  @@index([schoolId])
   @@map("counseling_appointments")
 }
 
@@ -1039,8 +1092,12 @@ model CounselingThread {
   counselor   User                @relation("ThreadCounselor", fields: [counselorId], references: [id], onDelete: Restrict)
   messages    CounselingMessage[]
 
+  schoolId                String?               @map("school_id") @db.Uuid
+  school                  School?               @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
   @@index([studentId, updatedAt])
   @@index([counselorId, isClosed])
+  @@index([schoolId])
   @@map("counseling_threads")
 }
 
@@ -1081,9 +1138,13 @@ model BehaviorReport {
   student          User               @relation("BehaviorSubject", fields: [studentId], references: [id], onDelete: Cascade)
   reportedBy       User               @relation("BehaviorReporter", fields: [reportedById], references: [id], onDelete: Restrict)
 
+  schoolId                String?               @map("school_id") @db.Uuid
+  school                  School?               @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
   @@index([studentId, occurredOn])
   @@index([kind, severity])
   @@index([reportedById])
+  @@index([schoolId])
   @@map("behavior_reports")
 }
 
@@ -1105,8 +1166,12 @@ model StudentRiskScore {
   alertedAt     DateTime? @map("alerted_at") @db.Timestamptz(3)
   student       User      @relation("RiskSubject", fields: [studentId], references: [id], onDelete: Cascade)
 
+  schoolId                String?               @map("school_id") @db.Uuid
+  school                  School?               @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
   @@index([score])
   @@index([band, computedAt])
+  @@index([schoolId])
   @@map("student_risk_scores")
 }
 
@@ -1125,8 +1190,12 @@ model TuitionPlan {
   options      TuitionPlanOption[]
   invoices     Invoice[]
 
+  schoolId                String?               @map("school_id") @db.Uuid
+  school                  School?               @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
   @@index([isActive, academicYear])
   @@index([createdById])
+  @@index([schoolId])
   @@map("tuition_plans")
 }
 
@@ -1182,11 +1251,15 @@ model Invoice {
   payments     Payment[]
   cheque       InvoiceCheque?
 
+  schoolId                String?               @map("school_id") @db.Uuid
+  school                  School?               @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
   @@index([studentId, status])
   @@index([status, dueDate])
   @@index([planId])
   @@index([planOptionId])
   @@index([issuedById])
+  @@index([schoolId])
   @@map("invoices")
 }
 
@@ -1260,8 +1333,12 @@ model Activity {
   enrollments          ActivityEnrollment[]
   consentForms         ConsentForm[]
 
+  schoolId                String?               @map("school_id") @db.Uuid
+  school                  School?               @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
   @@index([isPublished, startsAt])
   @@index([createdById])
+  @@index([schoolId])
   @@map("activities")
 }
 
@@ -1304,9 +1381,13 @@ model ConsentForm {
   student    User          @relation("ConsentStudent", fields: [studentId], references: [id], onDelete: Cascade)
   parent     User?         @relation("ConsentParent", fields: [parentId], references: [id], onDelete: SetNull)
 
+  schoolId                String?               @map("school_id") @db.Uuid
+  school                  School?               @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
   @@unique([activityId, studentId])
   @@index([status, createdAt])
   @@index([parentId])
+  @@index([schoolId])
   @@map("consent_forms")
 }
 
@@ -1314,7 +1395,7 @@ model ConsentForm {
 /// per menu rather than as a global rule, because a holiday shifts it.
 model BuffetMenu {
   id            String        @id @default(uuid()) @db.Uuid
-  serveOn       DateTime      @unique @map("serve_on") @db.Date
+  serveOn       DateTime      @map("serve_on") @db.Date
   orderCutoffAt DateTime      @map("order_cutoff_at") @db.Timestamptz(3)
   items         Json
   isPublished   Boolean       @default(false) @map("is_published")
@@ -1324,7 +1405,12 @@ model BuffetMenu {
   createdBy     User          @relation("BuffetMenuAuthor", fields: [createdById], references: [id], onDelete: Restrict)
   orders        BuffetOrder[]
 
+  schoolId                String?               @map("school_id") @db.Uuid
+  school                  School?               @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
   @@index([isPublished, serveOn])
+  @@unique([schoolId, serveOn])
+  @@index([schoolId])
   @@map("buffet_menus")
 }
 
@@ -1344,8 +1430,12 @@ model BuffetOrder {
   menu        BuffetMenu @relation(fields: [menuId], references: [id], onDelete: Cascade)
   student     User       @relation("BuffetOrderStudent", fields: [studentId], references: [id], onDelete: Cascade)
 
+  schoolId                String?               @map("school_id") @db.Uuid
+  school                  School?               @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
   @@unique([menuId, studentId, itemId])
   @@index([studentId, createdAt])
+  @@index([schoolId])
   @@map("buffet_orders")
 }
 
@@ -1375,11 +1465,15 @@ model Suggestion {
   recipient   User?              @relation("SuggestionRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
   handledBy   User?              @relation("SuggestionHandler", fields: [handledById], references: [id], onDelete: SetNull)
 
+  schoolId                String?               @map("school_id") @db.Uuid
+  school                  School?               @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
   @@index([status, createdAt])
   @@index([authorId])
   @@index([recipientId])
   @@index([handledById])
   @@index([recipientId, approvedAt])
+  @@index([schoolId])
   @@map("suggestions")
 }
 
@@ -1411,6 +1505,10 @@ model StudentProfile {
   updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
   student               User      @relation("StudentProfileSubject", fields: [studentId], references: [id], onDelete: Cascade)
 
+  schoolId                String?               @map("school_id") @db.Uuid
+  school                  School?               @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId])
   @@map("student_profiles")
 }
 
@@ -1429,8 +1527,12 @@ model EnrollmentEvent {
   createdAt    DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
   student      User                @relation("EnrollmentEventStudent", fields: [studentId], references: [id], onDelete: Cascade)
 
+  schoolId                String?               @map("school_id") @db.Uuid
+  school                  School?               @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
   @@index([studentId, occurredOn])
   @@index([kind])
+  @@index([schoolId])
   @@map("enrollment_events")
 }
 
@@ -1451,6 +1553,10 @@ model MaterialHiddenSubject {
   hiddenById String?  @map("hidden_by_id") @db.Uuid
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
+  schoolId                String?               @map("school_id") @db.Uuid
+  school                  School?               @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId])
   @@map("material_hidden_subjects")
 }
 
@@ -1467,10 +1573,14 @@ model CourseMaterial {
   updatedAt    DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
   uploadedBy   User             @relation("MaterialUploader", fields: [uploadedById], references: [id], onDelete: Cascade)
 
+  schoolId                String?               @map("school_id") @db.Uuid
+  school                  School?               @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
   @@index([audience, createdAt])
   @@index([subjectId])
   @@index([classIds], type: Gin)
   @@index([uploadedById])
+  @@index([schoolId])
   @@map("course_materials")
 }
 
@@ -1490,6 +1600,34 @@ model School {
   notifications Notification[]
   jobRuns       JobRun[]
   attachments   Attachment[]
+
+  schoolPeriods SchoolPeriod[]
+  attendanceSessions AttendanceSession[]
+  attendanceSettings AttendanceSetting[]
+  parentMeetingRequests ParentMeetingRequest[]
+  assignmentSubmissions AssignmentSubmission[]
+  rubrics Rubric[]
+  assignmentRubrics AssignmentRubric[]
+  questionBanks QuestionBank[]
+  exams Exam[]
+  classSubjects ClassSubject[]
+  weeklyScheduleEntries WeeklyScheduleEntry[]
+  counselorAvailabilities CounselorAvailability[]
+  counselingAppointments CounselingAppointment[]
+  counselingThreads CounselingThread[]
+  behaviorReports BehaviorReport[]
+  studentRiskScores StudentRiskScore[]
+  tuitionPlans TuitionPlan[]
+  invoices Invoice[]
+  activities Activity[]
+  consentForms ConsentForm[]
+  buffetMenus BuffetMenu[]
+  buffetOrders BuffetOrder[]
+  suggestions Suggestion[]
+  studentProfiles StudentProfile[]
+  enrollmentEvents EnrollmentEvent[]
+  materialHiddenSubjects MaterialHiddenSubject[]
+  courseMaterials CourseMaterial[]
 
   @@map("schools")
 }

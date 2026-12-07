@@ -464,6 +464,23 @@ export class ParentsService {
           },
         }),
       );
+      if (this.prisma.schoolMembership) {
+        const studentMembership = await this.prisma.schoolMembership.findFirst({
+          where: { userId: studentId },
+          select: { schoolId: true },
+        });
+        if (studentMembership?.schoolId) {
+          writes.push(
+            this.prisma.schoolMembership.create({
+              data: {
+                userId: parentId,
+                schoolId: studentMembership.schoolId,
+                schoolRole: Role.PARENT,
+              },
+            }),
+          );
+        }
+      }
       result.password = password;
     }
     if (account && account.username !== username) {
