@@ -33,15 +33,20 @@
     </div>
 
     @if (menuOpen()) {
-      <div class="mobile-panel glass">
+      <div
+        class="mobile-backdrop"
+        (click)="closeMenu()"
+        aria-hidden="true"
+      ></div>
+      <div class="mobile-panel" role="navigation" aria-label="منوی موبایل">
         @for (l of navLinks; track l.href) {
-          <a
-            [href]="l.href"
-            class="mobile-link"
-            (click)="menuOpen.set(false)"
-            >{{ l.label }}</a
-          >
+          <a [href]="l.href" class="mobile-link" (click)="closeMenu()">{{
+            l.label
+          }}</a>
         }
+        <a routerLink="/login" class="mobile-link" (click)="closeMenu()"
+          >ورود</a
+        >
         <button
           type="button"
           (click)="openRequest()"
@@ -399,7 +404,7 @@
         </p>
       </div>
     } @else {
-      <div class="flex flex-col gap-3.5 py-1">
+      <div class="flex min-w-0 flex-col gap-3.5 py-1">
         <app-input
           label="نام و نام خانوادگی"
           placeholder="مثلاً علی رضایی"
@@ -430,7 +435,7 @@
       </div>
     }
 
-    <div appDialogFooter class="flex w-full justify-end gap-2">
+    <div appDialogFooter class="flex w-full flex-wrap justify-end gap-2">
       @if (submitted()) {
         <button type="button" class="btn btn-primary" (click)="req.close()">
           باشه

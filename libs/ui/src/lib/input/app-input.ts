@@ -26,9 +26,9 @@ let nextAutoId = 0;
   standalone: true,
   imports: [HlmInput, HlmLabel],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[attr.id]': 'null' },
+  host: { '[attr.id]': 'null', class: 'block w-full min-w-0' },
   template: `
-    <div class="flex flex-col gap-1.5">
+    <div class="flex w-full min-w-0 flex-col gap-1.5">
       @if (label()) {
         <label hlmLabel [for]="inputId()">{{ label() }}</label>
       }

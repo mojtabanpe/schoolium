@@ -1,258 +1,346 @@
 <div class="space-y-4" dir="rtl">
   <div class="flex items-center justify-between">
-    <h1 class="text-xl font-bold text-gray-800">{{ canManage() ? 'کلاس‌ها' : 'کلاس‌های من' }}</h1>
+    <h1 class="text-xl font-bold text-gray-800">
+      {{ canManage() ? 'کلاس‌ها' : 'کلاس‌های من' }}
+    </h1>
     @if (canManage()) {
-      <button hlmBtn (click)="openModal()">افزودن کلاس</button>
+    <button hlmBtn (click)="openModal()">افزودن کلاس</button>
     }
   </div>
   @if (!canManage()) {
-    <p class="text-sm text-gray-500 leading-6">
-      کلاس‌هایی که معلم آن هستید یا در آن درس می‌دهید. ساختن و ویرایش کلاس با دفتر مدرسه است.
-    </p>
+  <p class="text-sm text-gray-500 leading-6">
+    کلاس‌هایی که معلم آن هستید یا در آن درس می‌دهید. ساختن و ویرایش کلاس با دفتر
+    مدرسه است.
+  </p>
   }
 
   <div class="bg-white rounded-xl shadow-sm overflow-hidden">
     @if (loading()) {
-      <gam-skeleton-rows />
+    <gam-skeleton-rows />
     } @else if (classes().length === 0) {
-      <div class="p-8 text-center text-gray-500">
-        {{ canManage() ? 'هیچ کلاسی یافت نشد' : 'هنوز در صفحهٔ «کلاس‌ها» کلاسی به نام شما ثبت نشده است.' }}
-      </div>
+    <div class="p-8 text-center text-gray-500">
+      {{ canManage() ? 'هیچ کلاسی یافت نشد' : 'هنوز در صفحهٔ «کلاس‌ها» کلاسی به
+      نام شما ثبت نشده است.' }}
+    </div>
     } @else {
-      <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="bg-gray-50 border-b border-gray-200">
-            <tr>
-              <th class="text-right px-4 py-3 font-medium text-gray-600">#</th>
-              <th class="text-right px-4 py-3 font-medium text-gray-600">نام کلاس</th>
-              <th class="text-right px-4 py-3 font-medium text-gray-600">پایه</th>
-              <th class="text-right px-4 py-3 font-medium text-gray-600">سال تحصیلی</th>
-              <th class="text-right px-4 py-3 font-medium text-gray-600">معلم کلاس</th>
-              <th class="text-right px-4 py-3 font-medium text-gray-600">دانش‌آموزان</th>
-              @if (canManage()) {
-                <th class="text-right px-4 py-3 font-medium text-gray-600">درس‌ها</th>
-                <th class="text-right px-4 py-3 font-medium text-gray-600">عملیات</th>
-              } @else {
-                <th class="text-right px-4 py-3 font-medium text-gray-600">درس‌های شما</th>
-              }
-            </tr>
-          </thead>
-          <tbody>
-            @for (c of classes(); track c.id; let i = $index) {
-              <tr class="border-b border-gray-100 hover:bg-gray-50">
-                <td class="px-4 py-3 text-gray-500">{{ i + 1 }}</td>
-                <td class="px-4 py-3 font-medium">{{ c.name }}</td>
-                <td class="px-4 py-3 text-gray-500">{{ c.grade_level }}</td>
-                <td class="px-4 py-3 text-gray-500">{{ c.academic_year }}</td>
-                <td class="px-4 py-3 text-gray-500">{{ c.teacher_name ?? '—' }}</td>
-                <td class="px-4 py-3 text-gray-500">
-                  {{ studentCounts()[c.id] ? (studentCounts()[c.id] | count) + ' نفر' : '—' }}
-                </td>
-                @if (canManage()) {
-                  <td class="px-4 py-3 text-gray-500">
-                    {{ subjectCounts()[c.id] ? (subjectCounts()[c.id] | count) + ' درس' : '—' }}
-                  </td>
-                  <td class="px-4 py-3">
-                    <div class="flex flex-wrap gap-2">
-                      <button hlmBtn size="sm" variant="outline" (click)="editClass(c)">ویرایش</button>
-                      <button hlmBtn size="sm" variant="outline" (click)="openRoster(c)">دانش‌آموزان</button>
-                      <button hlmBtn size="sm" variant="outline" (click)="openCurriculum(c)">درس‌ها و معلمان</button>
-                    </div>
-                  </td>
-                } @else {
-                  <td class="px-4 py-3 text-gray-500">{{ mySubjects()[c.id]?.join('، ') || 'معلم کلاس' }}</td>
-                }
-              </tr>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 border-b border-gray-200">
+          <tr>
+            <th class="text-right px-4 py-3 font-medium text-gray-600">#</th>
+            <th class="text-right px-4 py-3 font-medium text-gray-600">
+              نام کلاس
+            </th>
+            <th class="text-right px-4 py-3 font-medium text-gray-600">پایه</th>
+            <th class="text-right px-4 py-3 font-medium text-gray-600">
+              سال تحصیلی
+            </th>
+            <th class="text-right px-4 py-3 font-medium text-gray-600">
+              معلم کلاس
+            </th>
+            <th class="text-right px-4 py-3 font-medium text-gray-600">
+              دانش‌آموزان
+            </th>
+            @if (canManage()) {
+            <th class="text-right px-4 py-3 font-medium text-gray-600">
+              درس‌ها
+            </th>
+            <th class="text-right px-4 py-3 font-medium text-gray-600">
+              عملیات
+            </th>
+            } @else {
+            <th class="text-right px-4 py-3 font-medium text-gray-600">
+              درس‌های شما
+            </th>
             }
-          </tbody>
-        </table>
-      </div>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of classes(); track c.id; let i = $index) {
+          <tr class="border-b border-gray-100 hover:bg-gray-50">
+            <td class="px-4 py-3 text-gray-500">{{ i + 1 }}</td>
+            <td class="px-4 py-3 font-medium">{{ c.name }}</td>
+            <td class="px-4 py-3 text-gray-500">{{ c.grade_level }}</td>
+            <td class="px-4 py-3 text-gray-500">{{ c.academic_year }}</td>
+            <td class="px-4 py-3 text-gray-500">{{ c.teacher_name ?? '—' }}</td>
+            <td class="px-4 py-3 text-gray-500">
+              {{ studentCounts()[c.id] ? (studentCounts()[c.id] | count) + '
+              نفر' : '—' }}
+            </td>
+            @if (canManage()) {
+            <td class="px-4 py-3 text-gray-500">
+              {{ subjectCounts()[c.id] ? (subjectCounts()[c.id] | count) + '
+              درس' : '—' }}
+            </td>
+            <td class="px-4 py-3">
+              <div class="flex flex-wrap gap-2">
+                <button
+                  hlmBtn
+                  size="sm"
+                  variant="outline"
+                  (click)="editClass(c)"
+                >
+                  ویرایش
+                </button>
+                <button
+                  hlmBtn
+                  size="sm"
+                  variant="outline"
+                  (click)="openRoster(c)"
+                >
+                  دانش‌آموزان
+                </button>
+                <button
+                  hlmBtn
+                  size="sm"
+                  variant="outline"
+                  (click)="openCurriculum(c)"
+                >
+                  درس‌ها و معلمان
+                </button>
+              </div>
+            </td>
+            } @else {
+            <td class="px-4 py-3 text-gray-500">
+              {{ mySubjects()[c.id]?.join('، ') || 'معلم کلاس' }}
+            </td>
+            }
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
     }
   </div>
 </div>
 
 @if (showModal()) {
-  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50" dir="rtl">
-    <div class="bg-white rounded-xl p-6 w-full max-w-md shadow-xl">
-      <h2 class="text-lg font-bold mb-4">{{ editingId() ? 'ویرایش کلاس' : 'افزودن کلاس' }}</h2>
-      <div class="space-y-4">
-        <div class="space-y-1.5">
-          <label hlmLabel>نام کلاس</label>
-          <input hlmInput [(ngModel)]="form.name" class="w-full" placeholder="نام کلاس" />
-        </div>
-        <div class="space-y-1.5">
-          <label hlmLabel>پایه</label>
-          <input hlmInput [(ngModel)]="form.grade_level" class="w-full" placeholder="پایه تحصیلی" />
-        </div>
-        <div class="space-y-1.5">
-          <label hlmLabel>سال تحصیلی</label>
-          <input hlmInput [(ngModel)]="form.academic_year" class="w-full" placeholder="مثلاً ۱۴۰۴-۱۴۰۳" />
-        </div>
-        <div class="space-y-1.5">
-          <label hlmLabel>معلم کلاس (مسئول کلاس)</label>
-          <select class="h-10 w-full rounded-md border border-input bg-background px-3" [ngModel]="form.teacher_id" (ngModelChange)="form.teacher_id = $event">
-            <option value="">انتخاب معلم</option>
-                @for (t of teachers(); track t.id) {
-                  <option [value]="t.id">{{ t.full_name }}</option>
-                }
-          </select>
-        </div>
-        @if (modalError()) {
-          <div class="bg-red-50 border border-red-200 text-red-700 rounded px-3 py-2 text-sm">{{ modalError() }}</div>
-        }
+<div
+  class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+  dir="rtl"
+>
+  <div
+    class="bg-white rounded-xl p-6 w-full max-w-md max-h-[90dvh] overflow-y-auto shadow-xl"
+  >
+    <h2 class="text-lg font-bold mb-4">
+      {{ editingId() ? 'ویرایش کلاس' : 'افزودن کلاس' }}
+    </h2>
+    <div class="space-y-4">
+      <div class="space-y-1.5">
+        <label hlmLabel>نام کلاس</label>
+        <input
+          hlmInput
+          [(ngModel)]="form.name"
+          class="w-full"
+          placeholder="نام کلاس"
+        />
       </div>
-      <div class="flex gap-2 mt-6 justify-end">
-        <button hlmBtn variant="outline" (click)="closeModal()">انصراف</button>
-        <button hlmBtn (click)="saveClass()" [disabled]="saving()">ذخیره</button>
+      <div class="space-y-1.5">
+        <label hlmLabel>پایه</label>
+        <input
+          hlmInput
+          [(ngModel)]="form.grade_level"
+          class="w-full"
+          placeholder="پایه تحصیلی"
+        />
       </div>
+      <div class="space-y-1.5">
+        <label hlmLabel>سال تحصیلی</label>
+        <input
+          hlmInput
+          [(ngModel)]="form.academic_year"
+          class="w-full"
+          placeholder="مثلاً ۱۴۰۴-۱۴۰۳"
+        />
+      </div>
+      <div class="space-y-1.5">
+        <label hlmLabel>معلم کلاس (مسئول کلاس)</label>
+        <select
+          class="h-10 w-full rounded-md border border-input bg-background px-3"
+          [ngModel]="form.teacher_id"
+          (ngModelChange)="form.teacher_id = $event"
+        >
+          <option value="">انتخاب معلم</option>
+          @for (t of teachers(); track t.id) {
+          <option [value]="t.id">{{ t.full_name }}</option>
+          }
+        </select>
+      </div>
+      @if (modalError()) {
+      <div
+        class="bg-red-50 border border-red-200 text-red-700 rounded px-3 py-2 text-sm"
+      >
+        {{ modalError() }}
+      </div>
+      }
+    </div>
+    <div class="flex gap-2 mt-6 justify-end">
+      <button hlmBtn variant="outline" (click)="closeModal()">انصراف</button>
+      <button hlmBtn (click)="saveClass()" [disabled]="saving()">ذخیره</button>
     </div>
   </div>
+</div>
 }
 
 <!-- P9-9: which subjects this class studies, and who teaches each of them -->
 @if (curriculumOf(); as item) {
-  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" dir="rtl">
-    <div class="bg-white rounded-xl p-6 w-full max-w-2xl shadow-xl max-h-[90vh] overflow-y-auto">
-      <h2 class="text-lg font-bold">درس‌های کلاس {{ item.name }}</h2>
-      <p class="text-sm text-gray-500 mt-1 leading-6">
-        درس‌هایی که این کلاس دارد و معلم هر درس. معلمی که اینجا انتخاب می‌شود، هنگام چیدن برنامهٔ
-        هفتگی به‌صورت خودکار برای همان درس پیشنهاد می‌شود.
-      </p>
+<div
+  class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+  dir="rtl"
+>
+  <div
+    class="bg-white rounded-xl p-6 w-full max-w-2xl shadow-xl max-h-[90vh] overflow-y-auto"
+  >
+    <h2 class="text-lg font-bold">درس‌های کلاس {{ item.name }}</h2>
+    <p class="text-sm text-gray-500 mt-1 leading-6">
+      درس‌هایی که این کلاس دارد و معلم هر درس. معلمی که اینجا انتخاب می‌شود،
+      هنگام چیدن برنامهٔ هفتگی به‌صورت خودکار برای همان درس پیشنهاد می‌شود.
+    </p>
 
-      @if (curriculumRows().length === 0) {
-        <p class="mt-4 text-sm text-gray-500">هنوز درسی برای این کلاس تعریف نشده است.</p>
-      } @else {
-        <table class="w-full text-sm mt-4">
-          <thead class="bg-gray-50 text-gray-600">
-            <tr>
-              <th class="text-right p-2 font-medium">درس</th>
-              <th class="text-right p-2 font-medium">معلم</th>
-              <th class="p-2"></th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (row of curriculumRows(); track row.subjectId) {
-              <tr class="border-t border-gray-100">
-                <td class="p-2">{{ subjectName(row.subjectId) }}</td>
-                <td class="p-2">
-                  <select
-                    class="w-full h-9 rounded-md border border-input bg-transparent px-2 text-sm"
-                    [ngModel]="row.teacherId"
-                    [attr.aria-label]="'معلم درس ' + subjectName(row.subjectId)"
-                    (ngModelChange)="setRowTeacher(row.subjectId, $event)"
-                  >
-                    <option value="">بدون معلم</option>
-                    @for (t of teachers(); track t.id) {
-                      <option [value]="t.id">{{ t.full_name }}</option>
-                    }
-                  </select>
-                </td>
-                <td class="p-2 text-left">
-                  <button
-                    hlmBtn
-                    size="sm"
-                    variant="outline"
-                    class="text-red-600"
-                    (click)="removeCurriculumRow(row.subjectId)"
-                  >
-                    حذف
-                  </button>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      }
-
-      <div class="mt-4 flex flex-wrap items-center gap-2">
-        <select
-          class="h-9 rounded-md border border-input bg-transparent px-2 text-sm"
-          aria-label="افزودن درس به کلاس"
-          #subjectPicker
-          (change)="addCurriculumRow(subjectPicker.value); subjectPicker.value = ''"
-        >
-          <option value="">افزودن درس…</option>
-          @for (subject of availableSubjects(); track subject.id) {
-            <option [value]="subject.id">{{ subject.name }}{{ subject.code ? ' (' + subject.code + ')' : '' }}</option>
-          }
-        </select>
-        @if (availableSubjects().length === 0) {
-          <span class="text-xs text-gray-400">همهٔ درس‌های تعریف‌شده به این کلاس اضافه شده‌اند.</span>
+    @if (curriculumRows().length === 0) {
+    <p class="mt-4 text-sm text-gray-500">
+      هنوز درسی برای این کلاس تعریف نشده است.
+    </p>
+    } @else {
+    <table class="w-full text-sm mt-4">
+      <thead class="bg-gray-50 text-gray-600">
+        <tr>
+          <th class="text-right p-2 font-medium">درس</th>
+          <th class="text-right p-2 font-medium">معلم</th>
+          <th class="p-2"></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of curriculumRows(); track row.subjectId) {
+        <tr class="border-t border-gray-100">
+          <td class="p-2">{{ subjectName(row.subjectId) }}</td>
+          <td class="p-2">
+            <select
+              class="w-full h-9 rounded-md border border-input bg-transparent px-2 text-sm"
+              [ngModel]="row.teacherId"
+              [attr.aria-label]="'معلم درس ' + subjectName(row.subjectId)"
+              (ngModelChange)="setRowTeacher(row.subjectId, $event)"
+            >
+              <option value="">بدون معلم</option>
+              @for (t of teachers(); track t.id) {
+              <option [value]="t.id">{{ t.full_name }}</option>
+              }
+            </select>
+          </td>
+          <td class="p-2 text-left">
+            <button
+              hlmBtn
+              size="sm"
+              variant="outline"
+              class="text-red-600"
+              (click)="removeCurriculumRow(row.subjectId)"
+            >
+              حذف
+            </button>
+          </td>
+        </tr>
         }
-      </div>
+      </tbody>
+    </table>
+    }
 
-      @if (curriculumError()) {
-        <p class="text-sm text-red-600 mt-3 leading-6">{{ curriculumError() }}</p>
+    <div class="mt-4 flex flex-wrap items-center gap-2">
+      <select
+        class="h-9 rounded-md border border-input bg-transparent px-2 text-sm"
+        aria-label="افزودن درس به کلاس"
+        #subjectPicker
+        (change)="addCurriculumRow(subjectPicker.value); subjectPicker.value = ''"
+      >
+        <option value="">افزودن درس…</option>
+        @for (subject of availableSubjects(); track subject.id) {
+        <option [value]="subject.id">
+          {{ subject.name }}{{ subject.code ? ' (' + subject.code + ')' : '' }}
+        </option>
+        }
+      </select>
+      @if (availableSubjects().length === 0) {
+      <span class="text-xs text-gray-400"
+        >همهٔ درس‌های تعریف‌شده به این کلاس اضافه شده‌اند.</span
+      >
       }
-      @if (curriculumSaved()) {
-        <p class="text-sm text-green-700 mt-3">درس‌های کلاس ذخیره شد.</p>
-      }
+    </div>
 
-      <div class="flex gap-2 mt-6 justify-end">
-        <button hlmBtn variant="outline" (click)="closeCurriculum()">بستن</button>
-        <button hlmBtn [disabled]="curriculumBusy()" (click)="saveCurriculum()">
-          {{ curriculumBusy() ? 'در حال ذخیره…' : 'ذخیره' }}
-        </button>
-      </div>
+    @if (curriculumError()) {
+    <p class="text-sm text-red-600 mt-3 leading-6">{{ curriculumError() }}</p>
+    } @if (curriculumSaved()) {
+    <p class="text-sm text-green-700 mt-3">درس‌های کلاس ذخیره شد.</p>
+    }
+
+    <div class="flex gap-2 mt-6 justify-end">
+      <button hlmBtn variant="outline" (click)="closeCurriculum()">بستن</button>
+      <button hlmBtn [disabled]="curriculumBusy()" (click)="saveCurriculum()">
+        {{ curriculumBusy() ? 'در حال ذخیره…' : 'ذخیره' }}
+      </button>
     </div>
   </div>
+</div>
 }
-
 
 <!-- The class's roster: tick the students who belong to it -->
 @if (rosterOf(); as item) {
-  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" dir="rtl">
-    <div class="bg-white rounded-xl p-6 w-full max-w-lg shadow-xl max-h-[90vh] flex flex-col">
-      <h2 class="text-lg font-bold">دانش‌آموزان کلاس {{ item.name }}</h2>
-      <p class="text-sm text-gray-500 mt-1">
-        {{ rosterSelected().size | count }} نفر انتخاب شده است. هر دانش‌آموز فقط در یک کلاس می‌تواند باشد؛
-        برای جابه‌جایی، کلاس او را از صفحهٔ دانش‌آموزان تغییر دهید.
-      </p>
-      <input
-        hlmInput
-        class="w-full mt-3"
-        placeholder="جستجوی نام دانش‌آموز..."
-        [(ngModel)]="rosterSearch"
-      />
-      <div class="mt-3 overflow-y-auto border border-gray-100 rounded-lg divide-y divide-gray-100 min-h-24">
-        @if (rosterBusy() && allStudents().length === 0) {
-          <p class="p-4 text-sm text-gray-500">در حال دریافت…</p>
-        } @else if (rosterShown().length === 0) {
-          <p class="p-4 text-sm text-gray-500">دانش‌آموزی یافت نشد.</p>
+<div
+  class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+  dir="rtl"
+>
+  <div
+    class="bg-white rounded-xl p-6 w-full max-w-lg shadow-xl max-h-[90vh] flex flex-col"
+  >
+    <h2 class="text-lg font-bold">دانش‌آموزان کلاس {{ item.name }}</h2>
+    <p class="text-sm text-gray-500 mt-1">
+      {{ rosterSelected().size | count }} نفر انتخاب شده است. هر دانش‌آموز فقط
+      در یک کلاس می‌تواند باشد؛ برای جابه‌جایی، کلاس او را از صفحهٔ دانش‌آموزان
+      تغییر دهید.
+    </p>
+    <input
+      hlmInput
+      class="w-full mt-3"
+      placeholder="جستجوی نام دانش‌آموز..."
+      [(ngModel)]="rosterSearch"
+    />
+    <div
+      class="mt-3 overflow-y-auto border border-gray-100 rounded-lg divide-y divide-gray-100 min-h-24"
+    >
+      @if (rosterBusy() && allStudents().length === 0) {
+      <p class="p-4 text-sm text-gray-500">در حال دریافت…</p>
+      } @else if (rosterShown().length === 0) {
+      <p class="p-4 text-sm text-gray-500">دانش‌آموزی یافت نشد.</p>
+      } @for (s of rosterShown(); track s.id) {
+      <label
+        class="flex items-center gap-3 px-3 py-2 text-sm"
+        [class.cursor-pointer]="!otherClassName(s)"
+        [class.hover:bg-gray-50]="!otherClassName(s)"
+        [class.opacity-60]="otherClassName(s)"
+      >
+        <input
+          type="checkbox"
+          [checked]="rosterSelected().has(s.id)"
+          [disabled]="!!otherClassName(s)"
+          (change)="toggleStudent(s)"
+        />
+        <span>{{ s.full_name }}</span>
+        <span class="text-gray-400 text-xs">{{ s.username }}</span>
+        @if (otherClassName(s); as other) {
+        <span class="text-xs text-amber-700 me-auto">در کلاس {{ other }}</span>
         }
-        @for (s of rosterShown(); track s.id) {
-          <label
-            class="flex items-center gap-3 px-3 py-2 text-sm"
-            [class.cursor-pointer]="!otherClassName(s)"
-            [class.hover:bg-gray-50]="!otherClassName(s)"
-            [class.opacity-60]="otherClassName(s)"
-          >
-            <input
-              type="checkbox"
-              [checked]="rosterSelected().has(s.id)"
-              [disabled]="!!otherClassName(s)"
-              (change)="toggleStudent(s)"
-            />
-            <span>{{ s.full_name }}</span>
-            <span class="text-gray-400 text-xs">{{ s.username }}</span>
-            @if (otherClassName(s); as other) {
-              <span class="text-xs text-amber-700 me-auto">در کلاس {{ other }}</span>
-            }
-          </label>
-        }
-      </div>
-      @if (rosterError()) {
-        <p class="text-sm text-red-600 mt-3 leading-6">{{ rosterError() }}</p>
+      </label>
       }
-      @if (rosterSaved()) {
-        <p class="text-sm text-green-700 mt-3">دانش‌آموزان کلاس ذخیره شد.</p>
-      }
-      <div class="flex gap-2 mt-4 justify-end">
-        <button hlmBtn variant="outline" (click)="closeRoster()">بستن</button>
-        <button hlmBtn [disabled]="rosterBusy()" (click)="saveRoster()">
-          {{ rosterBusy() ? 'در حال ذخیره…' : 'ذخیره' }}
-        </button>
-      </div>
+    </div>
+    @if (rosterError()) {
+    <p class="text-sm text-red-600 mt-3 leading-6">{{ rosterError() }}</p>
+    } @if (rosterSaved()) {
+    <p class="text-sm text-green-700 mt-3">دانش‌آموزان کلاس ذخیره شد.</p>
+    }
+    <div class="flex gap-2 mt-4 justify-end">
+      <button hlmBtn variant="outline" (click)="closeRoster()">بستن</button>
+      <button hlmBtn [disabled]="rosterBusy()" (click)="saveRoster()">
+        {{ rosterBusy() ? 'در حال ذخیره…' : 'ذخیره' }}
+      </button>
     </div>
   </div>
+</div>
 }

@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   inject,
+  OnDestroy,
   signal,
   viewChild,
 } from '@angular/core';
@@ -43,7 +44,7 @@ interface Plan {
   styleUrl: './landing.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class LandingComponent {
+export class LandingComponent implements OnDestroy {
   private readonly requests = inject(RequestService);
   private readonly reqDialog = viewChild.required(AppDialog);
 
@@ -187,7 +188,24 @@ export class LandingComponent {
   readonly faqs: LandingFaq[] = LANDING_FAQS;
 
   toggleMenu(): void {
-    this.menuOpen.update((v) => !v);
+    this.setMenuOpen(!this.menuOpen());
+  }
+
+  closeMenu(): void {
+    this.setMenuOpen(false);
+  }
+
+  private setMenuOpen(open: boolean): void {
+    this.menuOpen.set(open);
+    if (typeof document !== 'undefined') {
+      document.body.style.overflow = open ? 'hidden' : '';
+    }
+  }
+
+  ngOnDestroy(): void {
+    if (typeof document !== 'undefined') {
+      document.body.style.overflow = '';
+    }
   }
 
   toggleFaq(index: number): void {
@@ -195,6 +213,7 @@ export class LandingComponent {
   }
 
   openRequest(plan?: string): void {
+    this.closeMenu();
     this.submitted.set(false);
     this.formError.set(null);
     this.formPlan.set(plan ?? null);

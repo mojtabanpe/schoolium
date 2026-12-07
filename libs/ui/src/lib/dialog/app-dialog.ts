@@ -22,13 +22,15 @@ import { HlmDialog, HlmDialogImports } from '@spartan-ng/helm/dialog';
       <ng-content select="[appDialogTrigger]" />
       <hlm-dialog-content *hlmDialogPortal="let state">
         <div hlmDialogHeader>
-          <h3 hlmDialogTitle>{{ title() }}</h3>
+          <h3 hlmDialogTitle class="break-words">{{ title() }}</h3>
           @if (description()) {
-            <p hlmDialogDescription>{{ description() }}</p>
+            <p hlmDialogDescription class="break-words">{{ description() }}</p>
           }
         </div>
-        <ng-content />
-        <div hlmDialogFooter class="empty:hidden">
+        <div class="min-w-0">
+          <ng-content />
+        </div>
+        <div hlmDialogFooter class="min-w-0 empty:hidden">
           <ng-content select="[appDialogFooter]" />
         </div>
       </hlm-dialog-content>

@@ -1,13 +1,21 @@
-<div class="min-h-screen flex items-center justify-center bg-gray-50" dir="rtl">
+<div
+  class="min-h-screen flex items-center justify-center bg-gray-50 p-4"
+  dir="rtl"
+>
   <div class="bg-white rounded-xl shadow-lg p-8 w-full max-w-sm">
     <div class="text-center mb-6">
       <img src="/logo.svg" alt="اسکولیوم" class="h-9 w-auto mx-auto mb-3" />
       <h1 class="text-xl font-bold text-gray-800">پنل مدیریت اسکولیوم</h1>
-      <p class="text-gray-500 text-sm mt-1">ورود به سامانهٔ مدرسه نمونه اسکولیوم</p>
+      <p class="text-gray-500 text-sm mt-1">
+        ورود به سامانهٔ مدرسه نمونه اسکولیوم
+      </p>
     </div>
 
     <!-- P13-8. Families may come in by SMS code; staff use their password. -->
-    <div class="mb-6 grid grid-cols-2 gap-1 rounded-lg bg-gray-100 p-1 text-sm" role="tablist">
+    <div
+      class="mb-6 grid grid-cols-2 gap-1 rounded-lg bg-gray-100 p-1 text-sm"
+      role="tablist"
+    >
       <button
         type="button"
         role="tab"
@@ -37,133 +45,150 @@
     </div>
 
     @if (mode() === 'password') {
-      <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-5">
-        <div class="space-y-1.5">
-          <label hlmLabel for="username">نام کاربری</label>
-          <input
-            hlmInput
-            id="username"
-            formControlName="username"
-            placeholder="نام کاربری خود را وارد کنید"
-            class="w-full"
-          />
-        </div>
+    <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-5">
+      <div class="space-y-1.5">
+        <label hlmLabel for="username">نام کاربری</label>
+        <input
+          hlmInput
+          id="username"
+          formControlName="username"
+          placeholder="نام کاربری خود را وارد کنید"
+          class="w-full"
+        />
+      </div>
 
-        <div class="space-y-1.5">
-          <label hlmLabel for="password">رمز عبور</label>
-          <input
-            hlmInput
-            id="password"
-            type="password"
-            formControlName="password"
-            placeholder="رمز عبور خود را وارد کنید"
-            class="w-full"
-          />
-        </div>
+      <div class="space-y-1.5">
+        <label hlmLabel for="password">رمز عبور</label>
+        <input
+          hlmInput
+          id="password"
+          type="password"
+          formControlName="password"
+          placeholder="رمز عبور خود را وارد کنید"
+          class="w-full"
+        />
+      </div>
 
-        @if (error()) {
-          <div class="bg-red-50 border border-red-200 text-red-700 rounded-md px-4 py-3 text-sm">
-            {{ error() }}
-          </div>
-        }
+      @if (error()) {
+      <div
+        class="bg-red-50 border border-red-200 text-red-700 rounded-md px-4 py-3 text-sm"
+      >
+        {{ error() }}
+      </div>
+      }
 
-        <button hlmBtn type="submit" class="w-full" [disabled]="loading() || form.invalid">
-          @if (loading()) {
-            <span>در حال ورود...</span>
-          } @else {
-            <span>ورود</span>
-          }
-        </button>
-      </form>
-    } @else {
-      <form [formGroup]="codeForm" (ngSubmit)="submitCode()" class="space-y-5">
-        <div class="space-y-1.5">
-          <label hlmLabel for="phone">شمارهٔ موبایل</label>
-          <input
-            hlmInput
-            id="phone"
-            type="tel"
-            inputmode="tel"
-            dir="ltr"
-            formControlName="phone"
-            placeholder="09xxxxxxxxx"
-            class="w-full text-left"
-            [readOnly]="codeSent()"
-          />
-          <p class="text-xs text-gray-400 leading-6">
-            همان شماره‌ای که در مدرسه ثبت کرده‌اید. این راه ورود برای دانش‌آموزان و اولیاست؛
-            کادر مدرسه با رمز عبور وارد می‌شود.
-          </p>
-        </div>
-
-        @if (codeSent()) {
-          <div class="space-y-1.5">
-            <label hlmLabel for="code">کد ورود</label>
-            <input
-              hlmInput
-              id="code"
-              type="text"
-              inputmode="numeric"
-              autocomplete="one-time-code"
-              maxlength="6"
-              dir="ltr"
-              formControlName="code"
-              placeholder="------"
-              class="w-full text-center tracking-[0.5em]"
-            />
-            <p class="text-xs text-gray-400 leading-6">
-              اگر این شماره در مدرسه ثبت شده باشد، کد ۶ رقمی برایش پیامک شد. کد ۲ دقیقه اعتبار دارد.
-            </p>
-          </div>
-        }
-
-        @if (error()) {
-          <div class="bg-red-50 border border-red-200 text-red-700 rounded-md px-4 py-3 text-sm">
-            {{ error() }}
-          </div>
-        }
-
-        @if (!codeSent()) {
-          <button
-            hlmBtn
-            type="button"
-            class="w-full"
-            [disabled]="loading() || codeForm.controls.phone.invalid"
-            (click)="requestCode()"
-          >
-            @if (loading()) {
-              <span>در حال ارسال...</span>
-            } @else {
-              <span>ارسال کد</span>
-            }
-          </button>
+      <button
+        hlmBtn
+        type="submit"
+        class="w-full"
+        [disabled]="loading() || form.invalid"
+      >
+        @if (loading()) {
+        <span>در حال ورود...</span>
         } @else {
-          <button hlmBtn type="submit" class="w-full" [disabled]="loading() || codeForm.invalid">
-            @if (loading()) {
-              <span>در حال ورود...</span>
-            } @else {
-              <span>ورود</span>
-            }
-          </button>
-          <div class="flex items-center justify-between text-xs">
-            <button type="button" class="text-blue-600 hover:underline" (click)="editPhone()">
-              تغییر شماره
-            </button>
-            @if (canAskForCode()) {
-              <button
-                type="button"
-                class="text-blue-600 hover:underline"
-                [disabled]="loading()"
-                (click)="requestCode()"
-              >
-                ارسال دوبارهٔ کد
-              </button>
-            } @else {
-              <span class="text-gray-400">ارسال دوباره تا {{ resendIn() }} ثانیه دیگر</span>
-            }
-          </div>
+        <span>ورود</span>
         }
-      </form>
+      </button>
+    </form>
+    } @else {
+    <form [formGroup]="codeForm" (ngSubmit)="submitCode()" class="space-y-5">
+      <div class="space-y-1.5">
+        <label hlmLabel for="phone">شمارهٔ موبایل</label>
+        <input
+          hlmInput
+          id="phone"
+          type="tel"
+          inputmode="tel"
+          dir="ltr"
+          formControlName="phone"
+          placeholder="09xxxxxxxxx"
+          class="w-full text-left"
+          [readOnly]="codeSent()"
+        />
+        <p class="text-xs text-gray-400 leading-6">
+          همان شماره‌ای که در مدرسه ثبت کرده‌اید. این راه ورود برای دانش‌آموزان
+          و اولیاست؛ کادر مدرسه با رمز عبور وارد می‌شود.
+        </p>
+      </div>
+
+      @if (codeSent()) {
+      <div class="space-y-1.5">
+        <label hlmLabel for="code">کد ورود</label>
+        <input
+          hlmInput
+          id="code"
+          type="text"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          maxlength="6"
+          dir="ltr"
+          formControlName="code"
+          placeholder="------"
+          class="w-full text-center tracking-[0.5em]"
+        />
+        <p class="text-xs text-gray-400 leading-6">
+          اگر این شماره در مدرسه ثبت شده باشد، کد ۶ رقمی برایش پیامک شد. کد ۲
+          دقیقه اعتبار دارد.
+        </p>
+      </div>
+      } @if (error()) {
+      <div
+        class="bg-red-50 border border-red-200 text-red-700 rounded-md px-4 py-3 text-sm"
+      >
+        {{ error() }}
+      </div>
+      } @if (!codeSent()) {
+      <button
+        hlmBtn
+        type="button"
+        class="w-full"
+        [disabled]="loading() || codeForm.controls.phone.invalid"
+        (click)="requestCode()"
+      >
+        @if (loading()) {
+        <span>در حال ارسال...</span>
+        } @else {
+        <span>ارسال کد</span>
+        }
+      </button>
+      } @else {
+      <button
+        hlmBtn
+        type="submit"
+        class="w-full"
+        [disabled]="loading() || codeForm.invalid"
+      >
+        @if (loading()) {
+        <span>در حال ورود...</span>
+        } @else {
+        <span>ورود</span>
+        }
+      </button>
+      <div class="flex items-center justify-between text-xs">
+        <button
+          type="button"
+          class="text-blue-600 hover:underline"
+          (click)="editPhone()"
+        >
+          تغییر شماره
+        </button>
+        @if (canAskForCode()) {
+        <button
+          type="button"
+          class="text-blue-600 hover:underline"
+          [disabled]="loading()"
+          (click)="requestCode()"
+        >
+          ارسال دوبارهٔ کد
+        </button>
+        } @else {
+        <span class="text-gray-400"
+          >ارسال دوباره تا {{ resendIn() }} ثانیه دیگر</span
+        >
+        }
+      </div>
+      }
+    </form>
     }
 
     <div class="mt-6 pt-5 border-t border-gray-200">

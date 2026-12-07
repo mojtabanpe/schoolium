@@ -249,6 +249,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.75rem;
   height: 70px;
   width: 100%;
   max-width: 1180px;
@@ -261,6 +262,8 @@
   gap: 0.6rem;
   text-decoration: none;
   color: #0f172a;
+  flex-shrink: 0;
+  min-width: 0;
 }
 .brand-logo {
   display: block;
@@ -286,16 +289,21 @@
   display: flex;
   align-items: center;
   gap: 0.6rem;
+  flex-shrink: 0;
 }
 .menu-toggle {
   display: none;
-  background: rgba(255, 255, 255, 0.8);
-  border: 1px solid rgba(31, 36, 48, 0.12);
+  background: #ffffff;
+  border: 1px solid rgba(31, 36, 48, 0.14);
   color: #0f172a;
   border-radius: 12px;
   padding: 0.5rem 0.6rem;
   cursor: pointer;
   font-size: 20px;
+  flex-shrink: 0;
+}
+.mobile-backdrop {
+  display: none;
 }
 .mobile-panel {
   display: none;
@@ -933,24 +941,39 @@
   .nav-actions .btn-ghost {
     display: none;
   }
+  .mobile-backdrop {
+    display: block;
+    position: fixed;
+    inset: 70px 0 0 0;
+    z-index: 55;
+    background: rgba(15, 23, 42, 0.35);
+  }
   .mobile-panel {
     display: flex;
     flex-direction: column;
     gap: 0.4rem;
-    position: absolute;
+    position: fixed;
     inset-inline: 16px;
-    top: 76px;
+    top: 78px;
+    z-index: 60;
+    max-height: calc(100dvh - 94px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 1rem;
     border-radius: 22px;
+    background: #ffffff;
+    border: 1px solid rgba(31, 36, 48, 0.12);
+    box-shadow: 0 24px 60px -16px rgba(15, 23, 42, 0.28);
   }
   .mobile-link {
-    padding: 0.7rem 0.6rem;
-    color: #334155;
+    padding: 0.75rem 0.85rem;
+    color: #0f172a;
+    font-weight: 600;
     text-decoration: none;
     border-radius: 12px;
   }
   .mobile-link:hover {
-    background: rgba(31, 36, 48, 0.06);
+    background: #f1f5f9;
     color: #0f172a;
   }
   .steps {
@@ -972,6 +995,34 @@
   }
 }
 @media (max-width: 640px) {
+  .container {
+    padding-inline: 16px;
+  }
+  .nav-inner {
+    padding-inline: 16px;
+    gap: 0.5rem;
+  }
+  .brand-logo {
+    height: 26px;
+  }
+  .nav-actions {
+    gap: 0.45rem;
+  }
+  .nav-actions .btn-primary {
+    padding: 0.48rem 0.85rem;
+    font-size: 0.84rem;
+    gap: 0.35rem;
+  }
+  .btn-lg {
+    padding: 0.82rem 1.35rem;
+    font-size: 0.98rem;
+  }
+  .platform {
+    padding: 22px 18px;
+  }
+  .cta-band {
+    padding: 28px 20px;
+  }
   .grid-features {
     grid-template-columns: 1fr;
   }
@@ -993,5 +1044,25 @@
   .footer-bottom {
     flex-direction: column;
     gap: 0.5rem;
+  }
+}
+@media (max-width: 360px) {
+  .nav-inner {
+    padding-inline: 12px;
+    gap: 0.4rem;
+  }
+  .brand-logo {
+    height: 22px;
+  }
+  .nav-actions .btn-primary {
+    padding: 0.42rem 0.65rem;
+    font-size: 0.78rem;
+  }
+  .menu-toggle {
+    padding: 0.42rem 0.5rem;
+    font-size: 18px;
+  }
+  .modules {
+    grid-template-columns: 1fr;
   }
 }
