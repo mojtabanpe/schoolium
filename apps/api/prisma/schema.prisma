@@ -339,6 +339,7 @@ model RefreshToken {
 
 model AuditLog {
   id         String   @id @default(uuid()) @db.Uuid
+  schoolId   String?  @map("school_id") @db.Uuid
   actorId    String?  @map("actor_id") @db.Uuid
   action     String   @db.VarChar(120)
   entityType String?  @map("entity_type") @db.VarChar(120)
@@ -346,19 +347,24 @@ model AuditLog {
   metadata   Json?
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   actor      User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  school     School?  @relation(fields: [schoolId], references: [id], onDelete: Cascade)
 
+  @@index([schoolId, createdAt])
   @@index([actorId, createdAt])
   @@index([entityType, entityId])
   @@map("audit_logs")
 }
 
 model AppRecord {
+  schoolId    String   @map("school_id") @db.Uuid
   sourceTable String   @map("source_table") @db.VarChar(160)
   sourceId    String   @map("source_id") @db.VarChar(160)
   payload     Json
   importedAt  DateTime @updatedAt @map("imported_at") @db.Timestamptz(3)
+  school      School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
 
-  @@id([sourceTable, sourceId])
+  @@id([schoolId, sourceTable, sourceId])
+  @@index([schoolId, sourceTable])
   @@index([sourceTable])
   @@map("app_records")
 }
@@ -479,6 +485,7 @@ model OtpChallenge {
 
 model JobRun {
   id          String       @id @default(uuid()) @db.Uuid
+  schoolId    String?      @map("school_id") @db.Uuid
   name        String       @db.VarChar(80)
   status      JobRunStatus @default(RUNNING)
   detail      String?      @db.Text
@@ -486,7 +493,9 @@ model JobRun {
   triggeredBy String?      @map("triggered_by") @db.Uuid
   startedAt   DateTime     @default(now()) @map("started_at") @db.Timestamptz(3)
   finishedAt  DateTime?    @map("finished_at") @db.Timestamptz(3)
+  school      School?      @relation(fields: [schoolId], references: [id], onDelete: Cascade)
 
+  @@index([schoolId, name, startedAt])
   @@index([name, startedAt])
   @@index([status])
   @@map("job_runs")
@@ -496,6 +505,7 @@ model JobRun {
 /// original name so the rename from `DashboardNotification` costs no data migration.
 model Notification {
   id         String                 @id @default(uuid()) @db.Uuid
+  schoolId   String?                @map("school_id") @db.Uuid
   userId     String                 @map("user_id") @db.Uuid
   type       String                 @db.VarChar(80)
   title      String                 @db.VarChar(180)
@@ -505,8 +515,10 @@ model Notification {
   readAt     DateTime?              @map("read_at") @db.Timestamptz(3)
   createdAt  DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
   user       User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  school     School?                @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   deliveries NotificationDelivery[]
 
+  @@index([schoolId, userId, readAt, createdAt])
   @@index([userId, readAt, createdAt])
   @@map("dashboard_notifications")
 }
@@ -597,6 +609,7 @@ model BillingSubscription {
 /// row records it so the rest of the app never has to care which route it took.
 model Attachment {
   id           String              @id @default(uuid()) @db.Uuid
+  schoolId     String?             @map("school_id") @db.Uuid
   ownerType    AttachmentOwnerType @map("owner_type")
   /// Not a UUID column: some owners are `app_records` rows keyed by their source id.
   ownerId      String              @map("owner_id") @db.VarChar(64)
@@ -612,7 +625,9 @@ model Attachment {
   uploadedById String?             @map("uploaded_by_id") @db.Uuid
   createdAt    DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
   uploadedBy   User?               @relation("AttachmentUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+  school       School?             @relation(fields: [schoolId], references: [id], onDelete: Cascade)
 
+  @@index([schoolId, ownerType, ownerId])
   @@index([ownerType, ownerId])
   @@index([uploadedById])
   @@map("attachments")
@@ -1460,16 +1475,21 @@ model CourseMaterial {
 }
 
 model School {
-  id         String             @id @default(uuid()) @db.Uuid
-  name       String             @db.VarChar(180)
-  code       String             @unique @db.VarChar(64)
-  subdomain  String             @unique @db.VarChar(64)
-  city       String?            @db.VarChar(120)
-  isDemo     Boolean            @default(false) @map("is_demo")
-  published  Boolean            @default(true)
-  createdAt  DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt  DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
-  memberships SchoolMembership[]
+  id            String             @id @default(uuid()) @db.Uuid
+  name          String             @db.VarChar(180)
+  code          String             @unique @db.VarChar(64)
+  subdomain     String             @unique @db.VarChar(64)
+  city          String?            @db.VarChar(120)
+  isDemo        Boolean            @default(false) @map("is_demo")
+  published     Boolean            @default(true)
+  createdAt     DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  memberships   SchoolMembership[]
+  appRecords    AppRecord[]
+  auditLogs     AuditLog[]
+  notifications Notification[]
+  jobRuns       JobRun[]
+  attachments   Attachment[]
 
   @@map("schools")
 }

@@ -12,6 +12,7 @@ import { validateEnvironment } from './config/environment';
 import { throttlerOptions } from './throttling';
 import { HealthController } from './health/health.controller';
 import { PrismaModule } from './prisma/prisma.module';
+import { TenantModule } from './tenant/tenant.module';
 import { DataModule } from './data/data.module';
 import { SeoModule } from './seo/seo.module';
 import { StorageModule } from './storage/storage.module';
@@ -49,6 +50,7 @@ import { MetricsModule } from './metrics/metrics.module';
     }),
     ThrottlerModule.forRoot(throttlerOptions),
     PrismaModule,
+    TenantModule,
     AuthModule,
     DataModule,
     SeoModule,

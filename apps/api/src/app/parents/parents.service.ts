@@ -1,5 +1,9 @@
 import { randomUUID } from 'node:crypto';
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { hash } from 'bcryptjs';
 import { toLatinDigits } from '@schoolium/numerals';
 import { Prisma } from '../../generated/prisma/client';
@@ -16,16 +20,20 @@ const LINKS = 'public.parent_students';
 export type ParentRelation = 'father' | 'mother' | 'guardian';
 
 const RELATIONS: Record<string, ParentRelation> = {
-  'پدر': 'father',
-  'مادر': 'mother',
-  'سرپرست': 'guardian',
-  'ولی': 'guardian',
-  'قیم': 'guardian',
+  پدر: 'father',
+  مادر: 'mother',
+  سرپرست: 'guardian',
+  ولی: 'guardian',
+  قیم: 'guardian',
   father: 'father',
   mother: 'mother',
   guardian: 'guardian',
 };
-const RELATION_LABELS: Record<ParentRelation, string> = { father: 'پدر', mother: 'مادر', guardian: 'سرپرست' };
+const RELATION_LABELS: Record<ParentRelation, string> = {
+  father: 'پدر',
+  mother: 'مادر',
+  guardian: 'سرپرست',
+};
 
 /**
  * What a row did (or, in a preview, would do):
@@ -50,7 +58,12 @@ export interface ParentRowResult {
   password?: string;
 }
 
-interface Account { id: string; role: Role; fullName: string; username: string }
+interface Account {
+  id: string;
+  role: Role;
+  fullName: string;
+  username: string;
+}
 
 /** A row as the service runs it: the manual form names the student by id instead. */
 type ImportRow = ParentImportRowDto & { studentId?: string };
@@ -84,7 +97,12 @@ export class ParentsService {
    * The parent's national id is the username and initial password. Re-importing a
    * legacy mobile login converts that same account, preserving its children.
    */
-  async importRows(rows: ImportRow[], commit: boolean, actor: AuthenticatedUser, action = 'parents.import') {
+  async importRows(
+    rows: ImportRow[],
+    commit: boolean,
+    actor: AuthenticatedUser,
+    action = 'parents.import',
+  ) {
     const context = await this.context(rows);
     const seenPair = new Map<string, number>();
     const seenRole = new Map<string, { line: number; mobile: string }>();
@@ -97,24 +115,43 @@ export class ParentsService {
         const role = `${result.studentId}|${result.relation}`;
         const earlier = seenRole.get(role);
         if (seenPair.has(pair)) {
-          Object.assign(result, { outcome: 'error', message: `تکرار ردیف ${seenPair.get(pair)}` });
-        } else if (result.relation !== 'guardian' && earlier && earlier.mobile !== result.mobile) {
+          Object.assign(result, {
+            outcome: 'error',
+            message: `تکرار ردیف ${seenPair.get(pair)}`,
+          });
+        } else if (
+          result.relation !== 'guardian' &&
+          earlier &&
+          earlier.mobile !== result.mobile
+        ) {
           Object.assign(result, {
             outcome: 'error',
             message: `برای این دانش‌آموز در ردیف ${earlier.line} ${RELATION_LABELS[result.relation as ParentRelation]} دیگری آمده است`,
           });
         } else {
           seenPair.set(pair, row.line);
-          seenRole.set(role, { line: row.line, mobile: result.mobile as string });
+          seenRole.set(role, {
+            line: row.line,
+            mobile: result.mobile as string,
+          });
         }
       }
 
-      if (commit && result.outcome !== 'error') await this.apply(result, row, context);
+      if (commit && result.outcome !== 'error')
+        await this.apply(result, row, context);
       else if (!commit && result.outcome === 'create') {
         // Later rows of the same national id must see the account this one will create.
-        context.accounts.set(result.username as string, { id: `planned:${result.username}`, role: Role.PARENT, fullName: result.fullName as string, username: result.username as string });
+        context.accounts.set(result.username as string, {
+          id: `planned:${result.username}`,
+          role: Role.PARENT,
+          fullName: result.fullName as string,
+          username: result.username as string,
+        });
         context.fresh.set(result.username as string, row.line);
-        context.legacyAccounts.set(result.mobile as string, context.accounts.get(result.username as string) as Account);
+        context.legacyAccounts.set(
+          result.mobile as string,
+          context.accounts.get(result.username as string) as Account,
+        );
       }
       if (!commit && result.outcome !== 'error') {
         const account = context.accounts.get(result.username as string);
@@ -133,31 +170,61 @@ export class ParentsService {
 
     if (commit) {
       await this.prisma.auditLog.create({
-        data: { actorId: actor.id, action, entityType: 'user', metadata: { ...this.count(results) } },
+        data: {
+          actorId: actor.id,
+          action,
+          entityType: 'user',
+          metadata: { ...this.count(results) },
+        },
       });
     }
     return { results, summary: this.count(results) };
   }
 
   /** P11-2. «افزودن ولی» on one student: the import, for one row. */
-  async addToStudent(studentId: string, body: AddParentDto, actor: AuthenticatedUser) {
-    const student = await this.prisma.user.findFirst({ where: { id: studentId, role: Role.STUDENT }, select: { id: true } });
+  async addToStudent(
+    studentId: string,
+    body: AddParentDto,
+    actor: AuthenticatedUser,
+  ) {
+    const student = await this.prisma.user.findFirst({
+      where: { id: studentId, role: Role.STUDENT },
+      select: { id: true },
+    });
     if (!student) throw new NotFoundException('دانش‌آموز پیدا نشد');
-    const { results } = await this.importRows([{ line: 1, studentId, ...body }], true, actor, 'parent.add');
+    const { results } = await this.importRows(
+      [{ line: 1, studentId, ...body }],
+      true,
+      actor,
+      'parent.add',
+    );
     const [result] = results;
-    if (result.outcome === 'error') throw new BadRequestException(result.message);
+    if (result.outcome === 'error')
+      throw new BadRequestException(result.message);
     return result;
   }
 
   /** The parents linked to one student, for the «اولیا» box on their file. */
   async ofStudent(studentId: string) {
-    const links = (await this.links()).filter((link) => link.studentId === studentId);
+    const links = (await this.links()).filter(
+      (link) => link.studentId === studentId,
+    );
     const parents = await this.prisma.user.findMany({
       where: { id: { in: links.map((link) => link.parentId) } },
-      select: { id: true, fullName: true, username: true, phone: true, isActive: true, lastLoginAt: true },
+      select: {
+        id: true,
+        fullName: true,
+        username: true,
+        phone: true,
+        isActive: true,
+        lastLoginAt: true,
+      },
     });
     return links
-      .map((link) => ({ link, parent: parents.find((row) => row.id === link.parentId) }))
+      .map((link) => ({
+        link,
+        parent: parents.find((row) => row.id === link.parentId),
+      }))
       .filter((row) => row.parent)
       .map(({ link, parent }) => ({
         linkId: link.id,
@@ -180,7 +247,14 @@ export class ParentsService {
     const [parents, links] = await Promise.all([
       this.prisma.user.findMany({
         where: { role: Role.PARENT },
-        select: { id: true, fullName: true, username: true, phone: true, isActive: true, lastLoginAt: true },
+        select: {
+          id: true,
+          fullName: true,
+          username: true,
+          phone: true,
+          isActive: true,
+          lastLoginAt: true,
+        },
         orderBy: { fullName: 'asc' },
       }),
       this.links(),
@@ -198,8 +272,14 @@ export class ParentsService {
       isActive: parent.isActive,
       lastLoginAt: parent.lastLoginAt?.toISOString() ?? null,
       children: links
-        .filter((link) => link.parentId === parent.id && names.has(link.studentId))
-        .map((link) => ({ id: link.studentId, fullName: names.get(link.studentId) as string, relation: link.relation })),
+        .filter(
+          (link) => link.parentId === parent.id && names.has(link.studentId),
+        )
+        .map((link) => ({
+          id: link.studentId,
+          fullName: names.get(link.studentId) as string,
+          relation: link.relation,
+        })),
     }));
   }
 
@@ -208,12 +288,26 @@ export class ParentsService {
    * may still have other children — and deleting a person is P9-7's job, by name.
    */
   async unlink(studentId: string, parentId: string, actor: AuthenticatedUser) {
-    const doomed = (await this.links()).filter((link) => link.studentId === studentId && link.parentId === parentId);
-    if (!doomed.length) throw new NotFoundException('این ولی به این دانش‌آموز وصل نیست');
+    const doomed = (await this.links()).filter(
+      (link) => link.studentId === studentId && link.parentId === parentId,
+    );
+    if (!doomed.length)
+      throw new NotFoundException('این ولی به این دانش‌آموز وصل نیست');
     await this.prisma.$transaction([
-      this.prisma.appRecord.deleteMany({ where: { sourceTable: LINKS, sourceId: { in: doomed.map((link) => link.id) } } }),
+      this.prisma.appRecord.deleteMany({
+        where: {
+          sourceTable: LINKS,
+          sourceId: { in: doomed.map((link) => link.id) },
+        },
+      }),
       this.prisma.auditLog.create({
-        data: { actorId: actor.id, action: 'parent.unlink', entityType: 'user', entityId: parentId, metadata: { studentId } },
+        data: {
+          actorId: actor.id,
+          action: 'parent.unlink',
+          entityType: 'user',
+          entityId: parentId,
+          metadata: { studentId },
+        },
       }),
     ]);
     return { ok: true };
@@ -230,9 +324,12 @@ export class ParentsService {
       mobile: row.mobile?.trim() || undefined,
     });
 
-    let student = row.studentId ? context.studentsById.get(row.studentId) : undefined;
+    let student = row.studentId
+      ? context.studentsById.get(row.studentId)
+      : undefined;
     if (!row.studentId) {
-      if (!row.studentNationalId?.trim()) return fail('کد ملی دانش‌آموز خالی است');
+      if (!row.studentNationalId?.trim())
+        return fail('کد ملی دانش‌آموز خالی است');
       const nationalId = normalizeNationalId(row.studentNationalId);
       if (!nationalId) return fail('کد ملی دانش‌آموز نامعتبر است');
       student = context.students.get(nationalId);
@@ -241,49 +338,108 @@ export class ParentsService {
     if (!student) return fail('دانش‌آموز پیدا نشد');
 
     const relation = parseRelation(row.relation);
-    if (!relation) return { ...fail('نسبت باید «پدر»، «مادر» یا «سرپرست» باشد'), studentId: student.id, studentName: student.fullName };
-    const base = { line: row.line, studentId: student.id, studentName: student.fullName, relation };
+    if (!relation)
+      return {
+        ...fail('نسبت باید «پدر»، «مادر» یا «سرپرست» باشد'),
+        studentId: student.id,
+        studentName: student.fullName,
+      };
+    const base = {
+      line: row.line,
+      studentId: student.id,
+      studentName: student.fullName,
+      relation,
+    };
 
     const fullName = cleanName(row.fullName);
     if (fullName.length < 2) return { ...fail('نام ولی خالی است'), ...base };
     const mobile = normalizeMobile(row.mobile);
-    if (!mobile) return { ...fail('شماره موبایل نامعتبر است؛ مثل ۰۹۱۲۱۲۳۴۵۶۷'), ...base, fullName };
+    if (!mobile)
+      return {
+        ...fail('شماره موبایل نامعتبر است؛ مثل ۰۹۱۲۱۲۳۴۵۶۷'),
+        ...base,
+        fullName,
+      };
     const username = normalizeNationalId(row.parentNationalId);
-    if (!username) return { ...fail('کد ملی ولی نامعتبر یا خالی است'), ...base, fullName, mobile };
+    if (!username)
+      return {
+        ...fail('کد ملی ولی نامعتبر یا خالی است'),
+        ...base,
+        fullName,
+        mobile,
+      };
 
     const result = { ...base, fullName, mobile, username };
     const namedAccount = context.accounts.get(username);
     const mobileAccount = context.legacyAccounts.get(mobile);
     if (namedAccount && mobileAccount && namedAccount.id !== mobileAccount.id) {
-      return { ...result, outcome: 'error', message: 'کد ملی و موبایل به دو حساب متفاوت تعلق دارند؛ ابتدا اطلاعات حساب‌ها را بررسی کنید' };
+      return {
+        ...result,
+        outcome: 'error',
+        message:
+          'کد ملی و موبایل به دو حساب متفاوت تعلق دارند؛ ابتدا اطلاعات حساب‌ها را بررسی کنید',
+      };
     }
     const account = namedAccount ?? mobileAccount;
     if (!account) return { ...result, outcome: 'create' };
     if (account.role !== Role.PARENT) {
-      return { ...result, outcome: 'error', message: 'این کد ملی یا موبایل متعلق به حسابی است که ولی نیست' };
+      return {
+        ...result,
+        outcome: 'error',
+        message: 'این کد ملی یا موبایل متعلق به حسابی است که ولی نیست',
+      };
     }
-    if (account.username !== username && (!/^09\d{9}$/.test(account.username) || account.username !== mobile)) {
-      return { ...result, outcome: 'error', message: 'این موبایل متعلق به ولی با کد ملی دیگری است' };
+    if (
+      account.username !== username &&
+      (!/^09\d{9}$/.test(account.username) || account.username !== mobile)
+    ) {
+      return {
+        ...result,
+        outcome: 'error',
+        message: 'این موبایل متعلق به ولی با کد ملی دیگری است',
+      };
     }
     context.accounts.set(username, account);
     // An existing account keeps its own name; the sheet does not rename people.
     const existing = { ...result, fullName: account.fullName };
-    if (context.links.has(`${account.id}|${student.id}`)) return { ...existing, outcome: 'exists', ...(account.username !== username ? { message: 'نام کاربری و رمز اولیهٔ حساب موبایلی به کد ملی ولی تغییر می‌کند' } : {}) };
+    if (context.links.has(`${account.id}|${student.id}`))
+      return {
+        ...existing,
+        outcome: 'exists',
+        ...(account.username !== username
+          ? {
+              message:
+                'نام کاربری و رمز اولیهٔ حساب موبایلی به کد ملی ولی تغییر می‌کند',
+            }
+          : {}),
+      };
     const firstLine = context.fresh.get(username);
     if (firstLine === undefined) {
-      return { ...existing, outcome: 'link', message: account.username === username ? 'حساب این کد ملی از قبل هست؛ رمزش تغییر نمی‌کند' : 'نام کاربری و رمز اولیهٔ حساب موبایلی به کد ملی ولی تغییر می‌کند' };
+      return {
+        ...existing,
+        outcome: 'link',
+        message:
+          account.username === username
+            ? 'حساب این کد ملی از قبل هست؛ رمزش تغییر نمی‌کند'
+            : 'نام کاربری و رمز اولیهٔ حساب موبایلی به کد ملی ولی تغییر می‌کند',
+      };
     }
     // The same family's next child: the account is the one an earlier row makes.
     return {
       ...existing,
       outcome: 'link',
-      message: account.fullName === fullName
-        ? `همان حساب ردیف ${firstLine}`
-        : `همان حساب ردیف ${firstLine}؛ نام «${account.fullName}» ثبت می‌شود`,
+      message:
+        account.fullName === fullName
+          ? `همان حساب ردیف ${firstLine}`
+          : `همان حساب ردیف ${firstLine}؛ نام «${account.fullName}» ثبت می‌شود`,
     };
   }
 
-  private async apply(result: ParentRowResult, row: ImportRow, context: Context) {
+  private async apply(
+    result: ParentRowResult,
+    row: ImportRow,
+    context: Context,
+  ) {
     const mobile = result.mobile as string;
     const username = result.username as string;
     const studentId = result.studentId as string;
@@ -311,17 +467,41 @@ export class ParentsService {
       result.password = password;
     }
     if (account && account.username !== username) {
-      writes.push(this.prisma.user.update({ where: { id: account.id }, data: { username, passwordHash: await hash(username, 12), tokenVersion: { increment: 1 } } }));
+      writes.push(
+        this.prisma.user.update({
+          where: { id: account.id },
+          data: {
+            username,
+            passwordHash: await hash(username, 12),
+            tokenVersion: { increment: 1 },
+          },
+        }),
+      );
       result.password = username;
     }
     if (result.outcome !== 'exists') {
       const id = randomUUID();
+      const membership = await this.prisma.schoolMembership?.findFirst({
+        where: { userId: studentId },
+        select: { schoolId: true },
+      });
+      const schoolId =
+        membership?.schoolId ??
+        (await this.prisma.school?.findFirst({ select: { id: true } }))?.id ??
+        '00000000-0000-0000-0000-000000000000';
       writes.push(
         this.prisma.appRecord.create({
           data: {
+            schoolId,
             sourceTable: LINKS,
             sourceId: id,
-            payload: { id, parent_id: parentId, student_id: studentId, relation, created_at: new Date().toISOString() },
+            payload: {
+              id,
+              parent_id: parentId,
+              student_id: studentId,
+              relation,
+              created_at: new Date().toISOString(),
+            },
           },
         }),
       );
@@ -329,10 +509,25 @@ export class ParentsService {
     // The file's father and mother columns are the same facts; keep them in step.
     if (relation !== 'guardian') {
       const job = row.job?.trim() || undefined;
-      const fields = relation === 'father'
-        ? { fatherName: result.fullName, fatherPhone: mobile, ...(job ? { fatherJob: job } : {}) }
-        : { motherName: result.fullName, motherPhone: mobile, ...(job ? { motherJob: job } : {}) };
-      writes.push(this.prisma.studentProfile.upsert({ where: { studentId }, create: { studentId, ...fields }, update: fields }));
+      const fields =
+        relation === 'father'
+          ? {
+              fatherName: result.fullName,
+              fatherPhone: mobile,
+              ...(job ? { fatherJob: job } : {}),
+            }
+          : {
+              motherName: result.fullName,
+              motherPhone: mobile,
+              ...(job ? { motherJob: job } : {}),
+            };
+      writes.push(
+        this.prisma.studentProfile.upsert({
+          where: { studentId },
+          create: { studentId, ...fields },
+          update: fields,
+        }),
+      );
     }
 
     try {
@@ -340,42 +535,83 @@ export class ParentsService {
     } catch (error: unknown) {
       delete result.password;
       result.outcome = 'error';
-      result.message = error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002'
-        ? 'این شماره یا ایمیل قبلاً برای حساب دیگری ثبت شده است'
-        : 'ثبت این ردیف به دلیل خطای سرور انجام نشد';
+      result.message =
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+          ? 'این شماره یا ایمیل قبلاً برای حساب دیگری ثبت شده است'
+          : 'ثبت این ردیف به دلیل خطای سرور انجام نشد';
       return;
     }
-    context.accounts.set(username, { id: parentId as string, role: Role.PARENT, fullName: result.fullName as string, username });
-    context.legacyAccounts.set(mobile, context.accounts.get(username) as Account);
+    context.accounts.set(username, {
+      id: parentId as string,
+      role: Role.PARENT,
+      fullName: result.fullName as string,
+      username,
+    });
+    context.legacyAccounts.set(
+      mobile,
+      context.accounts.get(username) as Account,
+    );
     if (result.outcome === 'create') context.fresh.set(username, row.line);
   }
 
   private async context(rows: ImportRow[]): Promise<Context> {
-    const mobiles = rows.map((row) => normalizeMobile(row.mobile)).filter((value): value is string => !!value);
-    const usernames = rows.map((row) => normalizeNationalId(row.parentNationalId)).filter((value): value is string => !!value);
+    const mobiles = rows
+      .map((row) => normalizeMobile(row.mobile))
+      .filter((value): value is string => !!value);
+    const usernames = rows
+      .map((row) => normalizeNationalId(row.parentNationalId))
+      .filter((value): value is string => !!value);
     const [students, accounts, links] = await Promise.all([
       this.prisma.user.findMany({
         where: { role: Role.STUDENT },
-        select: { id: true, username: true, fullName: true, studentProfile: { select: { nationalId: true } } },
+        select: {
+          id: true,
+          username: true,
+          fullName: true,
+          studentProfile: { select: { nationalId: true } },
+        },
       }),
       this.prisma.user.findMany({
-        where: { OR: [{ username: { in: [...usernames, ...mobiles] } }, { role: Role.PARENT, phone: { in: mobiles } }] },
-        select: { id: true, username: true, phone: true, role: true, fullName: true },
+        where: {
+          OR: [
+            { username: { in: [...usernames, ...mobiles] } },
+            { role: Role.PARENT, phone: { in: mobiles } },
+          ],
+        },
+        select: {
+          id: true,
+          username: true,
+          phone: true,
+          role: true,
+          fullName: true,
+        },
       }),
       this.links(),
     ]);
 
     const byNationalId = new Map<string, { id: string; fullName: string }>();
-    const byId = new Map(students.map((student) => [student.id, { id: student.id, fullName: student.fullName }]));
+    const byId = new Map(
+      students.map((student) => [
+        student.id,
+        { id: student.id, fullName: student.fullName },
+      ]),
+    );
     for (const student of students) {
-      for (const raw of [student.studentProfile?.nationalId, student.username]) {
+      for (const raw of [
+        student.studentProfile?.nationalId,
+        student.username,
+      ]) {
         const key = normalizeNationalId(raw);
-        if (key && !byNationalId.has(key)) byNationalId.set(key, { id: student.id, fullName: student.fullName });
+        if (key && !byNationalId.has(key))
+          byNationalId.set(key, { id: student.id, fullName: student.fullName });
       }
     }
     const byMobile = new Map<string, Account>();
     for (const account of accounts) {
-      const mobile = /^09\d{9}$/.test(account.username) ? account.username : null;
+      const mobile = /^09\d{9}$/.test(account.username)
+        ? account.username
+        : null;
       if (mobile) byMobile.set(mobile, account);
     }
     for (const account of accounts) {
@@ -393,7 +629,9 @@ export class ParentsService {
   }
 
   private async links() {
-    const rows = await this.prisma.appRecord.findMany({ where: { sourceTable: LINKS } });
+    const rows = await this.prisma.appRecord.findMany({
+      where: { sourceTable: LINKS },
+    });
     return rows.map((row) => {
       const payload = row.payload as Record<string, unknown>;
       return {
@@ -422,7 +660,9 @@ export class ParentsService {
  * of `0012345678` are gone by the time the cell is read — and the students imported
  * from the old system lost theirs the same way. Eight or nine digits are padded back.
  */
-export function normalizeNationalId(raw: string | null | undefined): string | null {
+export function normalizeNationalId(
+  raw: string | null | undefined,
+): string | null {
   const digits = toLatinDigits(String(raw ?? '')).replace(/[\s\-‌]/g, '');
   if (!/^\d{8,10}$/.test(digits)) return null;
   return digits.padStart(10, '0');
@@ -432,8 +672,10 @@ export function normalizeNationalId(raw: string | null | undefined): string | nu
 export function normalizeMobile(raw: string | null | undefined): string | null {
   let digits = toLatinDigits(String(raw ?? '')).replace(/[\s\-()‌+]/g, '');
   if (digits.startsWith('0098')) digits = `0${digits.slice(4)}`;
-  else if (digits.startsWith('98') && digits.length === 12) digits = `0${digits.slice(2)}`;
-  else if (digits.length === 10 && digits.startsWith('9')) digits = `0${digits}`;
+  else if (digits.startsWith('98') && digits.length === 12)
+    digits = `0${digits.slice(2)}`;
+  else if (digits.length === 10 && digits.startsWith('9'))
+    digits = `0${digits}`;
   return /^09\d{9}$/.test(digits) ? digits : null;
 }
 
@@ -443,5 +685,9 @@ function parseRelation(raw: string | undefined): ParentRelation | null {
 
 /** Trim, collapse spaces, and fold Arabic ي/ك into Persian ی/ک so one name is one spelling. */
 function cleanName(raw: string | undefined): string {
-  return (raw ?? '').replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/\s+/g, ' ').trim();
+  return (raw ?? '')
+    .replace(/ي/g, 'ی')
+    .replace(/ك/g, 'ک')
+    .replace(/\s+/g, ' ')
+    .trim();
 }

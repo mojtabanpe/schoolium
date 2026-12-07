@@ -6,6 +6,7 @@ export interface AccessTokenPayload {
   role: Role;
   permissions: string[];
   tokenVersion: number;
+  schoolId?: string | null;
   isDemo?: boolean;
   type: 'access';
 }
@@ -24,9 +25,11 @@ export interface AuthenticatedUser {
   fullName: string;
   role: Role;
   permissions: string[];
+  schoolId?: string | null;
   isDemo?: boolean;
 }
 
 export interface AuthenticatedRequest {
   user?: AuthenticatedUser;
+  headers?: Record<string, string | string[] | undefined>;
 }

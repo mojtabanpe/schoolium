@@ -135,17 +135,25 @@ export class AuthService {
     if (!user?.isActive || user.tokenVersion !== payload.tokenVersion) {
       throw new UnauthorizedException();
     }
-    return this.toAuthenticatedUser(user, await this.getPermissions(user));
+    const [permissions, schoolId] = await Promise.all([
+      this.getPermissions(user),
+      this.getSchoolId(user.id),
+    ]);
+    return this.toAuthenticatedUser(user, permissions, schoolId);
   }
 
   private async issueTokens(user: User) {
-    const permissions = await this.getPermissions(user);
+    const [permissions, schoolId] = await Promise.all([
+      this.getPermissions(user),
+      this.getSchoolId(user.id),
+    ]);
     const accessPayload: AccessTokenPayload = {
       sub: user.id,
       username: user.username,
       role: user.role,
       permissions,
       tokenVersion: user.tokenVersion,
+      schoolId,
       isDemo: Boolean(user.isDemo),
       type: 'access',
     };
@@ -182,7 +190,7 @@ export class AuthService {
     return {
       accessToken,
       refreshToken,
-      user: this.toAuthenticatedUser(user, permissions),
+      user: this.toAuthenticatedUser(user, permissions, schoolId),
     };
   }
 
@@ -233,9 +241,19 @@ export class AuthService {
     return [...new Set(rows.map(({ permissionKey }) => permissionKey))];
   }
 
+  private async getSchoolId(userId: string): Promise<string | null> {
+    const membership = await this.prisma.schoolMembership?.findFirst({
+      where: { userId },
+      orderBy: { createdAt: 'asc' },
+      select: { schoolId: true },
+    });
+    return membership?.schoolId ?? null;
+  }
+
   private toAuthenticatedUser(
     user: User,
     permissions: string[],
+    schoolId: string | null = null,
   ): AuthenticatedUser {
     return {
       id: user.id,
@@ -244,6 +262,7 @@ export class AuthService {
       fullName: user.fullName,
       role: user.role,
       permissions,
+      schoolId,
       isDemo: Boolean(user.isDemo),
     };
   }

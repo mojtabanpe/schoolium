@@ -13,7 +13,11 @@ describe('NotificationsService', () => {
   /** The one outbox row the delivery mocks read and write. */
   let row: Record<string, unknown>;
   let prisma: {
-    notification: { upsert: jest.Mock; create: jest.Mock; deleteMany: jest.Mock };
+    notification: {
+      upsert: jest.Mock;
+      create: jest.Mock;
+      deleteMany: jest.Mock;
+    };
     notificationDelivery: {
       upsert: jest.Mock;
       findUnique: jest.Mock;
@@ -40,9 +44,14 @@ describe('NotificationsService', () => {
         deleteMany: jest.fn().mockResolvedValue({ count: 1 }),
       },
       notificationDelivery: {
-        upsert: jest.fn().mockImplementation(({ create }) =>
-          Promise.resolve({ id: create.channel === NotificationChannel.SMS ? 'd1' : 'd0', ...create }),
-        ),
+        upsert: jest
+          .fn()
+          .mockImplementation(({ create }) =>
+            Promise.resolve({
+              id: create.channel === NotificationChannel.SMS ? 'd1' : 'd0',
+              ...create,
+            }),
+          ),
         findUnique: jest.fn().mockImplementation(() => Promise.resolve(row)),
         findMany: jest.fn().mockResolvedValue([]),
         update: jest.fn().mockImplementation(({ data }) => {
@@ -55,7 +64,10 @@ describe('NotificationsService', () => {
         findUnique: jest.fn().mockResolvedValue({ phone: '09120000000' }),
       },
     };
-    sms = { isConfigured: jest.fn(() => false), send: jest.fn().mockResolvedValue({}) };
+    sms = {
+      isConfigured: jest.fn(() => false),
+      send: jest.fn().mockResolvedValue({}),
+    };
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         NotificationsService,
@@ -67,8 +79,14 @@ describe('NotificationsService', () => {
   });
 
   const publish = (channels?: NotificationChannel[]) =>
-    service.publish({ userId: 'u1', type: 'attendance', title: 'غیبت', channels });
-  const publishSms = () => publish([NotificationChannel.IN_APP, NotificationChannel.SMS]);
+    service.publish({
+      userId: 'u1',
+      type: 'attendance',
+      title: 'غیبت',
+      channels,
+    });
+  const publishSms = () =>
+    publish([NotificationChannel.IN_APP, NotificationChannel.SMS]);
 
   it('defaults to in-app only and records it as already delivered', async () => {
     await publish();
@@ -156,7 +174,12 @@ describe('NotificationsService', () => {
   });
 
   it('marks a deduped notification unread again instead of duplicating it', async () => {
-    await service.publish({ userId: 'u1', type: 'attendance', title: 'غیبت', dedupeKey: 'k1' });
+    await service.publish({
+      userId: 'u1',
+      type: 'attendance',
+      title: 'غیبت',
+      dedupeKey: 'k1',
+    });
     expect(prisma.notification.create).not.toHaveBeenCalled();
     expect(prisma.notification.upsert).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -171,5 +194,28 @@ describe('NotificationsService', () => {
     expect(prisma.notification.deleteMany).toHaveBeenCalledWith({
       where: { dedupeKey: 'k1' },
     });
+  });
+
+  it('scopes outbox queries and counts by schoolId for A/B isolation', async () => {
+    const SCHOOL_A = '11111111-1111-4111-8111-111111111111';
+    const groupBy = jest.fn().mockResolvedValue([]);
+    (prisma.notificationDelivery as Record<string, jest.Mock>)['groupBy'] =
+      groupBy;
+
+    await service.outbox(NotificationChannel.SMS, undefined, SCHOOL_A);
+
+    expect(prisma.notificationDelivery.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          notification: { schoolId: SCHOOL_A },
+          channel: NotificationChannel.SMS,
+        }),
+      }),
+    );
+    expect(groupBy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { notification: { schoolId: SCHOOL_A } },
+      }),
+    );
   });
 });

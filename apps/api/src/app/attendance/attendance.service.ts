@@ -1,6 +1,19 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { AttachmentOwnerType, AttendanceStatus, ExcuseStatus, NotificationChannel, ParentMeetingStatus, PeriodKind, Role } from '../../generated/prisma/enums';
+import {
+  AttachmentOwnerType,
+  AttendanceStatus,
+  ExcuseStatus,
+  NotificationChannel,
+  ParentMeetingStatus,
+  PeriodKind,
+  Role,
+} from '../../generated/prisma/enums';
 import { AttachmentsService } from '../attachments/attachments.service';
 import { JobsService } from '../jobs/jobs.service';
 import type { AuthenticatedUser } from '../auth/auth.types';
@@ -8,7 +21,15 @@ import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { teacherClassIds } from '../academics/teaching-scope';
 import { MORNING_ROLL_UP_JOB, morningRollUpCron } from './attendance.jobs';
-import type { AttendanceSettingsDto, DeleteExcuseDto, ParentMeetingUpdateDto, ReplacePeriodsDto, ReviewExcuseDto, RollCallDto, SubmitExcuseDto } from './attendance.dto';
+import type {
+  AttendanceSettingsDto,
+  DeleteExcuseDto,
+  ParentMeetingUpdateDto,
+  ReplacePeriodsDto,
+  ReviewExcuseDto,
+  RollCallDto,
+  SubmitExcuseDto,
+} from './attendance.dto';
 
 @Injectable()
 export class AttendanceService {
@@ -26,7 +47,9 @@ export class AttendanceService {
 
   async replacePeriods({ periods }: ReplacePeriodsDto) {
     const active = periods.filter((period) => period.isActive !== false);
-    if (new Set(periods.map((period) => period.sortOrder)).size !== periods.length) {
+    if (
+      new Set(periods.map((period) => period.sortOrder)).size !== periods.length
+    ) {
       throw new BadRequestException('ترتیب زنگ‌ها باید یکتا باشد');
     }
     if (active.some((period) => period.endMinute <= period.startMinute)) {
@@ -34,22 +57,51 @@ export class AttendanceService {
     }
     // Entry is allowed to overlap the lessons — the gate is open past the first bell —
     // so only lessons are checked against each other.
-    if (active.filter((period) => period.kind === PeriodKind.ENTRY).length > 1) {
-      throw new BadRequestException('فقط یک بازهٔ ورود به مدرسه می‌تواند فعال باشد');
+    if (
+      active.filter((period) => period.kind === PeriodKind.ENTRY).length > 1
+    ) {
+      throw new BadRequestException(
+        'فقط یک بازهٔ ورود به مدرسه می‌تواند فعال باشد',
+      );
     }
-    const lessons = active.filter((period) => period.kind !== PeriodKind.ENTRY).sort((a, b) => a.startMinute - b.startMinute);
-    if (lessons.some((period, index) => index > 0 && period.startMinute < lessons[index - 1].endMinute)) {
+    const lessons = active
+      .filter((period) => period.kind !== PeriodKind.ENTRY)
+      .sort((a, b) => a.startMinute - b.startMinute);
+    if (
+      lessons.some(
+        (period, index) =>
+          index > 0 && period.startMinute < lessons[index - 1].endMinute,
+      )
+    ) {
       throw new BadRequestException('زنگ‌های کلاس نباید هم‌پوشانی داشته باشند');
     }
     await this.prisma.$transaction(async (tx) => {
-      await tx.schoolPeriod.updateMany({ data: { sortOrder: { increment: 1000 } } });
-      const ids = periods.flatMap((period) => period.id ? [period.id] : []);
-      if (ids.length) await tx.schoolPeriod.updateMany({ where: { id: { notIn: ids } }, data: { isActive: false } });
+      await tx.schoolPeriod.updateMany({
+        data: { sortOrder: { increment: 1000 } },
+      });
+      const ids = periods.flatMap((period) => (period.id ? [period.id] : []));
+      if (ids.length)
+        await tx.schoolPeriod.updateMany({
+          where: { id: { notIn: ids } },
+          data: { isActive: false },
+        });
       for (const period of periods) {
         // `kind` is left alone when a client does not send it, so a dashboard tab that
         // predates entry periods cannot quietly turn the entry window into a lesson.
-        const data = { name: period.name.trim(), sortOrder: period.sortOrder, startMinute: period.startMinute, endMinute: period.endMinute, isActive: period.isActive ?? true, ...(period.kind ? { kind: period.kind } : {}) };
-        if (period.id) await tx.schoolPeriod.upsert({ where: { id: period.id }, create: { id: period.id, ...data }, update: data });
+        const data = {
+          name: period.name.trim(),
+          sortOrder: period.sortOrder,
+          startMinute: period.startMinute,
+          endMinute: period.endMinute,
+          isActive: period.isActive ?? true,
+          ...(period.kind ? { kind: period.kind } : {}),
+        };
+        if (period.id)
+          await tx.schoolPeriod.upsert({
+            where: { id: period.id },
+            create: { id: period.id, ...data },
+            update: data,
+          });
         else await tx.schoolPeriod.create({ data });
       }
     });
@@ -57,38 +109,89 @@ export class AttendanceService {
   }
 
   async settings() {
-    return this.prisma.attendanceSetting.upsert({ where: { id: 'default' }, create: {}, update: {} });
+    return this.prisma.attendanceSetting.upsert({
+      where: { id: 'default' },
+      create: {},
+      update: {},
+    });
   }
 
   async updateSettings(body: AttendanceSettingsDto) {
-    const settings = await this.prisma.attendanceSetting.upsert({ where: { id: 'default' }, create: body, update: body });
+    const settings = await this.prisma.attendanceSetting.upsert({
+      where: { id: 'default' },
+      create: body,
+      update: body,
+    });
     // The morning sweep runs *at* the cutoff, so moving the cutoff has to move the job.
-    this.jobs.reschedule(MORNING_ROLL_UP_JOB, morningRollUpCron(settings.morningCutoffMinute));
+    this.jobs.reschedule(
+      MORNING_ROLL_UP_JOB,
+      morningRollUpCron(settings.morningCutoffMinute),
+    );
     return settings;
   }
 
   async rollCall(body: RollCallDto, actor: AuthenticatedUser) {
     await this.ensureClassAccess(body.classId, actor);
-    const period = await this.prisma.schoolPeriod.findFirst({ where: { id: body.periodId, isActive: true } });
+    const period = await this.prisma.schoolPeriod.findFirst({
+      where: { id: body.periodId, isActive: true },
+    });
     if (!period) throw new NotFoundException('زنگ انتخاب‌شده فعال نیست');
     const members = await this.classStudentIds(body.classId);
     const submitted = body.records.map((record) => record.studentId);
-    if (new Set(submitted).size !== submitted.length || submitted.some((id) => !members.has(id))) {
-      throw new BadRequestException('فهرست دانش‌آموزان با اعضای کلاس مطابقت ندارد');
+    if (
+      new Set(submitted).size !== submitted.length ||
+      submitted.some((id) => !members.has(id))
+    ) {
+      throw new BadRequestException(
+        'فهرست دانش‌آموزان با اعضای کلاس مطابقت ندارد',
+      );
     }
     const date = this.date(body.date);
     const session = await this.prisma.$transaction(async (tx) => {
       const row = await tx.attendanceSession.upsert({
-        where: { classId_periodId_date: { classId: body.classId, periodId: body.periodId, date } },
-        create: { classId: body.classId, periodId: body.periodId, date, teacherId: actor.role === Role.TEACHER ? actor.id : null, createdById: actor.id },
-        update: { teacherId: actor.role === Role.TEACHER ? actor.id : undefined },
+        where: {
+          classId_periodId_date: {
+            classId: body.classId,
+            periodId: body.periodId,
+            date,
+          },
+        },
+        create: {
+          classId: body.classId,
+          periodId: body.periodId,
+          date,
+          teacherId: actor.role === Role.TEACHER ? actor.id : null,
+          createdById: actor.id,
+        },
+        update: {
+          teacherId: actor.role === Role.TEACHER ? actor.id : undefined,
+        },
       });
-      const saved = await tx.attendanceRecord.findMany({ where: { sessionId: row.id }, select: { studentId: true, status: true } });
+      const saved = await tx.attendanceRecord.findMany({
+        where: { sessionId: row.id },
+        select: { studentId: true, status: true },
+      });
       for (const record of writableRecords(body.records, saved, actor)) {
         await tx.attendanceRecord.upsert({
-          where: { sessionId_studentId: { sessionId: row.id, studentId: record.studentId } },
-          create: { sessionId: row.id, studentId: record.studentId, status: record.status, note: record.note?.trim() || null, recordedById: actor.id },
-          update: { status: record.status, note: record.note?.trim() || null, recordedById: actor.id, recordedAt: new Date() },
+          where: {
+            sessionId_studentId: {
+              sessionId: row.id,
+              studentId: record.studentId,
+            },
+          },
+          create: {
+            sessionId: row.id,
+            studentId: record.studentId,
+            status: record.status,
+            note: record.note?.trim() || null,
+            recordedById: actor.id,
+          },
+          update: {
+            status: record.status,
+            note: record.note?.trim() || null,
+            recordedById: actor.id,
+            recordedAt: new Date(),
+          },
         });
       }
       return row;
@@ -97,14 +200,18 @@ export class AttendanceService {
     return this.session(session.id);
   }
 
-  async sessions(filter: { classId?: string; date?: string }, actor: AuthenticatedUser) {
+  async sessions(
+    filter: { classId?: string; date?: string },
+    actor: AuthenticatedUser,
+  ) {
     const where: Record<string, unknown> = {};
     if (filter.classId) where['classId'] = filter.classId;
     if (filter.date) where['date'] = this.date(filter.date);
     if (actor.role === Role.TEACHER) {
       // the roll-call form reads back one class on one day; browsing the record
       // is the disciplinary deputy's, not the teacher's
-      if (!filter.classId || !filter.date) throw new ForbiddenException('سوابق حضور و غیاب در دسترس معلم نیست');
+      if (!filter.classId || !filter.date)
+        throw new ForbiddenException('سوابق حضور و غیاب در دسترس معلم نیست');
       where['teacherId'] = actor.id;
     }
     // A family sees its own rows of a register, never the classmates' beside them
@@ -127,7 +234,10 @@ export class AttendanceService {
         createdBy: { select: { id: true, fullName: true } },
         records: {
           ...(own ? { where: own } : {}),
-          include: { student: { select: { id: true, fullName: true } }, excuse: true },
+          include: {
+            student: { select: { id: true, fullName: true } },
+            excuse: true,
+          },
           orderBy: { student: { fullName: 'asc' } },
         },
       },
@@ -136,14 +246,28 @@ export class AttendanceService {
     });
     // Classes are staff-only reference data; a family cannot look the name up itself.
     const classes = await this.prisma.appRecord.findMany({
-      where: { sourceTable: 'public.classes', sourceId: { in: [...new Set(sessions.map((session) => session.classId))] } },
+      where: {
+        sourceTable: 'public.classes',
+        sourceId: {
+          in: [...new Set(sessions.map((session) => session.classId))],
+        },
+      },
     });
-    const names = new Map(classes.map((row) => [row.sourceId, String((row.payload as Record<string, unknown>)['name'] ?? '')]));
-    return sessions.map((session) => ({ ...session, className: names.get(session.classId) ?? null }));
+    const names = new Map(
+      classes.map((row) => [
+        row.sourceId,
+        String((row.payload as Record<string, unknown>)['name'] ?? ''),
+      ]),
+    );
+    return sessions.map((session) => ({
+      ...session,
+      className: names.get(session.classId) ?? null,
+    }));
   }
 
   async excuses(actor: AuthenticatedUser) {
-    if (actor.role === Role.TEACHER) throw new ForbiddenException('موجه‌سازی با معاون انضباطی است');
+    if (actor.role === Role.TEACHER)
+      throw new ForbiddenException('موجه‌سازی با معاون انضباطی است');
     const where = canExcuse(actor)
       ? {}
       : actor.role === Role.STUDENT
@@ -153,38 +277,101 @@ export class AttendanceService {
           : { submittedById: actor.id };
     const rows = await this.prisma.absenceExcuse.findMany({
       where,
-      include: { submittedBy: { select: { fullName: true } }, reviewedBy: { select: { fullName: true } }, record: { include: { student: { select: { id: true, fullName: true } }, session: { include: { period: true } } } } },
+      include: {
+        submittedBy: { select: { fullName: true } },
+        reviewedBy: { select: { fullName: true } },
+        record: {
+          include: {
+            student: { select: { id: true, fullName: true } },
+            session: { include: { period: true } },
+          },
+        },
+      },
       orderBy: { submittedAt: 'desc' },
     });
-    const files = await this.attachments.listMany(AttachmentOwnerType.ABSENCE_EXCUSE, rows.map((row) => row.id));
-    return rows.map((row) => ({ ...row, attachments: files.get(row.id) ?? [] }));
+    const files = await this.attachments.listMany(
+      AttachmentOwnerType.ABSENCE_EXCUSE,
+      rows.map((row) => row.id),
+    );
+    return rows.map((row) => ({
+      ...row,
+      attachments: files.get(row.id) ?? [],
+    }));
   }
 
-  async submitExcuse(recordId: string, body: SubmitExcuseDto, actor: AuthenticatedUser) {
-    const record = await this.prisma.attendanceRecord.findUnique({ where: { id: recordId } });
+  async submitExcuse(
+    recordId: string,
+    body: SubmitExcuseDto,
+    actor: AuthenticatedUser,
+  ) {
+    const record = await this.prisma.attendanceRecord.findUnique({
+      where: { id: recordId },
+    });
     if (!record) throw new NotFoundException('رکورد حضور و غیاب پیدا نشد');
-    const allowed = record.studentId === actor.id || (actor.role === Role.PARENT && (await this.childIds(actor.id)).includes(record.studentId));
-    if (!allowed) throw new ForbiddenException('امکان ثبت موجه‌سازی برای این دانش‌آموز را ندارید');
-    if (record.status !== AttendanceStatus.ABSENT && record.status !== AttendanceStatus.LATE) throw new BadRequestException('این وضعیت نیاز به موجه‌سازی ندارد');
+    const allowed =
+      record.studentId === actor.id ||
+      (actor.role === Role.PARENT &&
+        (await this.childIds(actor.id)).includes(record.studentId));
+    if (!allowed)
+      throw new ForbiddenException(
+        'امکان ثبت موجه‌سازی برای این دانش‌آموز را ندارید',
+      );
+    if (
+      record.status !== AttendanceStatus.ABSENT &&
+      record.status !== AttendanceStatus.LATE
+    )
+      throw new BadRequestException('این وضعیت نیاز به موجه‌سازی ندارد');
     const excuse = await this.prisma.absenceExcuse.upsert({
       where: { recordId },
       create: { recordId, submittedById: actor.id, reason: body.reason.trim() },
-      update: { submittedById: actor.id, reason: body.reason.trim(), status: ExcuseStatus.PENDING, reviewedById: null, reviewedAt: null, decisionNote: null },
+      update: {
+        submittedById: actor.id,
+        reason: body.reason.trim(),
+        status: ExcuseStatus.PENDING,
+        reviewedById: null,
+        reviewedAt: null,
+        decisionNote: null,
+      },
     });
     // A re-submission is a new request: its evidence replaces whatever the rejected
     // one carried, rather than accumulating both.
-    const attachments = await this.attachments.replace(AttachmentOwnerType.ABSENCE_EXCUSE, excuse.id, body.attachments ?? [], actor.id);
+    const attachments = await this.attachments.replace(
+      AttachmentOwnerType.ABSENCE_EXCUSE,
+      excuse.id,
+      body.attachments ?? [],
+      actor.id,
+    );
     return { ...excuse, attachments };
   }
 
-  async reviewExcuse(id: string, body: ReviewExcuseDto, actor: AuthenticatedUser) {
-    if (body.status === ExcuseStatus.PENDING) throw new BadRequestException('نتیجه بررسی باید تأیید یا رد باشد');
-    const excuse = await this.prisma.absenceExcuse.findUnique({ where: { id } });
+  async reviewExcuse(
+    id: string,
+    body: ReviewExcuseDto,
+    actor: AuthenticatedUser,
+  ) {
+    if (body.status === ExcuseStatus.PENDING)
+      throw new BadRequestException('نتیجه بررسی باید تأیید یا رد باشد');
+    const excuse = await this.prisma.absenceExcuse.findUnique({
+      where: { id },
+    });
     if (!excuse) throw new NotFoundException('درخواست موجه‌سازی پیدا نشد');
-    if (excuse.status !== ExcuseStatus.PENDING) throw new BadRequestException('این درخواست قبلاً بررسی شده است');
+    if (excuse.status !== ExcuseStatus.PENDING)
+      throw new BadRequestException('این درخواست قبلاً بررسی شده است');
     return this.prisma.$transaction(async (tx) => {
-      const updated = await tx.absenceExcuse.update({ where: { id }, data: { status: body.status, decisionNote: body.decisionNote?.trim() || null, reviewedById: actor.id, reviewedAt: new Date() } });
-      if (body.status === ExcuseStatus.APPROVED) await tx.attendanceRecord.update({ where: { id: excuse.recordId }, data: { status: AttendanceStatus.EXCUSED, recordedById: actor.id } });
+      const updated = await tx.absenceExcuse.update({
+        where: { id },
+        data: {
+          status: body.status,
+          decisionNote: body.decisionNote?.trim() || null,
+          reviewedById: actor.id,
+          reviewedAt: new Date(),
+        },
+      });
+      if (body.status === ExcuseStatus.APPROVED)
+        await tx.attendanceRecord.update({
+          where: { id: excuse.recordId },
+          data: { status: AttendanceStatus.EXCUSED, recordedById: actor.id },
+        });
       return updated;
     });
   }
@@ -194,64 +381,157 @@ export class AttendanceService {
    * at the office, so there is no family request to wait for. A pending request on
    * the same record is approved with it.
    */
-  async excuseRecord(recordId: string, note: string | undefined, actor: AuthenticatedUser) {
-    if (!canExcuse(actor)) throw new ForbiddenException('موجه‌سازی با معاون انضباطی است');
-    const record = await this.prisma.attendanceRecord.findUnique({ where: { id: recordId }, include: { excuse: true } });
+  async excuseRecord(
+    recordId: string,
+    note: string | undefined,
+    actor: AuthenticatedUser,
+  ) {
+    if (!canExcuse(actor))
+      throw new ForbiddenException('موجه‌سازی با معاون انضباطی است');
+    const record = await this.prisma.attendanceRecord.findUnique({
+      where: { id: recordId },
+      include: { excuse: true },
+    });
     if (!record) throw new NotFoundException('رکورد حضور و غیاب پیدا نشد');
-    if (record.status !== AttendanceStatus.ABSENT && record.status !== AttendanceStatus.LATE) throw new BadRequestException('این وضعیت نیاز به موجه‌سازی ندارد');
+    if (
+      record.status !== AttendanceStatus.ABSENT &&
+      record.status !== AttendanceStatus.LATE
+    )
+      throw new BadRequestException('این وضعیت نیاز به موجه‌سازی ندارد');
     return this.prisma.$transaction(async (tx) => {
       if (record.excuse?.status === ExcuseStatus.PENDING) {
-        await tx.absenceExcuse.update({ where: { id: record.excuse.id }, data: { status: ExcuseStatus.APPROVED, decisionNote: note?.trim() || null, reviewedById: actor.id, reviewedAt: new Date() } });
+        await tx.absenceExcuse.update({
+          where: { id: record.excuse.id },
+          data: {
+            status: ExcuseStatus.APPROVED,
+            decisionNote: note?.trim() || null,
+            reviewedById: actor.id,
+            reviewedAt: new Date(),
+          },
+        });
       }
-      return tx.attendanceRecord.update({ where: { id: recordId }, data: { status: AttendanceStatus.EXCUSED, recordedById: actor.id, ...(note?.trim() ? { note: note.trim() } : {}) } });
+      return tx.attendanceRecord.update({
+        where: { id: recordId },
+        data: {
+          status: AttendanceStatus.EXCUSED,
+          recordedById: actor.id,
+          ...(note?.trim() ? { note: note.trim() } : {}),
+        },
+      });
     });
   }
 
-  async deleteExcuse(id: string, body: DeleteExcuseDto, actor: AuthenticatedUser) {
-    if (actor.role !== Role.SUPER_ADMIN && (actor.role !== Role.ADMIN || !actor.permissions.includes('manage_attendance'))) {
-      throw new ForbiddenException('حذف موجه‌سازی فقط در اختیار مدیر دارای دسترسی حضور و غیاب است');
+  async deleteExcuse(
+    id: string,
+    body: DeleteExcuseDto,
+    actor: AuthenticatedUser,
+  ) {
+    if (
+      actor.role !== Role.SUPER_ADMIN &&
+      (actor.role !== Role.ADMIN ||
+        !actor.permissions.includes('manage_attendance'))
+    ) {
+      throw new ForbiddenException(
+        'حذف موجه‌سازی فقط در اختیار مدیر دارای دسترسی حضور و غیاب است',
+      );
     }
-    await this.prisma.$transaction(async (tx) => {
-      const excuse = await tx.absenceExcuse.findUnique({ where: { id } });
-      if (!excuse) throw new NotFoundException('درخواست موجه‌سازی پیدا نشد');
-      if (excuse.status === ExcuseStatus.APPROVED && body.restoreStatus !== AttendanceStatus.ABSENT && body.restoreStatus !== AttendanceStatus.LATE) {
-        throw new BadRequestException('وضعیت حضور و غیاب پس از حذف را انتخاب کنید');
-      }
-      await tx.absenceExcuse.delete({ where: { id } });
-      if (excuse.status === ExcuseStatus.APPROVED) {
-        // Preserve any later roll-call correction. Deleting a request never deletes
-        // the attendance record itself, and never guesses absence versus lateness.
-        await tx.attendanceRecord.updateMany({
-          where: { id: excuse.recordId, status: AttendanceStatus.EXCUSED },
-          data: { status: body.restoreStatus, recordedById: actor.id, recordedAt: new Date() },
-        });
-      }
-    }, { isolationLevel: 'Serializable' });
+    await this.prisma.$transaction(
+      async (tx) => {
+        const excuse = await tx.absenceExcuse.findUnique({ where: { id } });
+        if (!excuse) throw new NotFoundException('درخواست موجه‌سازی پیدا نشد');
+        if (
+          excuse.status === ExcuseStatus.APPROVED &&
+          body.restoreStatus !== AttendanceStatus.ABSENT &&
+          body.restoreStatus !== AttendanceStatus.LATE
+        ) {
+          throw new BadRequestException(
+            'وضعیت حضور و غیاب پس از حذف را انتخاب کنید',
+          );
+        }
+        await tx.absenceExcuse.delete({ where: { id } });
+        if (excuse.status === ExcuseStatus.APPROVED) {
+          // Preserve any later roll-call correction. Deleting a request never deletes
+          // the attendance record itself, and never guesses absence versus lateness.
+          await tx.attendanceRecord.updateMany({
+            where: { id: excuse.recordId, status: AttendanceStatus.EXCUSED },
+            data: {
+              status: body.restoreStatus,
+              recordedById: actor.id,
+              recordedAt: new Date(),
+            },
+          });
+        }
+      },
+      { isolationLevel: 'Serializable' },
+    );
     await this.attachments.removeAll(AttachmentOwnerType.ABSENCE_EXCUSE, id);
     return { id };
   }
 
   async analytics(month?: string) {
-    const prefix = month && /^\d{4}-(0[1-9]|1[0-2])$/.test(month) ? month : new Date().toISOString().slice(0, 7);
+    const prefix =
+      month && /^\d{4}-(0[1-9]|1[0-2])$/.test(month)
+        ? month
+        : new Date().toISOString().slice(0, 7);
     const start = new Date(`${prefix}-01T00:00:00.000Z`);
-    const end = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 1));
+    const end = new Date(
+      Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 1),
+    );
     const [sessions, settings] = await Promise.all([
-      this.prisma.attendanceSession.findMany({ where: { date: { gte: start, lt: end } }, include: { period: true, records: { include: { student: { select: { fullName: true } } } } } }),
+      this.prisma.attendanceSession.findMany({
+        where: { date: { gte: start, lt: end } },
+        include: {
+          period: true,
+          records: { include: { student: { select: { fullName: true } } } },
+        },
+      }),
       this.settings(),
     ]);
-    const groups = new Map<string, { classId: string; periodId: string; periodName: string; weekday: number; absent: number; late: number; total: number }>();
-    const studentAbsences = new Map<string, { studentId: string; studentName: string; count: number }>();
+    const groups = new Map<
+      string,
+      {
+        classId: string;
+        periodId: string;
+        periodName: string;
+        weekday: number;
+        absent: number;
+        late: number;
+        total: number;
+      }
+    >();
+    const studentAbsences = new Map<
+      string,
+      { studentId: string; studentName: string; count: number }
+    >();
     const absenceDays = new Map<string, Set<string>>();
     for (const session of sessions) {
       const key = `${session.classId}:${session.periodId}:${session.date.getUTCDay()}`;
-      const group = groups.get(key) ?? { classId: session.classId, periodId: session.periodId, periodName: session.period.name, weekday: session.date.getUTCDay(), absent: 0, late: 0, total: 0 };
-      group.absent += session.records.filter((row) => row.status === AttendanceStatus.ABSENT).length;
-      group.late += session.records.filter((row) => row.status === AttendanceStatus.LATE).length;
+      const group = groups.get(key) ?? {
+        classId: session.classId,
+        periodId: session.periodId,
+        periodName: session.period.name,
+        weekday: session.date.getUTCDay(),
+        absent: 0,
+        late: 0,
+        total: 0,
+      };
+      group.absent += session.records.filter(
+        (row) => row.status === AttendanceStatus.ABSENT,
+      ).length;
+      group.late += session.records.filter(
+        (row) => row.status === AttendanceStatus.LATE,
+      ).length;
       group.total += session.records.length;
       groups.set(key, group);
       if (session.period.kind !== PeriodKind.ENTRY) continue;
-      for (const record of session.records.filter((row) => row.status === AttendanceStatus.ABSENT)) {
-        const current = studentAbsences.get(record.studentId) ?? { studentId: record.studentId, studentName: record.student.fullName, count: 0 };
+      for (const record of session.records.filter(
+        (row) => row.status === AttendanceStatus.ABSENT,
+      )) {
+        const current = studentAbsences.get(record.studentId) ?? {
+          studentId: record.studentId,
+          studentName: record.student.fullName,
+          count: 0,
+        };
         const days = absenceDays.get(record.studentId) ?? new Set<string>();
         days.add(session.date.toISOString().slice(0, 10));
         absenceDays.set(record.studentId, days);
@@ -260,8 +540,12 @@ export class AttendanceService {
       }
     }
     return {
-      groups: [...groups.values()].sort((a, b) => (b.absent + b.late) - (a.absent + a.late)),
-      atRisk: [...studentAbsences.values()].filter((row) => row.count > settings.monthlyAbsenceThreshold).sort((a, b) => b.count - a.count),
+      groups: [...groups.values()].sort(
+        (a, b) => b.absent + b.late - (a.absent + a.late),
+      ),
+      atRisk: [...studentAbsences.values()]
+        .filter((row) => row.count > settings.monthlyAbsenceThreshold)
+        .sort((a, b) => b.count - a.count),
       threshold: settings.monthlyAbsenceThreshold,
       monthKey: prefix,
     };
@@ -298,7 +582,9 @@ export class AttendanceService {
     const fromDate = this.date(fromIso);
     const toDate = this.date(toIso);
     if (fromDate.getTime() > toDate.getTime()) {
-      throw new BadRequestException('تاریخ شروع نمی‌تواند بعد از تاریخ پایان باشد');
+      throw new BadRequestException(
+        'تاریخ شروع نمی‌تواند بعد از تاریخ پایان باشد',
+      );
     }
 
     const statusFilter = filter.status?.trim() || undefined;
@@ -330,7 +616,14 @@ export class AttendanceService {
           return {
             from: fromIso,
             to: toIso,
-            totals: { sessions: 0, students: 0, present: 0, absent: 0, late: 0, excused: 0 },
+            totals: {
+              sessions: 0,
+              students: 0,
+              present: 0,
+              absent: 0,
+              late: 0,
+              excused: 0,
+            },
             byClassPeriod: [],
             byStudent: [],
           };
@@ -346,7 +639,9 @@ export class AttendanceService {
         where,
         include: {
           period: true,
-          records: { include: { student: { select: { id: true, fullName: true } } } },
+          records: {
+            include: { student: { select: { id: true, fullName: true } } },
+          },
         },
         orderBy: [{ date: 'desc' }, { period: { sortOrder: 'asc' } }],
       }),
@@ -358,7 +653,9 @@ export class AttendanceService {
 
     const classNames = new Map<string, string>();
     for (const row of classRows) {
-      const name = String((row.payload as Record<string, unknown> | null)?.['name'] ?? '').trim();
+      const name = String(
+        (row.payload as Record<string, unknown> | null)?.['name'] ?? '',
+      ).trim();
       if (name) classNames.set(row.sourceId, name);
     }
 
@@ -393,7 +690,14 @@ export class AttendanceService {
         total: number;
         periods: Map<
           string,
-          { periodId: string; periodName: string; periodOrder: number; absent: number; late: number; excused: number }
+          {
+            periodId: string;
+            periodName: string;
+            periodOrder: number;
+            absent: number;
+            late: number;
+            excused: number;
+          }
         >;
       }
     >();
@@ -407,7 +711,12 @@ export class AttendanceService {
     for (const session of sessions) {
       const className = classNames.get(session.classId) ?? session.classId;
       const matchingRecords = session.records.filter((record) => {
-        if (normalizedSearch && !normalizePersianSearch(record.student.fullName).includes(normalizedSearch)) {
+        if (
+          normalizedSearch &&
+          !normalizePersianSearch(record.student.fullName).includes(
+            normalizedSearch,
+          )
+        ) {
           return false;
         }
         if (statusFilter && record.status !== statusFilter) {
@@ -415,7 +724,8 @@ export class AttendanceService {
         }
         return true;
       });
-      if ((normalizedSearch || statusFilter) && !matchingRecords.length) continue;
+      if ((normalizedSearch || statusFilter) && !matchingRecords.length)
+        continue;
 
       matchedSessions += 1;
       const cpKey = `${session.classId}:${session.periodId}`;
@@ -480,7 +790,8 @@ export class AttendanceService {
           };
           if (record.status === AttendanceStatus.ABSENT) pEntry.absent += 1;
           else if (record.status === AttendanceStatus.LATE) pEntry.late += 1;
-          else if (record.status === AttendanceStatus.EXCUSED) pEntry.excused += 1;
+          else if (record.status === AttendanceStatus.EXCUSED)
+            pEntry.excused += 1;
           st.periods.set(session.periodId, pEntry);
         }
         byStudent.set(stKey, st);
@@ -565,12 +876,17 @@ export class AttendanceService {
    * module — the file layer deliberately knows nothing about excuses.
    */
   async excuseAccess(excuseId: string, actor: AuthenticatedUser) {
-    const excuse = await this.prisma.absenceExcuse.findUnique({ where: { id: excuseId }, include: { record: { select: { studentId: true } } } });
+    const excuse = await this.prisma.absenceExcuse.findUnique({
+      where: { id: excuseId },
+      include: { record: { select: { studentId: true } } },
+    });
     if (!excuse) return { read: false, write: false };
     if (canExcuse(actor)) return { read: true, write: false };
-    const own = excuse.record.studentId === actor.id
-      || excuse.submittedById === actor.id
-      || (actor.role === Role.PARENT && (await this.childIds(actor.id)).includes(excuse.record.studentId));
+    const own =
+      excuse.record.studentId === actor.id ||
+      excuse.submittedById === actor.id ||
+      (actor.role === Role.PARENT &&
+        (await this.childIds(actor.id)).includes(excuse.record.studentId));
     // Once reviewed the evidence is part of a decision and stops being editable.
     return { read: own, write: own && excuse.status === ExcuseStatus.PENDING };
   }
@@ -585,23 +901,37 @@ export class AttendanceService {
     const date = this.today();
     // The entry roll-call when the school keeps one; otherwise the first lesson, as before.
     const period =
-      (await this.prisma.schoolPeriod.findFirst({ where: { isActive: true, kind: PeriodKind.ENTRY } })) ??
-      (await this.prisma.schoolPeriod.findFirst({ where: { isActive: true }, orderBy: { sortOrder: 'asc' } }));
+      (await this.prisma.schoolPeriod.findFirst({
+        where: { isActive: true, kind: PeriodKind.ENTRY },
+      })) ??
+      (await this.prisma.schoolPeriod.findFirst({
+        where: { isActive: true },
+        orderBy: { sortOrder: 'asc' },
+      }));
     if (!period) return 'هیچ زنگ فعالی تعریف نشده است';
     const sessions = await this.prisma.attendanceSession.findMany({
       where: { date, periodId: period.id },
-      include: { records: { include: { student: { select: { fullName: true } } } } },
+      include: {
+        records: { include: { student: { select: { fullName: true } } } },
+      },
     });
-    const classes = await this.prisma.appRecord.count({ where: { sourceTable: 'public.classes' } });
+    const classes = await this.prisma.appRecord.count({
+      where: { sourceTable: 'public.classes' },
+    });
     const links = await this.parentLinks();
     const iso = date.toISOString().slice(0, 10);
     let flagged = 0;
     let notified = 0;
     for (const session of sessions) {
       for (const record of session.records) {
-        if (record.status !== AttendanceStatus.ABSENT && record.status !== AttendanceStatus.LATE) continue;
+        if (
+          record.status !== AttendanceStatus.ABSENT &&
+          record.status !== AttendanceStatus.LATE
+        )
+          continue;
         flagged += 1;
-        const status = record.status === AttendanceStatus.ABSENT ? 'غیبت' : 'تأخیر';
+        const status =
+          record.status === AttendanceStatus.ABSENT ? 'غیبت' : 'تأخیر';
         for (const parentId of links.get(record.studentId) ?? []) {
           await this.notifications.publish({
             userId: parentId,
@@ -632,17 +962,33 @@ export class AttendanceService {
     let created = 0;
     let updated = 0;
     for (const student of atRisk) {
-      const existing = await this.prisma.parentMeetingRequest.findUnique({ where: { studentId_monthKey: { studentId: student.studentId, monthKey } } });
+      const existing = await this.prisma.parentMeetingRequest.findUnique({
+        where: {
+          studentId_monthKey: { studentId: student.studentId, monthKey },
+        },
+      });
       if (existing) {
-        if (existing.status === ParentMeetingStatus.REQUESTED || existing.status === ParentMeetingStatus.SCHEDULED) {
-          await this.prisma.parentMeetingRequest.update({ where: { id: existing.id }, data: { absenceCount: student.count, threshold } });
+        if (
+          existing.status === ParentMeetingStatus.REQUESTED ||
+          existing.status === ParentMeetingStatus.SCHEDULED
+        ) {
+          await this.prisma.parentMeetingRequest.update({
+            where: { id: existing.id },
+            data: { absenceCount: student.count, threshold },
+          });
           updated += 1;
         }
         continue;
       }
       const parents = links.get(student.studentId) ?? [];
       const request = await this.prisma.parentMeetingRequest.create({
-        data: { studentId: student.studentId, parentId: parents[0] ?? null, monthKey, absenceCount: student.count, threshold },
+        data: {
+          studentId: student.studentId,
+          parentId: parents[0] ?? null,
+          monthKey,
+          absenceCount: student.count,
+          threshold,
+        },
       });
       created += 1;
       const body = `${student.count} روز غیبت در ${monthKey} (حد مجاز: ${threshold})`;
@@ -674,24 +1020,47 @@ export class AttendanceService {
   async parentMeetings(actor: AuthenticatedUser, status?: ParentMeetingStatus) {
     const where: Record<string, unknown> = status ? { status } : {};
     if (actor.role === Role.STUDENT) where['studentId'] = actor.id;
-    if (actor.role === Role.PARENT) where['studentId'] = { in: await this.childIds(actor.id) };
-    if (actor.role === Role.TEACHER) throw new ForbiddenException('جلسات اولیا در اختیار معاونت است');
+    if (actor.role === Role.PARENT)
+      where['studentId'] = { in: await this.childIds(actor.id) };
+    if (actor.role === Role.TEACHER)
+      throw new ForbiddenException('جلسات اولیا در اختیار معاونت است');
     return this.prisma.parentMeetingRequest.findMany({
       where,
-      include: { student: { select: { id: true, fullName: true } }, parent: { select: { id: true, fullName: true } }, handledBy: { select: { fullName: true } } },
+      include: {
+        student: { select: { id: true, fullName: true } },
+        parent: { select: { id: true, fullName: true } },
+        handledBy: { select: { fullName: true } },
+      },
       orderBy: [{ status: 'asc' }, { createdAt: 'desc' }],
       take: 200,
     });
   }
 
-  async updateParentMeeting(id: string, body: ParentMeetingUpdateDto, actor: AuthenticatedUser) {
-    const request = await this.prisma.parentMeetingRequest.findUnique({ where: { id }, include: { student: { select: { fullName: true } } } });
+  async updateParentMeeting(
+    id: string,
+    body: ParentMeetingUpdateDto,
+    actor: AuthenticatedUser,
+  ) {
+    const request = await this.prisma.parentMeetingRequest.findUnique({
+      where: { id },
+      include: { student: { select: { fullName: true } } },
+    });
     if (!request) throw new NotFoundException('درخواست جلسه پیدا نشد');
     const status = body.status ?? request.status;
-    const scheduledAt = body.scheduledAt ? new Date(body.scheduledAt) : request.scheduledAt;
-    if (body.scheduledAt && Number.isNaN(scheduledAt?.getTime())) throw new BadRequestException('زمان جلسه نامعتبر است');
-    if (status === ParentMeetingStatus.SCHEDULED && !scheduledAt) throw new BadRequestException('برای زمان‌بندی جلسه، تاریخ و ساعت لازم است');
-    if ((status === ParentMeetingStatus.HELD || status === ParentMeetingStatus.NOT_HELD) && !(body.minutes ?? request.minutes)) {
+    const scheduledAt = body.scheduledAt
+      ? new Date(body.scheduledAt)
+      : request.scheduledAt;
+    if (body.scheduledAt && Number.isNaN(scheduledAt?.getTime()))
+      throw new BadRequestException('زمان جلسه نامعتبر است');
+    if (status === ParentMeetingStatus.SCHEDULED && !scheduledAt)
+      throw new BadRequestException(
+        'برای زمان‌بندی جلسه، تاریخ و ساعت لازم است',
+      );
+    if (
+      (status === ParentMeetingStatus.HELD ||
+        status === ParentMeetingStatus.NOT_HELD) &&
+      !(body.minutes ?? request.minutes)
+    ) {
       throw new BadRequestException('نتیجه جلسه باید ثبت شود');
     }
     const updated = await this.prisma.parentMeetingRequest.update({
@@ -704,7 +1073,11 @@ export class AttendanceService {
         handledById: actor.id,
       },
     });
-    if (status === ParentMeetingStatus.SCHEDULED && updated.parentId && scheduledAt) {
+    if (
+      status === ParentMeetingStatus.SCHEDULED &&
+      updated.parentId &&
+      scheduledAt
+    ) {
       await this.notifications.publish({
         userId: updated.parentId,
         type: 'attendance.parent-meeting',
@@ -721,18 +1094,28 @@ export class AttendanceService {
   /** Today in the school's timezone — the container runs on UTC, the school does not. */
   private today(): Date {
     const zone = this.config.get<string>('SCHOOL_TIMEZONE', 'Asia/Tehran');
-    const parts = new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: zone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date());
     return new Date(`${parts}T00:00:00.000Z`);
   }
 
   /** student id → parent ids, from the one `parent_students` scan both jobs need. */
   private async parentLinks(): Promise<Map<string, string[]>> {
-    const rows = await this.prisma.appRecord.findMany({ where: { sourceTable: 'public.parent_students' } });
+    const rows = await this.prisma.appRecord.findMany({
+      where: { sourceTable: 'public.parent_students' },
+    });
     const links = new Map<string, string[]>();
     for (const row of rows) {
       const payload = row.payload as Record<string, unknown>;
       const studentId = String(payload['student_id']);
-      links.set(studentId, [...(links.get(studentId) ?? []), String(payload['parent_id'])]);
+      links.set(studentId, [
+        ...(links.get(studentId) ?? []),
+        String(payload['parent_id']),
+      ]);
     }
     return links;
   }
@@ -746,40 +1129,79 @@ export class AttendanceService {
   }
 
   private session(id: string) {
-    return this.prisma.attendanceSession.findUnique({ where: { id }, include: { period: true, records: { include: { student: { select: { id: true, fullName: true } }, excuse: true } } } });
+    return this.prisma.attendanceSession.findUnique({
+      where: { id },
+      include: {
+        period: true,
+        records: {
+          include: {
+            student: { select: { id: true, fullName: true } },
+            excuse: true,
+          },
+        },
+      },
+    });
   }
 
   private async ensureClassAccess(classId: string, actor: AuthenticatedUser) {
-    const row = await this.prisma.appRecord.findUnique({ where: { sourceTable_sourceId: { sourceTable: 'public.classes', sourceId: classId } } });
+    const row = await this.prisma.appRecord.findFirst({
+      where: { sourceTable: 'public.classes', sourceId: classId },
+    });
     if (!row) throw new NotFoundException('کلاس پیدا نشد');
-    if (actor.role === Role.TEACHER && !(await teacherClassIds(this.prisma, actor.id)).has(classId)) throw new ForbiddenException('این کلاس به شما تخصیص داده نشده است');
+    if (
+      actor.role === Role.TEACHER &&
+      !(await teacherClassIds(this.prisma, actor.id)).has(classId)
+    )
+      throw new ForbiddenException('این کلاس به شما تخصیص داده نشده است');
   }
 
   private async classStudentIds(classId: string): Promise<Set<string>> {
-    const rows = await this.prisma.user.findMany({ where: { classId, role: Role.STUDENT }, select: { id: true } });
+    const rows = await this.prisma.user.findMany({
+      where: { classId, role: Role.STUDENT },
+      select: { id: true },
+    });
     return new Set(rows.map((row) => row.id));
   }
 
   private async childIds(parentId: string): Promise<string[]> {
-    const rows = await this.prisma.appRecord.findMany({ where: { sourceTable: 'public.parent_students' } });
-    return rows.map((row) => row.payload as Record<string, unknown>).filter((row) => row['parent_id'] === parentId).map((row) => String(row['student_id']));
+    const rows = await this.prisma.appRecord.findMany({
+      where: { sourceTable: 'public.parent_students' },
+    });
+    return rows
+      .map((row) => row.payload as Record<string, unknown>)
+      .filter((row) => row['parent_id'] === parentId)
+      .map((row) => String(row['student_id']));
   }
 
-  async syncParentNotifications(sessionId: string, classId: string, date: Date) {
+  async syncParentNotifications(
+    sessionId: string,
+    classId: string,
+    date: Date,
+  ) {
     const [records, session, links, classRow] = await Promise.all([
-      this.prisma.attendanceRecord.findMany({ where: { sessionId }, include: { student: { select: { fullName: true } } } }),
+      this.prisma.attendanceRecord.findMany({
+        where: { sessionId },
+        include: { student: { select: { fullName: true } } },
+      }),
       this.prisma.attendanceSession.findUnique?.({
         where: { id: sessionId },
         select: { periodId: true, period: { select: { name: true } } },
       }) ?? Promise.resolve(null),
       this.parentLinks(),
-      this.prisma.appRecord.findUnique({ where: { sourceTable_sourceId: { sourceTable: 'public.classes', sourceId: classId } } }),
+      this.prisma.appRecord.findFirst({
+        where: { sourceTable: 'public.classes', sourceId: classId },
+      }),
     ]);
-    const className = String((classRow?.payload as Record<string, unknown> | undefined)?.['name'] ?? 'کلاس');
+    const className = String(
+      (classRow?.payload as Record<string, unknown> | undefined)?.['name'] ??
+        'کلاس',
+    );
     const periodId = session?.periodId ?? null;
     const periodName = session?.period?.name?.trim() || null;
     const dateIso = date.toISOString().slice(0, 10);
-    const body = periodName ? `${className} - ${periodName} - ${dateIso}` : `${className} - ${dateIso}`;
+    const body = periodName
+      ? `${className} - ${periodName} - ${dateIso}`
+      : `${className} - ${dateIso}`;
     for (const record of records) {
       const parents = links.get(record.studentId) ?? [];
       for (const parentId of parents) {
@@ -787,8 +1209,12 @@ export class AttendanceService {
           ? `attendance:${sessionId}:${periodId}:${record.id}:${parentId}`
           : `attendance:${sessionId}:${record.id}:${parentId}`;
         const legacyDedupeKey = `attendance:${record.id}:${parentId}`;
-        if (record.status === AttendanceStatus.ABSENT || record.status === AttendanceStatus.LATE) {
-          const status = record.status === AttendanceStatus.ABSENT ? 'غیبت' : 'تأخیر';
+        if (
+          record.status === AttendanceStatus.ABSENT ||
+          record.status === AttendanceStatus.LATE
+        ) {
+          const status =
+            record.status === AttendanceStatus.ABSENT ? 'غیبت' : 'تأخیر';
           await this.notifications.publish({
             userId: parentId,
             type: 'attendance',
@@ -809,9 +1235,14 @@ export class AttendanceService {
   }
 
   private date(value: string): Date {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new BadRequestException('تاریخ نامعتبر است');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value))
+      throw new BadRequestException('تاریخ نامعتبر است');
     const date = new Date(`${value}T00:00:00.000Z`);
-    if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) throw new BadRequestException('تاریخ نامعتبر است');
+    if (
+      Number.isNaN(date.getTime()) ||
+      date.toISOString().slice(0, 10) !== value
+    )
+      throw new BadRequestException('تاریخ نامعتبر است');
     return date;
   }
 }
@@ -842,15 +1273,29 @@ export function canExcuse(actor: AuthenticatedUser): boolean {
  * and their roll-call leaves a record an administrator already excused as it
  * is — re-taking the register must not quietly undo the office's decision.
  */
-export function writableRecords<T extends { studentId: string; status: AttendanceStatus }>(
+export function writableRecords<
+  T extends { studentId: string; status: AttendanceStatus },
+>(
   records: T[],
   saved: { studentId: string; status: AttendanceStatus }[],
   actor: AuthenticatedUser,
 ): T[] {
   if (canExcuse(actor)) return records;
-  const excused = new Set(saved.filter((row) => row.status === AttendanceStatus.EXCUSED).map((row) => row.studentId));
-  if (records.some((record) => record.status === AttendanceStatus.EXCUSED && !excused.has(record.studentId))) {
-    throw new ForbiddenException('موجه کردن غیبت فقط در اختیار مدیران مدرسه است');
+  const excused = new Set(
+    saved
+      .filter((row) => row.status === AttendanceStatus.EXCUSED)
+      .map((row) => row.studentId),
+  );
+  if (
+    records.some(
+      (record) =>
+        record.status === AttendanceStatus.EXCUSED &&
+        !excused.has(record.studentId),
+    )
+  ) {
+    throw new ForbiddenException(
+      'موجه کردن غیبت فقط در اختیار مدیران مدرسه است',
+    );
   }
   return records.filter((record) => !excused.has(record.studentId));
 }

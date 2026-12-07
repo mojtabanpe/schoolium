@@ -1,5 +1,14 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import { AttachmentOwnerType, MaterialAudience, Role } from '../../generated/prisma/enums';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import {
+  AttachmentOwnerType,
+  MaterialAudience,
+  Role,
+} from '../../generated/prisma/enums';
 import { AttachmentsService } from '../attachments/attachments.service';
 import type { AttachmentAccess } from '../attachments/attachments.service';
 import type { AuthenticatedUser } from '../auth/auth.types';
@@ -65,7 +74,10 @@ export class MaterialsService {
   }
 
   private canWrite(actor: AuthenticatedUser): boolean {
-    return actor.role === Role.SUPER_ADMIN || actor.permissions.includes(MATERIALS_PERMISSION);
+    return (
+      actor.role === Role.SUPER_ADMIN ||
+      actor.permissions.includes(MATERIALS_PERMISSION)
+    );
   }
 
   /**
@@ -74,7 +86,10 @@ export class MaterialsService {
    * see. Scoping is done in the query rather than in the UI, so an id guessed from a
    * URL does not open a file the family was never meant to have.
    */
-  async list(actor: AuthenticatedUser, filter: { subjectId?: string; audience?: MaterialAudience } = {}) {
+  async list(
+    actor: AuthenticatedUser,
+    filter: { subjectId?: string; audience?: MaterialAudience } = {},
+  ) {
     const where = {
       ...(filter.subjectId ? { subjectId: filter.subjectId } : {}),
       ...(filter.audience ? { audience: filter.audience } : {}),
@@ -83,7 +98,9 @@ export class MaterialsService {
       ? await this.prisma.courseMaterial.findMany({
           where: {
             ...where,
-            ...(this.seesEverything(actor) ? {} : await this.teacherWhere(actor)),
+            ...(this.seesEverything(actor)
+              ? {}
+              : await this.teacherWhere(actor)),
           },
           include: { uploadedBy: { select: { id: true, fullName: true } } },
           orderBy: { createdAt: 'desc' },
@@ -94,7 +111,10 @@ export class MaterialsService {
             ...where,
             OR: [
               { audience: MaterialAudience.PUBLIC },
-              { audience: MaterialAudience.CLASS, classIds: { hasSome: [...(await this.visibleClassIds(actor))] } },
+              {
+                audience: MaterialAudience.CLASS,
+                classIds: { hasSome: [...(await this.visibleClassIds(actor))] },
+              },
             ],
           },
           include: { uploadedBy: { select: { id: true, fullName: true } } },
@@ -102,18 +122,31 @@ export class MaterialsService {
           take: 500,
         });
 
-    const files = await this.attachments.listMany(AttachmentOwnerType.COURSE_MATERIAL, rows.map((row) => row.id));
-    return rows.map((row) => ({ ...row, attachments: files.get(row.id) ?? [] }));
+    const files = await this.attachments.listMany(
+      AttachmentOwnerType.COURSE_MATERIAL,
+      rows.map((row) => row.id),
+    );
+    return rows.map((row) => ({
+      ...row,
+      attachments: files.get(row.id) ?? [],
+    }));
   }
 
   /** P14-5. The subjects taken off the shelf. Readers never see empty folders anyway. */
   async hiddenSubjects(): Promise<string[]> {
-    const rows = await this.prisma.materialHiddenSubject.findMany({ select: { subjectId: true } });
+    const rows = await this.prisma.materialHiddenSubject.findMany({
+      select: { subjectId: true },
+    });
     return rows.map((row) => row.subjectId);
   }
 
-  async setSubjectHidden(subjectId: string, hidden: boolean, actor: AuthenticatedUser) {
-    if (!this.canWrite(actor)) throw new ForbiddenException('اجازهٔ ویرایش مخزن را ندارید');
+  async setSubjectHidden(
+    subjectId: string,
+    hidden: boolean,
+    actor: AuthenticatedUser,
+  ) {
+    if (!this.canWrite(actor))
+      throw new ForbiddenException('اجازهٔ ویرایش مخزن را ندارید');
     if (hidden) {
       await this.prisma.materialHiddenSubject.upsert({
         where: { subjectId },
@@ -121,13 +154,16 @@ export class MaterialsService {
         update: {},
       });
     } else {
-      await this.prisma.materialHiddenSubject.deleteMany({ where: { subjectId } });
+      await this.prisma.materialHiddenSubject.deleteMany({
+        where: { subjectId },
+      });
     }
     return { subjectId, hidden };
   }
 
   async create(body: MaterialDto, actor: AuthenticatedUser) {
-    if (!this.canWrite(actor)) throw new ForbiddenException('اجازهٔ افزودن فایل به مخزن را ندارید');
+    if (!this.canWrite(actor))
+      throw new ForbiddenException('اجازهٔ افزودن فایل به مخزن را ندارید');
     const classIds = cleanClassIds(body.classIds);
     if (body.audience === MaterialAudience.CLASS && !classIds.length) {
       throw new BadRequestException('برای مخزن کلاسی، انتخاب کلاس لازم است');
@@ -147,9 +183,11 @@ export class MaterialsService {
 
   async update(id: string, body: UpdateMaterialDto, actor: AuthenticatedUser) {
     const row = await this.find(id);
-    if (!(await this.mayEdit(row.uploadedById, actor))) throw new ForbiddenException('این فایل را شما بارگذاری نکرده‌اید');
+    if (!(await this.mayEdit(row.uploadedById, actor)))
+      throw new ForbiddenException('این فایل را شما بارگذاری نکرده‌اید');
     const audience = body.audience ?? row.audience;
-    const classIds = body.classIds !== undefined ? cleanClassIds(body.classIds) : row.classIds;
+    const classIds =
+      body.classIds !== undefined ? cleanClassIds(body.classIds) : row.classIds;
     if (audience === MaterialAudience.CLASS && !classIds.length) {
       throw new BadRequestException('برای مخزن کلاسی، انتخاب کلاس لازم است');
     }
@@ -157,9 +195,14 @@ export class MaterialsService {
       where: { id },
       data: {
         ...(body.title !== undefined ? { title: body.title.trim() } : {}),
-        ...(body.description !== undefined ? { description: body.description.trim() || null } : {}),
+        ...(body.description !== undefined
+          ? { description: body.description.trim() || null }
+          : {}),
         ...(body.subjectId !== undefined
-          ? { subjectId: body.subjectId || null, subjectName: await this.subjectName(body.subjectId) }
+          ? {
+              subjectId: body.subjectId || null,
+              subjectName: await this.subjectName(body.subjectId),
+            }
           : {}),
         audience,
         classIds: audience === MaterialAudience.CLASS ? classIds : [],
@@ -170,7 +213,8 @@ export class MaterialsService {
   /** Deleting the row takes its files with it — an attachment with no owner is litter. */
   async remove(id: string, actor: AuthenticatedUser) {
     const row = await this.find(id);
-    if (!(await this.mayEdit(row.uploadedById, actor))) throw new ForbiddenException('این فایل را شما بارگذاری نکرده‌اید');
+    if (!(await this.mayEdit(row.uploadedById, actor)))
+      throw new ForbiddenException('این فایل را شما بارگذاری نکرده‌اید');
     await this.attachments.removeAll(AttachmentOwnerType.COURSE_MATERIAL, id);
     await this.prisma.courseMaterial.delete({ where: { id } });
     return { id };
@@ -180,8 +224,13 @@ export class MaterialsService {
    * P0-3 owner guard. Reading follows exactly the same rule the list does, so a file
    * cannot be fetched by id that the list would not have shown.
    */
-  async attachmentAccess(materialId: string, actor: AuthenticatedUser): Promise<AttachmentAccess> {
-    const row = await this.prisma.courseMaterial.findUnique({ where: { id: materialId } });
+  async attachmentAccess(
+    materialId: string,
+    actor: AuthenticatedUser,
+  ): Promise<AttachmentAccess> {
+    const row = await this.prisma.courseMaterial.findUnique({
+      where: { id: materialId },
+    });
     if (!row) return { read: false, write: false };
     const write = await this.mayEdit(row.uploadedById, actor);
     if (this.seesEverything(actor)) return { read: true, write };
@@ -190,7 +239,8 @@ export class MaterialsService {
       // teacher's own shelf would not have shown.
       const read =
         row.uploadedById === actor.id ||
-        (!!row.subjectId && (await this.taughtSubjectIds(actor.id)).includes(row.subjectId));
+        (!!row.subjectId &&
+          (await this.taughtSubjectIds(actor.id)).includes(row.subjectId));
       return { read, write };
     }
     const visible = await this.visibleClassIds(actor);
@@ -212,13 +262,19 @@ export class MaterialsService {
    * deliberately not given to every permission holder — an ADMIN may tidy the whole
    * repository, a teacher may not rewrite a colleague's file.
    */
-  private async mayEdit(uploadedById: string, actor: AuthenticatedUser): Promise<boolean> {
-    if (actor.role === Role.SUPER_ADMIN || actor.role === Role.ADMIN) return this.canWrite(actor);
+  private async mayEdit(
+    uploadedById: string,
+    actor: AuthenticatedUser,
+  ): Promise<boolean> {
+    if (actor.role === Role.SUPER_ADMIN || actor.role === Role.ADMIN)
+      return this.canWrite(actor);
     return this.canWrite(actor) && uploadedById === actor.id;
   }
 
   /** The classes whose shelf this caller may open: their own, or their children's. */
-  private async visibleClassIds(actor: AuthenticatedUser): Promise<Set<string>> {
+  private async visibleClassIds(
+    actor: AuthenticatedUser,
+  ): Promise<Set<string>> {
     const studentIds =
       actor.role === Role.STUDENT
         ? [actor.id]
@@ -226,12 +282,17 @@ export class MaterialsService {
           ? await this.childIds(actor.id)
           : [];
     if (!studentIds.length) return new Set();
-    const rows = await this.prisma.user.findMany({ where: { id: { in: studentIds } }, select: { classId: true } });
+    const rows = await this.prisma.user.findMany({
+      where: { id: { in: studentIds } },
+      select: { classId: true },
+    });
     return new Set(rows.flatMap((row) => (row.classId ? [row.classId] : [])));
   }
 
   private async childIds(parentId: string): Promise<string[]> {
-    const rows = await this.prisma.appRecord.findMany({ where: { sourceTable: 'public.parent_students' } });
+    const rows = await this.prisma.appRecord.findMany({
+      where: { sourceTable: 'public.parent_students' },
+    });
     return rows
       .map((row) => row.payload as Record<string, unknown>)
       .filter((payload) => String(payload['parent_id']) === parentId)
@@ -241,11 +302,13 @@ export class MaterialsService {
   /** Denormalised at write time so a listing never joins back into `app_records`. */
   private async subjectName(subjectId?: string): Promise<string | null> {
     if (!subjectId) return null;
-    const row = await this.prisma.appRecord.findUnique({
-      where: { sourceTable_sourceId: { sourceTable: 'public.subjects', sourceId: subjectId } },
+    const row = await this.prisma.appRecord.findFirst({
+      where: { sourceTable: 'public.subjects', sourceId: subjectId },
     });
     const payload = (row?.payload ?? null) as Record<string, unknown> | null;
-    return payload && payload['name'] ? String(payload['name']).slice(0, 160) : null;
+    return payload && payload['name']
+      ? String(payload['name']).slice(0, 160)
+      : null;
   }
 }
 

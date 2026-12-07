@@ -135,9 +135,20 @@ async function upsertRecord(
   const sourceTable = table.startsWith('public.') ? table : `public.${table}`;
   const payload = table === 'site_settings' ? data : { id: sourceId, ...data };
   await prisma.appRecord.upsert({
-    where: { sourceTable_sourceId: { sourceTable, sourceId } },
+    where: {
+      schoolId_sourceTable_sourceId: {
+        schoolId: IDS.school,
+        sourceTable,
+        sourceId,
+      },
+    },
     update: { payload: payload as never },
-    create: { sourceTable, sourceId, payload: payload as never },
+    create: {
+      schoolId: IDS.school,
+      sourceTable,
+      sourceId,
+      payload: payload as never,
+    },
   });
 }
 

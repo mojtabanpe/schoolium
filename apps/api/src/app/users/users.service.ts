@@ -1,11 +1,23 @@
-import { BadRequestException, ForbiddenException, Injectable, InternalServerErrorException, Logger, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  InternalServerErrorException,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { compare, hash } from 'bcryptjs';
 import { Prisma } from '../../generated/prisma/client';
 import { Role } from '../../generated/prisma/enums';
 import type { AuthenticatedUser } from '../auth/auth.types';
 import { PrismaService } from '../prisma/prisma.service';
 
-interface CreateUserInput { email?: string; password?: string; full_name?: string; role?: string }
+interface CreateUserInput {
+  email?: string;
+  password?: string;
+  full_name?: string;
+  role?: string;
+}
 
 /**
  * App-records tables that name a person by id. They are not foreign keys — these rows
@@ -21,7 +33,12 @@ const OWNED_RECORD_COLUMNS: Record<string, string[]> = {
 };
 
 /** The accounts a super admin may set a password for. */
-const RESETTABLE_ROLES: Role[] = [Role.TEACHER, Role.STAFF, Role.STUDENT, Role.PARENT];
+const RESETTABLE_ROLES: Role[] = [
+  Role.TEACHER,
+  Role.STAFF,
+  Role.STUDENT,
+  Role.PARENT,
+];
 
 @Injectable()
 export class UsersService {
@@ -29,17 +46,37 @@ export class UsersService {
 
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(input: CreateUserInput) {
+  async create(
+    input: CreateUserInput,
+    actor?: AuthenticatedUser,
+    schoolId?: string | null,
+  ) {
     const email = input.email?.trim().toLowerCase();
-    if (!email || !input.password || input.password.length < 8 || !input.full_name?.trim()) {
-      throw new BadRequestException('نام، ایمیل و رمز حداقل ۸ نویسه‌ای الزامی است');
+    if (
+      !email ||
+      !input.password ||
+      input.password.length < 8 ||
+      !input.full_name?.trim()
+    ) {
+      throw new BadRequestException(
+        'نام، ایمیل و رمز حداقل ۸ نویسه‌ای الزامی است',
+      );
     }
     const role = this.toRole(input.role);
-    const base = (email.split('@')[0] || 'user').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 45) || 'user';
+    if (actor && actor.role !== Role.SUPER_ADMIN && role === Role.SUPER_ADMIN) {
+      throw new ForbiddenException(
+        'ساخت حساب مدیر ارشد فقط از عهدهٔ مدیر ارشد برمی‌آید',
+      );
+    }
+    const base =
+      (email.split('@')[0] || 'user')
+        .replace(/[^a-zA-Z0-9_-]/g, '')
+        .slice(0, 45) || 'user';
     try {
       let username = base.toLowerCase();
       let suffix = 1;
-      while (await this.prisma.user.findUnique({ where: { username } })) username = `${base}-${suffix++}`;
+      while (await this.prisma.user.findUnique({ where: { username } }))
+        username = `${base}-${suffix++}`;
       const user = await this.prisma.user.create({
         data: {
           email,
@@ -49,13 +86,29 @@ export class UsersService {
           role,
         },
       });
+      const targetSchoolId = schoolId ?? actor?.schoolId ?? null;
+      if (targetSchoolId && this.prisma.schoolMembership) {
+        await this.prisma.schoolMembership.create({
+          data: { userId: user.id, schoolId: targetSchoolId, schoolRole: role },
+        });
+      }
       return { user: { id: user.id, email: user.email } };
     } catch (error: unknown) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-        throw new BadRequestException('این ایمیل یا نام کاربری قبلاً ثبت شده است');
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        throw new BadRequestException(
+          'این ایمیل یا نام کاربری قبلاً ثبت شده است',
+        );
       }
-      this.logger.error('Account creation failed', error instanceof Error ? error.stack : String(error));
-      throw new InternalServerErrorException('ثبت حساب کاربری به دلیل خطای سرور انجام نشد؛ با پشتیبانی تماس بگیرید');
+      this.logger.error(
+        'Account creation failed',
+        error instanceof Error ? error.stack : String(error),
+      );
+      throw new InternalServerErrorException(
+        'ثبت حساب کاربری به دلیل خطای سرور انجام نشد؛ با پشتیبانی تماس بگیرید',
+      );
     }
   }
 
@@ -67,13 +120,16 @@ export class UsersService {
    * blank identity and no role at all. This route answers for the caller only: there
    * is no id parameter to point somewhere else.
    */
-  async me(actor: AuthenticatedUser) {
+  async me(actor: AuthenticatedUser, schoolId?: string | null) {
     const user = await this.prisma.user.findUnique({ where: { id: actor.id } });
     if (!user) throw new NotFoundException('کاربر پیدا نشد');
+    const effectiveSchoolId = schoolId ?? actor.schoolId ?? null;
     return {
       // A parent's screens act *for* a child — booking counselling, reading a file —
       // and the parent links live in a staff-only table, so the answer comes from here.
-      ...(user.role === Role.PARENT ? { children: await this.childrenOf(user.id) } : {}),
+      ...(user.role === Role.PARENT
+        ? { children: await this.childrenOf(user.id, effectiveSchoolId) }
+        : {}),
       id: user.id,
       email: user.email,
       username: user.username,
@@ -81,6 +137,7 @@ export class UsersService {
       phone: user.phone,
       avatar_url: user.avatarUrl,
       role: user.role.toLowerCase(),
+      school_id: effectiveSchoolId,
       is_active: user.isActive,
       created_at: user.createdAt.toISOString(),
       last_login_at: user.lastLoginAt?.toISOString() ?? null,
@@ -88,8 +145,16 @@ export class UsersService {
     };
   }
 
-  private async childrenOf(parentId: string): Promise<{ id: string; full_name: string }[]> {
-    const links = await this.prisma.appRecord.findMany({ where: { sourceTable: 'public.parent_students' } });
+  private async childrenOf(
+    parentId: string,
+    schoolId?: string | null,
+  ): Promise<{ id: string; full_name: string }[]> {
+    const links = await this.prisma.appRecord.findMany({
+      where: {
+        sourceTable: 'public.parent_students',
+        ...(schoolId ? { schoolId } : {}),
+      },
+    });
     const ids = links
       .map((row) => row.payload as Record<string, unknown>)
       .filter((row) => row['parent_id'] === parentId)
@@ -99,7 +164,10 @@ export class UsersService {
       select: { id: true, fullName: true },
       orderBy: { fullName: 'asc' },
     });
-    return students.map((student) => ({ id: student.id, full_name: student.fullName }));
+    return students.map((student) => ({
+      id: student.id,
+      full_name: student.fullName,
+    }));
   }
 
   /**
@@ -112,10 +180,17 @@ export class UsersService {
    * signed out too, and the dashboard sends them back to the login form — a password
    * change that leaves the old sessions alive is not a password change.
    */
-  async changeOwnPassword(actor: AuthenticatedUser, currentPassword: string, newPassword: string) {
-    if (!currentPassword || !newPassword) throw new BadRequestException('رمز فعلی و رمز جدید الزامی است');
-    if (newPassword.length < 8) throw new BadRequestException('رمز جدید باید حداقل ۸ نویسه باشد');
-    if (newPassword === currentPassword) throw new BadRequestException('رمز جدید باید با رمز فعلی فرق کند');
+  async changeOwnPassword(
+    actor: AuthenticatedUser,
+    currentPassword: string,
+    newPassword: string,
+  ) {
+    if (!currentPassword || !newPassword)
+      throw new BadRequestException('رمز فعلی و رمز جدید الزامی است');
+    if (newPassword.length < 8)
+      throw new BadRequestException('رمز جدید باید حداقل ۸ نویسه باشد');
+    if (newPassword === currentPassword)
+      throw new BadRequestException('رمز جدید باید با رمز فعلی فرق کند');
 
     const user = await this.prisma.user.findUnique({ where: { id: actor.id } });
     if (!user) throw new NotFoundException('کاربر پیدا نشد');
@@ -126,7 +201,10 @@ export class UsersService {
     await this.prisma.$transaction([
       this.prisma.user.update({
         where: { id: user.id },
-        data: { passwordHash: await hash(newPassword, 12), tokenVersion: { increment: 1 } },
+        data: {
+          passwordHash: await hash(newPassword, 12),
+          tokenVersion: { increment: 1 },
+        },
       }),
       this.prisma.refreshToken.updateMany({
         where: { userId: user.id, revokedAt: null },
@@ -156,7 +234,10 @@ export class UsersService {
     await this.prisma.$transaction([
       this.prisma.user.update({
         where: { id: user.id },
-        data: { passwordHash: await hash(newPassword, 12), tokenVersion: { increment: 1 } },
+        data: {
+          passwordHash: await hash(newPassword, 12),
+          tokenVersion: { increment: 1 },
+        },
       }),
       this.prisma.refreshToken.updateMany({
         where: { userId: user.id, revokedAt: null },
@@ -168,7 +249,11 @@ export class UsersService {
           action: 'user.password.set',
           entityType: 'user',
           entityId: user.id,
-          metadata: { fullName: user.fullName, username: user.username, role: user.role },
+          metadata: {
+            fullName: user.fullName,
+            username: user.username,
+            role: user.role,
+          },
         },
       }),
     ]);
@@ -191,17 +276,41 @@ export class UsersService {
    *   explanation and «غیرفعال کردن» is offered instead — which keeps the history and
    *   still stops the login.
    */
-  async remove(id: string, actor: AuthenticatedUser) {
-    if (id === actor.id) throw new BadRequestException('حساب خودتان را نمی‌توانید حذف کنید');
+  async remove(id: string, actor: AuthenticatedUser, schoolId?: string | null) {
+    if (id === actor.id)
+      throw new BadRequestException('حساب خودتان را نمی‌توانید حذف کنید');
     const user = await this.prisma.user.findUnique({ where: { id } });
     if (!user) throw new NotFoundException('کاربر پیدا نشد');
 
-    if (actor.role !== Role.SUPER_ADMIN && (user.role === Role.SUPER_ADMIN || user.role === Role.ADMIN)) {
-      throw new ForbiddenException('حذف حساب مدیران فقط از عهدهٔ مدیر ارشد برمی‌آید');
+    if (
+      actor.role !== Role.SUPER_ADMIN &&
+      (user.role === Role.SUPER_ADMIN || user.role === Role.ADMIN)
+    ) {
+      throw new ForbiddenException(
+        'حذف حساب مدیران فقط از عهدهٔ مدیر ارشد برمی‌آید',
+      );
     }
+
+    const effectiveSchoolId = schoolId ?? actor.schoolId ?? null;
+    if (actor.role !== Role.SUPER_ADMIN && this.prisma.schoolMembership) {
+      if (!effectiveSchoolId) {
+        throw new ForbiddenException('حساب کاربری به هیچ مدرسه‌ای متصل نیست');
+      }
+      const targetMembership = await this.prisma.schoolMembership.findFirst({
+        where: { userId: id, schoolId: effectiveSchoolId },
+        select: { id: true },
+      });
+      if (!targetMembership) {
+        throw new ForbiddenException('این کاربر متعلق به مدرسهٔ شما نیست');
+      }
+    }
+
     if (user.role === Role.SUPER_ADMIN) {
-      const remaining = await this.prisma.user.count({ where: { role: Role.SUPER_ADMIN, id: { not: id } } });
-      if (!remaining) throw new BadRequestException('آخرین مدیر ارشد را نمی‌توان حذف کرد');
+      const remaining = await this.prisma.user.count({
+        where: { role: Role.SUPER_ADMIN, id: { not: id } },
+      });
+      if (!remaining)
+        throw new BadRequestException('آخرین مدیر ارشد را نمی‌توان حذف کرد');
     }
 
     const [invoices, issued, payments] = await Promise.all([
@@ -215,37 +324,60 @@ export class UsersService {
       );
     }
 
-    await this.purgeRecords(id);
+    await this.purgeRecords(id, effectiveSchoolId);
     await this.prisma.user.delete({ where: { id } });
     await this.prisma.auditLog.create({
       data: {
+        ...(effectiveSchoolId ? { schoolId: effectiveSchoolId } : {}),
         actorId: actor.id,
         action: 'user.delete',
         entityType: 'user',
         entityId: id,
-        metadata: { fullName: user.fullName, username: user.username, role: user.role },
+        metadata: {
+          fullName: user.fullName,
+          username: user.username,
+          role: user.role,
+        },
       },
     });
     return { id };
   }
 
   /** Drop the `app_records` rows that named this person, so no screen renders a ghost. */
-  private async purgeRecords(userId: string): Promise<void> {
+  private async purgeRecords(
+    userId: string,
+    schoolId?: string | null,
+  ): Promise<void> {
     for (const [table, columns] of Object.entries(OWNED_RECORD_COLUMNS)) {
-      const rows = await this.prisma.appRecord.findMany({ where: { sourceTable: `public.${table}` } });
+      const rows = await this.prisma.appRecord.findMany({
+        where: {
+          sourceTable: `public.${table}`,
+          ...(schoolId ? { schoolId } : {}),
+        },
+      });
       const doomed = rows
-        .filter((row) => columns.some((column) => (row.payload as Record<string, unknown>)[column] === userId))
+        .filter((row) =>
+          columns.some(
+            (column) =>
+              (row.payload as Record<string, unknown>)[column] === userId,
+          ),
+        )
         .map((row) => row.sourceId);
       if (!doomed.length) continue;
       await this.prisma.appRecord.deleteMany({
-        where: { sourceTable: `public.${table}`, sourceId: { in: doomed } },
+        where: {
+          sourceTable: `public.${table}`,
+          ...(schoolId ? { schoolId } : {}),
+          sourceId: { in: doomed },
+        },
       });
     }
   }
 
   private toRole(value?: string): Role {
     const normalized = value?.toUpperCase();
-    if (normalized && Object.values(Role).includes(normalized as Role)) return normalized as Role;
+    if (normalized && Object.values(Role).includes(normalized as Role))
+      return normalized as Role;
     throw new BadRequestException('نقش کاربر معتبر نیست');
   }
 }

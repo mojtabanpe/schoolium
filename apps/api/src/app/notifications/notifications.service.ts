@@ -26,13 +26,20 @@ const VISIBLE_NOTIFICATION = Prisma.sql`
   END AND e.is_published
 `;
 
-export const examNotificationTime = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
-  timeZone: 'Asia/Tehran', dateStyle: 'short', timeStyle: 'short', hourCycle: 'h23',
-});
+export const examNotificationTime = new Intl.DateTimeFormat(
+  'fa-IR-u-ca-persian',
+  {
+    timeZone: 'Asia/Tehran',
+    dateStyle: 'short',
+    timeStyle: 'short',
+    hourCycle: 'h23',
+  },
+);
 
 /** A notification to deliver. `dedupeKey` makes publishing idempotent. */
 export interface PublishNotification {
   userId: string;
+  schoolId?: string | null;
   type: string;
   title: string;
   body?: string | null;
@@ -86,8 +93,18 @@ export class NotificationsService {
     const channels = [
       ...new Set(input.channels ?? [NotificationChannel.IN_APP]),
     ];
+    let resolvedSchoolId = input.schoolId;
+    if (resolvedSchoolId === undefined) {
+      const membership = await this.prisma.schoolMembership?.findFirst({
+        where: { userId: input.userId },
+        orderBy: { createdAt: 'asc' },
+        select: { schoolId: true },
+      });
+      resolvedSchoolId = membership?.schoolId;
+    }
     const data = {
       userId: input.userId,
+      ...(resolvedSchoolId !== undefined ? { schoolId: resolvedSchoolId } : {}),
       type: input.type,
       title: input.title,
       body: input.body ?? null,
@@ -177,15 +194,21 @@ export class NotificationsService {
    * `updateMany` on the status it was read with, so the immediate path and the cron
    * cannot both take the same row: the loser updates 0 rows and gives up.
    */
-  private async sendDelivery(deliveryId: string): Promise<'sent' | 'failed' | 'skipped' | 'taken'> {
+  private async sendDelivery(
+    deliveryId: string,
+  ): Promise<'sent' | 'failed' | 'skipped' | 'taken'> {
     const delivery = await this.prisma.notificationDelivery.findUnique({
       where: { id: deliveryId },
       include: { notification: { select: { title: true, body: true } } },
     });
-    if (!delivery || delivery.channel !== NotificationChannel.SMS) return 'taken';
+    if (!delivery || delivery.channel !== NotificationChannel.SMS)
+      return 'taken';
     if (
       delivery.status !== NotificationDeliveryStatus.PENDING &&
-      !(delivery.status === NotificationDeliveryStatus.FAILED && delivery.attempts < 3)
+      !(
+        delivery.status === NotificationDeliveryStatus.FAILED &&
+        delivery.attempts < 3
+      )
     ) {
       return 'taken';
     }
@@ -203,7 +226,11 @@ export class NotificationsService {
     }
 
     const claimed = await this.prisma.notificationDelivery.updateMany({
-      where: { id: delivery.id, status: delivery.status, attempts: delivery.attempts },
+      where: {
+        id: delivery.id,
+        status: delivery.status,
+        attempts: delivery.attempts,
+      },
       data: { attempts: { increment: 1 } },
     });
     if (!claimed.count) return 'taken';
@@ -240,41 +267,53 @@ export class NotificationsService {
     await this.prisma.notification.deleteMany({ where: { dedupeKey } });
   }
 
-  async list(userId: string): Promise<Notification[]> {
-    const rows = await this.prisma.$queryRaw<(Notification & { examId: string | null; examTime: Date | null })[]>`
-      SELECT n.id, n.user_id AS "userId", n.type, n.title, n.body, n.link,
+  async list(userId: string, schoolId?: string): Promise<Notification[]> {
+    const schoolFilter = schoolId
+      ? Prisma.sql`AND n.school_id = ${schoolId}::uuid`
+      : Prisma.empty;
+    const rows = await this.prisma.$queryRaw<
+      (Notification & { examId: string | null; examTime: Date | null })[]
+    >`
+      SELECT n.id, n.school_id AS "schoolId", n.user_id AS "userId", n.type, n.title, n.body, n.link,
              n.dedupe_key AS "dedupeKey", n.read_at AS "readAt", n.created_at AS "createdAt",
              e.id AS "examId", e.scheduled_at AS "examTime"
       ${VISIBLE_NOTIFICATION}
-      WHERE n.user_id = ${userId}::uuid AND (NOT ${EXAM_NOTIFICATION} OR e.id IS NOT NULL)
+      WHERE n.user_id = ${userId}::uuid ${schoolFilter} AND (NOT ${EXAM_NOTIFICATION} OR e.id IS NOT NULL)
       ORDER BY n.created_at DESC LIMIT 100
     `;
     return rows.map(({ examId, examTime, ...row }) => ({
       ...row,
-      body: examId ? (examTime ? examNotificationTime.format(examTime) : null) : row.body,
+      body: examId
+        ? examTime
+          ? examNotificationTime.format(examTime)
+          : null
+        : row.body,
     }));
   }
 
-  async unreadCount(userId: string): Promise<number> {
+  async unreadCount(userId: string, schoolId?: string): Promise<number> {
+    const schoolFilter = schoolId
+      ? Prisma.sql`AND n.school_id = ${schoolId}::uuid`
+      : Prisma.empty;
     const [row] = await this.prisma.$queryRaw<{ count: bigint }[]>`
       SELECT count(*) AS count
       ${VISIBLE_NOTIFICATION}
-      WHERE n.user_id = ${userId}::uuid AND n.read_at IS NULL
+      WHERE n.user_id = ${userId}::uuid ${schoolFilter} AND n.read_at IS NULL
         AND (NOT ${EXAM_NOTIFICATION} OR e.id IS NOT NULL)
     `;
     return Number(row.count);
   }
 
-  markRead(id: string, userId: string) {
+  markRead(id: string, userId: string, schoolId?: string) {
     return this.prisma.notification.update({
-      where: { id, userId },
+      where: { id, userId, ...(schoolId ? { schoolId } : {}) },
       data: { readAt: new Date() },
     });
   }
 
-  async markAllRead(userId: string) {
+  async markAllRead(userId: string, schoolId?: string) {
     const { count } = await this.prisma.notification.updateMany({
-      where: { userId, readAt: null },
+      where: { userId, readAt: null, ...(schoolId ? { schoolId } : {}) },
       data: { readAt: new Date() },
     });
     return { count };
@@ -339,9 +378,15 @@ export class NotificationsService {
   async outbox(
     channel?: NotificationChannel,
     status?: NotificationDeliveryStatus,
+    schoolId?: string,
   ) {
+    const tenantFilter = schoolId ? { notification: { schoolId } } : {};
     const deliveries = await this.prisma.notificationDelivery.findMany({
-      where: { ...(channel ? { channel } : {}), ...(status ? { status } : {}) },
+      where: {
+        ...tenantFilter,
+        ...(channel ? { channel } : {}),
+        ...(status ? { status } : {}),
+      },
       orderBy: { createdAt: 'desc' },
       take: 200,
       include: {
@@ -356,6 +401,7 @@ export class NotificationsService {
       },
     });
     const counts = await this.prisma.notificationDelivery.groupBy({
+      where: tenantFilter,
       by: ['channel', 'status'],
       _count: { _all: true },
     });
