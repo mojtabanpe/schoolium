@@ -19,6 +19,7 @@ import { JobsService } from '../jobs/jobs.service';
 import type { AuthenticatedUser } from '../auth/auth.types';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { getCurrentSchoolId } from '../tenant/tenant-context';
 import { teacherClassIds } from '../academics/teaching-scope';
 import { MORNING_ROLL_UP_JOB, morningRollUpCron } from './attendance.jobs';
 import type {
@@ -108,18 +109,24 @@ export class AttendanceService {
     return this.periods();
   }
 
+  private settingsRowId(): string {
+    return getCurrentSchoolId() ?? 'default';
+  }
+
   async settings() {
+    const id = this.settingsRowId();
     return this.prisma.attendanceSetting.upsert({
-      where: { id: 'default' },
-      create: {},
+      where: { id },
+      create: { id },
       update: {},
     });
   }
 
   async updateSettings(body: AttendanceSettingsDto) {
+    const id = this.settingsRowId();
     const settings = await this.prisma.attendanceSetting.upsert({
-      where: { id: 'default' },
-      create: body,
+      where: { id },
+      create: { id, ...body },
       update: body,
     });
     // The morning sweep runs *at* the cutoff, so moving the cutoff has to move the job.

@@ -1,8 +1,18 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { Prisma } from '../../generated/prisma/client';
-import { ExamAttemptStatus, PeriodKind, Role } from '../../generated/prisma/enums';
+import {
+  ExamAttemptStatus,
+  PeriodKind,
+  Role,
+} from '../../generated/prisma/enums';
 import type { AuthenticatedUser } from '../auth/auth.types';
 import { PrismaService } from '../prisma/prisma.service';
+import { getCurrentSchoolId } from '../tenant/tenant-context';
 import type { ReplaceCurriculumDto, ReplaceScheduleDto } from './academics.dto';
 import { teacherClassIds, teachingKey, teachingPairs } from './teaching-scope';
 
@@ -78,7 +88,19 @@ export class AcademicsService {
    * would quietly give them a teacher's view of the class through every screen that
    * reads this table.
    */
+  private async assertClassInSchool(classId: string): Promise<void> {
+    if (!getCurrentSchoolId()) return;
+    const exists = await this.prisma.appRecord.findFirst({
+      where: { sourceTable: 'public.classes', sourceId: classId },
+      select: { sourceId: true },
+    });
+    if (!exists) {
+      throw new NotFoundException('کلاس مورد نظر در این مدرسه یافت نشد');
+    }
+  }
+
   async replaceCurriculum(classId: string, body: ReplaceCurriculumDto) {
+    await this.assertClassInSchool(classId);
     const subjectIds = body.subjects.map((row) => row.subjectId);
     if (new Set(subjectIds).size !== subjectIds.length) {
       throw new BadRequestException('یک درس دو بار در فهرست آمده است');
@@ -86,12 +108,22 @@ export class AcademicsService {
 
     const names = await this.subjectNames(subjectIds);
     const missing = subjectIds.filter((id) => !names.has(id));
-    if (missing.length) throw new BadRequestException('یکی از درس‌های انتخاب‌شده پیدا نشد');
+    if (missing.length)
+      throw new BadRequestException('یکی از درس‌های انتخاب‌شده پیدا نشد');
 
-    const teacherIds = [...new Set(body.subjects.flatMap((row) => (row.teacherId ? [row.teacherId] : [])))];
+    const teacherIds = [
+      ...new Set(
+        body.subjects.flatMap((row) => (row.teacherId ? [row.teacherId] : [])),
+      ),
+    ];
     if (teacherIds.length) {
       const teachers = await this.prisma.user.findMany({
-        where: { id: { in: teacherIds }, role: { in: [Role.TEACHER, Role.STAFF, Role.ADMIN, Role.SUPER_ADMIN] } },
+        where: {
+          id: { in: teacherIds },
+          role: {
+            in: [Role.TEACHER, Role.STAFF, Role.ADMIN, Role.SUPER_ADMIN],
+          },
+        },
         select: { id: true },
       });
       if (teachers.length !== teacherIds.length) {
@@ -132,7 +164,8 @@ export class AcademicsService {
       where: { sourceTable: { in: ['public.grades', 'public.assignments'] } },
     });
     const loose = records.filter(
-      (row) => (row.payload as Record<string, unknown>)['subject_id'] === subjectId,
+      (row) =>
+        (row.payload as Record<string, unknown>)['subject_id'] === subjectId,
     ).length;
     const exams = await this.prisma.exam.count({ where: { subjectId } });
     return {
@@ -157,13 +190,22 @@ export class AcademicsService {
     return this.recordNames('public.subjects', subjectIds);
   }
 
-  private async recordNames(sourceTable: string, ids: string[]): Promise<Map<string, string>> {
+  private async recordNames(
+    sourceTable: string,
+    ids: string[],
+  ): Promise<Map<string, string>> {
     if (!ids.length) return new Map();
     const rows = await this.prisma.appRecord.findMany({
       where: { sourceTable, sourceId: { in: ids } },
     });
     return new Map(
-      rows.map((row) => [row.sourceId, String((row.payload as Record<string, unknown>)['name'] ?? '').slice(0, 160)]),
+      rows.map((row) => [
+        row.sourceId,
+        String((row.payload as Record<string, unknown>)['name'] ?? '').slice(
+          0,
+          160,
+        ),
+      ]),
     );
   }
 
@@ -174,8 +216,17 @@ export class AcademicsService {
   async repositoryClasses(actor: AuthenticatedUser) {
     if (actor.role === Role.TEACHER) return [];
     const scope = await this.visibleClassIds(actor);
-    const rows = await this.prisma.appRecord.findMany({ where: { sourceTable: 'public.classes' } });
-    return rows.filter((row) => scope === 'all' || scope.includes(row.sourceId)).map((row) => ({ id: row.sourceId, name: String((row.payload as Record<string, unknown>)['name'] ?? 'کلاس') }));
+    const rows = await this.prisma.appRecord.findMany({
+      where: { sourceTable: 'public.classes' },
+    });
+    return rows
+      .filter((row) => scope === 'all' || scope.includes(row.sourceId))
+      .map((row) => ({
+        id: row.sourceId,
+        name: String(
+          (row.payload as Record<string, unknown>)['name'] ?? 'کلاس',
+        ),
+      }));
   }
 
   /**
@@ -186,15 +237,25 @@ export class AcademicsService {
   async teachingClasses(actor: AuthenticatedUser) {
     if (actor.role !== Role.TEACHER) return [];
     const mine = await teacherClassIds(this.prisma, actor.id);
-    const rows = await this.prisma.appRecord.findMany({ where: { sourceTable: 'public.classes' } });
+    const rows = await this.prisma.appRecord.findMany({
+      where: { sourceTable: 'public.classes' },
+    });
     return rows
       .filter((row) => mine.has(row.sourceId))
-      .map((row) => ({ id: row.sourceId, name: String((row.payload as Record<string, unknown>)['name'] ?? 'کلاس') }));
+      .map((row) => ({
+        id: row.sourceId,
+        name: String(
+          (row.payload as Record<string, unknown>)['name'] ?? 'کلاس',
+        ),
+      }));
   }
 
   async repositoryAccess(id: string, actor: AuthenticatedUser) {
-    const read = (await this.repositoryClasses(actor)).some((row) => row.id === id);
-    const write = read && (actor.role === Role.ADMIN || actor.role === Role.SUPER_ADMIN);
+    const read = (await this.repositoryClasses(actor)).some(
+      (row) => row.id === id,
+    );
+    const write =
+      read && (actor.role === Role.ADMIN || actor.role === Role.SUPER_ADMIN);
     return { read, write };
   }
 
@@ -208,12 +269,24 @@ export class AcademicsService {
     }
     const entries = await this.prisma.weeklyScheduleEntry.findMany({
       where: classIds ? { classId: { in: classIds } } : {},
-      include: { period: true, teacher: { select: { id: true, fullName: true } } },
+      include: {
+        period: true,
+        teacher: { select: { id: true, fullName: true } },
+      },
       orderBy: [{ weekday: 'asc' }, { period: { sortOrder: 'asc' } }],
     });
     // Subjects are staff-only reference data: a family cannot look the names up itself.
-    const names = await this.subjectNames([...new Set(entries.flatMap((entry) => (entry.subjectId ? [entry.subjectId] : [])))]);
-    return entries.map((entry) => ({ ...entry, subjectName: entry.subjectId ? names.get(entry.subjectId) ?? null : null }));
+    const names = await this.subjectNames([
+      ...new Set(
+        entries.flatMap((entry) => (entry.subjectId ? [entry.subjectId] : [])),
+      ),
+    ]);
+    return entries.map((entry) => ({
+      ...entry,
+      subjectName: entry.subjectId
+        ? (names.get(entry.subjectId) ?? null)
+        : null,
+    }));
   }
 
   /**
@@ -228,12 +301,22 @@ export class AcademicsService {
       orderBy: [{ weekday: 'asc' }, { period: { sortOrder: 'asc' } }],
     });
     const [subjects, classes] = await Promise.all([
-      this.subjectNames([...new Set(entries.flatMap((entry) => (entry.subjectId ? [entry.subjectId] : [])))]),
-      this.recordNames('public.classes', [...new Set(entries.map((entry) => entry.classId))]),
+      this.subjectNames([
+        ...new Set(
+          entries.flatMap((entry) =>
+            entry.subjectId ? [entry.subjectId] : [],
+          ),
+        ),
+      ]),
+      this.recordNames('public.classes', [
+        ...new Set(entries.map((entry) => entry.classId)),
+      ]),
     ]);
     return entries.map((entry) => ({
       ...entry,
-      subjectName: entry.subjectId ? subjects.get(entry.subjectId) ?? null : null,
+      subjectName: entry.subjectId
+        ? (subjects.get(entry.subjectId) ?? null)
+        : null,
       className: classes.get(entry.classId) ?? null,
     }));
   }
@@ -245,29 +328,44 @@ export class AcademicsService {
    * timetable screen cannot show you.
    */
   async replaceSchedule(classId: string, body: ReplaceScheduleDto) {
-    const slots = body.entries.map((entry) => `${entry.weekday}:${entry.periodId}`);
-    if (new Set(slots).size !== slots.length) throw new BadRequestException('برای یک زنگ دو درس ثبت شده است');
+    await this.assertClassInSchool(classId);
+    const slots = body.entries.map(
+      (entry) => `${entry.weekday}:${entry.periodId}`,
+    );
+    if (new Set(slots).size !== slots.length)
+      throw new BadRequestException('برای یک زنگ دو درس ثبت شده است');
 
     // P9-9. A cell that names a subject but no teacher takes the teacher from the
     // class's curriculum — that is what the curriculum is *for*, and it means the
     // double-booking check below sees the teacher who will actually be standing there.
-    const curriculum = await this.prisma.classSubject.findMany({ where: { classId } });
+    const curriculum = await this.prisma.classSubject.findMany({
+      where: { classId },
+    });
     const teacherOfSubject = new Map(
-      curriculum.filter((row) => row.teacherId).map((row) => [row.subjectId, row.teacherId as string]),
+      curriculum
+        .filter((row) => row.teacherId)
+        .map((row) => [row.subjectId, row.teacherId as string]),
     );
     body = {
       ...body,
       entries: body.entries.map((entry) => ({
         ...entry,
-        teacherId: entry.teacherId ?? (entry.subjectId ? teacherOfSubject.get(entry.subjectId) : undefined),
+        teacherId:
+          entry.teacherId ??
+          (entry.subjectId ? teacherOfSubject.get(entry.subjectId) : undefined),
       })),
     };
 
     const periodIds = [...new Set(body.entries.map((entry) => entry.periodId))];
-    const periods = await this.prisma.schoolPeriod.findMany({ where: { id: { in: periodIds }, isActive: true } });
-    if (periods.length !== periodIds.length) throw new BadRequestException('یکی از زنگ‌ها فعال نیست');
+    const periods = await this.prisma.schoolPeriod.findMany({
+      where: { id: { in: periodIds }, isActive: true },
+    });
+    if (periods.length !== periodIds.length)
+      throw new BadRequestException('یکی از زنگ‌ها فعال نیست');
     if (periods.some((period) => period.kind === PeriodKind.ENTRY)) {
-      throw new BadRequestException('ورود به مدرسه زنگ درسی نیست و در برنامهٔ هفتگی نمی‌آید');
+      throw new BadRequestException(
+        'ورود به مدرسه زنگ درسی نیست و در برنامهٔ هفتگی نمی‌آید',
+      );
     }
 
     const teacherEntries = body.entries.filter((entry) => entry.teacherId);
@@ -275,13 +373,22 @@ export class AcademicsService {
       const clashes = await this.prisma.weeklyScheduleEntry.findMany({
         where: {
           classId: { not: classId },
-          OR: teacherEntries.map((entry) => ({ teacherId: entry.teacherId, weekday: entry.weekday, periodId: entry.periodId })),
+          OR: teacherEntries.map((entry) => ({
+            teacherId: entry.teacherId,
+            weekday: entry.weekday,
+            periodId: entry.periodId,
+          })),
         },
-        include: { teacher: { select: { fullName: true } }, period: { select: { name: true } } },
+        include: {
+          teacher: { select: { fullName: true } },
+          period: { select: { name: true } },
+        },
       });
       if (clashes.length) {
         const clash = clashes[0];
-        throw new BadRequestException(`${clash.teacher?.fullName ?? 'معلم'} در ${clash.period.name} کلاس دیگری دارد`);
+        throw new BadRequestException(
+          `${clash.teacher?.fullName ?? 'معلم'} در ${clash.period.name} کلاس دیگری دارد`,
+        );
       }
     }
 
@@ -302,7 +409,10 @@ export class AcademicsService {
     });
     return this.prisma.weeklyScheduleEntry.findMany({
       where: { classId },
-      include: { period: true, teacher: { select: { id: true, fullName: true } } },
+      include: {
+        period: true,
+        teacher: { select: { id: true, fullName: true } },
+      },
       orderBy: [{ weekday: 'asc' }, { period: { sortOrder: 'asc' } }],
     });
   }
@@ -314,9 +424,16 @@ export class AcademicsService {
    * per subject and term, plus what the exam and assignment tables now know.
    * Read-only — nothing here is stored, so a corrected mark shows up immediately.
    */
-  async reportCard(studentId: string, actor: AuthenticatedUser, academicYear?: string) {
+  async reportCard(
+    studentId: string,
+    actor: AuthenticatedUser,
+    academicYear?: string,
+  ) {
     await this.assertCanSee(studentId, actor);
-    const student = await this.prisma.user.findUnique({ where: { id: studentId }, select: { id: true, fullName: true } });
+    const student = await this.prisma.user.findUnique({
+      where: { id: studentId },
+      select: { id: true, fullName: true },
+    });
     if (!student) throw new NotFoundException('دانش‌آموز پیدا نشد');
 
     const scope = await this.markScope(actor);
@@ -328,18 +445,36 @@ export class AcademicsService {
     );
     const { attempts, submissions } = await this.markedWork(studentId, scope);
 
-    const subjectIds = [...new Set([...grades.map((row) => row.subjectId), ...attempts.flatMap((row) => (row.exam.subjectId ? [row.exam.subjectId] : []))])];
+    const subjectIds = [
+      ...new Set([
+        ...grades.map((row) => row.subjectId),
+        ...attempts.flatMap((row) =>
+          row.exam.subjectId ? [row.exam.subjectId] : [],
+        ),
+      ]),
+    ];
     const subjectNames = await this.subjectNames(subjectIds);
     const subjects = subjectIds.map((subjectId) => {
       const own = grades.filter((row) => row.subjectId === subjectId);
-      const examRows = attempts.filter((row) => row.exam.subjectId === subjectId);
+      const examRows = attempts.filter(
+        (row) => row.exam.subjectId === subjectId,
+      );
       return {
         subjectId,
         subjectName: subjectNames.get(subjectId) ?? null,
         terms: own.map((row) => ({ term: row.term, score: row.score })),
-        termAverage: own.length ? this.round(own.reduce((sum, row) => sum + row.score, 0) / own.length) : null,
+        termAverage: own.length
+          ? this.round(
+              own.reduce((sum, row) => sum + row.score, 0) / own.length,
+            )
+          : null,
         examAveragePercent: examRows.length
-          ? this.round(examRows.reduce((sum, row) => sum + this.percent(row.score, row.maxScore), 0) / examRows.length)
+          ? this.round(
+              examRows.reduce(
+                (sum, row) => sum + this.percent(row.score, row.maxScore),
+                0,
+              ) / examRows.length,
+            )
           : null,
         examCount: examRows.length,
       };
@@ -350,19 +485,37 @@ export class AcademicsService {
       student,
       academicYear: academicYear ?? null,
       subjects,
-      months: this.monthly([...this.examPoints(attempts), ...this.assignmentPoints(submissions)]),
+      months: this.monthly([
+        ...this.examPoints(attempts),
+        ...this.assignmentPoints(submissions),
+      ]),
       assignments: {
         total: submissions.length,
         late: submissions.filter((row) => row.isLate).length,
         graded: gradedSubmissions.length,
         averagePercent: gradedSubmissions.length
-          ? this.round(gradedSubmissions.reduce((sum, row) => sum + this.percent(row.grade?.score ?? null, row.grade?.maxScore ?? null), 0) / gradedSubmissions.length)
+          ? this.round(
+              gradedSubmissions.reduce(
+                (sum, row) =>
+                  sum +
+                  this.percent(
+                    row.grade?.score ?? null,
+                    row.grade?.maxScore ?? null,
+                  ),
+                0,
+              ) / gradedSubmissions.length,
+            )
           : null,
       },
       exams: {
         marked: attempts.length,
         averagePercent: attempts.length
-          ? this.round(attempts.reduce((sum, row) => sum + this.percent(row.score, row.maxScore), 0) / attempts.length)
+          ? this.round(
+              attempts.reduce(
+                (sum, row) => sum + this.percent(row.score, row.maxScore),
+                0,
+              ) / attempts.length,
+            )
           : null,
       },
     };
@@ -373,8 +526,14 @@ export class AcademicsService {
   /** Every marked result as a dated percentage, plus the monthly means to plot. */
   async progress(studentId: string, actor: AuthenticatedUser) {
     await this.assertCanSee(studentId, actor);
-    const { attempts, submissions } = await this.markedWork(studentId, await this.markScope(actor));
-    const points = [...this.examPoints(attempts), ...this.assignmentPoints(submissions)].sort((a, b) => a.at.localeCompare(b.at));
+    const { attempts, submissions } = await this.markedWork(
+      studentId,
+      await this.markScope(actor),
+    );
+    const points = [
+      ...this.examPoints(attempts),
+      ...this.assignmentPoints(submissions),
+    ].sort((a, b) => a.at.localeCompare(b.at));
     return { points, months: this.monthly(points) };
   }
 
@@ -393,25 +552,48 @@ export class AcademicsService {
       .filter((row) => (scope === 'all' ? true : scope.includes(row.classId)))
       .filter((row) => {
         if (!row.dueDate) return false;
-        const due = new Date(row.dueDate.length <= 10 ? `${row.dueDate}T23:59:59.999Z` : row.dueDate).getTime();
+        const due = new Date(
+          row.dueDate.length <= 10
+            ? `${row.dueDate}T23:59:59.999Z`
+            : row.dueDate,
+        ).getTime();
         return !Number.isNaN(due) && due >= now && due <= until;
       });
 
-    const studentIds = actor.role === Role.PARENT ? await this.childIds(actor.id) : actor.role === Role.STUDENT ? [actor.id] : [];
+    const studentIds =
+      actor.role === Role.PARENT
+        ? await this.childIds(actor.id)
+        : actor.role === Role.STUDENT
+          ? [actor.id]
+          : [];
     const submitted = studentIds.length
       ? await this.prisma.assignmentSubmission.findMany({
-          where: { studentId: { in: studentIds }, assignmentId: { in: assignments.map((row) => row.id) } },
+          where: {
+            studentId: { in: studentIds },
+            assignmentId: { in: assignments.map((row) => row.id) },
+          },
           select: { assignmentId: true, studentId: true },
         })
       : [];
-    const done = new Set(submitted.map((row) => `${row.assignmentId}:${row.studentId}`));
+    const done = new Set(
+      submitted.map((row) => `${row.assignmentId}:${row.studentId}`),
+    );
 
     const exams = await this.prisma.exam.findMany({
       where: {
         scheduledAt: { gte: new Date(now), lte: new Date(until) },
-        ...(scope === 'all' ? {} : { isPublished: true, classId: { in: scope } }),
+        ...(scope === 'all'
+          ? {}
+          : { isPublished: true, classId: { in: scope } }),
       },
-      select: { id: true, kind: true, title: true, classId: true, scheduledAt: true, durationMinutes: true },
+      select: {
+        id: true,
+        kind: true,
+        title: true,
+        classId: true,
+        scheduledAt: true,
+        durationMinutes: true,
+      },
       orderBy: { scheduledAt: 'asc' },
     });
 
@@ -420,7 +602,9 @@ export class AcademicsService {
         .map((row) => ({
           ...row,
           // For a family, "done" is per child; staff see the raw list.
-          pendingFor: studentIds.filter((studentId) => !done.has(`${row.id}:${studentId}`)),
+          pendingFor: studentIds.filter(
+            (studentId) => !done.has(`${row.id}:${studentId}`),
+          ),
         }))
         .sort((a, b) => (a.dueDate ?? '').localeCompare(b.dueDate ?? '')),
       exams,
@@ -430,39 +614,84 @@ export class AcademicsService {
   // ------------------------------------------------------------------ helpers
 
   private examPoints(
-    attempts: { score: Prisma.Decimal | null; maxScore: Prisma.Decimal | null; markedAt: Date | null; submittedAt: Date | null; exam: { title: string; scheduledAt: Date | null } }[],
+    attempts: {
+      score: Prisma.Decimal | null;
+      maxScore: Prisma.Decimal | null;
+      markedAt: Date | null;
+      submittedAt: Date | null;
+      exam: { title: string; scheduledAt: Date | null };
+    }[],
   ): ProgressPoint[] {
     return attempts.flatMap((row) => {
       const at = row.markedAt ?? row.submittedAt ?? row.exam.scheduledAt;
       if (!at || row.maxScore === null) return [];
-      return [{ month: at.toISOString().slice(0, 7), source: 'exam' as const, title: row.exam.title, percent: this.round(this.percent(row.score, row.maxScore)), at: at.toISOString() }];
+      return [
+        {
+          month: at.toISOString().slice(0, 7),
+          source: 'exam' as const,
+          title: row.exam.title,
+          percent: this.round(this.percent(row.score, row.maxScore)),
+          at: at.toISOString(),
+        },
+      ];
     });
   }
 
   private assignmentPoints(
-    submissions: { submittedAt: Date; grade: { score: Prisma.Decimal; maxScore: Prisma.Decimal; gradedAt: Date } | null }[],
+    submissions: {
+      submittedAt: Date;
+      grade: {
+        score: Prisma.Decimal;
+        maxScore: Prisma.Decimal;
+        gradedAt: Date;
+      } | null;
+    }[],
   ): ProgressPoint[] {
     return submissions.flatMap((row) => {
       if (!row.grade) return [];
       const at = row.grade.gradedAt ?? row.submittedAt;
-      return [{ month: at.toISOString().slice(0, 7), source: 'assignment' as const, title: 'تکلیف', percent: this.round(this.percent(row.grade.score, row.grade.maxScore)), at: at.toISOString() }];
+      return [
+        {
+          month: at.toISOString().slice(0, 7),
+          source: 'assignment' as const,
+          title: 'تکلیف',
+          percent: this.round(
+            this.percent(row.grade.score, row.grade.maxScore),
+          ),
+          at: at.toISOString(),
+        },
+      ];
     });
   }
 
   private monthly(points: ProgressPoint[]) {
-    const months = new Map<string, { month: string; count: number; sum: number }>();
+    const months = new Map<
+      string,
+      { month: string; count: number; sum: number }
+    >();
     for (const point of points) {
-      const row = months.get(point.month) ?? { month: point.month, count: 0, sum: 0 };
+      const row = months.get(point.month) ?? {
+        month: point.month,
+        count: 0,
+        sum: 0,
+      };
       row.count += 1;
       row.sum += point.percent;
       months.set(point.month, row);
     }
     return [...months.values()]
-      .map((row) => ({ month: row.month, count: row.count, averagePercent: this.round(row.sum / row.count) }))
+      .map((row) => ({
+        month: row.month,
+        count: row.count,
+        averagePercent: this.round(row.sum / row.count),
+      }))
       .sort((a, b) => a.month.localeCompare(b.month));
   }
 
-  private percent(score: Prisma.Decimal | number | null, maxScore: Prisma.Decimal | number | null): number {
+  private percent(
+    score: Prisma.Decimal | number | null,
+    maxScore: Prisma.Decimal | number | null,
+  ): number {
     const max = Number(maxScore ?? 0);
     return max > 0 ? (Number(score ?? 0) / max) * 100 : 0;
   }
@@ -480,19 +709,33 @@ export class AcademicsService {
    */
   async myGrades(actor: AuthenticatedUser) {
     const studentIds =
-      actor.role === Role.STUDENT ? [actor.id] : actor.role === Role.PARENT ? await this.childIds(actor.id) : [];
+      actor.role === Role.STUDENT
+        ? [actor.id]
+        : actor.role === Role.PARENT
+          ? await this.childIds(actor.id)
+          : [];
     if (!studentIds.length) return [];
-    const records = await Promise.all(['public.grades', 'public.monthly_grades'].map((sourceTable) =>
-      this.prisma.appRecord.findMany({ where: { sourceTable } }),
-    ));
-    const rows = records.flat()
+    const records = await Promise.all(
+      ['public.grades', 'public.monthly_grades'].map((sourceTable) =>
+        this.prisma.appRecord.findMany({ where: { sourceTable } }),
+      ),
+    );
+    const rows = records
+      .flat()
       .map((row) => row.payload as Record<string, unknown>)
       .filter((row) => studentIds.includes(String(row['student_id'] ?? '')));
     const [names, students] = await Promise.all([
-      this.subjectNames([...new Set(rows.map((row) => String(row['subject_id'] ?? '')))]),
-      this.prisma.user.findMany({ where: { id: { in: studentIds } }, select: { id: true, fullName: true } }),
+      this.subjectNames([
+        ...new Set(rows.map((row) => String(row['subject_id'] ?? ''))),
+      ]),
+      this.prisma.user.findMany({
+        where: { id: { in: studentIds } },
+        select: { id: true, fullName: true },
+      }),
     ]);
-    const studentName = new Map(students.map((student) => [student.id, student.fullName]));
+    const studentName = new Map(
+      students.map((student) => [student.id, student.fullName]),
+    );
     return rows
       .map((row) => ({
         id: String(row['id'] ?? ''),
@@ -502,7 +745,12 @@ export class AcademicsService {
         subject_name: names.get(String(row['subject_id'] ?? '')) ?? null,
         class_id: row['class_id'] ? String(row['class_id']) : null,
         term: String(row['term'] ?? ''),
-        ...(typeof row['month'] === 'string' ? { month: row['month'], assessment_slot: Number(row['assessment_slot']) } : {}),
+        ...(typeof row['month'] === 'string'
+          ? {
+              month: row['month'],
+              assessment_slot: Number(row['assessment_slot']),
+            }
+          : {}),
         score: Number(row['score'] ?? 0),
         note: row['note'] ? String(row['note']) : null,
         created_at: String(row['created_at'] ?? ''),
@@ -515,7 +763,9 @@ export class AcademicsService {
    * teach in each class (P10-5) — on the report card and the progress chart
    * exactly as in the gradebook, or the restriction would be one click deep.
    */
-  private async markScope(actor: AuthenticatedUser): Promise<Set<string> | null> {
+  private async markScope(
+    actor: AuthenticatedUser,
+  ): Promise<Set<string> | null> {
     // Staff are scoped the same way, which for someone who teaches nothing is no
     // marks at all — the same answer the gradebook gives them.
     return actor.role === Role.TEACHER || actor.role === Role.STAFF
@@ -528,11 +778,23 @@ export class AcademicsService {
     const [attempts, submissions, assignments] = await Promise.all([
       this.prisma.examAttempt.findMany({
         where: { studentId, status: ExamAttemptStatus.MARKED },
-        include: { exam: { select: { title: true, classId: true, classIds: true, subjectId: true, scheduledAt: true } } },
+        include: {
+          exam: {
+            select: {
+              title: true,
+              classId: true,
+              classIds: true,
+              subjectId: true,
+              scheduledAt: true,
+            },
+          },
+        },
       }),
       this.prisma.assignmentSubmission.findMany({
         where: { studentId },
-        include: { grade: { select: { score: true, maxScore: true, gradedAt: true } } },
+        include: {
+          grade: { select: { score: true, maxScore: true, gradedAt: true } },
+        },
       }),
       scope ? this.assignments() : Promise.resolve([]),
     ]);
@@ -540,23 +802,37 @@ export class AcademicsService {
     const assignment = new Map(assignments.map((row) => [row.id, row]));
     return {
       attempts: attempts.filter((row) =>
-        (row.exam.classIds.length ? row.exam.classIds : [row.exam.classId]).some((classId) => scope.has(teachingKey(classId, row.exam.subjectId)))),
+        (row.exam.classIds.length
+          ? row.exam.classIds
+          : [row.exam.classId]
+        ).some((classId) =>
+          scope.has(teachingKey(classId, row.exam.subjectId)),
+        ),
+      ),
       submissions: submissions.filter((row) => {
         const owner = assignment.get(row.assignmentId);
-        return !!owner && scope.has(teachingKey(owner.classId, owner.subjectId));
+        return (
+          !!owner && scope.has(teachingKey(owner.classId, owner.subjectId))
+        );
       }),
     };
   }
 
   private async assertCanSee(studentId: string, actor: AuthenticatedUser) {
-    if (actor.role === Role.STUDENT && actor.id !== studentId) throw new ForbiddenException('فقط کارنامه خودتان را می‌بینید');
-    if (actor.role === Role.PARENT && !(await this.childIds(actor.id)).includes(studentId)) {
+    if (actor.role === Role.STUDENT && actor.id !== studentId)
+      throw new ForbiddenException('فقط کارنامه خودتان را می‌بینید');
+    if (
+      actor.role === Role.PARENT &&
+      !(await this.childIds(actor.id)).includes(studentId)
+    ) {
       throw new ForbiddenException('این دانش‌آموز فرزند شما نیست');
     }
   }
 
   private async grades(): Promise<GradeRecord[]> {
-    const rows = await this.prisma.appRecord.findMany({ where: { sourceTable: 'public.grades' } });
+    const rows = await this.prisma.appRecord.findMany({
+      where: { sourceTable: 'public.grades' },
+    });
     return rows.map((row) => {
       const payload = row.payload as Record<string, unknown>;
       return {
@@ -565,13 +841,17 @@ export class AcademicsService {
         classId: String(payload['class_id'] ?? ''),
         term: String(payload['term'] ?? ''),
         score: Number(payload['score'] ?? 0),
-        academicYear: payload['academic_year'] ? String(payload['academic_year']) : null,
+        academicYear: payload['academic_year']
+          ? String(payload['academic_year'])
+          : null,
       };
     });
   }
 
   private async assignments(): Promise<AssignmentRecord[]> {
-    const rows = await this.prisma.appRecord.findMany({ where: { sourceTable: 'public.assignments' } });
+    const rows = await this.prisma.appRecord.findMany({
+      where: { sourceTable: 'public.assignments' },
+    });
     return rows.map((row) => {
       const payload = row.payload as Record<string, unknown>;
       return {
@@ -584,15 +864,23 @@ export class AcademicsService {
     });
   }
 
-  private async visibleClassIds(actor: AuthenticatedUser): Promise<'all' | string[]> {
+  private async visibleClassIds(
+    actor: AuthenticatedUser,
+  ): Promise<'all' | string[]> {
     if (actor.role !== Role.STUDENT && actor.role !== Role.PARENT) return 'all';
-    const studentIds = actor.role === Role.PARENT ? await this.childIds(actor.id) : [actor.id];
-    const rows = await this.prisma.user.findMany({ where: { id: { in: studentIds } }, select: { classId: true } });
+    const studentIds =
+      actor.role === Role.PARENT ? await this.childIds(actor.id) : [actor.id];
+    const rows = await this.prisma.user.findMany({
+      where: { id: { in: studentIds } },
+      select: { classId: true },
+    });
     return rows.flatMap((row) => (row.classId ? [row.classId] : []));
   }
 
   private async childIds(parentId: string): Promise<string[]> {
-    const rows = await this.prisma.appRecord.findMany({ where: { sourceTable: 'public.parent_students' } });
+    const rows = await this.prisma.appRecord.findMany({
+      where: { sourceTable: 'public.parent_students' },
+    });
     return rows
       .map((row) => row.payload as Record<string, unknown>)
       .filter((row) => row['parent_id'] === parentId)

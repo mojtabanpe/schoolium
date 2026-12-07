@@ -458,12 +458,12 @@ model AbsenceExcuse {
 }
 
 model AttendanceSetting {
-  id                      String   @id @default("default") @db.VarChar(32)
+  id                      String   @id @default("default") @db.VarChar(64)
   monthlyAbsenceThreshold Int      @default(3) @map("monthly_absence_threshold")
   morningCutoffMinute     Int      @default(450) @map("morning_cutoff_minute")
   updatedAt               DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  schoolId                String?               @map("school_id") @db.Uuid
+  schoolId                String?               @unique @map("school_id") @db.Uuid
   school                  School?               @relation(fields: [schoolId], references: [id], onDelete: Cascade)
 
   @@index([schoolId])

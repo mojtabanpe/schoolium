@@ -1,13 +1,17 @@
+import { NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'node:crypto';
 import {
+  ActivityKind,
   AttachmentOwnerType,
   BehaviorReportKind,
+  EnrollmentEventKind,
   InvoiceStatus,
   PeriodKind,
   Role,
   SuggestionCategory,
 } from '../../generated/prisma/enums';
+import { AcademicsService } from '../academics/academics.service';
 import type { AuthenticatedUser } from '../auth/auth.types';
 import { DataService } from '../data/data.service';
 import { MessagesService } from '../messages/messages.service';
@@ -20,6 +24,7 @@ const describeLive = process.env['DATABASE_URL'] ? describe : describe.skip;
 describeLive('Phase 2B multi-tenant A/B isolation (live PostgreSQL)', () => {
   let prisma: PrismaService;
   let messages: MessagesService;
+  let academics: AcademicsService;
 
   const tag = randomUUID().slice(0, 8);
   const schoolAId = randomUUID();
@@ -29,7 +34,9 @@ describeLive('Phase 2B multi-tenant A/B isolation (live PostgreSQL)', () => {
   const studentAId = randomUUID();
   const studentBId = randomUUID();
   const classAId = randomUUID();
+  const classBId = randomUUID();
   const subjectAId = randomUUID();
+  const subjectBId = randomUUID();
 
   const adminA: AuthenticatedUser = {
     id: adminAId,
@@ -37,7 +44,7 @@ describeLive('Phase 2B multi-tenant A/B isolation (live PostgreSQL)', () => {
     username: `p2b-admin-a-${tag}`,
     fullName: 'مدیر مدرسه الف',
     role: Role.ADMIN,
-    permissions: ['manage_messages'],
+    permissions: ['manage_messages', 'manage_classes'],
     schoolId: schoolAId,
   };
   const adminB: AuthenticatedUser = {
@@ -46,7 +53,7 @@ describeLive('Phase 2B multi-tenant A/B isolation (live PostgreSQL)', () => {
     username: `p2b-admin-b-${tag}`,
     fullName: 'مدیر مدرسه ب',
     role: Role.ADMIN,
-    permissions: ['manage_messages'],
+    permissions: ['manage_messages', 'manage_classes'],
     schoolId: schoolBId,
   };
 
@@ -55,6 +62,7 @@ describeLive('Phase 2B multi-tenant A/B isolation (live PostgreSQL)', () => {
     await prisma.$connect();
     const tenant = new TenantService(prisma);
     messages = new MessagesService(new DataService(prisma, tenant), prisma);
+    academics = new AcademicsService(prisma);
 
     await prisma.school.createMany({
       data: [
@@ -109,6 +117,7 @@ describeLive('Phase 2B multi-tenant A/B isolation (live PostgreSQL)', () => {
           passwordHash: 'test-hash',
           fullName: 'دانش‌آموز مدرسه ب',
           role: Role.STUDENT,
+          classId: classBId,
         },
       ],
     });
@@ -119,6 +128,35 @@ describeLive('Phase 2B multi-tenant A/B isolation (live PostgreSQL)', () => {
         { userId: studentAId, schoolId: schoolAId, schoolRole: Role.STUDENT },
         { userId: adminBId, schoolId: schoolBId, schoolRole: Role.ADMIN },
         { userId: studentBId, schoolId: schoolBId, schoolRole: Role.STUDENT },
+      ],
+    });
+
+    await prisma.appRecord.createMany({
+      data: [
+        {
+          schoolId: schoolAId,
+          sourceTable: 'public.classes',
+          sourceId: classAId,
+          payload: { id: classAId, name: 'دهم الف' },
+        },
+        {
+          schoolId: schoolBId,
+          sourceTable: 'public.classes',
+          sourceId: classBId,
+          payload: { id: classBId, name: 'دهم ب' },
+        },
+        {
+          schoolId: schoolAId,
+          sourceTable: 'public.subjects',
+          sourceId: subjectAId,
+          payload: { id: subjectAId, name: 'ریاضی الف' },
+        },
+        {
+          schoolId: schoolBId,
+          sourceTable: 'public.subjects',
+          sourceId: subjectBId,
+          payload: { id: subjectBId, name: 'ریاضی ب' },
+        },
       ],
     });
   });
@@ -156,44 +194,215 @@ describeLive('Phase 2B multi-tenant A/B isolation (live PostgreSQL)', () => {
     expect(idsB).not.toContain(adminAId);
   });
 
-  it('isolates finance (TuitionPlan, Invoice) between School A and School B, including findUnique by UUID', async () => {
-    const { plan, invoice } = await runWithSchoolId(schoolAId, async () => {
-      const createdPlan = await prisma.tuitionPlan.create({
+  it('isolates AttendanceSetting per school (A and B have independent settings rows)', async () => {
+    const settingsA = await runWithSchoolId(
+      schoolAId,
+      async () =>
+        await prisma.attendanceSetting.upsert({
+          where: { id: schoolAId },
+          create: {
+            id: schoolAId,
+            monthlyAbsenceThreshold: 7,
+            morningCutoffMinute: 465,
+          },
+          update: { monthlyAbsenceThreshold: 7, morningCutoffMinute: 465 },
+        }),
+    );
+
+    const settingsB = await runWithSchoolId(
+      schoolBId,
+      async () =>
+        await prisma.attendanceSetting.upsert({
+          where: { id: schoolBId },
+          create: {
+            id: schoolBId,
+            monthlyAbsenceThreshold: 5,
+            morningCutoffMinute: 480,
+          },
+          update: { monthlyAbsenceThreshold: 5, morningCutoffMinute: 480 },
+        }),
+    );
+
+    expect(settingsA.schoolId).toBe(schoolAId);
+    expect(settingsB.schoolId).toBe(schoolBId);
+
+    const readA = await runWithSchoolId(
+      schoolAId,
+      async () =>
+        await prisma.attendanceSetting.findUnique({ where: { id: schoolAId } }),
+    );
+    const readB = await runWithSchoolId(
+      schoolBId,
+      async () =>
+        await prisma.attendanceSetting.findUnique({ where: { id: schoolBId } }),
+    );
+    const crossRead = await runWithSchoolId(
+      schoolAId,
+      async () =>
+        await prisma.attendanceSetting.findUnique({ where: { id: schoolBId } }),
+    );
+
+    expect(readA?.monthlyAbsenceThreshold).toBe(7);
+    expect(readB?.monthlyAbsenceThreshold).toBe(5);
+    expect(crossRead).toBeNull();
+  });
+
+  it('blocks report-card, cross-school invoice/history writes, cross-school curriculum/schedule puts, and maps cross-school delete/update to 404', async () => {
+    const { planA, invoiceA, activityA } = await runWithSchoolId(
+      schoolAId,
+      async () => {
+        const createdPlan = await prisma.tuitionPlan.create({
+          data: {
+            title: `شهریه پایه الف ${tag}`,
+            academicYear: '1405-1406',
+            createdById: adminAId,
+          },
+        });
+        const createdInvoice = await prisma.invoice.create({
+          data: {
+            studentId: studentAId,
+            planId: createdPlan.id,
+            title: `فاکتور الف ${tag}`,
+            amount: 10_000_000,
+            dueDate: new Date('2027-01-15T00:00:00Z'),
+            status: InvoiceStatus.ISSUED,
+            issuedById: adminAId,
+          },
+        });
+        const createdActivity = await prisma.activity.create({
+          data: {
+            title: `اردوی الف ${tag}`,
+            kind: ActivityKind.TRIP,
+            capacity: 30,
+            isPublished: false,
+            startsAt: new Date('2027-03-01T08:00:00Z'),
+            createdById: adminAId,
+          },
+        });
+        return {
+          planA: createdPlan,
+          invoiceA: createdInvoice,
+          activityA: createdActivity,
+        };
+      },
+    );
+
+    // 1. Report card for School B student from School A -> 404
+    await expect(
+      runWithSchoolId(schoolAId, async () =>
+        academics.reportCard(studentBId, adminA),
+      ),
+    ).rejects.toBeInstanceOf(NotFoundException);
+
+    // 2. Invoice in School A referencing School B student -> 404
+    await expect(
+      runWithSchoolId(schoolAId, async () =>
+        prisma.invoice.create({
+          data: {
+            studentId: studentBId,
+            planId: planA.id,
+            title: 'فاکتور جعلی',
+            amount: 500_000,
+            dueDate: new Date('2027-02-01T00:00:00Z'),
+            status: InvoiceStatus.ISSUED,
+            issuedById: adminAId,
+          },
+        }),
+      ),
+    ).rejects.toBeInstanceOf(NotFoundException);
+
+    // 3. Invoice in School B referencing School A planId -> 404
+    await expect(
+      runWithSchoolId(schoolBId, async () =>
+        prisma.invoice.create({
+          data: {
+            studentId: studentBId,
+            planId: planA.id,
+            title: 'فاکتور با پلن مدرسه دیگر',
+            amount: 500_000,
+            dueDate: new Date('2027-02-01T00:00:00Z'),
+            status: InvoiceStatus.ISSUED,
+            issuedById: adminBId,
+          },
+        }),
+      ),
+    ).rejects.toBeInstanceOf(NotFoundException);
+
+    // 4. EnrollmentEvent in School A for School B student -> 404
+    await expect(
+      runWithSchoolId(schoolAId, async () =>
+        prisma.enrollmentEvent.create({
+          data: {
+            studentId: studentBId,
+            academicYear: '1405-1406',
+            kind: EnrollmentEventKind.ENROLLED,
+            occurredOn: new Date('2027-01-10T00:00:00Z'),
+            recordedById: adminAId,
+          },
+        }),
+      ),
+    ).rejects.toBeInstanceOf(NotFoundException);
+
+    // 5. PUT curriculum / schedule on School B classId from School A (even empty array!) -> 404
+    await expect(
+      runWithSchoolId(schoolAId, async () =>
+        academics.replaceCurriculum(classBId, { subjects: [] }),
+      ),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    await expect(
+      runWithSchoolId(schoolAId, async () =>
+        academics.replaceSchedule(classBId, { entries: [] }),
+      ),
+    ).rejects.toBeInstanceOf(NotFoundException);
+
+    // 6. Cross-school delete plan & publish activity -> 404 (not 500!)
+    await expect(
+      runWithSchoolId(schoolBId, async () =>
+        prisma.tuitionPlan.delete({ where: { id: planA.id } }),
+      ),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    await expect(
+      runWithSchoolId(schoolBId, async () =>
+        prisma.activity.update({
+          where: { id: activityA.id },
+          data: { isPublished: true },
+        }),
+      ),
+    ).rejects.toBeInstanceOf(NotFoundException);
+
+    // 7. School B cannot read School A's invoice by UUID
+    const invoiceSeenByB = await runWithSchoolId(
+      schoolBId,
+      async () =>
+        await prisma.invoice.findUnique({
+          where: { id: invoiceA.id },
+          select: { id: true, title: true },
+        }),
+    );
+    expect(invoiceSeenByB).toBeNull();
+
+    // 8. School B CAN perform normal finance operations for its own student
+    const invoiceB = await runWithSchoolId(schoolBId, async () => {
+      const planB = await prisma.tuitionPlan.create({
         data: {
-          title: `شهریه پایه الف ${tag}`,
+          title: `شهریه پایه ب ${tag}`,
           academicYear: '1405-1406',
-          createdById: adminAId,
+          createdById: adminBId,
         },
       });
-      const createdInvoice = await prisma.invoice.create({
+      return prisma.invoice.create({
         data: {
-          studentId: studentAId,
-          planId: createdPlan.id,
-          title: `فاکتور الف ${tag}`,
-          amount: 10_000_000,
-          dueDate: new Date('2027-01-15T00:00:00Z'),
+          studentId: studentBId,
+          planId: planB.id,
+          title: `فاکتور ب ${tag}`,
+          amount: 8_000_000,
+          dueDate: new Date('2027-01-20T00:00:00Z'),
           status: InvoiceStatus.ISSUED,
-          issuedById: adminAId,
+          issuedById: adminBId,
         },
       });
-      return { plan: createdPlan, invoice: createdInvoice };
     });
-
-    expect(plan.schoolId).toBe(schoolAId);
-    expect(invoice.schoolId).toBe(schoolAId);
-
-    const seenByB = await runWithSchoolId(schoolBId, async () => ({
-      plans: await prisma.tuitionPlan.findMany(),
-      invoices: await prisma.invoice.findMany(),
-      invoiceById: await prisma.invoice.findUnique({
-        where: { id: invoice.id },
-        select: { id: true, title: true },
-      }),
-    }));
-
-    expect(seenByB.plans).toHaveLength(0);
-    expect(seenByB.invoices).toHaveLength(0);
-    expect(seenByB.invoiceById).toBeNull();
+    expect(invoiceB.schoolId).toBe(schoolBId);
   });
 
   it('isolates academics (SchoolPeriod with same sortOrder, ClassSubject, WeeklyScheduleEntry) between School A and School B', async () => {
@@ -211,7 +420,6 @@ describeLive('Phase 2B multi-tenant A/B isolation (live PostgreSQL)', () => {
         }),
     );
 
-    // School B can create its own sortOrder: 1 without colliding with School A
     const periodB = await runWithSchoolId(
       schoolBId,
       async () =>
@@ -241,6 +449,13 @@ describeLive('Phase 2B multi-tenant A/B isolation (live PostgreSQL)', () => {
       });
     });
 
+    // School B can set its own curriculum cleanly
+    await runWithSchoolId(schoolBId, async () => {
+      await academics.replaceCurriculum(classBId, {
+        subjects: [{ subjectId: subjectBId, teacherId: adminBId }],
+      });
+    });
+
     const bAcademics = await runWithSchoolId(schoolBId, async () => ({
       periods: await prisma.schoolPeriod.findMany(),
       classSubjects: await prisma.classSubject.findMany(),
@@ -248,7 +463,7 @@ describeLive('Phase 2B multi-tenant A/B isolation (live PostgreSQL)', () => {
     }));
 
     expect(bAcademics.periods.map((p) => p.id)).toEqual([periodB.id]);
-    expect(bAcademics.classSubjects).toHaveLength(0);
+    expect(bAcademics.classSubjects.map((c) => c.classId)).toEqual([classBId]);
     expect(bAcademics.schedule).toHaveLength(0);
   });
 
@@ -305,7 +520,6 @@ describeLive('Phase 2B multi-tenant A/B isolation (live PostgreSQL)', () => {
       });
     });
 
-    // School B can also create a BuffetMenu on the same serveDate without colliding
     const menuB = await runWithSchoolId(
       schoolBId,
       async () =>
