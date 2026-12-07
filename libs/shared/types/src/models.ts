@@ -102,3 +102,65 @@ export interface SiteRequest extends SiteRequestInput {
   status: string;
   createdAt: string;
 }
+
+/** Public website of a school (what the unauthenticated site endpoint returns). */
+export interface PublicSite {
+  subdomain: string;
+  name: string;
+  city: string | null;
+  template: string;
+  brandColor: string;
+  logoUrl: string | null;
+  tagline: string | null;
+  about: string | null;
+  phone: string | null;
+  address: string | null;
+}
+
+export interface PublicNews {
+  id: string;
+  title: string;
+  body: string;
+  createdAt: string;
+}
+
+/** School-admin view of the site settings (`id`/`subdomain` null until first save). */
+export interface SiteSettings {
+  id: string | null;
+  subdomain: string | null;
+  template: string;
+  brandColor: string;
+  logoUrl: string | null;
+  tagline: string | null;
+  about: string | null;
+  phone: string | null;
+  address: string | null;
+  published: boolean;
+}
+
+export type SiteSettingsInput = Partial<
+  Omit<
+    SiteSettings,
+    'id' | 'logoUrl' | 'tagline' | 'about' | 'phone' | 'address'
+  >
+> & {
+  logoUrl?: string;
+  tagline?: string;
+  about?: string;
+  phone?: string;
+  address?: string;
+};
+
+export interface SchoolNews {
+  readonly id: string;
+  title: string;
+  body: string;
+  published: boolean;
+  createdAt: string;
+}
+
+export interface SchoolNewsInput {
+  title: string;
+  body: string;
+  published?: boolean;
+}

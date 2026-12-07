@@ -6,6 +6,7 @@ export { StudentsService } from './students.service';
 export { TeachersService } from './teachers.service';
 export { GradesService, type GradeFilter } from './grades.service';
 export { RequestService } from './requests.service';
+export { PublicSiteService, SchoolSiteService } from './site.service';
 
 export { AuthService } from './auth/auth.service';
 export { TokenStore } from './auth/token-store';

@@ -12,6 +12,7 @@ import { GradesModule } from './grades/grades.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { RequestsModule } from './requests/requests.module';
 import { SchoolsModule } from './schools/schools.module';
+import { SiteModule } from './site/site.module';
 import { StudentsModule } from './students/students.module';
 import { TeachersModule } from './teachers/teachers.module';
 import { TenancyModule } from './tenancy/tenancy.module';
@@ -28,6 +29,7 @@ import { TenancyModule } from './tenancy/tenancy.module';
     TenancyModule,
     AdminModule,
     SchoolsModule,
+    SiteModule,
     ClassesModule,
     StudentsModule,
     TeachersModule,

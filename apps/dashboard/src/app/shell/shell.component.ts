@@ -161,6 +161,7 @@ export class ShellComponent {
       { to: '/students', label: 'دانش‌آموزان', icon: 'lucideUsers' },
       { to: '/teachers', label: 'معلمان', icon: 'lucideGraduationCap' },
       { to: '/grades', label: 'نمرات', icon: 'lucideClipboardList' },
+      { to: '/site', label: 'سایت مدرسه', icon: 'lucideGlobe' },
       { to: '/requests', label: 'درخواست‌ها', icon: 'lucideFileText' },
     ];
     return this.user()?.role === 'SUPER_ADMIN'

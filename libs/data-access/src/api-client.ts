@@ -19,6 +19,10 @@ export class ApiClient {
     return this.http.post<T>(`${this.baseUrl}${path}`, body);
   }
 
+  put<T, B>(path: string, body: B) {
+    return this.http.put<T>(`${this.baseUrl}${path}`, body);
+  }
+
   patch<T, B>(path: string, body: B) {
     return this.http.patch<T>(`${this.baseUrl}${path}`, body);
   }

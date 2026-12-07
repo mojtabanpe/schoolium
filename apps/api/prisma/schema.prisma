@@ -17,7 +17,9 @@ enum Role {
   PARENT
 }
 
-/** School-level role carried by a membership; distinct from the platform Role. */
+/**
+ * School-level role carried by a membership; distinct from the platform Role.
+ */
 enum SchoolRole {
   ADMIN
   TEACHER
@@ -67,6 +69,8 @@ model School {
   students    Student[]
   classes     SchoolClass[]
   memberships SchoolMembership[]
+  site        SchoolSite?
+  news        SchoolNews[]
 }
 
 /**
@@ -153,4 +157,42 @@ model SiteRequest {
   status     String   @default("NEW")
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
+}
+
+/**
+ * Public website settings of one school (default template). Only the fields
+ * here are ever exposed by the public endpoint; `subdomain` is the host label
+ * under the platform domain and is unique platform-wide.
+ */
+model SchoolSite {
+  id         String   @id @default(uuid())
+  schoolId   String   @unique
+  school     School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  subdomain  String   @unique
+  template   String   @default("default")
+  brandColor String   @default("#1f6b3a")
+  logoUrl    String?
+  tagline    String?
+  about      String?
+  phone      String?
+  address    String?
+  published  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+/**
+ * School news item shown on the public site; scoped to one school.
+ */
+model SchoolNews {
+  id        String   @id @default(uuid())
+  schoolId  String
+  school    School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  published Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([schoolId, createdAt])
 }

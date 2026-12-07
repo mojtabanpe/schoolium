@@ -11,6 +11,7 @@ import { LoginComponent } from './pages/login/login.component';
 import { RequestsComponent } from './pages/requests/requests.component';
 import { StudentsComponent } from './pages/students/students.component';
 import { TeachersComponent } from './pages/teachers/teachers.component';
+import { SiteComponent } from './pages/site/site.component';
 import { ShellComponent } from './shell/shell.component';
 
 export const appRoutes: Route[] = [
@@ -26,6 +27,7 @@ export const appRoutes: Route[] = [
       { path: 'students', component: StudentsComponent },
       { path: 'teachers', component: TeachersComponent },
       { path: 'grades', component: GradesComponent },
+      { path: 'site', component: SiteComponent },
       {
         path: 'requests',
         component: RequestsComponent,

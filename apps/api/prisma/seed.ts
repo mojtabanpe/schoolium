@@ -302,11 +302,56 @@ async function seedMemberships() {
   console.log(`Seeded school admin "${username}" → ${demoSchoolCode} (ADMIN).`);
 }
 
+/**
+ * Sample public site for the demo school (subdomain "rajaei"; "demo" itself is
+ * reserved). Idempotent: an existing site/news is never overwritten. Content is
+ * sample text — no phone/address and no figures.
+ */
+async function seedDemoSite() {
+  const demoSchoolCode = process.env.DEMO_SCHOOL_CODE ?? 'SCH-001';
+  const school = await prisma.school.findUnique({
+    where: { code: demoSchoolCode },
+  });
+  if (!school) return;
+  await prisma.schoolSite.upsert({
+    where: { schoolId: school.id },
+    update: {},
+    create: {
+      schoolId: school.id,
+      subdomain: 'rajaei',
+      tagline: 'نمونهٔ سایت اختصاصی مدرسه',
+      about:
+        'این صفحه نمونه‌ای از سایت اختصاصی مدرسه با تمپلیت پیش‌فرض اسکولیوم است.\nمدیر مدرسه متن معرفی، اخبار و اطلاعات تماس را از پنل «سایت مدرسه» ویرایش می‌کند.',
+      published: true,
+    },
+  });
+  if (
+    (await prisma.schoolNews.count({ where: { schoolId: school.id } })) === 0
+  ) {
+    await prisma.schoolNews.createMany({
+      data: [
+        {
+          schoolId: school.id,
+          title: 'نمونه خبر: آغاز سال تحصیلی',
+          body: 'این یک خبر نمونه است. مدیر مدرسه خبرهای واقعی را از پنل اضافه می‌کند.',
+        },
+        {
+          schoolId: school.id,
+          title: 'نمونه اطلاعیه',
+          body: 'اطلاعیه‌ها و رویدادهای مدرسه در همین بخش نمایش داده می‌شوند.',
+        },
+      ],
+    });
+  }
+  console.log(`Seeded demo site "rajaei" for ${demoSchoolCode}.`);
+}
+
 async function main() {
   await seedAdmin();
   await seedDemoUser();
   await seedSampleData();
   await seedMemberships();
+  await seedDemoSite();
 }
 
 main()

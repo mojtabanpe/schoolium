@@ -12,6 +12,7 @@ NestJS API, PostgreSQL via Prisma, and a governed Spartan UI layer.
 apps/
   client      Angular customer-facing application   (serve :4200)
   dashboard   Angular internal/admin application     (serve :4201)
+  site        Public school website (default template; host-resolved) (serve :4202)
   api         NestJS HTTP API (global prefix /api)   (serve :3000)
 libs/
   spartan/    Spartan-owned Helm components + config  → @spartan-ng/helm/*   (type:spartan)
@@ -27,7 +28,7 @@ libs/
 check is on the directly-imported project (Nx's `notDependOnLibsWithTags` is transitive and would
 wrongly flag `app → ui → spartan`):
 
-- `type:app` (client, dashboard) may import only `type:ui`, `type:data-access`, `type:shared`, `type:util`.
+- `type:app` (client, dashboard, site) may import only `type:ui`, `type:data-access`, `type:shared`, `type:util`.
   → Apps must **never** import `@spartan-ng/helm` or `libs/spartan` directly.
 - `type:ui` may import `type:spartan` — it is the only layer that wraps Helm.
 - `type:spartan` may import only `type:util`/`type:shared` — never apps, wrappers or features.
@@ -98,12 +99,34 @@ pnpm nx run api:db-migrate              # apply migrations to your target DB
 pnpm nx run-many -t serve -p client dashboard api   # :4200 / :4201 / :3000
 ```
 
+## School public site (default template)
+
+`apps/site` is one shared Angular app that serves **every school's public website** (Persian RTL,
+responsive: home / about / news / contact). The school is resolved from the browser host:
+`<subdomain>.schoolium.ir` → subdomain → `GET /api/public/sites/:subdomain`.
+
+- Data: `SchoolSite` (1:1 with School; unique `subdomain`, template, brand colour, logo, tagline,
+  about, phone, address, `published`) and `SchoolNews`, added by migration `*_add_school_sites`.
+  Reserved labels (`www`, `dashboard`, `api`, …) live in `apps/api/src/app/site/reserved-subdomains.ts`.
+- Public API (no auth, GET only): `/api/public/sites/:subdomain[/news[/:id]]` — whitelisted fields of
+  **published** sites only; unknown/unpublished → 404. No user/student/teacher data is reachable.
+- Admin API: `GET|PUT /api/schools/:schoolId/site`, `GET|POST /api/schools/:schoolId/news`,
+  `PATCH|DELETE …/news/:id` — school ADMIN of that school or platform SUPER_ADMIN; the demo user is
+  read-only. Only SUPER_ADMIN may change an assigned subdomain. Panel page: «سایت مدرسه».
+- Local dev: `pnpm nx run-many -t serve -p api site` → http://localhost:4202 (dev fallback subdomain
+  `rajaei`, seeded; override with `?site=<subdomain>`, remembered per session; dev builds only).
+- **Needed for P3 (not in this repo yet)**: wildcard DNS `*.schoolium.ir`; wildcard TLS certificate
+  (DNS-01); nginx server for `*.schoolium.ir` serving `dist/apps/site/browser` (SPA fallback) and
+  proxying `/api` to the API; exclude the reserved hosts (`www`, `dashboard`, `api`) from the wildcard
+  server; add the site origin(s) to `API_CORS_ORIGINS` only if the site is ever served cross-origin;
+  `dist/apps/site` added to the deploy pipeline; sitemap/SEO (SPA is client-rendered today).
+
 ## Verify
 
 ```sh
 pnpm nx run-many -t lint
 pnpm nx run-many -t typecheck -p ui data-access shared-types
-pnpm nx run-many -t build -p client dashboard api ui ui-helm
+pnpm nx run-many -t build -p client dashboard site api ui ui-helm
 pnpm nx run-many -t test
 pnpm nx graph
 ```

@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
-    "serve": "nx run-many -t serve -p api client dashboard",
+    "serve": "nx run-many -t serve -p api client dashboard site",
     "format": "prettier --write \"**/*.{ts,js,mjs,cjs,html,scss,css,json,md}\"",
     "format:check": "prettier --check \"**/*.{ts,js,mjs,cjs,html,scss,css,json,md}\"",
     "prepare": "husky"
