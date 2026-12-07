@@ -1,27 +1,183 @@
-<section id="hero" class="sc-masthead">
-  <div class="max-w-5xl mx-auto px-4 sm:px-6">
-    <div class="sc-masthead-kicker">
-      <span class="sc-kicker-tag">پرتال رسمی مدرسه</span>
-      <span class="sc-kicker-sep" aria-hidden="true">/</span>
-      <span>مدرسه نمونه اسکولیوم (نسخهٔ دموی زنده)</span>
-    </div>
-
-    <h1 class="sc-masthead-title">
-      اخبار، برنامه‌های آموزشی و خدمات آنلاین
-      <span class="sc-masthead-brand">مدرسه نمونه اسکولیوم</span>
-    </h1>
-
-    <p class="sc-masthead-lead">
-      این وب‌سایت نمونهٔ قالب اختصاصی مدارس در زیرساخت اسکولیوم است؛ اطلاعیه‌ها،
-      رشته‌ها، امکانات، تقویم مدرسه و پیش‌ثبت‌نام آنلاین مستقیماً از پنل مدیریت
-      مدرسه منتشر و به‌روزرسانی می‌شوند.
-    </p>
-
-    <div class="sc-masthead-actions">
-      <a routerLink="/preregister" class="btn-primary"
-        >پیش‌ثبت‌نام سال تحصیلی جدید</a
+<section id="hero" class="f-hero-outer">
+  <div class="f-hero-wrap">
+    <div class="f-hero-card">
+      <!-- Subtle organic wavy ribbons background (Design F motif) -->
+      <svg
+        class="f-hero-ribbons"
+        viewBox="0 0 1200 640"
+        fill="none"
+        preserveAspectRatio="xMidYMid slice"
+        aria-hidden="true"
       >
-      <a routerLink="/news" class="btn-ghost">مشاهدهٔ همهٔ اخبار</a>
+        <path
+          d="M-80 120C90 40 240 210 410 150C580 90 660 -30 850 60C1040 150 1120 50 1290 130"
+          stroke="currentColor"
+          stroke-width="58"
+          stroke-linecap="round"
+          opacity="0.09"
+        />
+        <path
+          d="M-60 470C150 380 280 560 470 460C660 360 760 540 970 440C1120 370 1200 470 1310 420"
+          stroke="currentColor"
+          stroke-width="64"
+          stroke-linecap="round"
+          opacity="0.08"
+        />
+        <path
+          d="M28 215C58 192 92 232 128 208"
+          stroke="currentColor"
+          stroke-width="9"
+          stroke-linecap="round"
+          opacity="0.78"
+        />
+        <path
+          d="M1110 520C1140 548 1175 508 1215 535"
+          stroke="currentColor"
+          stroke-width="9"
+          stroke-linecap="round"
+          opacity="0.72"
+        />
+        <path
+          d="M465 112C478 102 492 96 506 98"
+          stroke="var(--site-accent)"
+          stroke-width="11"
+          stroke-linecap="round"
+        />
+      </svg>
+
+      <div class="f-hero-grid" [class.has-cutout]="!!heroStat()">
+        <!-- Right Column (RTL): Stacked display headline + oval + subtitle + CTA pair -->
+        <div class="f-hero-copy">
+          @if (config().heroTitle) {
+          <h1 class="f-hero-title">{{ config().heroTitle }}</h1>
+          } @else {
+          <h1 class="f-hero-title">
+            <span class="block">مدرسه هوشمند</span>
+            <span class="f-oval-wrap">
+              <span class="f-oval-word">آینده‌ساز</span>
+              <svg
+                class="f-oval-svg"
+                viewBox="0 0 280 96"
+                fill="none"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <ellipse
+                  cx="140"
+                  cy="48"
+                  rx="132"
+                  ry="37"
+                  transform="rotate(-2.5 140 48)"
+                  stroke="var(--site-accent)"
+                  stroke-width="4.5"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M22 52C52 14 228 10 264 46"
+                  stroke="var(--site-accent)"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  opacity="0.85"
+                />
+              </svg>
+            </span>
+            <span class="block">{{ config().schoolName }}</span>
+          </h1>
+          }
+
+          <p class="f-hero-lead">
+            {{ config().heroSubtitle || 'یادگیری پویا، ارتباط شفاف با خانواده‌ها
+            و دسترسی آنلاین به اخبار، برنامه‌ها و پیش‌ثبت‌نام در محیطی امن و
+            مدرن.' }}
+          </p>
+
+          <div class="f-hero-actions">
+            <a routerLink="/preregister" class="f-cta-pair">
+              <span class="f-pill f-pill--accent">پیش‌ثبت‌نام آنلاین</span>
+              <span
+                class="f-circle-arrow f-circle-arrow--accent"
+                aria-hidden="true"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M17 17L7 7M7 7h8M7 7v8"
+                  />
+                </svg>
+              </span>
+            </a>
+
+            <a routerLink="/news" class="f-hero-ghost-link">
+              اخبار و اطلاعیه‌ها ←
+            </a>
+          </div>
+        </div>
+
+        <!-- Left Column (RTL): Big Accent Circle + Cutout Student Portrait -->
+        <div class="f-hero-visual">
+          <div class="f-accent-circle" aria-hidden="true">
+            @if (imageFailed()) {
+            <svg
+              class="f-circle-fallback-icon"
+              viewBox="0 0 120 120"
+              fill="none"
+            >
+              <path
+                d="M20 44c0-6 5-11 11-11h18c5 0 9 3 11 7 2-4 6-7 11-7h18c6 0 11 5 11 11v40c0 4.5-4 8-8.5 7.2L68 88c-3.5-.6-7 .8-8 3-1-2.2-4.5-3.6-8-3l-23.5 3.2C24 92 20 88.5 20 84V44z"
+                fill="var(--site-primary)"
+                fill-opacity="0.16"
+                stroke="var(--site-primary)"
+                stroke-width="4"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M60 40v50"
+                stroke="var(--site-primary)"
+                stroke-width="4"
+                stroke-linecap="round"
+              />
+              <path
+                d="M60 16l26 11-26 11-26-11 26-11z"
+                fill="var(--site-primary)"
+              />
+            </svg>
+            }
+          </div>
+
+          @if (!imageFailed()) {
+          <img
+            class="f-hero-student"
+            [src]="heroImageUrl()"
+            alt="دانش‌آموز مدرسه"
+            width="490"
+            height="900"
+            loading="eager"
+            (error)="onImageError()"
+          />
+          }
+        </div>
+      </div>
+
+      <!-- Recessed White Corner Card (Design F signature) — ONLY with real school data -->
+      @if (heroStat(); as stat) {
+      <div class="f-hero-cutout">
+        <div class="f-cutout-number">{{ stat.value }}</div>
+        <div class="f-cutout-label">{{ stat.label }}</div>
+        @if (stat.avatars.length > 0) {
+        <div class="f-cutout-avatars" aria-hidden="true">
+          @for (avatar of stat.avatars; track avatar) {
+          <img [src]="avatar" alt="" loading="lazy" />
+          }
+        </div>
+        }
+      </div>
+      }
     </div>
   </div>
 </section>

@@ -3,17 +3,9 @@
 }
 
 .page-main {
-  padding-top: 4.5rem;
-  background: #fff;
+  padding-top: 5.5rem;
+  background: var(--bg);
   min-height: 60vh;
-}
-
-.page-hero {
-  position: relative;
-  padding: 3.5rem 0 2.5rem;
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
-  overflow: hidden;
 }
 
 .crumbs {
@@ -26,33 +18,32 @@
   font-weight: 600;
 
   a {
-    color: rgba(255, 255, 255, 0.85);
+    color: var(--site-primary-ink-muted);
     text-decoration: none;
 
     &:hover {
-      color: #fff;
+      color: var(--site-primary-ink);
       text-decoration: underline;
     }
   }
 }
 
 .crumb-sep {
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--site-primary-ink-muted);
+  opacity: 0.65;
 }
 
 .page-title {
   margin: 0.9rem 0 0;
-  font-size: clamp(1.4rem, 3.5vw, 2.1rem);
+  font-size: clamp(1.4rem, 3.5vw, 2.2rem);
   font-weight: 900;
-  color: var(--ink);
-  line-height: 1.6;
+  line-height: 1.55;
 }
 
 .page-lead {
   margin: 0.7rem 0 0;
   font-size: 0.92rem;
   line-height: 2;
-  color: rgba(255, 255, 255, 0.88);
 }
 
 .page-hero-wave {

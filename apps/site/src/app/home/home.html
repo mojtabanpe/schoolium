@@ -1,39 +1,77 @@
 <gam-navbar />
-<main class="schoolium-editorial">
+<main class="f-site-main">
   <gam-hero />
   <gam-slider />
-  <gam-news />
-  <gam-timeline />
   <gam-levels />
+  <gam-news />
   <gam-facilities />
+  <gam-timeline />
   <gam-why />
   <gam-honors />
   <gam-staff />
   <gam-articles />
   <gam-showreel />
 
-  <!-- Editorial Pre-registration Callout Strip -->
-  <section
-    class="py-14 px-4 bg-[var(--brand-soft)] border-y border-[var(--brand-border)]"
-  >
-    <div
-      class="max-w-5xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
-    >
-      <div>
-        <span class="text-xs font-bold text-[var(--brand)] tracking-wide"
-          >پذیرش سال تحصیلی ۱۴۰۵–۱۴۰۶</span
-        >
-        <h2 class="text-xl sm:text-2xl font-black text-[var(--ink)] mt-1 mb-2">
-          درخواست پیش‌ثبت‌نام آنلاین دانش‌آموزان
-        </h2>
-        <p class="text-sm text-[var(--ink-secondary)] m-0 max-w-2xl leading-7">
-          فرم پیش‌ثبت‌نام را به‌صورت آنلاین تکمیل کنید تا درخواست شما مستقیماً در
-          پنل پذیرش مدرسه ثبت و بررسی شود (نسخهٔ دمو).
-        </p>
-      </div>
-      <div class="flex flex-wrap gap-3 shrink-0">
-        <a routerLink="/preregister" class="btn-primary">شروع پیش‌ثبت‌نام</a>
-        <a routerLink="/join-us" class="btn-ghost">همکاری با مدرسه</a>
+  <!-- Design F Pre-registration Rounded Primary Callout Block -->
+  <section class="py-12 px-3 sm:px-6 bg-[var(--bg)]">
+    <div class="max-w-7xl mx-auto">
+      <div
+        class="relative overflow-hidden rounded-[28px] sm:rounded-[32px] p-7 sm:p-12 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8"
+        style="background: var(--site-primary); color: var(--site-primary-ink)"
+      >
+        <div class="relative z-10 max-w-2xl">
+          <span
+            class="inline-block px-3.5 py-1 rounded-full text-xs font-extrabold mb-4"
+            style="
+              background: var(--site-accent);
+              color: var(--site-accent-ink);
+            "
+          >
+            پذیرش سال تحصیلی ۱۴۰۵–۱۴۰۶
+          </span>
+          <h2
+            class="text-2xl sm:text-3xl font-black m-0 mb-3 leading-snug"
+            style="color: var(--site-primary-ink)"
+          >
+            آمادهٔ شروع سال تحصیلی جدید هستید؟
+          </h2>
+          <p
+            class="text-sm sm:text-base m-0 leading-8"
+            style="color: var(--site-primary-ink-muted)"
+          >
+            فرم پیش‌ثبت‌نام آنلاین را تکمیل کنید تا درخواست شما مستقیماً در
+            سامانهٔ پذیرش مدرسه ثبت و پیگیری شود.
+          </p>
+        </div>
+
+        <div class="relative z-10 flex flex-wrap items-center gap-4 shrink-0">
+          <a routerLink="/preregister" class="f-cta-pair">
+            <span class="f-pill f-pill--accent">شروع پیش‌ثبت‌نام</span>
+            <span
+              class="f-circle-arrow f-circle-arrow--accent"
+              aria-hidden="true"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.4"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M17 17L7 7M7 7h8M7 7v8"
+                />
+              </svg>
+            </span>
+          </a>
+          <a
+            routerLink="/join-us"
+            class="f-pill !bg-white/15 !text-white hover:!bg-white/25"
+          >
+            همکاری با مدرسه
+          </a>
+        </div>
       </div>
     </div>
   </section>

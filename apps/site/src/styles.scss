@@ -14,48 +14,61 @@
 }
 
 /* ─────────────────────────────────────────────────────────────
-   Schoolium Public School Template — Independent Design System
-   Off-white canvas, crisp white cards, brand green (#1f6b3a),
-   teal accent (#0d9488), per-school customizable --brand token.
+   Schoolium Public School Template — Design F
+   Crisp white canvas, rounded primary hero & accent blocks,
+   pill navigation, pill + circular-arrow CTAs, configurable
+   --site-primary and --site-accent per school.
    ───────────────────────────────────────────────────────────── */
 :root {
-  --brand: #1f6b3a;
-  --brand-hover: #175230;
-  --brand-soft: #eaf3ed;
-  --brand-border: #c9dfd1;
-  --accent: #0d9488;
-  --accent-soft: #e6f6f4;
+  --site-primary: #5b2ce6;
+  --site-primary-hover: #4b21c4;
+  --site-primary-soft: rgba(91, 44, 230, 0.09);
+  --site-primary-border: rgba(91, 44, 230, 0.22);
+  --site-primary-ink: #ffffff;
+  --site-primary-ink-muted: rgba(255, 255, 255, 0.86);
 
-  --ink: #111827;
+  --site-accent: #c6f432;
+  --site-accent-hover: #b6e421;
+  --site-accent-soft: rgba(198, 244, 50, 0.28);
+  --site-accent-ink: #131810;
+
+  --ink: #131810;
   --ink-secondary: #374151;
   --muted: #6b7280;
-  --bg: #f8f9f8;
+  --bg: #ffffff;
   --surface: #ffffff;
-  --surface-alt: #f2f5f3;
-  --line: #e4e7e5;
+  --surface-alt: #f4f5f7;
+  --line: #e9eaef;
 
-  /* Compatibility aliases so component styles inherit Schoolium tokens */
-  --green: var(--brand);
-  --green-soft: var(--brand-soft);
-  --blue: var(--brand);
-  --blue-deep: var(--brand-hover);
-  --blue-soft: var(--brand-soft);
-  --yellow: var(--accent);
-  --yellow-deep: var(--brand-hover);
-  --grad: var(--brand);
+  /* Compatibility aliases so all components follow the active school palette */
+  --brand: var(--site-primary);
+  --brand-hover: var(--site-primary-hover);
+  --brand-soft: var(--site-primary-soft);
+  --brand-border: var(--site-primary-border);
+  --accent: var(--site-accent);
+  --accent-soft: var(--site-accent-soft);
+  --green: var(--site-primary);
+  --green-soft: var(--site-primary-soft);
+  --blue: var(--site-primary);
+  --blue-deep: var(--site-primary-hover);
+  --blue-soft: var(--site-primary-soft);
+  --yellow: var(--site-accent);
+  --yellow-deep: var(--site-accent-hover);
+  --grad: var(--site-primary);
   --bg-soft: var(--surface-alt);
 
   --card-shadow:
-    0 1px 2px rgba(17, 24, 39, 0.04), 0 4px 14px rgba(17, 24, 39, 0.03);
-  --card-shadow-lg: 0 8px 24px rgba(17, 24, 39, 0.07);
-  --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
+    0 2px 6px rgba(19, 24, 16, 0.03), 0 10px 28px rgba(19, 24, 16, 0.04);
+  --card-shadow-lg: 0 16px 40px rgba(19, 24, 16, 0.09);
+  --radius-sm: 14px;
+  --radius-md: 24px;
+  --radius-lg: 32px;
   --font: 'Vazirmatn', system-ui, -apple-system, sans-serif;
 }
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
@@ -65,7 +78,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
 
   &.menu-open {
     overflow: hidden;
@@ -73,34 +86,159 @@ body {
 }
 
 ::selection {
-  background: var(--brand);
-  color: #ffffff;
+  background: var(--site-primary);
+  color: var(--site-primary-ink);
 }
 
 :focus-visible {
-  outline: 2px solid var(--brand);
+  outline: 2px solid var(--site-primary);
   outline-offset: 2px;
 }
 
-/* ── Editorial Section Heading (Schoolium right-aligned rhythm) ── */
+/* ── Design F Section Headings ── */
+.f-eyebrow {
+  display: inline-block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 0.5rem;
+}
+
 .section-title {
+  margin: 0;
   text-align: right;
-  font-size: clamp(1.45rem, 2.6vw, 2rem);
-  font-weight: 800;
+  font-size: clamp(1.65rem, 3.2vw, 2.5rem);
+  font-weight: 900;
   color: var(--ink);
-  letter-spacing: -0.01em;
-  line-height: 1.35;
+  letter-spacing: -0.02em;
+  line-height: 1.28;
 }
 
 .section-bar {
-  width: 44px;
-  height: 3px;
-  border-radius: 999px;
-  background: var(--brand);
-  margin: 0.7rem 0 0;
+  display: none;
 }
 
-/* ── Buttons ── */
+/* ── Design F Pill + Circle Arrow CTA Pairs ── */
+.f-cta-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.f-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 3rem;
+  padding: 0 1.65rem;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 0.9rem;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.f-pill--accent {
+  background: var(--site-accent);
+  color: var(--site-accent-ink);
+}
+
+.f-pill--primary {
+  background: var(--site-primary);
+  color: var(--site-primary-ink);
+}
+
+.f-pill--dark {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.f-pill--soft {
+  background: var(--surface-alt);
+  color: var(--ink);
+}
+
+.f-circle-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 999px;
+  flex: none;
+  transition:
+    transform 0.22s ease,
+    background-color 0.2s ease;
+
+  svg {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+}
+
+.f-circle-arrow--accent {
+  background: var(--site-accent);
+  color: var(--site-accent-ink);
+}
+
+.f-circle-arrow--primary {
+  background: var(--site-primary);
+  color: var(--site-primary-ink);
+}
+
+.f-circle-arrow--dark {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.f-cta-pair:hover .f-pill {
+  transform: translateY(-1px);
+}
+
+.f-cta-pair:hover .f-circle-arrow {
+  transform: translate(-2px, -2px) rotate(-8deg);
+}
+
+/* Circular dark nav arrows (as in F-1 section headers) */
+.f-round-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  border: none;
+  background: var(--ink);
+  color: #ffffff;
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+
+  &:hover {
+    background: var(--site-primary);
+    color: var(--site-primary-ink);
+    transform: translateY(-1px);
+  }
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+  }
+}
+
+/* ── Standard Buttons (Pill Language) ── */
 .btn-primary,
 .btn-grad,
 .btn-yellow,
@@ -110,50 +248,59 @@ body {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.65rem 1.4rem;
-  border-radius: var(--radius-sm);
-  font-weight: 600;
-  font-size: 0.9rem;
+  padding: 0.72rem 1.55rem;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 0.88rem;
   cursor: pointer;
   text-decoration: none;
   transition:
     background-color 0.18s ease,
     border-color 0.18s ease,
     color 0.18s ease,
-    transform 0.15s ease;
+    transform 0.16s ease;
 }
 
 .btn-primary,
-.btn-grad,
-.btn-yellow {
-  color: #ffffff;
-  background: var(--brand);
-  border: 1px solid var(--brand);
+.btn-grad {
+  color: var(--site-primary-ink);
+  background: var(--site-primary);
+  border: 1px solid var(--site-primary);
 }
 
 .btn-primary:hover,
-.btn-grad:hover,
+.btn-grad:hover {
+  background: var(--site-primary-hover);
+  border-color: var(--site-primary-hover);
+  transform: translateY(-1px);
+}
+
+.btn-yellow {
+  color: var(--site-accent-ink);
+  background: var(--site-accent);
+  border: 1px solid var(--site-accent);
+}
+
 .btn-yellow:hover {
-  background: var(--brand-hover);
-  border-color: var(--brand-hover);
+  background: var(--site-accent-hover);
   transform: translateY(-1px);
 }
 
 .btn-ghost,
 .btn-outline-white {
   color: var(--ink);
-  background: var(--surface);
+  background: var(--surface-alt);
   border: 1px solid var(--line);
 }
 
 .btn-ghost:hover,
 .btn-outline-white:hover {
-  border-color: var(--brand);
-  color: var(--brand);
-  background: var(--brand-soft);
+  border-color: var(--site-primary);
+  color: var(--site-primary);
+  background: var(--site-primary-soft);
 }
 
-/* Legacy decorative dots & waves disabled globally */
+/* Legacy decorative waves disabled globally */
 .dots-green,
 .dots-blue,
 .hero-wave,
@@ -163,22 +310,81 @@ body {
   display: none !important;
 }
 
-/* ── Cards ── */
+/* ── Cards (Design F soft rounded cards) ── */
 .card {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   box-shadow: var(--card-shadow);
   transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease,
-    transform 0.2s ease;
+    border-color 0.22s ease,
+    box-shadow 0.22s ease,
+    transform 0.22s ease;
 }
 
 .card-hover:hover {
-  border-color: var(--brand-border);
+  border-color: var(--site-primary-border);
   box-shadow: var(--card-shadow-lg);
-  transform: translateY(-2px);
+  transform: translateY(-3px);
+}
+
+/* ── Inner Page Rounded Primary Hero (shared Design F chrome) ── */
+.page-main {
+  padding-top: 5.5rem;
+  background: var(--bg);
+}
+
+.page-hero {
+  position: relative;
+  max-width: 80rem;
+  margin: 0.75rem auto 0;
+  padding: 2.75rem 1.5rem;
+  border-radius: var(--radius-lg);
+  background: var(--site-primary);
+  color: var(--site-primary-ink);
+  overflow: hidden;
+  border: none !important;
+}
+
+.page-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      circle at 12% 20%,
+      rgba(255, 255, 255, 0.14) 0%,
+      transparent 44%
+    ),
+    radial-gradient(
+      circle at 86% 85%,
+      var(--site-accent-soft) 0%,
+      transparent 40%
+    );
+  pointer-events: none;
+}
+
+.page-hero .page-title {
+  color: var(--site-primary-ink) !important;
+}
+
+.page-hero .page-subtitle,
+.page-hero .page-lead {
+  color: var(--site-primary-ink-muted) !important;
+}
+
+@media (max-width: 1280px) {
+  .page-hero {
+    margin-inline: 1rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .page-hero {
+    margin-inline: 0.75rem;
+    padding: 2rem 1.15rem;
+    border-radius: 24px;
+  }
 }
 
 /* ── Dashboard-authored rich text ── */
@@ -236,16 +442,16 @@ body {
   }
 
   a {
-    color: var(--brand);
+    color: var(--site-primary);
     text-decoration: underline;
     text-underline-offset: 3px;
   }
 
   blockquote {
     margin: 1.4rem 0;
-    padding: 0.8rem 1.2rem;
-    border-right: 3px solid var(--brand);
-    border-radius: 0.5rem;
+    padding: 0.85rem 1.25rem;
+    border-right: 4px solid var(--site-primary);
+    border-radius: 0.85rem;
     background: var(--surface-alt);
     color: var(--ink-secondary);
   }
@@ -262,7 +468,7 @@ body {
 
   video {
     width: 100%;
-    background: #111827;
+    background: #131810;
   }
 
   .ql-align-center {
@@ -304,7 +510,7 @@ body {
   }
 }
 
-/* ── Always-visible content (never hide sections behind scroll JS) ── */
+/* ── Always-visible content ── */
 .animate-fade-in-up,
 .animate-on-scroll,
 .animate-from-left,
@@ -312,36 +518,6 @@ body {
 .animate-zoom-in {
   opacity: 1;
   transform: none;
-}
-
-@keyframes fadeInSoft {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.stagger-1 {
-  animation-delay: 0.04s;
-}
-.stagger-2 {
-  animation-delay: 0.09s;
-}
-.stagger-3 {
-  animation-delay: 0.14s;
-}
-.stagger-4 {
-  animation-delay: 0.19s;
-}
-.stagger-5 {
-  animation-delay: 0.24s;
-}
-.stagger-6 {
-  animation-delay: 0.29s;
 }
 
 /* ── Skeleton loading ── */
@@ -354,10 +530,10 @@ body {
   }
 }
 .skeleton {
-  background: linear-gradient(90deg, #edf1ee 25%, #e2e8e4 50%, #edf1ee 75%);
+  background: linear-gradient(90deg, #f0f1f5 25%, #e5e7ef 50%, #f0f1f5 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite;
-  border-radius: 10px;
+  border-radius: 14px;
 }
 
 /* ── Scrollbar ── */
@@ -368,11 +544,11 @@ body {
   background: var(--bg);
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5cf;
+  background: #d1d5db;
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--brand);
+  background: var(--site-primary);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -3,29 +3,19 @@
 }
 
 .page-main {
-  padding-top: 4.5rem; /* fixed navbar height */
-  background: #fff;
-}
-
-.page-hero {
-  position: relative;
-  padding: 3.5rem 0 2.5rem;
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
-  overflow: hidden;
+  padding-top: 5.5rem;
+  background: var(--bg);
 }
 
 .page-title {
   margin: 0 0 0.75rem;
   font-size: clamp(1.6rem, 4vw, 2.4rem);
   font-weight: 900;
-  color: var(--ink);
 }
 
 .page-subtitle {
   margin: 0;
   font-size: 0.95rem;
-  color: var(--muted);
 }
 
 .page-hero-wave {
@@ -47,32 +37,30 @@
 
 .news-cover {
   position: relative;
-  height: 10rem;
+  height: 11rem;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image: radial-gradient(
-      rgba(255, 255, 255, 0.18) 2px,
-      transparent 2px
-    );
-    background-size: 20px 20px;
-  }
 }
 
 .cover-0 {
-  background: var(--brand);
+  background: var(--site-primary);
+  .cover-icon {
+    color: var(--site-primary-ink);
+  }
 }
 .cover-1 {
-  background: var(--accent);
+  background: var(--site-accent);
+  .cover-icon {
+    color: var(--site-accent-ink);
+  }
 }
 .cover-2 {
-  background: #334155;
+  background: var(--ink);
+  .cover-icon {
+    color: #ffffff;
+  }
 }
 
 .cover-icon {

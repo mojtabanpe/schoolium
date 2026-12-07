@@ -1,50 +1,52 @@
-<section
-  id="facilities"
-  class="py-16 px-4 bg-[var(--bg)] border-t border-[var(--line)]"
->
-  <div class="max-w-5xl mx-auto">
-    <div class="mb-8">
+<section id="facilities" class="py-14 sm:py-20 px-3 sm:px-6 bg-[var(--bg)]">
+  <div class="max-w-7xl mx-auto">
+    <div class="mb-10">
+      <span class="f-eyebrow">فضای یادگیری استاندارد</span>
       <h2 class="section-title">امکانات و فضاهای آموزشی</h2>
-      <div class="section-bar"></div>
-      <p class="mt-3 text-sm text-[var(--muted)] max-w-2xl">
-        آزمایشگاه‌ها، کارگاه‌ها و فضاهای یادگیری مدرسه (محتوای نمونهٔ دمو؛ قابل
-        ویرایش از پنل مدیریت).
-      </p>
     </div>
 
     @if (loading()) {
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
-      <div class="md:col-span-7 card p-6 h-48 skeleton"></div>
-      <div class="md:col-span-5 card p-6 h-48 skeleton"></div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      @for (s of [1, 2, 3]; track s) {
+      <div class="card p-7 h-52 skeleton"></div>
+      }
     </div>
     } @else {
-    <!-- Asymmetric editorial grid: first item featured wide, others compact -->
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
       @for (f of facilities(); track f.id; let i = $index) {
       <a
         [routerLink]="['/facilities', f.slug]"
-        class="card card-hover p-6 flex flex-col justify-between gap-4 no-underline"
-        [class.md:col-span-7]="i === 0"
-        [class.md:col-span-5]="i === 1"
-        [class.md:col-span-6]="i > 1"
+        class="group card card-hover p-7 flex flex-col justify-between gap-6 no-underline"
+        [class.md:col-span-6]="i < 2"
+        [class.md:col-span-4]="i >= 2"
+        [style.background]="
+          i === 0 ? 'var(--site-primary)' : 'var(--surface-alt)'
+        "
+        [style.border-color]="i === 0 ? 'transparent' : 'var(--line)'"
       >
-        <div class="flex items-start gap-4">
+        <div class="flex items-start justify-between gap-4">
           <div
-            class="w-11 h-11 rounded-xl bg-[var(--brand-soft)] text-[var(--brand)] flex items-center justify-center shrink-0"
+            class="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0"
+            [style.background]="
+              i === 0 ? 'var(--site-accent)' : '#ffffff'
+            "
+            [style.color]="
+              i === 0 ? 'var(--site-accent-ink)' : 'var(--site-primary)'
+            "
           >
             @if (f.icon_url) {
             <img
               [src]="f.icon_url"
               [alt]="f.title"
-              class="w-6 h-6 object-contain"
+              class="w-7 h-7 object-contain"
               loading="lazy"
             />
             } @else {
             <svg
-              class="w-5 h-5"
+              class="w-6 h-6"
               fill="none"
               stroke="currentColor"
-              stroke-width="1.8"
+              stroke-width="2"
               viewBox="0 0 24 24"
             >
               <path
@@ -55,28 +57,47 @@
             </svg>
             }
           </div>
-          <div class="min-w-0">
-            @if (i === 0) {
-            <span
-              class="inline-block text-[11px] font-bold text-[var(--accent)] bg-[var(--accent-soft)] px-2 py-0.5 rounded mb-1.5"
-              >فضای ویژه</span
+
+          <span
+            class="w-10 h-10 rounded-full flex items-center justify-center transition-transform group-hover:-translate-x-1 group-hover:-translate-y-1"
+            [style.background]="i === 0 ? 'var(--site-accent)' : 'var(--ink)'"
+            [style.color]="i === 0 ? 'var(--site-accent-ink)' : '#ffffff'"
+            aria-hidden="true"
+          >
+            <svg
+              class="w-4 h-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
             >
-            }
-            <h3
-              class="m-0 text-base sm:text-lg font-extrabold text-[var(--ink)]"
-            >
-              {{ f.title }}
-            </h3>
-            @if (f.summary) {
-            <p class="mt-2 mb-0 text-sm leading-7 text-[var(--muted)]">
-              {{ f.summary }}
-            </p>
-            }
-          </div>
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M17 17L7 7M7 7h8M7 7v8"
+              />
+            </svg>
+          </span>
         </div>
-        <span class="text-xs font-bold text-[var(--brand)] self-end"
-          >جزئیات بیشتر ←</span
-        >
+
+        <div>
+          <h3
+            class="m-0 text-lg sm:text-xl font-black leading-snug"
+            [style.color]="i === 0 ? 'var(--site-primary-ink)' : 'var(--ink)'"
+          >
+            {{ f.title }}
+          </h3>
+          @if (f.summary) {
+          <p
+            class="mt-2.5 mb-0 text-sm leading-7"
+            [style.color]="
+              i === 0 ? 'var(--site-primary-ink-muted)' : 'var(--muted)'
+            "
+          >
+            {{ f.summary }}
+          </p>
+          }
+        </div>
       </a>
       }
     </div>

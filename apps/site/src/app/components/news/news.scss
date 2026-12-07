@@ -4,40 +4,36 @@
 
 .news-cover {
   position: relative;
-  height: 10rem;
+  height: 11.5rem;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-
-  /* dotted texture */
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image: radial-gradient(
-      rgba(255, 255, 255, 0.18) 2px,
-      transparent 2px
-    );
-    background-size: 20px 20px;
-  }
 }
 
 .cover-0 {
-  background: var(--brand);
+  background: var(--site-primary);
+  .cover-icon {
+    color: var(--site-primary-ink);
+  }
 }
 .cover-1 {
-  background: var(--accent);
+  background: var(--site-accent);
+  .cover-icon {
+    color: var(--site-accent-ink);
+  }
 }
 .cover-2 {
-  background: #334155;
+  background: var(--ink);
+  .cover-icon {
+    color: #ffffff;
+  }
 }
 
 .cover-icon {
-  width: 3.6rem;
-  height: 3.6rem;
-  color: rgba(255, 255, 255, 0.9);
-  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.3, 1.3);
+  width: 3.4rem;
+  height: 3.4rem;
+  transition: transform 0.35s ease;
 }
 
 .news-card:hover .cover-icon {

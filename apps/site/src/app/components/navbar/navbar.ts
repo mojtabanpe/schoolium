@@ -1,5 +1,6 @@
 import {
   Component,
+  computed,
   signal,
   effect,
   HostListener,
@@ -10,6 +11,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { ScrollService } from '../../core/scroll.service';
+import { SiteThemeService } from '../../core/site-theme.service';
 
 /** a leaf link: either scrolls to a home-page section or routes to a page */
 export interface NavItem {
@@ -36,6 +38,9 @@ export class NavbarComponent {
   private scroll = inject(ScrollService);
   private host = inject(ElementRef<HTMLElement>);
   private document = inject(DOCUMENT);
+  private theme = inject(SiteThemeService);
+
+  readonly schoolName = computed(() => this.theme.config().schoolName);
 
   constructor() {
     // the menu panel scrolls internally, so the page behind it must not move

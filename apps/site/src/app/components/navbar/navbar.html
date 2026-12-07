@@ -1,103 +1,85 @@
-<header class="sc-header" [class.scrolled]="isScrolled()">
-  <!-- Top editorial utility bar (desktop) -->
-  <div class="sc-topbar hidden lg:block">
-    <div
-      class="max-w-6xl mx-auto px-4 sm:px-6 h-9 flex items-center justify-between text-xs"
-    >
-      <div class="flex items-center gap-3 text-[var(--muted)]">
-        <span class="font-semibold text-[var(--brand)]"
-          >مدرسه نمونه اسکولیوم</span
-        >
-        <span aria-hidden="true">·</span>
-        <span>سال تحصیلی ۱۴۰۵–۱۴۰۶ (نسخهٔ دموی زنده)</span>
-      </div>
-      <div class="flex items-center gap-4">
-        <a routerLink="/faq" class="sc-util-link">سؤالات متداول</a>
-        <a routerLink="/rules" class="sc-util-link">آیین‌نامه و قوانین</a>
-        <a routerLink="/join-us" class="sc-util-link">همکاری با ما</a>
-      </div>
-    </div>
-  </div>
-
-  <!-- Main masthead bar -->
-  <nav class="sc-mainbar" aria-label="ناوبری اصلی">
-    <div
-      class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4"
-    >
+<header class="f-header" [class.scrolled]="isScrolled()">
+  <nav class="f-nav-shell" aria-label="ناوبری اصلی">
+    <div class="f-nav-inner">
+      <!-- Brand / Emblem (right in RTL) -->
       <button
         type="button"
         (click)="scrollTo('hero')"
-        class="flex items-center gap-3 cursor-pointer bg-transparent border-none p-0 shrink-0"
-        aria-label="مدرسه نمونه اسکولیوم"
+        class="f-brand"
+        aria-label="صفحه اصلی مدرسه"
       >
-        <img class="h-8 w-auto" src="/logo.svg" alt="اسکولیوم" />
-        <span
-          class="hidden sm:block text-right leading-tight border-r border-[var(--line)] pr-3"
-        >
-          <span class="block font-extrabold text-sm text-[var(--ink)]"
-            >مدرسه نمونه (دمو)</span
-          >
-          <span class="block text-[11px] text-[var(--muted)]"
-            >پرتال رسمی مدرسه</span
-          >
+        <span class="f-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none">
+            <path
+              d="M5 12.5C5 10.6 6.6 9 8.5 9h5.8c1.6 0 3 .9 3.7 2.2C18.7 9.9 20.1 9 21.7 9h5.8c1.9 0 3.5 1.6 3.5 3.5v13.2c0 1.4-1.2 2.5-2.6 2.3l-7.2-.9c-1.1-.1-2.2.3-3.2 1-1-.7-2.1-1.1-3.2-1l-7.2.9c-1.4.2-2.6-.9-2.6-2.3V12.5z"
+              fill="var(--site-primary-soft)"
+              stroke="var(--site-primary)"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M18 11.2v16.5"
+              stroke="var(--site-primary)"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+            <path
+              d="M18 4.5l7.5 3.2L18 11l-7.5-3.3L18 4.5z"
+              fill="var(--site-primary)"
+            />
+          </svg>
+        </span>
+        <span class="f-brand-text">
+          <span class="f-brand-name">{{ schoolName() }}</span>
         </span>
       </button>
 
-      <!-- Flat editorial navigation links (desktop) -->
-      <div class="hidden lg:flex items-center gap-1">
-        <button type="button" (click)="scrollTo('news')" class="sc-nav-btn">
-          اخبار
+      <!-- Center Pill Navigation (desktop) -->
+      <div class="f-pill-nav hidden lg:flex">
+        <button type="button" (click)="scrollTo('hero')" class="f-nav-link">
+          خانه
         </button>
-        <button type="button" (click)="scrollTo('levels')" class="sc-nav-btn">
+        <button type="button" (click)="scrollTo('why')" class="f-nav-link">
+          درباره ما
+        </button>
+        <button type="button" (click)="scrollTo('levels')" class="f-nav-link">
           رشته‌ها
         </button>
         <button
           type="button"
           (click)="scrollTo('facilities')"
-          class="sc-nav-btn"
+          class="f-nav-link"
         >
           امکانات
         </button>
-        <button type="button" (click)="scrollTo('why')" class="sc-nav-btn">
-          دربارهٔ مدرسه
+        <button type="button" (click)="scrollTo('news')" class="f-nav-link">
+          اخبار
         </button>
-        <button type="button" (click)="scrollTo('staff')" class="sc-nav-btn">
-          کادر آموزشی
+        <button type="button" (click)="scrollTo('staff')" class="f-nav-link">
+          کادر مدرسه
         </button>
-        <button type="button" (click)="scrollTo('contact')" class="sc-nav-btn">
+        <button type="button" (click)="scrollTo('contact')" class="f-nav-link">
           تماس
         </button>
       </div>
 
-      <!-- Actions -->
-      <div class="flex items-center gap-2 shrink-0">
-        <a
-          routerLink="/preregister"
-          class="hidden sm:inline-flex btn-ghost !px-3.5 !py-2 !text-xs"
-        >
-          پیش‌ثبت‌نام
-        </a>
-        <a
-          [href]="dashboardUrl"
-          target="_blank"
-          rel="noopener"
-          class="btn-primary !px-4 !py-2 !text-xs sm:!text-sm"
-        >
-          ورود به پنل
-        </a>
+      <!-- Left Actions: Primary Pill CTA + Circular Menu Button (as in F-1) -->
+      <div class="f-nav-actions">
+        <a routerLink="/preregister" class="f-signup-pill"> پیش‌ثبت‌نام </a>
+
         <button
           type="button"
           (click)="toggleMobileMenu()"
-          class="lg:hidden p-2 rounded-lg text-[var(--ink)] hover:bg-[var(--brand-soft)] bg-transparent border border-[var(--line)] cursor-pointer"
-          aria-label="منو"
+          class="f-menu-circle"
+          [attr.aria-expanded]="isMobileMenuOpen()"
+          aria-label="منو و دسترسی سریع"
         >
           @if (isMobileMenuOpen()) {
           <svg
-            class="w-5 h-5"
+            viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
             stroke-width="2.2"
-            viewBox="0 0 24 24"
           >
             <path
               stroke-linecap="round"
@@ -107,16 +89,15 @@
           </svg>
           } @else {
           <svg
-            class="w-5 h-5"
+            viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
             stroke-width="2.2"
-            viewBox="0 0 24 24"
           >
             <path
               stroke-linecap="round"
               stroke-linejoin="round"
-              d="M4 6h16M4 12h16M4 18h16"
+              d="M5 9h14M5 15h14"
             />
           </svg>
           }
@@ -125,57 +106,114 @@
     </div>
   </nav>
 
-  <!-- Mobile drawer -->
+  <!-- Dropdown / Mobile Drawer Panel -->
   @if (isMobileMenuOpen()) {
-  <div class="lg:hidden sc-mobile-drawer">
-    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col gap-1">
-      <button type="button" (click)="scrollTo('news')" class="sc-mob-link">
-        اخبار و اطلاعیه‌ها
-      </button>
-      <button type="button" (click)="scrollTo('levels')" class="sc-mob-link">
-        مقاطع و رشته‌ها
-      </button>
-      <button
-        type="button"
-        (click)="scrollTo('facilities')"
-        class="sc-mob-link"
-      >
-        امکانات مدرسه
-      </button>
-      <button type="button" (click)="scrollTo('why')" class="sc-mob-link">
-        دربارهٔ مدرسه
-      </button>
-      <button type="button" (click)="scrollTo('staff')" class="sc-mob-link">
-        کادر آموزشی
-      </button>
-      <button type="button" (click)="scrollTo('contact')" class="sc-mob-link">
-        تماس با ما
-      </button>
-      <div class="border-t border-[var(--line)] my-2 pt-2 flex flex-col gap-1">
-        <a
-          routerLink="/preregister"
-          (click)="closeAll()"
-          class="sc-mob-link no-underline font-bold text-[var(--brand)]"
-          >پیش‌ثبت‌نام آنلاین</a
-        >
-        <a
-          routerLink="/join-us"
-          (click)="closeAll()"
-          class="sc-mob-link no-underline"
-          >همکاری با ما</a
-        >
-        <a
-          routerLink="/faq"
-          (click)="closeAll()"
-          class="sc-mob-link no-underline"
-          >سؤالات متداول</a
-        >
-        <a
-          routerLink="/rules"
-          (click)="closeAll()"
-          class="sc-mob-link no-underline"
-          >قوانین و مقررات</a
-        >
+  <div class="f-drawer">
+    <div class="f-drawer-inner">
+      <div class="f-drawer-grid">
+        <div class="f-drawer-col lg:hidden">
+          <div class="f-drawer-heading">بخش‌های صفحه اصلی</div>
+          <button
+            type="button"
+            (click)="scrollTo('hero')"
+            class="f-drawer-link"
+          >
+            خانه
+          </button>
+          <button type="button" (click)="scrollTo('why')" class="f-drawer-link">
+            درباره مدرسه
+          </button>
+          <button
+            type="button"
+            (click)="scrollTo('levels')"
+            class="f-drawer-link"
+          >
+            مقاطع و رشته‌ها
+          </button>
+          <button
+            type="button"
+            (click)="scrollTo('facilities')"
+            class="f-drawer-link"
+          >
+            امکانات و فضاها
+          </button>
+          <button
+            type="button"
+            (click)="scrollTo('news')"
+            class="f-drawer-link"
+          >
+            اخبار و اطلاعیه‌ها
+          </button>
+          <button
+            type="button"
+            (click)="scrollTo('staff')"
+            class="f-drawer-link"
+          >
+            کادر آموزشی
+          </button>
+          <button
+            type="button"
+            (click)="scrollTo('contact')"
+            class="f-drawer-link"
+          >
+            تماس با ما
+          </button>
+        </div>
+
+        <div class="f-drawer-col">
+          <div class="f-drawer-heading">صفحات و خدمات</div>
+          <a
+            routerLink="/preregister"
+            (click)="closeAll()"
+            class="f-drawer-link"
+          >
+            پیش‌ثبت‌نام آنلاین دانش‌آموزان
+          </a>
+          <a routerLink="/news" (click)="closeAll()" class="f-drawer-link">
+            آرشیو اخبار و اطلاعیه‌ها
+          </a>
+          <a routerLink="/join-us" (click)="closeAll()" class="f-drawer-link">
+            همکاری با مدرسه
+          </a>
+          <a routerLink="/faq" (click)="closeAll()" class="f-drawer-link">
+            سؤالات متداول
+          </a>
+          <a routerLink="/rules" (click)="closeAll()" class="f-drawer-link">
+            قوانین و مقررات
+          </a>
+        </div>
+
+        <div class="f-drawer-col f-drawer-panel-cta">
+          <div class="f-drawer-heading">سامانه مدیریت مدرسه</div>
+          <p class="text-xs leading-6 text-[var(--muted)] m-0 mb-3">
+            ورود مدیران، دبیران، دانش‌آموزان و اولیا به پنل هوشمند مدرسه
+          </p>
+          <a
+            [href]="dashboardUrl"
+            target="_blank"
+            rel="noopener"
+            (click)="closeAll()"
+            class="f-cta-pair"
+          >
+            <span class="f-pill f-pill--primary !h-10 !px-5 !text-xs">
+              ورود به پنل مدیریت
+            </span>
+            <span class="f-circle-arrow f-circle-arrow--accent !w-10 !h-10">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.4"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M17 17L7 7M7 7h8M7 7v8"
+                />
+              </svg>
+            </span>
+          </a>
+        </div>
       </div>
     </div>
   </div>
@@ -186,7 +224,7 @@
 <button
   type="button"
   (click)="scrollTop()"
-  class="back-to-top"
+  class="f-back-top"
   aria-label="بازگشت به بالا"
 >
   <svg

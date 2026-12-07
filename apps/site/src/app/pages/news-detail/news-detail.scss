@@ -3,25 +3,16 @@
 }
 
 .page-main {
-  padding-top: 4.5rem;
-  background: #fff;
+  padding-top: 5.5rem;
+  background: var(--bg);
   min-height: 60vh;
-}
-
-.page-hero {
-  position: relative;
-  padding: 3.5rem 0 2.5rem;
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
-  overflow: hidden;
 }
 
 .page-title {
   margin: 1rem 0 0;
-  font-size: clamp(1.4rem, 3.5vw, 2.1rem);
+  font-size: clamp(1.4rem, 3.5vw, 2.2rem);
   font-weight: 900;
-  color: var(--ink);
-  line-height: 1.6;
+  line-height: 1.55;
 }
 
 .page-hero-wave {

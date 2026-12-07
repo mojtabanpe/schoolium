@@ -1,28 +1,42 @@
-<section
-  id="news"
-  class="relative py-20 px-4 overflow-hidden"
-  style="background: #fff"
->
-  <div class="max-w-6xl mx-auto relative z-10">
-    <div class="animate-on-scroll">
-      <h2 class="section-title">اخبار و اطلاعیه‌ها</h2>
-      <div class="section-bar"></div>
-      <p class="text-center mt-4 mb-12" style="color: var(--muted)">
-        از جدیدترین رویدادها و اطلاعیه‌های مدرسه باخبر شوید
-      </p>
+<section id="news" class="py-14 sm:py-20 px-3 sm:px-6 bg-[var(--bg)]">
+  <div class="max-w-7xl mx-auto">
+    <div
+      class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10"
+    >
+      <div>
+        <span class="f-eyebrow">تازه‌های مدرسه</span>
+        <h2 class="section-title">اخبار و اطلاعیه‌ها</h2>
+      </div>
+
+      <a routerLink="/news" class="f-cta-pair self-start sm:self-auto">
+        <span class="f-pill f-pill--soft">همه اخبار</span>
+        <span class="f-circle-arrow f-circle-arrow--dark" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M17 17L7 7M7 7h8M7 7v8"
+            />
+          </svg>
+        </span>
+      </a>
     </div>
 
     <!-- Loading Skeleton -->
     @if (loading()) {
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
       @for (s of skeletons; track s) {
       <div class="card p-0 overflow-hidden">
-        <div class="skeleton h-44 w-full !rounded-none"></div>
+        <div class="skeleton h-48 w-full !rounded-none"></div>
         <div class="p-6">
           <div class="skeleton h-4 w-1/3 mb-4"></div>
           <div class="skeleton h-6 w-3/4 mb-3"></div>
           <div class="skeleton h-4 w-full mb-2"></div>
-          <div class="skeleton h-4 w-5/6"></div>
         </div>
       </div>
       }
@@ -31,14 +45,12 @@
 
     <!-- News Grid -->
     @if (!loading() && announcements().length > 0) {
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       @for (item of announcements(); track item.id; let i = $index) {
       <a
         [routerLink]="['/news', item.id]"
-        class="animate-on-scroll card card-hover news-card overflow-hidden flex flex-col"
-        [style.transition-delay]="(i * 0.1) + 's'"
+        class="group card card-hover news-card overflow-hidden flex flex-col no-underline"
       >
-        <!-- cover -->
         <div class="news-cover" [class]="'news-cover cover-' + (i % 3)">
           @if (item.image_url) {
           <img
@@ -67,48 +79,37 @@
         </div>
 
         <div class="p-6 flex flex-col flex-1">
-          <h3 class="font-extrabold text-base mb-3" style="color: var(--ink)">
+          <h3
+            class="font-black text-base sm:text-lg mb-3 text-[var(--ink)] group-hover:text-[var(--site-primary)] transition-colors leading-snug"
+          >
             {{ item.title }}
           </h3>
-          <p class="text-sm leading-7 flex-1 mb-5" style="color: var(--muted)">
+          <p class="text-sm leading-7 flex-1 mb-5 text-[var(--muted)]">
             {{ truncate(item.body) }}
           </p>
-          <span class="read-more self-start">
-            بیشتر بخوانید
+          <span
+            class="inline-flex items-center gap-2 text-xs font-extrabold text-[var(--site-primary)] self-start"
+          >
+            مطالعه خبر
             <span aria-hidden="true">←</span>
           </span>
         </div>
       </a>
       }
     </div>
-
-    <div class="text-center mt-12">
-      <a routerLink="/news" class="btn-grad inline-flex">
-        مشاهده همه اخبار
-        <span aria-hidden="true">←</span>
-      </a>
-    </div>
-    }
-
-    <!-- No News -->
-    @if (!loading() && announcements().length === 0 && !error()) {
-    <div class="card text-center py-16">
-      <div class="font-extrabold text-xl mb-2" style="color: var(--ink)">
-        هنوز خبری منتشر نشده
+    } @if (!loading() && announcements().length === 0 && !error()) {
+    <div class="card text-center py-14 px-6">
+      <div class="font-extrabold text-lg mb-2 text-[var(--ink)]">
+        هنوز خبری منتشر نشده است
       </div>
-      <p style="color: var(--muted)">
+      <p class="text-sm text-[var(--muted)] m-0">
         به‌زودی اطلاعیه‌های مدرسه اینجا منتشر می‌شود.
       </p>
     </div>
-    }
-
-    <!-- Error -->
-    @if (error()) {
-    <div class="card text-center py-16">
-      <div class="font-extrabold text-xl mb-2" style="color: #e2566b">
-        {{ error() }}
-      </div>
-      <p style="color: var(--muted)">لطفاً بعداً دوباره سر بزنید.</p>
+    } @if (error()) {
+    <div class="card text-center py-14 px-6">
+      <div class="font-extrabold text-lg mb-2 text-rose-600">{{ error() }}</div>
+      <p class="text-sm text-[var(--muted)] m-0">لطفاً بعداً دوباره سر بزنید.</p>
     </div>
     }
   </div>

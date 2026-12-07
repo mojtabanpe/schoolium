@@ -1,17 +1,23 @@
 @if (loading() || staff().length > 0) {
-<section
-  id="staff"
-  class="relative py-20 px-4 overflow-hidden"
-  style="background: var(--bg-soft)"
->
-  <div class="max-w-6xl mx-auto relative z-10">
-    <div class="animate-on-scroll">
-      <h2 class="section-title">کادر مدرسه</h2>
-      <div class="section-bar"></div>
-      <p class="text-center mt-4 mb-14" style="color: var(--muted)">
-        همکاران ما همواره در تلاش برای ارائه‌ی بهترین خدمات آموزشی و تربیتی
-        هستند
-      </p>
+<section id="staff" class="py-14 sm:py-20 px-3 sm:px-6 bg-[var(--bg)]">
+  <div class="max-w-7xl mx-auto">
+    <div
+      class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10"
+    >
+      <div>
+        <span class="f-eyebrow">همراهان آموزشی</span>
+        <h2 class="section-title">کادر آموزشی و اجرایی</h2>
+      </div>
+
+      @if (hasMore()) {
+      <button
+        type="button"
+        class="f-pill f-pill--soft self-start sm:self-auto"
+        (click)="toggle()"
+      >
+        {{ expanded() ? 'بستن فهرست' : 'مشاهده همه اعضا' }}
+      </button>
+      }
     </div>
 
     @if (loading()) {
@@ -22,11 +28,8 @@
     </div>
     } @else {
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-      @for (member of visible(); track member.id; let i = $index) {
-      <div
-        class="animate-on-scroll card card-hover staff-card"
-        [style.transition-delay]="((i % 4) * 0.08) + 's'"
-      >
+      @for (member of visible(); track member.id) {
+      <div class="card card-hover staff-card">
         <span class="staff-photo" aria-hidden="true">
           <img
             [src]="member.photo_url"
@@ -47,14 +50,7 @@
       </div>
       }
     </div>
-
-    @if (hasMore()) {
-    <div class="flex justify-center mt-12">
-      <button type="button" class="staff-more" (click)="toggle()">
-        {{ expanded() ? 'بستن فهرست' : 'سایر اعضای کادر' }}
-      </button>
-    </div>
-    } }
+    }
   </div>
 </section>
 }

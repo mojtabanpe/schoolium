@@ -20,15 +20,17 @@
   justify-content: center;
   width: 3.1rem;
   height: 3.1rem;
-  border-radius: 1rem;
-  color: #fff;
-  background: var(--grad);
-  box-shadow: 0 8px 18px rgba(30, 90, 160, 0.22);
-  transition: transform 0.3s ease;
+  border-radius: 999px;
+  color: var(--site-primary);
+  background: var(--site-primary-soft);
+  transition:
+    transform 0.25s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
 
   svg {
-    width: 1.5rem;
-    height: 1.5rem;
+    width: 1.4rem;
+    height: 1.4rem;
   }
 }
 

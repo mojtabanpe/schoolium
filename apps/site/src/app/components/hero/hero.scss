@@ -1,62 +1,297 @@
-.sc-masthead {
-  padding: 3.5rem 0 2.75rem;
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
+:host {
+  display: block;
 }
 
-.sc-masthead-kicker {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--muted);
-  margin-bottom: 1rem;
+.f-hero-outer {
+  padding-top: 5.25rem;
+  background: var(--bg);
 }
 
-.sc-kicker-tag {
-  padding: 0.2rem 0.65rem;
-  border-radius: 6px;
-  background: var(--brand-soft);
-  color: var(--brand);
-  font-weight: 700;
+.f-hero-wrap {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 0.25rem 1.25rem 1.5rem;
 }
 
-.sc-kicker-sep {
-  opacity: 0.45;
+.f-hero-card {
+  position: relative;
+  border-radius: 32px;
+  background: var(--site-primary);
+  color: var(--site-primary-ink);
+  overflow: hidden;
+  min-height: 33rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
-.sc-masthead-title {
-  margin: 0 0 1rem;
-  max-width: 46rem;
-  font-size: clamp(1.85rem, 3.8vw, 2.85rem);
+.f-hero-ribbons {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--site-primary-ink);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.f-hero-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: end;
+  gap: 1.5rem;
+  padding: 3.25rem 3.5rem 0;
+  min-height: 33rem;
+}
+
+.f-hero-copy {
+  align-self: center;
+  padding-bottom: 3.25rem;
+  max-width: 34rem;
+}
+
+.f-hero-title {
+  margin: 0 0 1.35rem;
+  font-size: clamp(2.15rem, 4.3vw, 3.55rem);
   font-weight: 900;
   line-height: 1.32;
   letter-spacing: -0.02em;
-  color: var(--ink);
+  color: var(--site-primary-ink);
 }
 
-.sc-masthead-brand {
-  color: var(--brand);
+.f-oval-wrap {
+  position: relative;
+  display: inline-block;
+  padding: 0.05em 0.42em;
+  margin: 0.08em -0.18em;
 }
 
-.sc-masthead-lead {
-  margin: 0 0 1.75rem;
-  max-width: 42rem;
-  font-size: 1rem;
+.f-oval-word {
+  position: relative;
+  z-index: 2;
+}
+
+.f-oval-svg {
+  position: absolute;
+  inset: -10% -10%;
+  width: 120%;
+  height: 120%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.f-hero-lead {
+  margin: 0 0 2rem;
+  font-size: clamp(0.95rem, 1.3vw, 1.08rem);
   line-height: 1.95;
-  color: var(--ink-secondary);
+  color: var(--site-primary-ink-muted);
+  max-width: 30rem;
 }
 
-.sc-masthead-actions {
+.f-hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  align-items: center;
+  gap: 1.15rem;
 }
 
-@media (max-width: 767px) {
-  .sc-masthead {
-    padding: 2.25rem 0 2rem;
+.f-hero-ghost-link {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--site-primary-ink);
+  text-decoration: none;
+  opacity: 0.9;
+  transition: opacity 0.18s ease;
+
+  &:hover {
+    opacity: 1;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+.f-hero-visual {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 29rem;
+  align-self: stretch;
+}
+
+.f-accent-circle {
+  position: absolute;
+  bottom: -4.2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(27rem, 40vw);
+  aspect-ratio: 1;
+  border-radius: 999px;
+  background: var(--site-accent);
+  box-shadow: 0 0 0 10px rgba(255, 255, 255, 0.24);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+}
+
+.f-circle-fallback-icon {
+  width: 7rem;
+  height: 7rem;
+  margin-bottom: 4.5rem;
+}
+
+.f-hero-student {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: auto;
+  max-width: min(21rem, 90%);
+  height: 29.5rem;
+  object-fit: contain;
+  object-position: bottom center;
+  filter: drop-shadow(0 16px 28px rgba(19, 24, 16, 0.18));
+}
+
+/* Recessed White Corner Card (bottom-left in RTL) */
+.f-hero-cutout {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: 4;
+  background: #ffffff;
+  color: var(--ink);
+  border-top-right-radius: 28px;
+  padding: 1.15rem 1.85rem 1.05rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+  min-width: min(27rem, 48%);
+  box-shadow: 0 -4px 20px rgba(19, 24, 16, 0.04);
+}
+
+.f-cutout-number {
+  font-size: clamp(1.85rem, 2.8vw, 2.4rem);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.f-cutout-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+  max-width: 11.5rem;
+}
+
+.f-cutout-avatars {
+  display: flex;
+  align-items: center;
+  margin-right: auto;
+
+  img {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 999px;
+    object-fit: cover;
+    border: 2.5px solid #ffffff;
+    background: var(--surface-alt);
+    margin-right: -0.65rem;
+
+    &:first-child {
+      margin-right: 0;
+    }
+  }
+}
+
+@media (max-width: 1024px) {
+  .f-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 2.5rem 2rem 0;
+    min-height: auto;
+    gap: 1rem;
+  }
+
+  .f-hero-copy {
+    padding-bottom: 1rem;
+    max-width: 100%;
+  }
+
+  .f-hero-visual {
+    min-height: 21rem;
+  }
+
+  .f-accent-circle {
+    width: 19rem;
+    bottom: -3.5rem;
+  }
+
+  .f-hero-student {
+    height: 22rem;
+    max-width: 16rem;
+  }
+
+  .f-hero-cutout {
+    position: relative;
+    border-top-right-radius: 22px;
+    border-top-left-radius: 22px;
+    margin: 0 1rem;
+    min-width: 0;
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 640px) {
+  .f-hero-outer {
+    padding-top: 4.5rem;
+  }
+
+  .f-hero-wrap {
+    padding: 0.25rem 0.75rem 1rem;
+  }
+
+  .f-hero-card {
+    border-radius: 24px;
+    min-height: auto;
+  }
+
+  .f-hero-grid {
+    padding: 2rem 1.25rem 0;
+  }
+
+  .f-hero-title {
+    font-size: 1.9rem;
+    margin-bottom: 1rem;
+  }
+
+  .f-hero-lead {
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .f-hero-visual {
+    min-height: 17.5rem;
+  }
+
+  .f-accent-circle {
+    width: 15.5rem;
+    bottom: -3rem;
+  }
+
+  .f-hero-student {
+    height: 18rem;
+    max-width: 13rem;
+  }
+
+  .f-hero-cutout {
+    margin: 0 0.75rem;
+    padding: 0.9rem 1rem;
+    gap: 0.75rem;
+    flex-wrap: wrap;
   }
 }
