@@ -1,5 +1,12 @@
 packages:
+  - 'apps/api'
   - 'packages/*'
+
+publicHoistPattern:
+  - '*types*'
+  - '*eslint*'
+  - '@angular-devkit/*'
+  - 'browserslist'
 
 allowBuilds:
   '@parcel/watcher': true

@@ -1,0 +1,9 @@
+{
+  "name": "data-client",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/data-client/src",
+  "projectType": "library",
+  "tags": [],
+  "// targets": "to see all targets run: nx show project data-client --web",
+  "targets": {}
+}

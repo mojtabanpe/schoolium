@@ -13,186 +13,1492 @@ enum Role {
   SUPER_ADMIN
   ADMIN
   TEACHER
+  /// Everyone on the staff who is not a teacher — the deputies and the office. They
+  /// hold a teacher's permissions, but are not tied to one class: they read the whole
+  /// lesson repository and they are the ones who excuse an absence.
+  STAFF
   STUDENT
   PARENT
 }
 
-/**
- * School-level role carried by a membership; distinct from the platform Role.
- */
-enum SchoolRole {
-  ADMIN
-  TEACHER
-  STUDENT
-  PARENT
+enum JobRunStatus {
+  RUNNING
+  SUCCEEDED
+  FAILED
+}
+
+enum NotificationChannel {
+  IN_APP
+  SMS
+}
+
+enum NotificationDeliveryStatus {
+  PENDING
+  SENT
+  FAILED
+  SKIPPED
+}
+
+/// A bell is either a lesson or the school's entry window. Entry is roll-called like a
+/// lesson but may overlap the first one (the gate stays open till 7:45 while class
+/// starts at 7:30), never appears on a timetable, and is what the morning sweep reads.
+enum PeriodKind {
+  ENTRY
+  CLASS
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  EXCUSED
+}
+
+enum BillingItemKind {
+  SETUP
+  SUPPORT
+  EXTRA
+}
+
+enum BillingItemStatus {
+  PENDING
+  PAID
+  CANCELLED
+}
+
+enum ExcuseStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+/// Every owner an attachment can hang off. Adding a value here is the whole cost of
+/// giving a new feature file uploads — the storage layout, the row and the access
+/// check all key off it.
+enum AttachmentOwnerType {
+  EXAM
+  ASSIGNMENT
+  LESSON_REPOSITORY
+  ABSENCE_EXCUSE
+  ASSIGNMENT_SUBMISSION
+  MARKED_PAPER
+  STUDENT_DOCUMENT
+  CONSENT_FORM
+  INVOICE_CHEQUE
+  COURSE_MATERIAL
+  EXAM_ANSWER
+}
+
+/// How a submission was marked. A rubric grade is the sum of its criterion scores;
+/// a simple grade is a single number the teacher typed.
+enum GradeKind {
+  SIMPLE
+  RUBRIC
+}
+
+enum QuestionKind {
+  MULTIPLE_CHOICE
+  FREE_RESPONSE
+}
+
+/// P2-8: quizzes and practice sets are `Exam` rows with a different flag, not parallel
+/// models — everything downstream (attempts, marking, the calendar) reads one table.
+enum ExamKind {
+  EXAM
+  QUIZ
+  PRACTICE
+}
+
+enum ExamAttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
+  MARKED
+}
+
+enum CounselingAppointmentStatus {
+  REQUESTED
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+  NO_SHOW
+}
+
+enum SuggestionCategory {
+  EDUCATION
+  FACILITIES
+  WELFARE
+  DISCIPLINE
+  OTHER
+}
+
+enum SuggestionStatus {
+  NEW
+  IN_REVIEW
+  ANSWERED
+  REJECTED
+}
+
+/// P9-5. Who may open a course material. `PUBLIC` is the school-wide repository every
+/// signed-in member can read; `CLASS` narrows it to one class's students; `STAFF` keeps
+/// it among teachers and management. The audience is the whole access rule — there is
+/// no second flag — so a file cannot be published by editing one field and hidden by
+/// another disagreeing with it.
+enum MaterialAudience {
+  PUBLIC
+  CLASS
+  STAFF
+}
+
+enum EnrollmentEventKind {
+  ENROLLED
+  TRANSFERRED_IN
+  TRANSFERRED_OUT
+  PROMOTED
+  GRADUATED
+  WITHDRAWN
+}
+
+enum ActivityKind {
+  COMPETITION
+  TRIP
+  CLASS
+}
+
+enum EnrollmentStatus {
+  ENROLLED
+  WAITLISTED
+  CANCELLED
+}
+
+enum ConsentStatus {
+  PENDING
+  GRANTED
+  DECLINED
+}
+
+enum InvoiceStatus {
+  DRAFT
+  ISSUED
+  PARTIALLY_PAID
+  PAID
+  CANCELLED
+}
+
+/// How a payment reached the school. No gateway is connected in this phase (see
+/// README), so every value here is something a finance clerk recorded by hand;
+/// adding `ONLINE` later is one new value and no schema change.
+enum PaymentMethod {
+  CASH
+  BANK_TRANSFER
+  CARD
+  CHEQUE
+  WAIVER
+}
+
+/// P7-11. Whether the school has the cheque for an instalment in hand. Two states,
+/// not a free-text note, because "did we get the cheque?" is asked of a list and has
+/// to be answerable without reading anything.
+enum ChequeStatus {
+  NOT_REGISTERED
+  REGISTERED
+}
+
+enum BehaviorReportKind {
+  DISCIPLINARY
+  ACADEMIC
+  WELLBEING
+}
+
+enum ParentMeetingStatus {
+  REQUESTED
+  SCHEDULED
+  HELD
+  NOT_HELD
+  CANCELLED
 }
 
 model User {
-  id           String   @id @default(uuid())
-  email        String   @unique
-  username     String   @unique
-  passwordHash String
-  displayName  String
-  role         Role     @default(STUDENT)
-  isActive     Boolean  @default(true)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id                           String                  @id @default(uuid()) @db.Uuid
+  email                        String                  @unique @db.VarChar(320)
+  username                     String                  @unique @db.VarChar(64)
+  passwordHash                 String                  @map("password_hash") @db.VarChar(255)
+  fullName                     String                  @map("full_name") @db.VarChar(160)
+  phone                        String?                 @db.VarChar(32)
+  avatarUrl                    String?                 @map("avatar_url") @db.Text
+  /// The one class a student sits in. Classes still live in `app_records`, so no foreign key.
+  classId                      String?                 @map("class_id") @db.Uuid
+  role                         Role
+  isActive                     Boolean                 @default(true) @map("is_active")
+  isDemo                       Boolean                 @default(false) @map("is_demo")
+  tokenVersion                 Int                     @default(0) @map("token_version")
+  lastLoginAt                  DateTime?               @map("last_login_at") @db.Timestamptz(3)
+  createdAt                    DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                    DateTime                @updatedAt @map("updated_at") @db.Timestamptz(3)
+  memberships                  SchoolMembership[]
+  permissions                  UserPermission[]
+  refreshTokens                RefreshToken[]
+  auditEvents                  AuditLog[]              @relation("AuditActor")
+  attendanceSessionsCreated    AttendanceSession[]     @relation("AttendanceSessionCreator")
+  attendanceSessionsTaught     AttendanceSession[]     @relation("AttendanceSessionTeacher")
+  attendanceRecords            AttendanceRecord[]      @relation("AttendanceStudent")
+  attendanceRecordsRecorded    AttendanceRecord[]      @relation("AttendanceRecorder")
+  excusesSubmitted             AbsenceExcuse[]         @relation("ExcuseSubmitter")
+  excusesReviewed              AbsenceExcuse[]         @relation("ExcuseReviewer")
+  notifications                Notification[]
+  attachmentsUploaded          Attachment[]            @relation("AttachmentUploader")
+  assignmentSubmissions        AssignmentSubmission[]  @relation("SubmissionStudent")
+  submissionsGraded            SubmissionGrade[]       @relation("SubmissionGrader")
+  rubricsCreated               Rubric[]                @relation("RubricAuthor")
+  rubricsAttached              AssignmentRubric[]      @relation("AssignmentRubricAttacher")
+  questionsAuthored            Question[]              @relation("QuestionAuthor")
+  questionBanksOwned           QuestionBank[]          @relation("QuestionBankOwner")
+  examsCreated                 Exam[]                  @relation("ExamCreator")
+  examAttempts                 ExamAttempt[]           @relation("ExamAttemptStudent")
+  examAttemptsMarked           ExamAttempt[]           @relation("ExamAttemptMarker")
+  scheduleEntries              WeeklyScheduleEntry[]   @relation("ScheduleTeacher")
+  classSubjectsTaught          ClassSubject[]          @relation("ClassSubjectTeacher")
+  counselorAvailability        CounselorAvailability[] @relation("CounselorSlots")
+  appointmentsAsCounselor      CounselingAppointment[] @relation("AppointmentCounselor")
+  appointmentsAsStudent        CounselingAppointment[] @relation("AppointmentStudent")
+  appointmentsRequested        CounselingAppointment[] @relation("AppointmentRequester")
+  counselingThreadsAsCounselor CounselingThread[]      @relation("ThreadCounselor")
+  counselingThreadsAsStudent   CounselingThread[]      @relation("ThreadStudent")
+  counselingMessages           CounselingMessage[]     @relation("CounselingSender")
+  behaviorReportsAbout         BehaviorReport[]        @relation("BehaviorSubject")
+  behaviorReportsFiled         BehaviorReport[]        @relation("BehaviorReporter")
+  riskScore                    StudentRiskScore?       @relation("RiskSubject")
+  invoices                     Invoice[]               @relation("InvoiceStudent")
+  invoicesIssued               Invoice[]               @relation("InvoiceIssuer")
+  paymentsRecorded             Payment[]               @relation("PaymentRecorder")
+  chequesRegistered            InvoiceCheque[]         @relation("ChequeRegistrar")
+  tuitionPlansCreated          TuitionPlan[]           @relation("TuitionPlanAuthor")
+  activitiesCreated            Activity[]              @relation("ActivityOrganizer")
+  activityEnrollments          ActivityEnrollment[]    @relation("EnrollmentStudent")
+  consentForms                 ConsentForm[]           @relation("ConsentStudent")
+  consentDecisions             ConsentForm[]           @relation("ConsentParent")
+  buffetMenusCreated           BuffetMenu[]            @relation("BuffetMenuAuthor")
+  buffetOrders                 BuffetOrder[]           @relation("BuffetOrderStudent")
+  suggestionsSubmitted         Suggestion[]            @relation("SuggestionAuthor")
+  suggestionsReceived          Suggestion[]            @relation("SuggestionRecipient")
+  suggestionsHandled           Suggestion[]            @relation("SuggestionHandler")
+  materialsUploaded            CourseMaterial[]        @relation("MaterialUploader")
+  studentProfile               StudentProfile?         @relation("StudentProfileSubject")
+  enrollmentEvents             EnrollmentEvent[]       @relation("EnrollmentEventStudent")
+  parentMeetingsAsStudent      ParentMeetingRequest[]  @relation("ParentMeetingStudent")
+  parentMeetingsAsParent       ParentMeetingRequest[]  @relation("ParentMeetingParent")
+  parentMeetingsHandled        ParentMeetingRequest[]  @relation("ParentMeetingHandler")
 
-  refreshTokens RefreshToken[]
-  memberships   SchoolMembership[]
+  @@index([role, isActive])
+  @@index([classId])
+  @@map("users")
+}
+
+model Permission {
+  key         String           @id @db.VarChar(80)
+  label       String           @db.VarChar(160)
+  description String?          @db.Text
+  roles       RolePermission[]
+  users       UserPermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  role          Role
+  permissionKey String     @map("permission_key") @db.VarChar(80)
+  permission    Permission @relation(fields: [permissionKey], references: [key], onDelete: Cascade)
+
+  @@id([role, permissionKey])
+  @@index([permissionKey])
+  @@map("role_permissions")
+}
+
+model UserPermission {
+  userId        String     @map("user_id") @db.Uuid
+  permissionKey String     @map("permission_key") @db.VarChar(80)
+  user          User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  permission    Permission @relation(fields: [permissionKey], references: [key], onDelete: Cascade)
+
+  @@id([userId, permissionKey])
+  @@index([permissionKey])
+  @@map("user_permissions")
 }
 
 model RefreshToken {
-  id        String    @id @default(uuid())
-  tokenHash String    @unique
-  userId    String
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash") @db.Char(64)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  // Tokens minted within one login share a familyId; reuse detection revokes the whole family.
-  familyId  String
-  expiresAt DateTime
-  revokedAt DateTime?
-  createdAt DateTime  @default(now())
 
-  @@index([userId])
-  @@index([familyId])
+  @@index([userId, expiresAt])
+  @@map("refresh_tokens")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String?  @map("actor_id") @db.Uuid
+  action     String   @db.VarChar(120)
+  entityType String?  @map("entity_type") @db.VarChar(120)
+  entityId   String?  @map("entity_id") @db.VarChar(120)
+  metadata   Json?
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  actor      User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId, createdAt])
+  @@index([entityType, entityId])
+  @@map("audit_logs")
+}
+
+model AppRecord {
+  sourceTable String   @map("source_table") @db.VarChar(160)
+  sourceId    String   @map("source_id") @db.VarChar(160)
+  payload     Json
+  importedAt  DateTime @updatedAt @map("imported_at") @db.Timestamptz(3)
+
+  @@id([sourceTable, sourceId])
+  @@index([sourceTable])
+  @@map("app_records")
+}
+
+model SchoolPeriod {
+  id              String                @id @default(uuid()) @db.Uuid
+  name            String                @db.VarChar(80)
+  sortOrder       Int                   @unique @map("sort_order")
+  startMinute     Int                   @map("start_minute")
+  endMinute       Int                   @map("end_minute")
+  kind            PeriodKind            @default(CLASS)
+  isActive        Boolean               @default(true) @map("is_active")
+  createdAt       DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
+  sessions        AttendanceSession[]
+  scheduleEntries WeeklyScheduleEntry[]
+
+  @@index([isActive, sortOrder])
+  @@map("school_periods")
+}
+
+model AttendanceSession {
+  id          String             @id @default(uuid()) @db.Uuid
+  classId     String             @map("class_id") @db.Uuid
+  periodId    String             @map("period_id") @db.Uuid
+  date        DateTime           @db.Date
+  teacherId   String?            @map("teacher_id") @db.Uuid
+  createdById String             @map("created_by_id") @db.Uuid
+  createdAt   DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  period      SchoolPeriod       @relation(fields: [periodId], references: [id], onDelete: Restrict)
+  teacher     User?              @relation("AttendanceSessionTeacher", fields: [teacherId], references: [id], onDelete: SetNull)
+  createdBy   User               @relation("AttendanceSessionCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  records     AttendanceRecord[]
+
+  @@unique([classId, periodId, date])
+  @@index([periodId])
+  @@index([teacherId, date])
+  @@index([date, classId])
+  @@index([createdById])
+  @@map("attendance_sessions")
+}
+
+model AttendanceRecord {
+  id           String            @id @default(uuid()) @db.Uuid
+  sessionId    String            @map("session_id") @db.Uuid
+  studentId    String            @map("student_id") @db.Uuid
+  status       AttendanceStatus
+  note         String?           @db.Text
+  recordedById String            @map("recorded_by_id") @db.Uuid
+  recordedAt   DateTime          @default(now()) @map("recorded_at") @db.Timestamptz(3)
+  updatedAt    DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  session      AttendanceSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  student      User              @relation("AttendanceStudent", fields: [studentId], references: [id], onDelete: Restrict)
+  recordedBy   User              @relation("AttendanceRecorder", fields: [recordedById], references: [id], onDelete: Restrict)
+  excuse       AbsenceExcuse?
+
+  @@unique([sessionId, studentId])
+  @@index([studentId, status, recordedAt])
+  @@index([recordedById])
+  @@map("attendance_records")
+}
+
+model AbsenceExcuse {
+  id            String           @id @default(uuid()) @db.Uuid
+  recordId      String           @unique @map("record_id") @db.Uuid
+  submittedById String           @map("submitted_by_id") @db.Uuid
+  reason        String           @db.Text
+  status        ExcuseStatus     @default(PENDING)
+  reviewedById  String?          @map("reviewed_by_id") @db.Uuid
+  decisionNote  String?          @map("decision_note") @db.Text
+  submittedAt   DateTime         @default(now()) @map("submitted_at") @db.Timestamptz(3)
+  reviewedAt    DateTime?        @map("reviewed_at") @db.Timestamptz(3)
+  record        AttendanceRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  submittedBy   User             @relation("ExcuseSubmitter", fields: [submittedById], references: [id], onDelete: Restrict)
+  reviewedBy    User?            @relation("ExcuseReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([status, submittedAt])
+  @@index([submittedById])
+  @@index([reviewedById])
+  @@map("absence_excuses")
+}
+
+model AttendanceSetting {
+  id                      String   @id @default("default") @db.VarChar(32)
+  monthlyAbsenceThreshold Int      @default(3) @map("monthly_absence_threshold")
+  morningCutoffMinute     Int      @default(450) @map("morning_cutoff_minute")
+  updatedAt               DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("attendance_settings")
+}
+
+/// One execution of a scheduled job. Background work is invisible by default — a cron
+/// that silently stops firing looks exactly like a quiet day — so every run is recorded
+/// whether it succeeds or throws, and staff can read the history back.
+/// A one-time login code sent by SMS. The code itself is never stored — only a bcrypt
+/// hash of it, like a password — so a dump of this table cannot be used to log in, and
+/// a six-digit code could otherwise be brute-forced from a plain hash in seconds.
+///
+/// Keyed on the phone number rather than the user: the number is what the family types,
+/// and a challenge is created and rate-limited even when no account matches it, so the
+/// response cannot be used to find out which numbers the school holds.
+model OtpChallenge {
+  id         String    @id @default(uuid()) @db.Uuid
+  phone      String    @db.VarChar(32)
+  codeHash   String    @map("code_hash") @db.VarChar(255)
+  /// Null when no family account matched; the challenge still exists, and verifying it fails.
+  userId     String?   @map("user_id") @db.Uuid
+  attempts   Int       @default(0)
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(3)
+  consumedAt DateTime? @map("consumed_at") @db.Timestamptz(3)
+  requestIp  String?   @map("request_ip") @db.VarChar(64)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([phone, createdAt])
+  @@map("otp_challenges")
+}
+
+model JobRun {
+  id          String       @id @default(uuid()) @db.Uuid
+  name        String       @db.VarChar(80)
+  status      JobRunStatus @default(RUNNING)
+  detail      String?      @db.Text
+  error       String?      @db.Text
+  triggeredBy String?      @map("triggered_by") @db.Uuid
+  startedAt   DateTime     @default(now()) @map("started_at") @db.Timestamptz(3)
+  finishedAt  DateTime?    @map("finished_at") @db.Timestamptz(3)
+
+  @@index([name, startedAt])
+  @@index([status])
+  @@map("job_runs")
+}
+
+/// One notification, independent of how it reaches the user. The table keeps its
+/// original name so the rename from `DashboardNotification` costs no data migration.
+model Notification {
+  id         String                 @id @default(uuid()) @db.Uuid
+  userId     String                 @map("user_id") @db.Uuid
+  type       String                 @db.VarChar(80)
+  title      String                 @db.VarChar(180)
+  body       String?                @db.Text
+  link       String?                @db.Text
+  dedupeKey  String?                @unique @map("dedupe_key") @db.VarChar(200)
+  readAt     DateTime?              @map("read_at") @db.Timestamptz(3)
+  createdAt  DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  user       User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deliveries NotificationDelivery[]
+
+  @@index([userId, readAt, createdAt])
+  @@map("dashboard_notifications")
+}
+
+/// Per-channel delivery attempt — the outbox. `IN_APP` rows are marked SENT the
+/// moment they are written, because the notification row itself *is* the delivery.
+/// `SMS` rows start PENDING and the IranPayamak worker records each delivery outcome.
+model NotificationDelivery {
+  id             String                     @id @default(uuid()) @db.Uuid
+  notificationId String                     @map("notification_id") @db.Uuid
+  channel        NotificationChannel
+  status         NotificationDeliveryStatus @default(PENDING)
+  destination    String?                    @db.VarChar(180)
+  attempts       Int                        @default(0)
+  lastError      String?                    @map("last_error") @db.Text
+  sentAt         DateTime?                  @map("sent_at") @db.Timestamptz(3)
+  createdAt      DateTime                   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime                   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  notification   Notification               @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+
+  @@unique([notificationId, channel])
+  @@index([status, channel, createdAt])
+  @@map("notification_deliveries")
+}
+
+/// What the school owes the vendor for building and running this platform. This is the
+/// *vendor* ledger, deliberately separate from the tuition invoices of phase 7 — different
+/// payer, different audience, and it must never surface next to school finance data.
+/// No table here is in the `/data/query` allow-list; `BillingController` is the only reader,
+/// and it is gated on SUPER_ADMIN plus the passphrase in `BILLING_ACCESS_PASSWORD`.
+model BillingItem {
+  id          String            @id @default(uuid()) @db.Uuid
+  title       String            @db.VarChar(180)
+  description String?           @db.Text
+  kind        BillingItemKind   @default(SETUP)
+  /// Toman. Decimal rather than Int so a rial-denominated figure never silently overflows.
+  amount      Decimal           @db.Decimal(14, 2)
+  dueDate     DateTime?         @map("due_date") @db.Date
+  status      BillingItemStatus @default(PENDING)
+  sortOrder   Int               @default(0) @map("sort_order")
+  createdAt   DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  payments    BillingPayment[]
+
+  @@index([status, dueDate])
+  @@map("billing_items")
+}
+
+/// A payment the school actually made. `itemId` is nullable so an on-account transfer that
+/// does not map to one line still counts toward the balance.
+model BillingPayment {
+  id        String       @id @default(uuid()) @db.Uuid
+  itemId    String?      @map("item_id") @db.Uuid
+  amount    Decimal      @db.Decimal(14, 2)
+  paidAt    DateTime     @map("paid_at") @db.Date
+  method    String?      @db.VarChar(60)
+  reference String?      @db.VarChar(120)
+  note      String?      @db.Text
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  item      BillingItem? @relation(fields: [itemId], references: [id], onDelete: SetNull)
+
+  @@index([paidAt])
+  @@index([itemId])
+  @@map("billing_payments")
+}
+
+/// The recurring support retainer — a singleton row, like `AttendanceSetting`.
+model BillingSubscription {
+  id           String    @id @default("default") @db.VarChar(32)
+  title        String    @default("پشتیبانی و میزبانی") @db.VarChar(180)
+  amount       Decimal   @db.Decimal(14, 2)
+  periodMonths Int       @default(12) @map("period_months")
+  nextDueDate  DateTime? @map("next_due_date") @db.Date
+  note         String?   @db.Text
+  isActive     Boolean   @default(true) @map("is_active")
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("billing_subscription")
+}
+
+/// One file belonging to something else. `ownerType` + `ownerId` instead of a foreign
+/// key per feature: excuses, submissions, marked papers, student documents and consent
+/// forms all want the same three columns, and a nullable FK per owner would grow one
+/// more column with every phase.
+///
+/// A file uploaded through the API has `bucket` + `path` and is deleted from storage
+/// with the row. A file the browser uploaded straight to Supabase has only `url`; the
+/// row records it so the rest of the app never has to care which route it took.
+model Attachment {
+  id           String              @id @default(uuid()) @db.Uuid
+  ownerType    AttachmentOwnerType @map("owner_type")
+  /// Not a UUID column: some owners are `app_records` rows keyed by their source id.
+  ownerId      String              @map("owner_id") @db.VarChar(64)
+  bucket       String?             @db.VarChar(80)
+  path         String?             @db.Text
+  url          String?             @db.Text
+  fileName     String              @map("file_name") @db.VarChar(255)
+  mimeType     String?             @map("mime_type") @db.VarChar(160)
+  sizeBytes    Int?                @map("size_bytes")
+  /// What the file is within its owner, e.g. a course material's «درسنامه» or
+  /// «نمونه سوال» (P14-1). Free text; null is an unlabelled file.
+  label        String?             @db.VarChar(40)
+  uploadedById String?             @map("uploaded_by_id") @db.Uuid
+  createdAt    DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  uploadedBy   User?               @relation("AttachmentUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  @@index([ownerType, ownerId])
+  @@index([uploadedById])
+  @@map("attachments")
+}
+
+/// A parent meeting the deputy owes a family after too many absences in one month.
+/// One row per student per month (`monthKey`), so re-running the scan tops up the
+/// absence count instead of stacking a second request for the same month.
+model ParentMeetingRequest {
+  id           String              @id @default(uuid()) @db.Uuid
+  studentId    String              @map("student_id") @db.Uuid
+  parentId     String?             @map("parent_id") @db.Uuid
+  monthKey     String              @map("month_key") @db.VarChar(7)
+  absenceCount Int                 @map("absence_count")
+  threshold    Int
+  status       ParentMeetingStatus @default(REQUESTED)
+  scheduledAt  DateTime?           @map("scheduled_at") @db.Timestamptz(3)
+  location     String?             @db.VarChar(180)
+  minutes      String?             @db.Text
+  handledById  String?             @map("handled_by_id") @db.Uuid
+  createdAt    DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+  student      User                @relation("ParentMeetingStudent", fields: [studentId], references: [id], onDelete: Cascade)
+  parent       User?               @relation("ParentMeetingParent", fields: [parentId], references: [id], onDelete: SetNull)
+  handledBy    User?               @relation("ParentMeetingHandler", fields: [handledById], references: [id], onDelete: SetNull)
+
+  @@unique([studentId, monthKey])
+  @@index([status, scheduledAt])
+  @@index([parentId])
+  @@index([handledById])
+  @@map("parent_meeting_requests")
+}
+
+/// A student's answer to one assignment. Assignments themselves still live in
+/// `app_records` (`public.assignments`), so `assignmentId` is a plain column rather
+/// than a foreign key — the same shape `AttendanceSession.classId` already uses.
+///
+/// One row per student per assignment: re-submitting before the deadline replaces the
+/// previous answer instead of queueing a second one, and `isLate` is frozen at the
+/// moment of submission so a later change to the due date cannot rewrite history.
+model AssignmentSubmission {
+  id           String           @id @default(uuid()) @db.Uuid
+  assignmentId String           @map("assignment_id") @db.Uuid
+  studentId    String           @map("student_id") @db.Uuid
+  text         String?          @db.Text
+  isLate       Boolean          @default(false) @map("is_late")
+  submittedAt  DateTime         @default(now()) @map("submitted_at") @db.Timestamptz(3)
+  updatedAt    DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  student      User             @relation("SubmissionStudent", fields: [studentId], references: [id], onDelete: Cascade)
+  grade        SubmissionGrade?
+
+  @@unique([assignmentId, studentId])
+  @@index([studentId, submittedAt])
+  @@index([assignmentId, isLate])
+  @@map("assignment_submissions")
+}
+
+/// The teacher's marking of one submission. `score` is stored even for a rubric grade
+/// (as the sum of its criteria) so every report can read one column.
+model SubmissionGrade {
+  id           String                     @id @default(uuid()) @db.Uuid
+  submissionId String                     @unique @map("submission_id") @db.Uuid
+  kind         GradeKind                  @default(SIMPLE)
+  score        Decimal                    @db.Decimal(6, 2)
+  maxScore     Decimal                    @map("max_score") @db.Decimal(6, 2)
+  feedback     String?                    @db.Text
+  gradedById   String                     @map("graded_by_id") @db.Uuid
+  gradedAt     DateTime                   @default(now()) @map("graded_at") @db.Timestamptz(3)
+  updatedAt    DateTime                   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  submission   AssignmentSubmission       @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  gradedBy     User                       @relation("SubmissionGrader", fields: [gradedById], references: [id], onDelete: Restrict)
+  criteria     SubmissionCriterionScore[]
+
+  @@index([gradedById, gradedAt])
+  @@map("submission_grades")
+}
+
+/// A reusable marking scheme. Criteria are versioned by nothing: editing a rubric that
+/// has already been used would silently restate past marks, so `isActive` retires one
+/// instead and old grades keep pointing at the criteria they were given under.
+model Rubric {
+  id          String             @id @default(uuid()) @db.Uuid
+  title       String             @db.VarChar(160)
+  description String?            @db.Text
+  subjectId   String?            @map("subject_id") @db.Uuid
+  isActive    Boolean            @default(true) @map("is_active")
+  createdById String             @map("created_by_id") @db.Uuid
+  createdAt   DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy   User               @relation("RubricAuthor", fields: [createdById], references: [id], onDelete: Restrict)
+  criteria    RubricCriterion[]
+  assignments AssignmentRubric[]
+
+  @@index([isActive, title])
+  @@index([createdById])
+  @@map("rubrics")
+}
+
+model RubricCriterion {
+  id          String                     @id @default(uuid()) @db.Uuid
+  rubricId    String                     @map("rubric_id") @db.Uuid
+  title       String                     @db.VarChar(160)
+  description String?                    @db.Text
+  maxScore    Decimal                    @map("max_score") @db.Decimal(6, 2)
+  sortOrder   Int                        @map("sort_order")
+  rubric      Rubric                     @relation(fields: [rubricId], references: [id], onDelete: Cascade)
+  scores      SubmissionCriterionScore[]
+
+  @@unique([rubricId, sortOrder])
+  @@map("rubric_criteria")
+}
+
+model SubmissionCriterionScore {
+  id          String          @id @default(uuid()) @db.Uuid
+  gradeId     String          @map("grade_id") @db.Uuid
+  criterionId String          @map("criterion_id") @db.Uuid
+  score       Decimal         @db.Decimal(6, 2)
+  comment     String?         @db.Text
+  grade       SubmissionGrade @relation(fields: [gradeId], references: [id], onDelete: Cascade)
+  criterion   RubricCriterion @relation(fields: [criterionId], references: [id], onDelete: Restrict)
+
+  @@unique([gradeId, criterionId])
+  @@index([criterionId])
+  @@map("submission_criterion_scores")
+}
+
+/// Which rubric an assignment is marked against. One per assignment, so the marking
+/// screen never has to ask the teacher to pick one twice.
+model AssignmentRubric {
+  assignmentId String   @id @map("assignment_id") @db.Uuid
+  rubricId     String   @map("rubric_id") @db.Uuid
+  attachedById String   @map("attached_by_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  rubric       Rubric   @relation(fields: [rubricId], references: [id], onDelete: Cascade)
+  attachedBy   User     @relation("AssignmentRubricAttacher", fields: [attachedById], references: [id], onDelete: Restrict)
+
+  @@index([rubricId])
+  @@index([attachedById])
+  @@map("assignment_rubrics")
+}
+
+/// A pool of questions, usually per subject. Kept separate from `Exam` so the same
+/// question can be reused by a quiz, a practice set and a term exam.
+model QuestionBank {
+  id          String     @id @default(uuid()) @db.Uuid
+  title       String     @db.VarChar(160)
+  subjectId   String?    @map("subject_id") @db.Uuid
+  description String?    @db.Text
+  isActive    Boolean    @default(true) @map("is_active")
+  ownerId     String     @map("owner_id") @db.Uuid
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  owner       User       @relation("QuestionBankOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  questions   Question[]
+
+  @@index([isActive, title])
+  @@index([ownerId])
+  @@map("question_banks")
+}
+
+/// One question. `options` holds the choices of a multiple-choice question as
+/// `[{ id, text }]`, and `correctOptionId` the answer — kept out of every student-facing
+/// payload by `ExamsService`, never by the UI alone.
+///
+/// `topic` is a plain tag rather than a table: the requirement is "questions tagged by
+/// subject and topic", and a topic taxonomy nobody maintains is worse than a string.
+model Question {
+  id              String         @id @default(uuid()) @db.Uuid
+  bankId          String         @map("bank_id") @db.Uuid
+  kind            QuestionKind
+  text            String         @db.Text
+  options         Json?
+  correctOptionId String?        @map("correct_option_id") @db.VarChar(40)
+  answerNote      String?        @map("answer_note") @db.Text
+  topic           String?        @db.VarChar(120)
+  defaultPoints   Decimal        @default(1) @map("default_points") @db.Decimal(6, 2)
+  createdById     String         @map("created_by_id") @db.Uuid
+  createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  bank            QuestionBank   @relation(fields: [bankId], references: [id], onDelete: Cascade)
+  createdBy       User           @relation("QuestionAuthor", fields: [createdById], references: [id], onDelete: Restrict)
+  examQuestions   ExamQuestion[]
+
+  @@index([bankId, kind])
+  @@index([topic])
+  @@index([createdById])
+  @@map("questions")
+}
+
+/// An exam, quiz or practice set. `classId` is an `app_records` class, like everywhere
+/// else. Nothing is visible to students until `isPublished`.
+model Exam {
+  id              String         @id @default(uuid()) @db.Uuid
+  kind            ExamKind       @default(EXAM)
+  title           String         @db.VarChar(180)
+  /// The first class the paper is set for; kept so single-class readers keep working.
+  classId         String         @map("class_id") @db.Uuid
+  /// Every class sitting the paper — a joint exam is one paper for several classes.
+  /// Always includes `classId`.
+  classIds        String[]       @default([]) @map("class_ids") @db.Uuid
+  subjectId       String?        @map("subject_id") @db.Uuid
+  scheduledAt     DateTime?      @map("scheduled_at") @db.Timestamptz(3)
+  durationMinutes Int?           @map("duration_minutes")
+  /// The full mark of a paper set as a file rather than as bank questions — there are
+  /// no question points to add up. Ignored once the paper has questions.
+  totalPoints     Decimal?       @map("total_points") @db.Decimal(6, 2)
+  isPublished     Boolean        @default(false) @map("is_published")
+  createdById     String         @map("created_by_id") @db.Uuid
+  createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy       User           @relation("ExamCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  questions       ExamQuestion[]
+  attempts        ExamAttempt[]
+
+  @@index([classId, scheduledAt])
+  @@index([classIds], type: Gin)
+  @@index([kind, isPublished])
+  @@index([createdById])
+  @@map("exams")
+}
+
+/// A question as it appears on one exam. `points` is copied from the question's default
+/// at the time it was added: re-pricing a bank question must not restate past papers.
+model ExamQuestion {
+  id         String       @id @default(uuid()) @db.Uuid
+  examId     String       @map("exam_id") @db.Uuid
+  questionId String       @map("question_id") @db.Uuid
+  sortOrder  Int          @map("sort_order")
+  points     Decimal      @db.Decimal(6, 2)
+  exam       Exam         @relation(fields: [examId], references: [id], onDelete: Cascade)
+  question   Question     @relation(fields: [questionId], references: [id], onDelete: Restrict)
+  answers    ExamAnswer[]
+
+  @@unique([examId, questionId])
+  @@unique([examId, sortOrder])
+  @@index([questionId])
+  @@map("exam_questions")
+}
+
+/// One student's sitting. `score` covers the whole paper; the multiple-choice part is
+/// marked on submission and free responses wait for the teacher, which is why
+/// `SUBMITTED` and `MARKED` are different states rather than one boolean.
+model ExamAttempt {
+  id          String            @id @default(uuid()) @db.Uuid
+  examId      String            @map("exam_id") @db.Uuid
+  studentId   String            @map("student_id") @db.Uuid
+  status      ExamAttemptStatus @default(IN_PROGRESS)
+  startedAt   DateTime          @default(now()) @map("started_at") @db.Timestamptz(3)
+  submittedAt DateTime?         @map("submitted_at") @db.Timestamptz(3)
+  markedAt    DateTime?         @map("marked_at") @db.Timestamptz(3)
+  markedById  String?           @map("marked_by_id") @db.Uuid
+  score       Decimal?          @db.Decimal(6, 2)
+  maxScore    Decimal?          @map("max_score") @db.Decimal(6, 2)
+  feedback    String?           @db.Text
+  exam        Exam              @relation(fields: [examId], references: [id], onDelete: Cascade)
+  student     User              @relation("ExamAttemptStudent", fields: [studentId], references: [id], onDelete: Cascade)
+  markedBy    User?             @relation("ExamAttemptMarker", fields: [markedById], references: [id], onDelete: SetNull)
+  answers     ExamAnswer[]
+
+  @@unique([examId, studentId])
+  @@index([studentId, status])
+  @@index([markedById])
+  @@map("exam_attempts")
+}
+
+model ExamAnswer {
+  id               String       @id @default(uuid()) @db.Uuid
+  attemptId        String       @map("attempt_id") @db.Uuid
+  examQuestionId   String       @map("exam_question_id") @db.Uuid
+  selectedOptionId String?      @map("selected_option_id") @db.VarChar(40)
+  text             String?      @db.Text
+  /// Null until marked. Multiple-choice answers get theirs the moment they are submitted.
+  score            Decimal?     @db.Decimal(6, 2)
+  isCorrect        Boolean?     @map("is_correct")
+  comment          String?      @db.Text
+  updatedAt        DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  attempt          ExamAttempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  examQuestion     ExamQuestion @relation(fields: [examQuestionId], references: [id], onDelete: Cascade)
+
+  @@unique([attemptId, examQuestionId])
+  @@index([examQuestionId])
+  @@map("exam_answers")
+}
+
+/// P9-9. One subject on one class's curriculum, and the teacher who teaches it —
+/// «کلاس دهم ریاضی، درس دین و زندگی، آقای ...».
+///
+/// This is the standing fact the timetable could only imply. `WeeklyScheduleEntry`
+/// says who teaches what *at 9 o'clock on Sunday*; this says who teaches it at all, so
+/// the timetable can fill the teacher in, a grade or assignment form can offer the
+/// class's own subjects instead of the school's whole catalogue, and a class can be
+/// asked what it studies without reading a week of timetable cells.
+///
+/// `classId` and `subjectId` are plain UUID columns, not foreign keys, because both
+/// tables are still `app_records` rows — the same arrangement `WeeklyScheduleEntry`
+/// uses. `subjectName` is denormalised beside the id so a listing renders in one query
+/// and a renamed or removed subject does not blank the curriculum.
+model ClassSubject {
+  id          String   @id @default(uuid()) @db.Uuid
+  classId     String   @map("class_id") @db.Uuid
+  subjectId   String   @map("subject_id") @db.Uuid
+  subjectName String?  @map("subject_name") @db.VarChar(160)
+  teacherId   String?  @map("teacher_id") @db.Uuid
+  weeklyHours Int?     @map("weekly_hours")
+  note        String?  @db.VarChar(200)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  teacher     User?    @relation("ClassSubjectTeacher", fields: [teacherId], references: [id], onDelete: SetNull)
+
+  /// One row per subject per class: "who teaches maths to 10-A" has one answer.
+  @@unique([classId, subjectId])
+  @@index([teacherId])
+  @@index([subjectId])
+  @@map("class_subjects")
+}
+
+/// One cell of the weekly timetable: this class, this weekday, this period. Reuses
+/// `SchoolPeriod` rather than storing its own times, so moving a bell moves the whole
+/// timetable with it.
+///
+/// `weekday` follows `Date.getUTCDay()` (0 = Sunday), the same convention the
+/// attendance analytics already uses — two different week numbering schemes in one
+/// codebase is a bug waiting to happen.
+model WeeklyScheduleEntry {
+  id        String       @id @default(uuid()) @db.Uuid
+  classId   String       @map("class_id") @db.Uuid
+  weekday   Int
+  periodId  String       @map("period_id") @db.Uuid
+  subjectId String?      @map("subject_id") @db.Uuid
+  teacherId String?      @map("teacher_id") @db.Uuid
+  note      String?      @db.VarChar(200)
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  period    SchoolPeriod @relation(fields: [periodId], references: [id], onDelete: Restrict)
+  teacher   User?        @relation("ScheduleTeacher", fields: [teacherId], references: [id], onDelete: SetNull)
+
+  @@unique([classId, weekday, periodId])
+  @@index([teacherId, weekday])
+  @@index([periodId])
+  @@map("weekly_schedule_entries")
+}
+
+/// A counsellor's bookable hours on one weekday, sliced into `slotMinutes` chunks.
+/// `weekday` is `Date.getUTCDay()`, as everywhere else.
+model CounselorAvailability {
+  id           String                  @id @default(uuid()) @db.Uuid
+  counselorId  String                  @map("counselor_id") @db.Uuid
+  weekday      Int
+  startMinute  Int                     @map("start_minute")
+  endMinute    Int                     @map("end_minute")
+  slotMinutes  Int                     @default(30) @map("slot_minutes")
+  isActive     Boolean                 @default(true) @map("is_active")
+  createdAt    DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime                @updatedAt @map("updated_at") @db.Timestamptz(3)
+  counselor    User                    @relation("CounselorSlots", fields: [counselorId], references: [id], onDelete: Cascade)
+  appointments CounselingAppointment[]
+
+  @@unique([counselorId, weekday, startMinute])
+  @@index([isActive, weekday])
+  @@map("counselor_availability")
+}
+
+/// One booked slot. `[counselorId, startsAt]` is unique, so the database itself
+/// refuses a double booking even if two families press the button at once.
+model CounselingAppointment {
+  id             String                      @id @default(uuid()) @db.Uuid
+  counselorId    String                      @map("counselor_id") @db.Uuid
+  studentId      String                      @map("student_id") @db.Uuid
+  requestedById  String                      @map("requested_by_id") @db.Uuid
+  availabilityId String?                     @map("availability_id") @db.Uuid
+  startsAt       DateTime                    @map("starts_at") @db.Timestamptz(3)
+  endsAt         DateTime                    @map("ends_at") @db.Timestamptz(3)
+  status         CounselingAppointmentStatus @default(REQUESTED)
+  topic          String?                     @db.VarChar(200)
+  /// Only ever returned to the counsellor — see `CounselingService`.
+  privateNote    String?                     @map("private_note") @db.Text
+  createdAt      DateTime                    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime                    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  counselor      User                        @relation("AppointmentCounselor", fields: [counselorId], references: [id], onDelete: Restrict)
+  student        User                        @relation("AppointmentStudent", fields: [studentId], references: [id], onDelete: Cascade)
+  requestedBy    User                        @relation("AppointmentRequester", fields: [requestedById], references: [id], onDelete: Restrict)
+  availability   CounselorAvailability?      @relation(fields: [availabilityId], references: [id], onDelete: SetNull)
+
+  @@unique([counselorId, startsAt])
+  @@index([studentId, startsAt])
+  @@index([status, startsAt])
+  @@index([requestedById])
+  @@index([availabilityId])
+  @@map("counseling_appointments")
+}
+
+/// P3-2. A confidential conversation between one student (or their parent) and one
+/// counsellor. Deliberately **not** part of `messages`: that table is administrable
+/// with `manage_messages`, which is exactly the access this must not have.
+///
+/// Nothing here is readable by management or teachers — not by an ADMIN, and not by a
+/// SUPER_ADMIN either. That is enforced twice: `ConfidentialGuard` keeps everyone
+/// without `manage_counseling` out of the endpoints (with no super-admin bypass), and
+/// every query is scoped to the thread's own counsellor, student and parents.
+model CounselingThread {
+  id          String              @id @default(uuid()) @db.Uuid
+  studentId   String              @map("student_id") @db.Uuid
+  counselorId String              @map("counselor_id") @db.Uuid
+  subject     String              @db.VarChar(180)
+  isClosed    Boolean             @default(false) @map("is_closed")
+  createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+  student     User                @relation("ThreadStudent", fields: [studentId], references: [id], onDelete: Cascade)
+  counselor   User                @relation("ThreadCounselor", fields: [counselorId], references: [id], onDelete: Restrict)
+  messages    CounselingMessage[]
+
+  @@index([studentId, updatedAt])
+  @@index([counselorId, isClosed])
+  @@map("counseling_threads")
+}
+
+model CounselingMessage {
+  id        String           @id @default(uuid()) @db.Uuid
+  threadId  String           @map("thread_id") @db.Uuid
+  senderId  String           @map("sender_id") @db.Uuid
+  body      String           @db.Text
+  readAt    DateTime?        @map("read_at") @db.Timestamptz(3)
+  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  thread    CounselingThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  sender    User             @relation("CounselingSender", fields: [senderId], references: [id], onDelete: Restrict)
+
+  @@index([threadId, createdAt])
+  @@index([senderId])
+  @@map("counseling_messages")
+}
+
+/// P3-3. A disciplinary, academic or wellbeing note about a student, filed by staff.
+/// A draft is staff-only until `sharedAt` is set; sharing is what notifies the family,
+/// so a note written in anger can still be deleted before anyone sees it.
+model BehaviorReport {
+  id               String             @id @default(uuid()) @db.Uuid
+  studentId        String             @map("student_id") @db.Uuid
+  kind             BehaviorReportKind
+  title            String             @db.VarChar(180)
+  body             String             @db.Text
+  /// 1 (minor) … 5 (serious). Free of any automatic consequence — a human decides.
+  severity         Int                @default(1)
+  classId          String?            @map("class_id") @db.Uuid
+  occurredOn       DateTime           @map("occurred_on") @db.Date
+  reportedById     String             @map("reported_by_id") @db.Uuid
+  sharedAt         DateTime?          @map("shared_at") @db.Timestamptz(3)
+  acknowledgedAt   DateTime?          @map("acknowledged_at") @db.Timestamptz(3)
+  acknowledgedById String?            @map("acknowledged_by_id") @db.Uuid
+  createdAt        DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  student          User               @relation("BehaviorSubject", fields: [studentId], references: [id], onDelete: Cascade)
+  reportedBy       User               @relation("BehaviorReporter", fields: [reportedById], references: [id], onDelete: Restrict)
+
+  @@index([studentId, occurredOn])
+  @@index([kind, severity])
+  @@index([reportedById])
+  @@map("behavior_reports")
+}
+
+/// P4-4. The only writable table phase 4 adds, and only because the risk scan needs a
+/// memory: the score itself is derived from attendance, grades and assignments and is
+/// recomputed from scratch every run. What is *stored* is the previous value, so the
+/// alert can fire on a student **becoming** at risk rather than every night forever.
+///
+/// `factors` keeps the inputs the score was built from, so a staff member can see why
+/// a student is flagged instead of being handed an unexplained number.
+model StudentRiskScore {
+  studentId     String    @id @map("student_id") @db.Uuid
+  /// 0 (fine) … 100 (needs attention now).
+  score         Int
+  band          String    @db.VarChar(16)
+  previousScore Int?      @map("previous_score")
+  factors       Json
+  computedAt    DateTime  @default(now()) @map("computed_at") @db.Timestamptz(3)
+  alertedAt     DateTime? @map("alerted_at") @db.Timestamptz(3)
+  student       User      @relation("RiskSubject", fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([score])
+  @@index([band, computedAt])
+  @@map("student_risk_scores")
+}
+
+/// A published fee: what a given year or study field costs. Invoices copy the amount
+/// rather than pointing at it, so re-pricing next year never restates last year's bill.
+model TuitionPlan {
+  id           String              @id @default(uuid()) @db.Uuid
+  title        String              @db.VarChar(180)
+  academicYear String              @map("academic_year") @db.VarChar(16)
+  studyFieldId String?             @map("study_field_id") @db.Uuid
+  isActive     Boolean             @default(true) @map("is_active")
+  createdById  String              @map("created_by_id") @db.Uuid
+  createdAt    DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy    User                @relation("TuitionPlanAuthor", fields: [createdById], references: [id], onDelete: Restrict)
+  options      TuitionPlanOption[]
+  invoices     Invoice[]
+
+  @@index([isActive, academicYear])
+  @@index([createdById])
+  @@map("tuition_plans")
+}
+
+/// One price and repayment shape offered under a tuition plan, such as cash or 6-month.
+model TuitionPlanOption {
+  id           String      @id @default(uuid()) @db.Uuid
+  planId       String      @map("plan_id") @db.Uuid
+  title        String      @db.VarChar(80)
+  amount       Decimal     @db.Decimal(12, 0)
+  /// P7-9. How long the family has to settle this price, in months — the commercial
+  /// term the school offers. It deliberately does **not** say how many instalments
+  /// that is: a 12-month option may be paid in two cheques six months apart, and the
+  /// old `installments` column could not express that.
+  settlementDurationMonths Int @default(1) @map("settlement_duration_months")
+  sortOrder    Int         @default(0) @map("sort_order")
+  isActive     Boolean     @default(true) @map("is_active")
+  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  plan         TuitionPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  invoices     Invoice[]
+
+  @@unique([planId, title])
+  @@index([planId, isActive, sortOrder])
+  @@map("tuition_plan_options")
+}
+
+/// One bill owed by one student. `status` is **derived** from the payments against it
+/// (see `FinanceService.settle`), never set by hand — a paid invoice that still says
+/// ISSUED is how a family gets chased for money they already handed over.
+model Invoice {
+  id           String             @id @default(uuid()) @db.Uuid
+  studentId    String             @map("student_id") @db.Uuid
+  planId       String?            @map("plan_id") @db.Uuid
+  planOptionId String?            @map("plan_option_id") @db.Uuid
+  title        String             @db.VarChar(180)
+  amount       Decimal            @db.Decimal(12, 0)
+  dueDate      DateTime           @map("due_date") @db.Date
+  status       InvoiceStatus      @default(ISSUED)
+  note         String?            @db.Text
+  /// P7-9. Which instalment of how many this bill is, and the agreed spacing — the
+  /// shape chosen for *this* family at issue time, not a property of the plan. Null
+  /// on a one-off invoice and on everything issued before P7-9.
+  installmentNumber         Int?      @map("installment_number")
+  installmentCount          Int?      @map("installment_count")
+  installmentIntervalMonths Int?      @map("installment_interval_months")
+  issuedById   String             @map("issued_by_id") @db.Uuid
+  createdAt    DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  student      User               @relation("InvoiceStudent", fields: [studentId], references: [id], onDelete: Cascade)
+  plan         TuitionPlan?       @relation(fields: [planId], references: [id], onDelete: SetNull)
+  planOption   TuitionPlanOption? @relation(fields: [planOptionId], references: [id], onDelete: SetNull)
+  issuedBy     User               @relation("InvoiceIssuer", fields: [issuedById], references: [id], onDelete: Restrict)
+  payments     Payment[]
+  cheque       InvoiceCheque?
+
+  @@index([studentId, status])
+  @@index([status, dueDate])
+  @@index([planId])
+  @@index([planOptionId])
+  @@index([issuedById])
+  @@map("invoices")
+}
+
+/// Money actually received, recorded by finance staff. Payments are append-only:
+/// a mistake is corrected with a reversing entry, not by editing history.
+model Payment {
+  id           String        @id @default(uuid()) @db.Uuid
+  invoiceId    String        @map("invoice_id") @db.Uuid
+  amount       Decimal       @db.Decimal(12, 0)
+  method       PaymentMethod
+  paidAt       DateTime      @map("paid_at") @db.Timestamptz(3)
+  reference    String?       @db.VarChar(120)
+  note         String?       @db.Text
+  recordedById String        @map("recorded_by_id") @db.Uuid
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  invoice      Invoice       @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  recordedBy   User          @relation("PaymentRecorder", fields: [recordedById], references: [id], onDelete: Restrict)
+
+  @@index([invoiceId, paidAt])
+  @@index([recordedById])
+  @@map("payments")
+}
+
+/// P7-11. The cheque covering one instalment invoice. Separate from `Payment` on
+/// purpose: handing over a cheque is not the same event as the money arriving, and
+/// recording it as a payment would settle the invoice for a cheque that has not
+/// cleared. `status` moves only through `FinanceService.setChequeStatus`, which is
+/// what makes `registeredAt`/`registeredById` trustworthy as an audit trail —
+/// registering stamps them, un-registering clears them, and neither is writable
+/// directly.
+model InvoiceCheque {
+  id             String       @id @default(uuid()) @db.Uuid
+  invoiceId      String       @unique @map("invoice_id") @db.Uuid
+  chequeNumber   String?      @map("cheque_number") @db.VarChar(64)
+  bankName       String?      @map("bank_name") @db.VarChar(120)
+  dueDate        DateTime?    @map("due_date") @db.Date
+  status         ChequeStatus @default(NOT_REGISTERED)
+  registeredAt   DateTime?    @map("registered_at") @db.Timestamptz(3)
+  registeredById String?      @map("registered_by_id") @db.Uuid
+  note           String?      @db.Text
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  invoice        Invoice      @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  registeredBy   User?        @relation("ChequeRegistrar", fields: [registeredById], references: [id], onDelete: SetNull)
+
+  @@index([status, dueDate])
+  @@index([registeredById])
+  @@map("invoice_cheques")
+}
+
+/// A competition, trip or extracurricular class. `capacity` is the whole point of the
+/// model: once it is reached, enrolment continues onto a waiting list rather than
+/// being refused, so the office knows who to call when someone drops out.
+model Activity {
+  id                   String               @id @default(uuid()) @db.Uuid
+  kind                 ActivityKind
+  title                String               @db.VarChar(180)
+  description          String?              @db.Text
+  location             String?              @db.VarChar(200)
+  startsAt             DateTime             @map("starts_at") @db.Timestamptz(3)
+  endsAt               DateTime?            @map("ends_at") @db.Timestamptz(3)
+  capacity             Int
+  fee                  Decimal?             @db.Decimal(12, 0)
+  requiresConsent      Boolean              @default(false) @map("requires_consent")
+  registrationClosesAt DateTime?            @map("registration_closes_at") @db.Timestamptz(3)
+  isPublished          Boolean              @default(false) @map("is_published")
+  createdById          String               @map("created_by_id") @db.Uuid
+  createdAt            DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy            User                 @relation("ActivityOrganizer", fields: [createdById], references: [id], onDelete: Restrict)
+  enrollments          ActivityEnrollment[]
+  consentForms         ConsentForm[]
+
+  @@index([isPublished, startsAt])
+  @@index([createdById])
+  @@map("activities")
+}
+
+/// `position` is assigned at enrolment and never renumbered: it is what decides who
+/// gets promoted off the waiting list, and shuffling it would quietly reorder a queue
+/// families were told their place in.
+model ActivityEnrollment {
+  id           String           @id @default(uuid()) @db.Uuid
+  activityId   String           @map("activity_id") @db.Uuid
+  studentId    String           @map("student_id") @db.Uuid
+  status       EnrollmentStatus @default(ENROLLED)
+  position     Int
+  enrolledById String           @map("enrolled_by_id") @db.Uuid
+  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  activity     Activity         @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  student      User             @relation("EnrollmentStudent", fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([activityId, studentId])
+  @@unique([activityId, position])
+  @@index([studentId, status])
+  @@map("activity_enrollments")
+}
+
+/// A parent's signed permission for a trip. The signature is the parent's name typed
+/// at decision time plus who and when — the school needs to show *who* agreed, and a
+/// bare boolean cannot.
+model ConsentForm {
+  id         String        @id @default(uuid()) @db.Uuid
+  activityId String        @map("activity_id") @db.Uuid
+  studentId  String        @map("student_id") @db.Uuid
+  status     ConsentStatus @default(PENDING)
+  signedName String?       @map("signed_name") @db.VarChar(160)
+  parentId   String?       @map("parent_id") @db.Uuid
+  decidedAt  DateTime?     @map("decided_at") @db.Timestamptz(3)
+  note       String?       @db.Text
+  createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  activity   Activity      @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  student    User          @relation("ConsentStudent", fields: [studentId], references: [id], onDelete: Cascade)
+  parent     User?         @relation("ConsentParent", fields: [parentId], references: [id], onDelete: SetNull)
+
+  @@unique([activityId, studentId])
+  @@index([status, createdAt])
+  @@index([parentId])
+  @@map("consent_forms")
+}
+
+/// One day's buffet menu. `orderCutoffAt` is the previous night's deadline — stored
+/// per menu rather than as a global rule, because a holiday shifts it.
+model BuffetMenu {
+  id            String        @id @default(uuid()) @db.Uuid
+  serveOn       DateTime      @unique @map("serve_on") @db.Date
+  orderCutoffAt DateTime      @map("order_cutoff_at") @db.Timestamptz(3)
+  items         Json
+  isPublished   Boolean       @default(false) @map("is_published")
+  createdById   String        @map("created_by_id") @db.Uuid
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy     User          @relation("BuffetMenuAuthor", fields: [createdById], references: [id], onDelete: Restrict)
+  orders        BuffetOrder[]
+
+  @@index([isPublished, serveOn])
+  @@map("buffet_menus")
+}
+
+/// One student's order against a menu. `unitPrice` is copied from the menu item at
+/// order time: a price corrected during the day must not restate yesterday's orders.
+model BuffetOrder {
+  id          String     @id @default(uuid()) @db.Uuid
+  menuId      String     @map("menu_id") @db.Uuid
+  studentId   String     @map("student_id") @db.Uuid
+  itemId      String     @map("item_id") @db.VarChar(40)
+  itemName    String     @map("item_name") @db.VarChar(160)
+  quantity    Int        @default(1)
+  unitPrice   Decimal    @map("unit_price") @db.Decimal(12, 0)
+  orderedById String     @map("ordered_by_id") @db.Uuid
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  menu        BuffetMenu @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  student     User       @relation("BuffetOrderStudent", fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([menuId, studentId, itemId])
+  @@index([studentId, createdAt])
+  @@map("buffet_orders")
+}
+
+/// P6-1. A suggestion or complaint. `isAnonymous` hides the author from the handling
+/// screens but the row still records who wrote it: a school needs to be able to
+/// investigate abuse, and a truly authorless row cannot be followed up at all. The
+/// author is stripped in `SuggestionsService`, not in the UI.
+model Suggestion {
+  approvedAt DateTime? @map("approved_at") @db.Timestamptz(3)
+  approvedById String? @map("approved_by_id") @db.Uuid
+  id          String             @id @default(uuid()) @db.Uuid
+  category    SuggestionCategory
+  title       String             @db.VarChar(180)
+  body        String             @db.Text
+  isAnonymous Boolean            @default(false) @map("is_anonymous")
+  authorId    String             @map("author_id") @db.Uuid
+  /// P9-6. Null means the suggestion is addressed to the school and lands in the
+  /// school triage list. Directed messages reach their recipient only after admin approval.
+  recipientId String?            @map("recipient_id") @db.Uuid
+  status      SuggestionStatus   @default(NEW)
+  response    String?            @db.Text
+  handledById String?            @map("handled_by_id") @db.Uuid
+  respondedAt DateTime?          @map("responded_at") @db.Timestamptz(3)
+  createdAt   DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  author      User               @relation("SuggestionAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  recipient   User?              @relation("SuggestionRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  handledBy   User?              @relation("SuggestionHandler", fields: [handledById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([authorId])
+  @@index([recipientId])
+  @@index([handledById])
+  @@index([recipientId, approvedAt])
+  @@map("suggestions")
+}
+
+/// P7-1 and P7-2. The identity, contact and health record of one student, kept apart
+/// from `User` because it is sensitive: `User` is read all over the app, and this is
+/// readable only by `manage_students` holders and the family itself.
+model StudentProfile {
+  studentId             String    @id @map("student_id") @db.Uuid
+  nationalId            String?   @map("national_id") @db.VarChar(20)
+  birthDate             DateTime? @map("birth_date") @db.Date
+  birthPlace            String?   @map("birth_place") @db.VarChar(120)
+  address               String?   @db.Text
+  postalCode            String?   @map("postal_code") @db.VarChar(20)
+  fatherName            String?   @map("father_name") @db.VarChar(160)
+  fatherPhone           String?   @map("father_phone") @db.VarChar(32)
+  fatherJob             String?   @map("father_job") @db.VarChar(120)
+  motherName            String?   @map("mother_name") @db.VarChar(160)
+  motherPhone           String?   @map("mother_phone") @db.VarChar(32)
+  motherJob             String?   @map("mother_job") @db.VarChar(120)
+  emergencyContactName  String?   @map("emergency_contact_name") @db.VarChar(160)
+  emergencyContactPhone String?   @map("emergency_contact_phone") @db.VarChar(32)
+  emergencyRelation     String?   @map("emergency_relation") @db.VarChar(80)
+  bloodType             String?   @map("blood_type") @db.VarChar(8)
+  allergies             String?   @db.Text
+  chronicConditions     String?   @map("chronic_conditions") @db.Text
+  medications           String?   @db.Text
+  healthNote            String?   @map("health_note") @db.Text
+  insuranceNumber       String?   @map("insurance_number") @db.VarChar(40)
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  student               User      @relation("StudentProfileSubject", fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@map("student_profiles")
+}
+
+/// P7-4. Enrolment, transfer and graduation history — append-only, because it is the
+/// school's account of where a student came from and went.
+model EnrollmentEvent {
+  id           String              @id @default(uuid()) @db.Uuid
+  studentId    String              @map("student_id") @db.Uuid
+  kind         EnrollmentEventKind
+  academicYear String?             @map("academic_year") @db.VarChar(16)
+  classId      String?             @map("class_id") @db.Uuid
+  otherSchool  String?             @map("other_school") @db.VarChar(200)
+  occurredOn   DateTime            @map("occurred_on") @db.Date
+  note         String?             @db.Text
+  recordedById String              @map("recorded_by_id") @db.Uuid
+  createdAt    DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  student      User                @relation("EnrollmentEventStudent", fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId, occurredOn])
+  @@index([kind])
+  @@map("enrollment_events")
+}
+
+/// P9-5. One file in the school's material repository — a lesson PDF, a worksheet, a
+/// past paper. The file itself is a P0-3 attachment with owner type `COURSE_MATERIAL`
+/// and this row's id as its owner, so storage handling is not reimplemented here.
+///
+/// `subjectId` and `classId` are plain columns rather than foreign keys because both
+/// tables are still `app_records` rows (`public.subjects`, `public.classes`) — the same
+/// arrangement as `AttendanceSession.classId`. `subjectName` is denormalised next to
+/// the id so a listing renders without reading `app_records`, and so a material keeps
+/// saying which subject it was filed under if that subject is later renamed or removed.
+/// P14-5. A subject whose empty folder the «مخزن درسی» shelf no longer shows — a
+/// lesson with no use for a repository (آمادگی دفاعی, …). Only the materials screen
+/// reads it: the subject itself stays in classes, grades and exams.
+model MaterialHiddenSubject {
+  subjectId  String   @id @map("subject_id") @db.VarChar(64)
+  hiddenById String?  @map("hidden_by_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@map("material_hidden_subjects")
+}
+
+model CourseMaterial {
+  id           String           @id @default(uuid()) @db.Uuid
+  title        String           @db.VarChar(180)
+  description  String?          @db.Text
+  subjectId    String?          @map("subject_id") @db.VarChar(64)
+  subjectName  String?          @map("subject_name") @db.VarChar(160)
+  classIds     String[]         @default([]) @map("class_ids") @db.VarChar(64)
+  audience     MaterialAudience @default(PUBLIC)
+  uploadedById String           @map("uploaded_by_id") @db.Uuid
+  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  uploadedBy   User             @relation("MaterialUploader", fields: [uploadedById], references: [id], onDelete: Cascade)
+
+  @@index([audience, createdAt])
+  @@index([subjectId])
+  @@index([classIds], type: Gin)
+  @@index([uploadedById])
+  @@map("course_materials")
 }
 
 model School {
-  id        String   @id @default(uuid())
-  name      String
-  code      String   @unique
-  city      String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  teachers    Teacher[]
-  students    Student[]
-  classes     SchoolClass[]
+  id         String             @id @default(uuid()) @db.Uuid
+  name       String             @db.VarChar(180)
+  code       String             @unique @db.VarChar(64)
+  subdomain  String             @unique @db.VarChar(64)
+  city       String?            @db.VarChar(120)
+  isDemo     Boolean            @default(false) @map("is_demo")
+  published  Boolean            @default(true)
+  createdAt  DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
   memberships SchoolMembership[]
-  site        SchoolSite?
-  news        SchoolNews[]
+
+  @@map("schools")
 }
 
-/**
- * Tenant membership: the authoritative User↔School link. A non-platform user
- * (anyone but SUPER_ADMIN) may only read/write data of schools listed here.
- */
 model SchoolMembership {
-  id         String     @id @default(uuid())
-  userId     String
-  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  schoolId   String
-  school     School     @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  schoolRole SchoolRole @default(STUDENT)
-  createdAt  DateTime   @default(now())
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  schoolId   String   @map("school_id") @db.Uuid
+  schoolRole Role     @default(STUDENT) @map("school_role")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  school     School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
 
   @@unique([userId, schoolId])
   @@index([schoolId])
-}
-
-model Teacher {
-  id         String  @id @default(uuid())
-  schoolId   String
-  school     School  @relation(fields: [schoolId], references: [id])
-  fullName   String
-  nationalId String?
-
-  classes SchoolClass[]
-}
-
-model Student {
-  id         String  @id @default(uuid())
-  schoolId   String
-  school     School  @relation(fields: [schoolId], references: [id])
-  fullName   String
-  gradeLevel String?
-
-  enrollments Enrollment[]
-  grades      Grade[]
-}
-
-model SchoolClass {
-  id        String    @id @default(uuid())
-  schoolId  String
-  school    School    @relation(fields: [schoolId], references: [id])
-  teacherId String?
-  teacher   Teacher?  @relation(fields: [teacherId], references: [id])
-  name      String
-  subject   String
-  capacity  Int       @default(30)
-  startsAt  DateTime?
-
-  enrollments Enrollment[]
-  grades      Grade[]
-}
-
-model Enrollment {
-  id         String      @id @default(uuid())
-  classId    String
-  class      SchoolClass @relation(fields: [classId], references: [id])
-  studentId  String
-  student    Student     @relation(fields: [studentId], references: [id])
-  enrolledAt DateTime    @default(now())
-
-  @@unique([classId, studentId])
-}
-
-model Grade {
-  id        String      @id @default(uuid())
-  studentId String
-  student   Student     @relation(fields: [studentId], references: [id])
-  classId   String
-  class     SchoolClass @relation(fields: [classId], references: [id])
-  score     Float
-  weight    Float       @default(1)
+  @@map("school_memberships")
 }
 
 model SiteRequest {
-  id         String   @id @default(uuid())
-  fullName   String
-  contact    String
-  schoolName String?
-  plan       String?
-  message    String?
-  status     String   @default("NEW")
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-}
+  id         String   @id @default(uuid()) @db.Uuid
+  fullName   String   @map("full_name") @db.VarChar(160)
+  contact    String   @db.VarChar(160)
+  schoolName String?  @map("school_name") @db.VarChar(180)
+  plan       String?  @db.VarChar(64)
+  message    String?  @db.Text
+  status     String   @default("NEW") @db.VarChar(32)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-/**
- * Public website settings of one school (default template). Only the fields
- * here are ever exposed by the public endpoint; `subdomain` is the host label
- * under the platform domain and is unique platform-wide.
- */
-model SchoolSite {
-  id         String   @id @default(uuid())
-  schoolId   String   @unique
-  school     School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  subdomain  String   @unique
-  template   String   @default("default")
-  brandColor String   @default("#1f6b3a")
-  logoUrl    String?
-  tagline    String?
-  about      String?
-  phone      String?
-  address    String?
-  published  Boolean  @default(false)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-}
-
-/**
- * School news item shown on the public site; scoped to one school.
- */
-model SchoolNews {
-  id        String   @id @default(uuid())
-  schoolId  String
-  school    School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  title     String
-  body      String
-  published Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([schoolId, createdAt])
+  @@index([createdAt])
+  @@map("site_requests")
 }

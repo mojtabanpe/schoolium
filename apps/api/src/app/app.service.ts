@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class AppService {
-  getData(): { message: string } {
-    return { message: 'Hello API' };
+  getData(): { service: string; status: string } {
+    return { service: 'gam-api', status: 'ok' };
   }
 }

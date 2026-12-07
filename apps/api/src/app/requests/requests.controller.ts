@@ -6,9 +6,10 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
-import { Role } from '../../generated/prisma/client';
+import { Role } from '../../generated/prisma/enums';
 import { Roles } from '../auth/auth.decorators';
-import { JwtAuthGuard, RolesGuard } from '../auth/auth.guards';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { RolesGuard } from '../auth/roles.guard';
 import { CreateRequestDto } from './dto/request.dto';
 import { RequestsService } from './requests.service';
 

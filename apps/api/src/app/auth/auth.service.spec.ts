@@ -1,209 +1,94 @@
-import {
-  ServiceUnavailableException,
-  UnauthorizedException,
-} from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
+import { UnauthorizedException } from '@nestjs/common';
+import type { ConfigService } from '@nestjs/config';
+import type { JwtService } from '@nestjs/jwt';
+import { hash } from 'bcryptjs';
+import { Role } from '../../generated/prisma/enums';
+import type { PrismaService } from '../prisma/prisma.service';
 import { AuthService } from './auth.service';
-import { hashToken } from './token.util';
 
-interface PrismaMock {
-  refreshToken: {
-    findUnique: jest.Mock;
-    update: jest.Mock;
-    updateMany: jest.Mock;
-    create: jest.Mock;
+/**
+ * Sign-in and, above all, what a signed-in account may do: the permission list put in
+ * the token is the access the rest of the API enforces.
+ */
+describe('AuthService', () => {
+  const rolePermissions: Record<string, string[]> = {
+    ADMIN: ['manage_announcements', 'manage_finance', 'manage_students'],
+    TEACHER: ['manage_grades', 'manage_attendance'],
   };
-  user: {
-    findUnique: jest.Mock;
-    findFirst: jest.Mock;
-    create: jest.Mock;
-  };
-}
+  let userPermissions: Record<string, string[]>;
+  let users: Record<string, Record<string, unknown>>;
+  let issued: { permissions: string[] } | null;
+  let service: AuthService;
 
-function setup() {
-  const prisma: PrismaMock = {
-    refreshToken: {
-      findUnique: jest.fn(),
-      update: jest.fn(),
-      updateMany: jest.fn(),
-      create: jest.fn(),
-    },
-    user: {
-      findUnique: jest.fn(),
-      findFirst: jest.fn(),
-      create: jest.fn(),
-    },
-  };
-  const jwt = { signAsync: jest.fn().mockResolvedValue('jwt-access') };
-  const config = {
-    getOrThrow: jest.fn().mockReturnValue('secret'),
-    get: jest.fn().mockReturnValue(undefined),
-  };
-  const service = new AuthService(
-    prisma as unknown as never,
-    jwt as unknown as JwtService,
-    config as never,
-  );
-  return { service, prisma };
-}
-
-const future = () => new Date(Date.now() + 60_000);
-
-describe('AuthService.refresh (rotation + reuse detection)', () => {
-  it('rejects an unknown token', async () => {
-    const { service, prisma } = setup();
-    prisma.refreshToken.findUnique.mockResolvedValue(null);
-    await expect(service.refresh('unknown')).rejects.toThrow(
-      UnauthorizedException,
-    );
+  beforeEach(async () => {
+    const passwordHash = await hash('right-password', 4);
+    users = {
+      admin: { id: 'admin', username: 'admin', role: Role.ADMIN, isActive: true, passwordHash, tokenVersion: 0 },
+      teacher: { id: 'teacher', username: 'teacher', role: Role.TEACHER, isActive: true, passwordHash, tokenVersion: 0 },
+      root: { id: 'root', username: 'root', role: Role.SUPER_ADMIN, isActive: true, passwordHash, tokenVersion: 0 },
+      gone: { id: 'gone', username: 'gone', role: Role.TEACHER, isActive: false, passwordHash, tokenVersion: 0 },
+    };
+    userPermissions = {};
+    issued = null;
+    const prisma = {
+      user: {
+        findFirst: jest.fn().mockImplementation(({ where }: { where: { OR: { username?: string }[] } }) =>
+          Promise.resolve(users[where.OR[1].username ?? ''] ?? null),
+        ),
+        findUnique: jest.fn().mockImplementation(({ where }: { where: { id: string } }) => Promise.resolve(users[where.id] ?? null)),
+        update: jest.fn(),
+      },
+      rolePermission: {
+        findMany: jest.fn().mockImplementation(({ where }: { where: { role: string } }) =>
+          Promise.resolve((rolePermissions[where.role] ?? []).map((permissionKey) => ({ permissionKey }))),
+        ),
+      },
+      userPermission: {
+        findMany: jest.fn().mockImplementation(({ where }: { where: { userId: string } }) =>
+          Promise.resolve((userPermissions[where.userId] ?? []).map((permissionKey) => ({ permissionKey }))),
+        ),
+      },
+      permission: {
+        findMany: jest.fn().mockResolvedValue(['manage_announcements', 'manage_finance', 'manage_counseling'].map((key) => ({ key }))),
+      },
+      refreshToken: { create: jest.fn().mockResolvedValue({}) },
+    };
+    const jwt = {
+      signAsync: jest.fn().mockImplementation((payload: { permissions?: string[] }) => {
+        if (payload.permissions) issued = { permissions: payload.permissions };
+        return Promise.resolve('token');
+      }),
+    };
+    const config = { getOrThrow: (key: string) => (key.endsWith('TTL') ? '15m' : 'secret'), get: () => undefined };
+    service = new AuthService(prisma as unknown as PrismaService, jwt as unknown as JwtService, config as unknown as ConfigService);
   });
 
-  it('revokes the whole family when a consumed token is reused', async () => {
-    const { service, prisma } = setup();
-    prisma.refreshToken.findUnique.mockResolvedValue({
-      id: 't1',
-      familyId: 'family-1',
-      revokedAt: new Date('2026-01-01T00:00:00Z'),
-      expiresAt: future(),
-      userId: 'u1',
-    });
-    prisma.refreshToken.updateMany.mockResolvedValue({ count: 2 });
-
-    await expect(service.refresh('stolen')).rejects.toThrow(
-      UnauthorizedException,
-    );
-    expect(prisma.refreshToken.findUnique).toHaveBeenCalledWith({
-      where: { tokenHash: hashToken('stolen') },
-    });
-    expect(prisma.refreshToken.updateMany).toHaveBeenCalledWith({
-      where: { familyId: 'family-1', revokedAt: null },
-      data: { revokedAt: expect.any(Date) },
-    });
-  });
-
-  it('rotates a valid token: revokes the used one and mints a new pair', async () => {
-    const { service, prisma } = setup();
-    prisma.refreshToken.findUnique.mockResolvedValue({
-      id: 't1',
-      familyId: 'family-1',
-      revokedAt: null,
-      expiresAt: future(),
-      userId: 'u1',
-    });
-    prisma.user.findUnique.mockResolvedValue({
-      id: 'u1',
-      username: 'u',
-      email: 'u@example.com',
-      displayName: 'U',
-      role: 'ADMIN',
-      isActive: true,
-    });
-    prisma.refreshToken.update.mockResolvedValue({});
-    prisma.refreshToken.create.mockResolvedValue({});
-
-    const result = await service.refresh('good');
-
-    expect(prisma.refreshToken.update).toHaveBeenCalledWith({
-      where: { id: 't1' },
-      data: { revokedAt: expect.any(Date) },
-    });
-    expect(prisma.refreshToken.create).toHaveBeenCalledTimes(1);
-    expect(result.accessToken).toBe('jwt-access');
-    expect(typeof result.refreshToken).toBe('string');
-    expect(result.role).toBe('ADMIN');
-  });
-
-  it('rejects when the user is deactivated', async () => {
-    const { service, prisma } = setup();
-    prisma.refreshToken.findUnique.mockResolvedValue({
-      id: 't1',
-      familyId: 'family-1',
-      revokedAt: null,
-      expiresAt: future(),
-      userId: 'u1',
-    });
-    prisma.user.findUnique.mockResolvedValue({ id: 'u1', isActive: false });
-    prisma.refreshToken.updateMany.mockResolvedValue({ count: 1 });
-
-    await expect(service.refresh('good')).rejects.toThrow(
-      UnauthorizedException,
-    );
-    expect(prisma.refreshToken.updateMany).toHaveBeenCalled();
-  });
-});
-
-describe('AuthService.demo (one-click public demo)', () => {
-  it('rejects when the fixed demo user does not exist', async () => {
-    const { service, prisma } = setup();
-    prisma.user.findUnique.mockResolvedValue(null);
-    await expect(service.demo()).rejects.toThrow(ServiceUnavailableException);
-    expect(prisma.user.findUnique).toHaveBeenCalledWith({
-      where: { username: 'demo' },
-    });
-  });
-
-  it('issues tokens only for the fixed demo user, flagged isDemo', async () => {
-    const { service, prisma } = setup();
-    prisma.user.findUnique.mockResolvedValue({
-      id: 'u-demo',
-      username: 'demo',
-      email: 'demo@example.com',
-      displayName: 'کاربر دمو',
-      role: 'ADMIN',
-      isActive: true,
-    });
-    prisma.refreshToken.create.mockResolvedValue({});
-
-    const result = await service.demo();
-
-    expect(result.role).toBe('ADMIN');
-    expect(result.isDemo).toBe(true);
-    expect(result.accessToken).toBe('jwt-access');
-    expect(typeof result.refreshToken).toBe('string');
-  });
-});
-
-describe('AuthService.register (no role escalation)', () => {
-  const dto = {
-    username: 'newuser',
-    email: 'new@example.com',
-    password: 'a-strong-password',
-    displayName: 'کاربر تازه',
+  const permissionsOf = async (username: string) => {
+    await service.login(username, 'right-password');
+    return issued?.permissions.slice().sort();
   };
 
-  function setupRegister() {
-    const ctx = setup();
-    ctx.prisma.user.findFirst.mockResolvedValue(null);
-    ctx.prisma.user.create.mockImplementation(
-      ({ data }: { data: Record<string, unknown> }) =>
-        Promise.resolve({ id: 'u-new', isActive: true, ...data }),
-    );
-    ctx.prisma.refreshToken.create.mockResolvedValue({});
-    return ctx;
-  }
+  it('refuses a wrong password and a deactivated account alike', async () => {
+    await expect(service.login('admin', 'wrong')).rejects.toBeInstanceOf(UnauthorizedException);
+    await expect(service.login('gone', 'right-password')).rejects.toBeInstanceOf(UnauthorizedException);
+    await expect(service.login('nobody', 'right-password')).rejects.toBeInstanceOf(UnauthorizedException);
+  });
 
-  it.each(['SUPER_ADMIN', 'ADMIN', 'TEACHER', 'PARENT'] as const)(
-    'ignores a submitted %s role and always creates a STUDENT',
-    async (role) => {
-      const { service, prisma } = setupRegister();
+  it('gives an admin exactly the permissions ticked for them, not the whole role', async () => {
+    userPermissions['admin'] = ['manage_announcements'];
+    expect(await permissionsOf('admin')).toEqual(['manage_announcements']);
+  });
 
-      const result = await service.register({ ...dto, role });
+  it('keeps the role default for an admin nobody has configured', async () => {
+    expect(await permissionsOf('admin')).toEqual(['manage_announcements', 'manage_finance', 'manage_students']);
+  });
 
-      expect(prisma.user.create).toHaveBeenCalledWith({
-        data: expect.objectContaining({ role: 'STUDENT' }),
-      });
-      expect(result.role).toBe('STUDENT');
-    },
-  );
+  it('adds a teacher’s own grants to the role — a teacher made counsellor stays a teacher', async () => {
+    userPermissions['teacher'] = ['manage_counseling'];
+    expect(await permissionsOf('teacher')).toEqual(['manage_attendance', 'manage_counseling', 'manage_grades']);
+  });
 
-  it('creates a STUDENT when no role is submitted', async () => {
-    const { service, prisma } = setupRegister();
-
-    const result = await service.register({ ...dto });
-
-    expect(prisma.user.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({ role: 'STUDENT' }),
-    });
-    expect(result.role).toBe('STUDENT');
+  it('gives the super admin every permission in the catalogue', async () => {
+    expect(await permissionsOf('root')).toEqual(['manage_announcements', 'manage_counseling', 'manage_finance']);
   });
 });

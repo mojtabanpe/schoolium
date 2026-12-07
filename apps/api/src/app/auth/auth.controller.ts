@@ -1,51 +1,62 @@
-import {
-  Body,
-  Controller,
-  Get,
-  HttpCode,
-  Post,
-  UseGuards,
-} from '@nestjs/common';
+import { Body, Controller, Get, Ip, Post, Req, UseGuards } from '@nestjs/common';
 import { AuthService } from './auth.service';
-import { CurrentUser, type AuthUser } from './auth.decorators';
-import { JwtAuthGuard } from './auth.guards';
-import { LoginDto, RefreshDto, RegisterDto } from './dto/auth.dto';
+import type { AuthenticatedUser } from './auth.types';
+import { LoginDto } from './dto/login.dto';
+import { RequestOtpDto, VerifyOtpDto } from './dto/otp.dto';
+import { TokenDto } from './dto/token.dto';
+import { JwtAuthGuard } from './jwt-auth.guard';
+import { OtpService } from './otp.service';
+
+interface AuthenticatedRequest {
+  user: AuthenticatedUser;
+}
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly auth: AuthService) {}
-
-  @Post('register')
-  register(@Body() dto: RegisterDto) {
-    return this.auth.register(dto);
-  }
+  constructor(
+    private readonly auth: AuthService,
+    private readonly otp: OtpService,
+  ) {}
 
   @Post('login')
-  @HttpCode(200)
-  login(@Body() dto: LoginDto) {
-    return this.auth.login(dto);
+  login(@Body() body: LoginDto) {
+    return this.auth.login(body.identifier, body.password);
   }
 
-  /** Public one-click demo: tokens for the fixed read-only demo user only. */
   @Post('demo')
   demo() {
-    return this.auth.demo();
+    return this.auth.loginDemo();
+  }
+
+  /**
+   * P13-8. Ask for a login code, and log in with it. Both are in the `auth` throttler
+   * bucket (`throttling.ts`) on top of the per-number limits in `OtpService`: the
+   * number is rate-limited there, the caller's address here.
+   */
+  @Post('otp/request')
+  requestOtp(@Body() body: RequestOtpDto, @Ip() ip: string) {
+    return this.otp.request(body.phone, ip);
+  }
+
+  @Post('otp/verify')
+  verifyOtp(@Body() body: VerifyOtpDto, @Ip() ip: string) {
+    return this.otp.verify(body.phone, body.code, ip);
   }
 
   @Post('refresh')
-  refresh(@Body() dto: RefreshDto) {
-    return this.auth.refresh(dto.refreshToken);
+  refresh(@Body() body: TokenDto) {
+    return this.auth.refresh(body.refreshToken);
   }
 
   @Post('logout')
-  @HttpCode(204)
-  logout(@Body() dto: RefreshDto) {
-    return this.auth.logout(dto.refreshToken);
+  async logout(@Body() body: TokenDto) {
+    await this.auth.logout(body.refreshToken);
+    return { success: true };
   }
 
-  @UseGuards(JwtAuthGuard)
   @Get('me')
-  me(@CurrentUser() user: AuthUser) {
-    return user;
+  @UseGuards(JwtAuthGuard)
+  me(@Req() request: AuthenticatedRequest) {
+    return request.user;
   }
 }

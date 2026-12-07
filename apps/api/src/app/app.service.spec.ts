@@ -13,8 +13,8 @@ describe('AppService', () => {
   });
 
   describe('getData', () => {
-    it('should return "Hello API"', () => {
-      expect(service.getData()).toEqual({ message: 'Hello API' });
+    it('should return the API status', () => {
+      expect(service.getData()).toEqual({ service: 'gam-api', status: 'ok' });
     });
   });
 });
