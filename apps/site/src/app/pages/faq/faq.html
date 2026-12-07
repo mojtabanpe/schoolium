@@ -4,47 +4,55 @@
   <header class="page-hero">
     <div class="max-w-6xl mx-auto px-4 relative z-10 text-center">
       <h1 class="page-title">سؤالات متداول</h1>
-      <p class="page-subtitle">پاسخ پرسش‌های پرتکرار خانواده‌ها و دانش‌آموزان</p>
+      <p class="page-subtitle">
+        پاسخ پرسش‌های پرتکرار خانواده‌ها و دانش‌آموزان
+      </p>
     </div>
-    <svg class="page-hero-wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0,30 C420,80 1020,-15 1440,35 L1440,70 L0,70 Z" fill="#ffffff" />
-    </svg>
   </header>
 
   <section class="py-14 px-4" style="background: #fff">
     <div class="max-w-4xl mx-auto">
       @for (group of groups; track group.title; let g = $index) {
-        <div class="faq-group">
-          <h2 class="faq-group-title">{{ group.title }}</h2>
+      <div class="faq-group">
+        <h2 class="faq-group-title">{{ group.title }}</h2>
 
-          <div class="faq-items">
-            @for (item of group.items; track item.q; let i = $index) {
-              <div class="card faq-item" [class.open]="isOpen(g, i)">
-                <button
-                  type="button"
-                  class="faq-question"
-                  [attr.aria-expanded]="isOpen(g, i)"
-                  (click)="toggle(g, i)"
+        <div class="faq-items">
+          @for (item of group.items; track item.q; let i = $index) {
+          <div class="card faq-item" [class.open]="isOpen(g, i)">
+            <button
+              type="button"
+              class="faq-question"
+              [attr.aria-expanded]="isOpen(g, i)"
+              (click)="toggle(g, i)"
+            >
+              <span class="faq-question-text">{{ item.q }}</span>
+              <span class="faq-chevron" aria-hidden="true">
+                <svg
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  viewBox="0 0 24 24"
                 >
-                  <span class="faq-question-text">{{ item.q }}</span>
-                  <span class="faq-chevron" aria-hidden="true">
-                    <svg fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6" />
-                    </svg>
-                  </span>
-                </button>
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M6 9l6 6 6-6"
+                  />
+                </svg>
+              </span>
+            </button>
 
-                @if (isOpen(g, i)) {
-                  <div class="faq-answer">
-                    @for (para of item.a; track $index) {
-                      <p>{{ para }}</p>
-                    }
-                  </div>
-                }
-              </div>
+            @if (isOpen(g, i)) {
+            <div class="faq-answer">
+              @for (para of item.a; track $index) {
+              <p>{{ para }}</p>
+              }
+            </div>
             }
           </div>
+          }
         </div>
+      </div>
       }
     </div>
   </section>

@@ -11,6 +11,7 @@ import type { SessionSlot } from '@schoolium/data-client';
 import { AuthService } from '../../../core/services/auth';
 import { DatabaseService } from '../../../core/services/database.service';
 import { PersianCountPipe } from '@schoolium/numerals-ui';
+import { AppIcon } from '@schoolium/ui';
 
 interface NotificationRow {
   id: string;
@@ -24,7 +25,7 @@ interface NotificationRow {
 @Component({
   selector: 'gam-navbar',
   host: { class: 'block relative z-20' },
-  imports: [PersianCountPipe, RouterLink],
+  imports: [PersianCountPipe, RouterLink, AppIcon],
   templateUrl: './navbar.html',
 })
 export class Navbar implements OnInit {

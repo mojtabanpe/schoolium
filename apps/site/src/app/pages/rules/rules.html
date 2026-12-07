@@ -4,28 +4,27 @@
   <header class="page-hero">
     <div class="max-w-6xl mx-auto px-4 relative z-10 text-center">
       <h1 class="page-title">قوانین و مقررات مدرسه نمونه اسکولیوم</h1>
-      <p class="page-subtitle">آیین‌نامه‌ی انضباطی و آموزشی مدرسه نمونه اسکولیوم</p>
+      <p class="page-subtitle">
+        آیین‌نامه‌ی انضباطی و آموزشی مدرسه نمونه اسکولیوم
+      </p>
     </div>
-    <svg class="page-hero-wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0,30 C420,80 1020,-15 1440,35 L1440,70 L0,70 Z" fill="#ffffff" />
-    </svg>
   </header>
 
   <section class="py-14 px-4" style="background: #fff">
     <div class="max-w-4xl mx-auto">
       <ol class="rule-list">
         @for (group of groups; track group.title; let i = $index) {
-          <li class="card rule-card">
-            <div class="rule-head">
-              <span class="rule-number" aria-hidden="true">{{ i + 1 }}</span>
-              <h2 class="rule-title">{{ group.title }}</h2>
-            </div>
-            <ul class="rule-items">
-              @for (item of group.items; track $index) {
-                <li>{{ item }}</li>
-              }
-            </ul>
-          </li>
+        <li class="card rule-card">
+          <div class="rule-head">
+            <span class="rule-number" aria-hidden="true">{{ i + 1 }}</span>
+            <h2 class="rule-title">{{ group.title }}</h2>
+          </div>
+          <ul class="rule-items">
+            @for (item of group.items; track $index) {
+            <li>{{ item }}</li>
+            }
+          </ul>
+        </li>
         }
       </ol>
 

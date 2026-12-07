@@ -1,59 +1,28 @@
-<footer class="footer relative overflow-hidden pt-20 pb-6 px-4">
-  <!-- curved top edge -->
-  <svg
-    class="footer-wave"
-    viewBox="0 0 1440 70"
-    preserveAspectRatio="none"
-    aria-hidden="true"
-  >
-    <path d="M0,40 C420,90 1020,-20 1440,40 L1440,0 L0,0 Z" fill="#ffffff" />
-  </svg>
-
-  <div
-    class="dots-green w-24 h-24 bottom-16 right-8"
-    style="opacity: 0.2"
-    aria-hidden="true"
-  ></div>
-
-  <div class="max-w-6xl mx-auto relative z-10">
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12">
-      <!-- Logo & blurb -->
-      <div>
-        <div class="flex items-center gap-3 mb-5">
-          <img class="h-9 w-auto" src="/logo.svg" alt="اسکولیوم" />
-          <span class="leading-tight">
-            <span class="block font-extrabold text-sm" style="color: var(--ink)"
-              >مدرسه نمونه (دمو)</span
-            >
-            <span class="block text-[0.65rem]" style="color: var(--muted)"
-              >قدرت‌گرفته از
-              <span class="font-bold" style="color: var(--green)"
-                >اسکولیوم</span
-              ></span
-            >
-          </span>
+<footer class="sc-footer pt-14 pb-8 px-4">
+  <div class="max-w-6xl mx-auto">
+    <div
+      class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-white/10"
+    >
+      <!-- Brand & Summary -->
+      <div class="md:col-span-5">
+        <div class="flex items-center gap-3 mb-4">
+          <img class="h-8 w-auto" src="/logo-white.svg" alt="اسکولیوم" />
         </div>
-        <p class="footer-about text-sm leading-7" style="color: var(--muted)">
-          مدرسه نمونه اسکولیوم با نگاهی نوین به آموزش و پرورش، تلاش می‌کند محیطی
-          پویا، امن و الهام‌بخش برای رشد همه‌جانبه دانش‌آموزان فراهم کند؛ محیطی
-          که در آن آموزش علمی در کنار پرورش مهارت‌های فردی، اجتماعی و خلاقیت
-          قرار می‌گیرد. ما باور داریم هر دانش‌آموز توانایی‌ها و استعدادهای
-          منحصربه‌فردی دارد و رسالت ما فراهم کردن بستری مناسب برای کشف
-          استعدادها، تقویت توانمندی‌ها و ساختن مسیری روشن برای آینده است. در
-          مدرسه نمونه اسکولیوم، با بهره‌گیری از کادر آموزشی مجرب، امکانات آموزشی
-          و کارگاهی مناسب و خدمات مشاوره‌ای و تربیتی، در کنار دانش‌آموزان و
-          خانواده‌ها قدم برمی‌داریم تا مسیر رشد، یادگیری و موفقیت را با اطمینان
-          بیشتری طی کنند.
+        <p class="text-sm leading-7 text-slate-300 m-0">
+          این وب‌سایت نسخهٔ دموی قالب اختصاصی مدرسه در زیرساخت اسکولیوم است. هر
+          مدرسه می‌تواند محتوا، اخبار، رشته‌ها، امکانات، کادر آموزشی و رنگ برند
+          خود را به‌صورت مستقل از پنل مدیریت ویرایش و منتشر کند.
         </p>
+
         @if (settings().instagram_url || settings().telegram_url ||
         settings().rubika_url) {
-        <div class="flex gap-3 mt-6">
+        <div class="flex gap-2.5 mt-5">
           @if (settings().instagram_url) {
           <a
             [href]="settings().instagram_url"
             target="_blank"
             rel="noopener"
-            class="social-circle"
+            class="sc-social-btn"
             title="اینستاگرام"
             aria-label="اینستاگرام"
           >
@@ -65,13 +34,6 @@
             >
               <rect x="3" y="3" width="18" height="18" rx="5" />
               <circle cx="12" cy="12" r="4" />
-              <circle
-                cx="17.2"
-                cy="6.8"
-                r="0.8"
-                fill="currentColor"
-                stroke="none"
-              />
             </svg>
           </a>
           } @if (settings().telegram_url) {
@@ -79,7 +41,7 @@
             [href]="settings().telegram_url"
             target="_blank"
             rel="noopener"
-            class="social-circle"
+            class="sc-social-btn"
             title="تلگرام"
             aria-label="تلگرام"
           >
@@ -101,17 +63,15 @@
             [href]="settings().rubika_url"
             target="_blank"
             rel="noopener"
-            class="social-circle social-circle--brand"
+            class="sc-social-btn"
             title="روبیکا"
             aria-label="کانال روبیکا"
           >
             <svg
-              class="w-4 h-4"
-              viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              stroke-width="2"
-              aria-hidden="true"
+              stroke-width="1.8"
+              viewBox="0 0 24 24"
             >
               <path
                 stroke-linecap="round"
@@ -126,44 +86,40 @@
       </div>
 
       <!-- Quick Links -->
-      <div>
-        <h4 class="font-extrabold mb-5" style="color: var(--ink)">
-          دسترسی سریع
-        </h4>
-        <ul class="space-y-3 list-none p-0 m-0">
-          @for (link of quickLinks; track link.target) {
+      <div class="md:col-span-3">
+        <h4 class="font-bold text-sm text-white mb-4">دسترسی سریع</h4>
+        <ul class="grid grid-cols-2 md:grid-cols-1 gap-2.5 list-none p-0 m-0">
+          @for (link of pageLinks; track link.path) {
+          <li>
+            <a [routerLink]="link.path" class="sc-footer-link no-underline">
+              {{ link.label }}
+            </a>
+          </li>
+          } @for (link of quickLinks.slice(0, 6); track link.target) {
           <li>
             <button
               (click)="scrollTo(link.target)"
-              class="footer-link bg-transparent border-none cursor-pointer"
+              class="sc-footer-link bg-transparent border-none cursor-pointer p-0"
             >
-              <span aria-hidden="true" style="color: var(--green)">←</span>
               {{ link.label }}
             </button>
-          </li>
-          } @for (link of pageLinks; track link.path) {
-          <li>
-            <a [routerLink]="link.path" class="footer-link no-underline">
-              <span aria-hidden="true" style="color: var(--green)">←</span>
-              {{ link.label }}
-            </a>
           </li>
           }
         </ul>
       </div>
 
-      <!-- Newsletter -->
-      <div>
-        <h4 class="font-extrabold mb-5" style="color: var(--ink)">خبرنامه</h4>
-        <p class="text-sm mb-4" style="color: var(--muted)">
-          برای دریافت آخرین اخبار، ایمیل خود را وارد کنید.
+      <!-- Newsletter & Contact -->
+      <div class="md:col-span-4">
+        <h4 class="font-bold text-sm text-white mb-4">خبرنامه و تماس</h4>
+        <p class="text-xs text-slate-400 mb-3">
+          برای دریافت آخرین اطلاعیه‌های مدرسه ایمیل خود را ثبت کنید.
         </p>
         @if (!newsletterDone()) {
-        <form class="newsletter" (submit)="subscribe($event)">
+        <form class="sc-newsletter" (submit)="subscribe($event)">
           <input
             type="email"
             required
-            placeholder="Email@gmail.com"
+            placeholder="name@example.com"
             dir="ltr"
             [value]="newsletterEmail()"
             (input)="onEmailInput($event)"
@@ -171,33 +127,20 @@
           />
           <button
             type="submit"
-            class="newsletter-btn"
+            class="sc-newsletter-btn"
             aria-label="عضویت"
             [disabled]="subscribing()"
           >
-            <svg
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.2"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M14 5l-7 7 7 7"
-              />
-            </svg>
+            عضویت
           </button>
         </form>
         @if (newsletterError()) {
-        <p class="text-xs mt-2 m-0" style="color: #e2566b">
-          {{ newsletterError() }}
-        </p>
+        <p class="text-xs mt-2 m-0 text-rose-400">{{ newsletterError() }}</p>
         } } @else {
-        <div class="newsletter-done">عضویت شما ثبت شد. متشکریم! ✓</div>
+        <div class="sc-newsletter-done">عضویت شما ثبت شد.</div>
         }
 
-        <div class="mt-6 space-y-2 text-sm" style="color: var(--muted)">
+        <div class="mt-5 space-y-1.5 text-xs text-slate-300">
           <div>{{ settings().address }}</div>
           <div dir="ltr" class="text-right">{{ settings().phone }}</div>
           <div dir="ltr" class="text-right">{{ settings().email }}</div>
@@ -205,12 +148,11 @@
       </div>
     </div>
 
-    <!-- Bottom bar -->
     <div
-      class="footer-bottom pt-6 flex flex-col sm:flex-row items-center justify-between gap-4"
+      class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400"
     >
-      <p class="text-xs m-0" style="color: var(--muted)">
-        مدرسه نمونه اسکولیوم (نسخهٔ دمو) — زیرساخت وب‌سایت و مدیریت مدارس
+      <p class="m-0">
+        مدرسه نمونه اسکولیوم (نسخهٔ دمو) · زیرساخت وب‌سایت و مدیریت مدارس
         اسکولیوم © ۱۴۰۵
       </p>
     </div>

@@ -9,435 +9,797 @@
         اطلاعات و هماهنگی، جهت ادامه مراحل ثبت‌نام با شما تماس گرفته می‌شود.
       </p>
     </div>
-    <svg class="page-hero-wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0,30 C420,80 1020,-15 1440,35 L1440,70 L0,70 Z" fill="#ffffff" />
-    </svg>
   </header>
 
   <section class="py-14 px-4" style="background: #fff">
     <div class="max-w-4xl mx-auto">
       @if (submitted()) {
-        <div class="form-done">
-          <div class="form-done-mark" aria-hidden="true">
-            <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-            </svg>
-          </div>
-          <p class="form-done-text">
-            درخواست پیش‌ثبت‌نام شما با موفقیت ثبت شد. کارشناسان مدرسه نمونه اسکولیوم
-            پس از بررسی اطلاعات، جهت ادامه مراحل ثبت‌نام با شما تماس خواهند گرفت.
-          </p>
+      <div class="form-done">
+        <div class="form-done-mark" aria-hidden="true">
+          <svg
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M5 13l4 4L19 7"
+            />
+          </svg>
         </div>
+        <p class="form-done-text">
+          درخواست پیش‌ثبت‌نام شما با موفقیت ثبت شد. کارشناسان مدرسه نمونه
+          اسکولیوم پس از بررسی اطلاعات، جهت ادامه مراحل ثبت‌نام با شما تماس
+          خواهند گرفت.
+        </p>
+      </div>
       } @else {
-        <form class="form-shell" (submit)="submit($event)" novalidate>
-          <!-- بخش اول -->
-          <div class="form-section">
-            <div class="form-section-head">
-              <span class="form-section-number" aria-hidden="true">۱</span>
-              <h2 class="form-section-title">اطلاعات دانش‌آموز</h2>
+      <form class="form-shell" (submit)="submit($event)" novalidate>
+        <!-- بخش اول -->
+        <div class="form-section">
+          <div class="form-section-head">
+            <span class="form-section-number" aria-hidden="true">۱</span>
+            <h2 class="form-section-title">اطلاعات دانش‌آموز</h2>
+          </div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label class="form-label" for="pr-name"
+                >نام و نام خانوادگی دانش‌آموز <span class="req">*</span></label
+              >
+              <input
+                id="pr-name"
+                class="form-control"
+                required
+                [(ngModel)]="form.student_name"
+                name="student_name"
+              />
             </div>
-            <div class="form-grid">
-              <div class="form-field">
-                <label class="form-label" for="pr-name">نام و نام خانوادگی دانش‌آموز <span class="req">*</span></label>
-                <input id="pr-name" class="form-control" required [(ngModel)]="form.student_name" name="student_name" />
-              </div>
-              <div class="form-field">
-                <label class="form-label" for="pr-nid">کد ملی دانش‌آموز <span class="req">*</span></label>
-                <input id="pr-nid" class="form-control" dir="ltr" inputmode="numeric" [(ngModel)]="form.national_id" name="national_id" />
-              </div>
-              <div class="form-field">
-                <label class="form-label" for="pr-birth">تاریخ تولد <span class="req">*</span></label>
-                <input id="pr-birth" class="form-control" placeholder="۱۳۸۹/۰۳/۱۵" [(ngModel)]="form.birth_date" name="birth_date" />
-              </div>
+            <div class="form-field">
+              <label class="form-label" for="pr-nid"
+                >کد ملی دانش‌آموز <span class="req">*</span></label
+              >
+              <input
+                id="pr-nid"
+                class="form-control"
+                dir="ltr"
+                inputmode="numeric"
+                [(ngModel)]="form.national_id"
+                name="national_id"
+              />
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="pr-birth"
+                >تاریخ تولد <span class="req">*</span></label
+              >
+              <input
+                id="pr-birth"
+                class="form-control"
+                placeholder="۱۳۸۹/۰۳/۱۵"
+                [(ngModel)]="form.birth_date"
+                name="birth_date"
+              />
+            </div>
 
-              <div class="form-field">
-                <span class="form-label" id="pr-level">مقطع تحصیلی مورد درخواست <span class="req">*</span></span>
-                <div class="choice-row">
-                  @for (l of levels; track l) {
-                    <label class="choice">
-                      <input type="radio" name="level" [value]="l" [(ngModel)]="form.requested_level" />
-                      {{ l }}
-                    </label>
-                  }
-                </div>
+            <div class="form-field">
+              <span class="form-label" id="pr-level"
+                >مقطع تحصیلی مورد درخواست <span class="req">*</span></span
+              >
+              <div class="choice-row">
+                @for (l of levels; track l) {
+                <label class="choice">
+                  <input
+                    type="radio"
+                    name="level"
+                    [value]="l"
+                    [(ngModel)]="form.requested_level"
+                  />
+                  {{ l }}
+                </label>
+                }
               </div>
-              <div class="form-field is-wide">
-                <span class="form-label" id="pr-grade">پایه تحصیلی مورد درخواست <span class="req">*</span></span>
-                <div class="choice-row">
-                  @for (g of grades; track g) {
-                    <label class="choice">
-                      <input type="radio" name="grade" [value]="g" [(ngModel)]="form.requested_grade" />
-                      {{ g }}
-                    </label>
-                  }
-                </div>
+            </div>
+            <div class="form-field is-wide">
+              <span class="form-label" id="pr-grade"
+                >پایه تحصیلی مورد درخواست <span class="req">*</span></span
+              >
+              <div class="choice-row">
+                @for (g of grades; track g) {
+                <label class="choice">
+                  <input
+                    type="radio"
+                    name="grade"
+                    [value]="g"
+                    [(ngModel)]="form.requested_grade"
+                  />
+                  {{ g }}
+                </label>
+                }
               </div>
             </div>
           </div>
+        </div>
 
-          <!-- بخش دوم -->
-          <div class="form-section">
-            <div class="form-section-head">
-              <span class="form-section-number" aria-hidden="true">۲</span>
-              <h2 class="form-section-title">سوابق تحصیلی دانش‌آموز</h2>
+        <!-- بخش دوم -->
+        <div class="form-section">
+          <div class="form-section-head">
+            <span class="form-section-number" aria-hidden="true">۲</span>
+            <h2 class="form-section-title">سوابق تحصیلی دانش‌آموز</h2>
+          </div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label class="form-label" for="pr-school"
+                >مدرسه محل تحصیل فعلی <span class="req">*</span></label
+              >
+              <input
+                id="pr-school"
+                class="form-control"
+                [(ngModel)]="form.current_school"
+                name="current_school"
+              />
             </div>
-            <div class="form-grid">
-              <div class="form-field">
-                <label class="form-label" for="pr-school">مدرسه محل تحصیل فعلی <span class="req">*</span></label>
-                <input id="pr-school" class="form-control" [(ngModel)]="form.current_school" name="current_school" />
+            <div class="form-field">
+              <label class="form-label" for="pr-cgrade"
+                >پایه تحصیلی فعلی <span class="req">*</span></label
+              >
+              <input
+                id="pr-cgrade"
+                class="form-control"
+                [(ngModel)]="form.current_grade"
+                name="current_grade"
+              />
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="pr-gpa"
+                >معدل یا وضعیت تحصیلی سال گذشته
+                <span class="req">*</span></label
+              >
+              <input
+                id="pr-gpa"
+                class="form-control"
+                [(ngModel)]="form.last_year_gpa"
+                name="last_year_gpa"
+              />
+            </div>
+            <div class="form-field">
+              <span class="form-label" id="pr-special"
+                >آیا دانش‌آموز در مدارس خاص، نمونه یا تیزهوشان تحصیل کرده است؟
+                <span class="req">*</span></span
+              >
+              <div class="choice-row">
+                <label class="choice">
+                  <input
+                    type="radio"
+                    name="special"
+                    [value]="true"
+                    [(ngModel)]="form.special_school"
+                  />
+                  بله
+                </label>
+                <label class="choice">
+                  <input
+                    type="radio"
+                    name="special"
+                    [value]="false"
+                    [(ngModel)]="form.special_school"
+                  />
+                  خیر
+                </label>
               </div>
-              <div class="form-field">
-                <label class="form-label" for="pr-cgrade">پایه تحصیلی فعلی <span class="req">*</span></label>
-                <input id="pr-cgrade" class="form-control" [(ngModel)]="form.current_grade" name="current_grade" />
-              </div>
-              <div class="form-field">
-                <label class="form-label" for="pr-gpa">معدل یا وضعیت تحصیلی سال گذشته <span class="req">*</span></label>
-                <input id="pr-gpa" class="form-control" [(ngModel)]="form.last_year_gpa" name="last_year_gpa" />
-              </div>
-              <div class="form-field">
-                <span class="form-label" id="pr-special">آیا دانش‌آموز در مدارس خاص، نمونه یا تیزهوشان تحصیل کرده است؟ <span class="req">*</span></span>
-                <div class="choice-row">
-                  <label class="choice">
-                    <input type="radio" name="special" [value]="true" [(ngModel)]="form.special_school" />
-                    بله
-                  </label>
-                  <label class="choice">
-                    <input type="radio" name="special" [value]="false" [(ngModel)]="form.special_school" />
-                    خیر
-                  </label>
-                </div>
-              </div>
-              @if (form.special_school) {
-                <div class="form-field is-wide">
-                  <label class="form-label" for="pr-specialnote">توضیحات <span class="req">*</span></label>
-                  <textarea id="pr-specialnote" class="form-control" [(ngModel)]="form.special_school_note" name="special_school_note"></textarea>
-                </div>
-              }
+            </div>
+            @if (form.special_school) {
+            <div class="form-field is-wide">
+              <label class="form-label" for="pr-specialnote"
+                >توضیحات <span class="req">*</span></label
+              >
+              <textarea
+                id="pr-specialnote"
+                class="form-control"
+                [(ngModel)]="form.special_school_note"
+                name="special_school_note"
+              ></textarea>
+            </div>
+            }
+          </div>
+        </div>
+
+        <!-- بخش سوم -->
+        <div class="form-section">
+          <div class="form-section-head">
+            <span class="form-section-number" aria-hidden="true">۳</span>
+            <h2 class="form-section-title">اطلاعات والدین</h2>
+          </div>
+          <div class="form-grid">
+            <div class="form-field is-wide">
+              <span class="form-label" style="color: var(--blue)"
+                >اطلاعات پدر</span
+              >
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="pr-fname"
+                >نام و نام خانوادگی پدر <span class="req">*</span></label
+              >
+              <input
+                id="pr-fname"
+                class="form-control"
+                [(ngModel)]="form.father_name"
+                name="father_name"
+              />
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="pr-fphone"
+                >شماره تماس پدر <span class="req">*</span></label
+              >
+              <input
+                id="pr-fphone"
+                class="form-control"
+                dir="ltr"
+                inputmode="tel"
+                [(ngModel)]="form.father_phone"
+                name="father_phone"
+              />
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="pr-fjob"
+                >شغل پدر <span class="req">*</span></label
+              >
+              <input
+                id="pr-fjob"
+                class="form-control"
+                [(ngModel)]="form.father_job"
+                name="father_job"
+              />
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="pr-fedu"
+                >سطح تحصیلات پدر <span class="req">*</span></label
+              >
+              <input
+                id="pr-fedu"
+                class="form-control"
+                [(ngModel)]="form.father_education"
+                name="father_education"
+              />
+            </div>
+
+            <div class="form-field is-wide">
+              <span class="form-label" style="color: var(--blue)"
+                >اطلاعات مادر</span
+              >
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="pr-mname"
+                >نام و نام خانوادگی مادر <span class="req">*</span></label
+              >
+              <input
+                id="pr-mname"
+                class="form-control"
+                [(ngModel)]="form.mother_name"
+                name="mother_name"
+              />
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="pr-mphone"
+                >شماره تماس مادر <span class="req">*</span></label
+              >
+              <input
+                id="pr-mphone"
+                class="form-control"
+                dir="ltr"
+                inputmode="tel"
+                [(ngModel)]="form.mother_phone"
+                name="mother_phone"
+              />
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="pr-mjob"
+                >شغل مادر <span class="req">*</span></label
+              >
+              <input
+                id="pr-mjob"
+                class="form-control"
+                [(ngModel)]="form.mother_job"
+                name="mother_job"
+              />
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="pr-medu"
+                >سطح تحصیلات مادر <span class="req">*</span></label
+              >
+              <input
+                id="pr-medu"
+                class="form-control"
+                [(ngModel)]="form.mother_education"
+                name="mother_education"
+              />
             </div>
           </div>
+        </div>
 
-          <!-- بخش سوم -->
-          <div class="form-section">
-            <div class="form-section-head">
-              <span class="form-section-number" aria-hidden="true">۳</span>
-              <h2 class="form-section-title">اطلاعات والدین</h2>
+        <!-- بخش چهارم -->
+        <div class="form-section">
+          <div class="form-section-head">
+            <span class="form-section-number" aria-hidden="true">۴</span>
+            <h2 class="form-section-title">اطلاعات تماس و محل سکونت</h2>
+          </div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label class="form-label" for="pr-phone"
+                >شماره تماس اصلی جهت پیگیری <span class="req">*</span></label
+              >
+              <input
+                id="pr-phone"
+                class="form-control"
+                dir="ltr"
+                inputmode="tel"
+                required
+                [(ngModel)]="form.primary_phone"
+                name="primary_phone"
+              />
             </div>
-            <div class="form-grid">
-              <div class="form-field is-wide">
-                <span class="form-label" style="color: var(--blue)">اطلاعات پدر</span>
-              </div>
-              <div class="form-field">
-                <label class="form-label" for="pr-fname">نام و نام خانوادگی پدر <span class="req">*</span></label>
-                <input id="pr-fname" class="form-control" [(ngModel)]="form.father_name" name="father_name" />
-              </div>
-              <div class="form-field">
-                <label class="form-label" for="pr-fphone">شماره تماس پدر <span class="req">*</span></label>
-                <input id="pr-fphone" class="form-control" dir="ltr" inputmode="tel" [(ngModel)]="form.father_phone" name="father_phone" />
-              </div>
-              <div class="form-field">
-                <label class="form-label" for="pr-fjob">شغل پدر <span class="req">*</span></label>
-                <input id="pr-fjob" class="form-control" [(ngModel)]="form.father_job" name="father_job" />
-              </div>
-              <div class="form-field">
-                <label class="form-label" for="pr-fedu">سطح تحصیلات پدر <span class="req">*</span></label>
-                <input id="pr-fedu" class="form-control" [(ngModel)]="form.father_education" name="father_education" />
-              </div>
+            <div class="form-field">
+              <label class="form-label" for="pr-ephone"
+                >شماره تماس اضطراری <span class="req">*</span></label
+              >
+              <input
+                id="pr-ephone"
+                class="form-control"
+                dir="ltr"
+                inputmode="tel"
+                [(ngModel)]="form.emergency_phone"
+                name="emergency_phone"
+              />
+            </div>
+            <div class="form-field is-wide">
+              <label class="form-label" for="pr-address"
+                >آدرس محل سکونت <span class="req">*</span></label
+              >
+              <textarea
+                id="pr-address"
+                class="form-control"
+                [(ngModel)]="form.address"
+                name="address"
+              ></textarea>
+            </div>
+          </div>
+        </div>
 
-              <div class="form-field is-wide">
-                <span class="form-label" style="color: var(--blue)">اطلاعات مادر</span>
+        <!-- بخش پنجم -->
+        <div class="form-section">
+          <div class="form-section-head">
+            <span class="form-section-number" aria-hidden="true">۵</span>
+            <h2 class="form-section-title">علایق و توانمندی‌های دانش‌آموز</h2>
+          </div>
+          <div class="form-grid">
+            <div class="form-field is-wide">
+              <span class="form-label" id="pr-interests"
+                >زمینه‌های علاقه‌مندی دانش‌آموز <span class="req">*</span></span
+              >
+              <div class="choice-row">
+                @for (opt of interestOptions; track opt) {
+                <label class="choice">
+                  <input
+                    type="checkbox"
+                    [checked]="interests().has(opt)"
+                    (change)="toggle(interests, opt)"
+                  />
+                  {{ opt }}
+                </label>
+                }
               </div>
-              <div class="form-field">
-                <label class="form-label" for="pr-mname">نام و نام خانوادگی مادر <span class="req">*</span></label>
-                <input id="pr-mname" class="form-control" [(ngModel)]="form.mother_name" name="mother_name" />
+            </div>
+            <div class="form-field is-wide">
+              <label class="form-label" for="pr-intother"
+                >سایر موارد <span class="form-optional">(اختیاری)</span></label
+              >
+              <input
+                id="pr-intother"
+                class="form-control"
+                [(ngModel)]="form.interests_other"
+                name="interests_other"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- بخش ششم -->
+        <div class="form-section">
+          <div class="form-section-head">
+            <span class="form-section-number" aria-hidden="true">۶</span>
+            <h2 class="form-section-title">وضعیت آموزشی و تربیتی</h2>
+          </div>
+          <div class="form-grid">
+            <div class="form-field is-wide">
+              <span class="form-label" id="pr-support"
+                >آیا دانش‌آموز نیاز به برنامه تقویتی یا آموزشی خاصی دارد؟
+                <span class="req">*</span></span
+              >
+              <div class="choice-row">
+                <label class="choice">
+                  <input
+                    type="radio"
+                    name="support"
+                    [value]="true"
+                    [(ngModel)]="form.needs_support"
+                  />
+                  بله
+                </label>
+                <label class="choice">
+                  <input
+                    type="radio"
+                    name="support"
+                    [value]="false"
+                    [(ngModel)]="form.needs_support"
+                  />
+                  خیر
+                </label>
               </div>
-              <div class="form-field">
-                <label class="form-label" for="pr-mphone">شماره تماس مادر <span class="req">*</span></label>
-                <input id="pr-mphone" class="form-control" dir="ltr" inputmode="tel" [(ngModel)]="form.mother_phone" name="mother_phone" />
+            </div>
+            @if (form.needs_support) {
+            <div class="form-field is-wide">
+              <label class="form-label" for="pr-supportnote"
+                >توضیحات <span class="req">*</span></label
+              >
+              <textarea
+                id="pr-supportnote"
+                class="form-control"
+                [(ngModel)]="form.support_note"
+                name="support_note"
+              ></textarea>
+            </div>
+            }
+
+            <div class="form-field is-wide">
+              <span class="form-label" id="pr-expectations"
+                >مهم‌ترین انتظار شما از مدرسه چیست؟
+                <span class="req">*</span></span
+              >
+              <div class="choice-row">
+                @for (opt of expectationOptions; track opt) {
+                <label class="choice">
+                  <input
+                    type="checkbox"
+                    [checked]="expectations().has(opt)"
+                    (change)="toggle(expectations, opt)"
+                  />
+                  {{ opt }}
+                </label>
+                }
               </div>
-              <div class="form-field">
-                <label class="form-label" for="pr-mjob">شغل مادر <span class="req">*</span></label>
-                <input id="pr-mjob" class="form-control" [(ngModel)]="form.mother_job" name="mother_job" />
+            </div>
+            <div class="form-field is-wide">
+              <label class="form-label" for="pr-expother"
+                >سایر موارد <span class="form-optional">(اختیاری)</span></label
+              >
+              <input
+                id="pr-expother"
+                class="form-control"
+                [(ngModel)]="form.expectations_other"
+                name="expectations_other"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- بخش هفتم -->
+        <div class="form-section">
+          <div class="form-section-head">
+            <span class="form-section-number" aria-hidden="true">۷</span>
+            <h2 class="form-section-title">شناخت بهتر دانش‌آموز</h2>
+          </div>
+          <div class="form-grid">
+            <div class="form-field is-wide">
+              <label class="form-label" for="pr-traits"
+                >سه ویژگی مثبت دانش‌آموز از نگاه والدین
+                <span class="req">*</span></label
+              >
+              <textarea
+                id="pr-traits"
+                class="form-control"
+                [(ngModel)]="form.positive_traits"
+                name="positive_traits"
+              ></textarea>
+            </div>
+            <div class="form-field is-wide">
+              <label class="form-label" for="pr-improve"
+                >زمینه‌هایی که نیاز به تقویت دارد
+                <span class="req">*</span></label
+              >
+              <textarea
+                id="pr-improve"
+                class="form-control"
+                [(ngModel)]="form.areas_to_improve"
+                name="areas_to_improve"
+              ></textarea>
+            </div>
+            <div class="form-field is-wide">
+              <label class="form-label" for="pr-goal"
+                >هدف شما از انتخاب مدرسه نمونه اسکولیوم چیست؟
+                <span class="req">*</span></label
+              >
+              <textarea
+                id="pr-goal"
+                class="form-control"
+                [(ngModel)]="form.goal_from_gam"
+                name="goal_from_gam"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- بخش هشتم -->
+        <div class="form-section">
+          <div class="form-section-head">
+            <span class="form-section-number" aria-hidden="true">۸</span>
+            <h2 class="form-section-title">اطلاعات تکمیلی</h2>
+          </div>
+          <div class="form-grid">
+            <div class="form-field is-wide">
+              <span class="form-label" id="pr-heard"
+                >نحوه آشنایی با مدرسه نمونه اسکولیوم
+                <span class="req">*</span></span
+              >
+              <div class="choice-row">
+                @for (opt of heardFromOptions; track opt) {
+                <label class="choice">
+                  <input
+                    type="radio"
+                    name="heard"
+                    [value]="opt"
+                    [(ngModel)]="form.heard_from"
+                  />
+                  {{ opt }}
+                </label>
+                }
               </div>
-              <div class="form-field">
-                <label class="form-label" for="pr-medu">سطح تحصیلات مادر <span class="req">*</span></label>
-                <input id="pr-medu" class="form-control" [(ngModel)]="form.mother_education" name="mother_education" />
+            </div>
+            @if (form.heard_from === other) {
+            <div class="form-field is-wide">
+              <label class="form-label" for="pr-heardother"
+                >توضیح دهید <span class="req">*</span></label
+              >
+              <input
+                id="pr-heardother"
+                class="form-control"
+                [(ngModel)]="form.heard_from_other"
+                name="heard_from_other"
+              />
+            </div>
+            }
+            <div class="form-field is-wide">
+              <span class="form-label" id="pr-visited"
+                >آیا تاکنون از مدرسه نمونه اسکولیوم بازدید داشته‌اید؟
+                <span class="req">*</span></span
+              >
+              <div class="choice-row">
+                <label class="choice">
+                  <input
+                    type="radio"
+                    name="visited"
+                    [value]="true"
+                    [(ngModel)]="form.has_visited"
+                  />
+                  بله
+                </label>
+                <label class="choice">
+                  <input
+                    type="radio"
+                    name="visited"
+                    [value]="false"
+                    [(ngModel)]="form.has_visited"
+                  />
+                  خیر
+                </label>
               </div>
             </div>
           </div>
+        </div>
 
-          <!-- بخش چهارم -->
-          <div class="form-section">
-            <div class="form-section-head">
-              <span class="form-section-number" aria-hidden="true">۴</span>
-              <h2 class="form-section-title">اطلاعات تماس و محل سکونت</h2>
+        <!-- بخش نهم -->
+        <div class="form-section">
+          <div class="form-section-head">
+            <span class="form-section-number" aria-hidden="true">۹</span>
+            <h2 class="form-section-title">رشته تحصیلی و آینده شغلی</h2>
+          </div>
+          <div class="form-grid">
+            <div class="form-field is-wide">
+              <span class="form-label" id="pr-studyfield"
+                >رشته تحصیلی مورد نظر دانش‌آموز <span class="req">*</span></span
+              >
+              <div class="choice-row">
+                @for (f of studyFields; track f) {
+                <label class="choice">
+                  <input
+                    type="radio"
+                    name="studyfield"
+                    [value]="f"
+                    [(ngModel)]="form.study_field"
+                  />
+                  {{ f }}
+                </label>
+                }
+              </div>
             </div>
-            <div class="form-grid">
-              <div class="form-field">
-                <label class="form-label" for="pr-phone">شماره تماس اصلی جهت پیگیری <span class="req">*</span></label>
-                <input id="pr-phone" class="form-control" dir="ltr" inputmode="tel" required [(ngModel)]="form.primary_phone" name="primary_phone" />
+            @if (form.study_field === 'فنی و حرفه‌ای') {
+            <div class="form-field is-wide">
+              <span class="form-label" id="pr-vocfield"
+                >رشته فنی و حرفه‌ای <span class="req">*</span></span
+              >
+              <div class="choice-row">
+                @for (v of vocationalFields; track v) {
+                <label class="choice">
+                  <input
+                    type="radio"
+                    name="vocfield"
+                    [value]="v"
+                    [(ngModel)]="form.vocational_field"
+                  />
+                  {{ v }}
+                </label>
+                }
               </div>
-              <div class="form-field">
-                <label class="form-label" for="pr-ephone">شماره تماس اضطراری <span class="req">*</span></label>
-                <input id="pr-ephone" class="form-control" dir="ltr" inputmode="tel" [(ngModel)]="form.emergency_phone" name="emergency_phone" />
+            </div>
+            }
+
+            <div class="form-field is-wide">
+              <span class="form-label" id="pr-confidence"
+                >آیا دانش‌آموز در انتخاب رشته تحصیلی خود اطمینان دارد؟
+                <span class="req">*</span></span
+              >
+              <div class="choice-row">
+                @for (c of confidenceOptions; track c) {
+                <label class="choice">
+                  <input
+                    type="radio"
+                    name="confidence"
+                    [value]="c"
+                    [(ngModel)]="form.field_confidence"
+                  />
+                  {{ c }}
+                </label>
+                }
               </div>
-              <div class="form-field is-wide">
-                <label class="form-label" for="pr-address">آدرس محل سکونت <span class="req">*</span></label>
-                <textarea id="pr-address" class="form-control" [(ngModel)]="form.address" name="address"></textarea>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="pr-unifield"
+                >رشته یا حوزه تحصیلی مورد علاقه در دانشگاه
+                <span class="req">*</span></label
+              >
+              <input
+                id="pr-unifield"
+                class="form-control"
+                [(ngModel)]="form.university_field"
+                name="university_field"
+              />
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="pr-job"
+                >شغل یا حوزه کاری مورد علاقه در آینده
+                <span class="req">*</span></label
+              >
+              <input
+                id="pr-job"
+                class="form-control"
+                [(ngModel)]="form.dream_job"
+                name="dream_job"
+              />
+            </div>
+
+            <div class="form-field is-wide">
+              <span class="form-label" id="pr-counseling"
+                >آیا دانش‌آموز برای انتخاب رشته و مسیر شغلی آینده خود نیاز به
+                مشاوره دارد؟ <span class="req">*</span></span
+              >
+              <div class="choice-row">
+                <label class="choice">
+                  <input
+                    type="radio"
+                    name="counseling"
+                    [value]="true"
+                    [(ngModel)]="form.needs_counseling"
+                  />
+                  بله
+                </label>
+                <label class="choice">
+                  <input
+                    type="radio"
+                    name="counseling"
+                    [value]="false"
+                    [(ngModel)]="form.needs_counseling"
+                  />
+                  خیر
+                </label>
               </div>
+            </div>
+
+            <div class="form-field is-wide">
+              <span class="form-label" id="pr-reasons"
+                >مهم‌ترین دلیل انتخاب این رشته چیست؟
+                <span class="req">*</span></span
+              >
+              <div class="choice-row">
+                @for (r of reasonOptions; track r) {
+                <label class="choice">
+                  <input
+                    type="checkbox"
+                    [checked]="fieldReasons().has(r)"
+                    (change)="toggle(fieldReasons, r)"
+                  />
+                  {{ r }}
+                </label>
+                }
+              </div>
+            </div>
+            <div class="form-field is-wide">
+              <label class="form-label" for="pr-reasonother"
+                >سایر موارد <span class="form-optional">(اختیاری)</span></label
+              >
+              <input
+                id="pr-reasonother"
+                class="form-control"
+                [(ngModel)]="form.field_reason_other"
+                name="field_reason_other"
+              />
+            </div>
+
+            <div class="form-field is-wide">
+              <span class="form-label" id="pr-career"
+                >آیا دانش‌آموز درباره آینده شغلی رشته مورد نظر خود اطلاعات کافی
+                دارد؟ <span class="req">*</span></span
+              >
+              <div class="choice-row">
+                @for (k of careerKnowledgeOptions; track k) {
+                <label class="choice">
+                  <input
+                    type="radio"
+                    name="career"
+                    [value]="k"
+                    [(ngModel)]="form.career_knowledge"
+                  />
+                  {{ k }}
+                </label>
+                }
+              </div>
+            </div>
+            <div class="form-field is-wide">
+              <label class="form-label" for="pr-future"
+                >توضیحات یا اهداف دانش‌آموز درباره آینده تحصیلی و شغلی
+                <span class="req">*</span></label
+              >
+              <textarea
+                id="pr-future"
+                class="form-control"
+                [(ngModel)]="form.future_notes"
+                name="future_notes"
+              ></textarea>
             </div>
           </div>
+        </div>
 
-          <!-- بخش پنجم -->
-          <div class="form-section">
-            <div class="form-section-head">
-              <span class="form-section-number" aria-hidden="true">۵</span>
-              <h2 class="form-section-title">علایق و توانمندی‌های دانش‌آموز</h2>
-            </div>
-            <div class="form-grid">
-              <div class="form-field is-wide">
-                <span class="form-label" id="pr-interests">زمینه‌های علاقه‌مندی دانش‌آموز <span class="req">*</span></span>
-                <div class="choice-row">
-                  @for (opt of interestOptions; track opt) {
-                    <label class="choice">
-                      <input type="checkbox" [checked]="interests().has(opt)" (change)="toggle(interests, opt)" />
-                      {{ opt }}
-                    </label>
-                  }
-                </div>
-              </div>
-              <div class="form-field is-wide">
-                <label class="form-label" for="pr-intother">سایر موارد <span class="form-optional">(اختیاری)</span></label>
-                <input id="pr-intother" class="form-control" [(ngModel)]="form.interests_other" name="interests_other" />
-              </div>
-            </div>
-          </div>
+        <!-- بخش نهایی -->
+        <div class="form-section">
+          <label class="consent">
+            <input
+              type="checkbox"
+              [checked]="consent()"
+              (change)="consent.set($any($event.target).checked)"
+            />
+            اطلاعات وارد شده صحیح است و مسئولیت صحت آن را می‌پذیرم.
+          </label>
+        </div>
 
-          <!-- بخش ششم -->
-          <div class="form-section">
-            <div class="form-section-head">
-              <span class="form-section-number" aria-hidden="true">۶</span>
-              <h2 class="form-section-title">وضعیت آموزشی و تربیتی</h2>
-            </div>
-            <div class="form-grid">
-              <div class="form-field is-wide">
-                <span class="form-label" id="pr-support">آیا دانش‌آموز نیاز به برنامه تقویتی یا آموزشی خاصی دارد؟ <span class="req">*</span></span>
-                <div class="choice-row">
-                  <label class="choice">
-                    <input type="radio" name="support" [value]="true" [(ngModel)]="form.needs_support" />
-                    بله
-                  </label>
-                  <label class="choice">
-                    <input type="radio" name="support" [value]="false" [(ngModel)]="form.needs_support" />
-                    خیر
-                  </label>
-                </div>
-              </div>
-              @if (form.needs_support) {
-                <div class="form-field is-wide">
-                  <label class="form-label" for="pr-supportnote">توضیحات <span class="req">*</span></label>
-                  <textarea id="pr-supportnote" class="form-control" [(ngModel)]="form.support_note" name="support_note"></textarea>
-                </div>
-              }
+        @if (error()) {
+        <div class="form-error">{{ error() }}</div>
+        }
 
-              <div class="form-field is-wide">
-                <span class="form-label" id="pr-expectations">مهم‌ترین انتظار شما از مدرسه چیست؟ <span class="req">*</span></span>
-                <div class="choice-row">
-                  @for (opt of expectationOptions; track opt) {
-                    <label class="choice">
-                      <input type="checkbox" [checked]="expectations().has(opt)" (change)="toggle(expectations, opt)" />
-                      {{ opt }}
-                    </label>
-                  }
-                </div>
-              </div>
-              <div class="form-field is-wide">
-                <label class="form-label" for="pr-expother">سایر موارد <span class="form-optional">(اختیاری)</span></label>
-                <input id="pr-expother" class="form-control" [(ngModel)]="form.expectations_other" name="expectations_other" />
-              </div>
-            </div>
-          </div>
-
-          <!-- بخش هفتم -->
-          <div class="form-section">
-            <div class="form-section-head">
-              <span class="form-section-number" aria-hidden="true">۷</span>
-              <h2 class="form-section-title">شناخت بهتر دانش‌آموز</h2>
-            </div>
-            <div class="form-grid">
-              <div class="form-field is-wide">
-                <label class="form-label" for="pr-traits">سه ویژگی مثبت دانش‌آموز از نگاه والدین <span class="req">*</span></label>
-                <textarea id="pr-traits" class="form-control" [(ngModel)]="form.positive_traits" name="positive_traits"></textarea>
-              </div>
-              <div class="form-field is-wide">
-                <label class="form-label" for="pr-improve">زمینه‌هایی که نیاز به تقویت دارد <span class="req">*</span></label>
-                <textarea id="pr-improve" class="form-control" [(ngModel)]="form.areas_to_improve" name="areas_to_improve"></textarea>
-              </div>
-              <div class="form-field is-wide">
-                <label class="form-label" for="pr-goal">هدف شما از انتخاب مدرسه نمونه اسکولیوم چیست؟ <span class="req">*</span></label>
-                <textarea id="pr-goal" class="form-control" [(ngModel)]="form.goal_from_gam" name="goal_from_gam"></textarea>
-              </div>
-            </div>
-          </div>
-
-          <!-- بخش هشتم -->
-          <div class="form-section">
-            <div class="form-section-head">
-              <span class="form-section-number" aria-hidden="true">۸</span>
-              <h2 class="form-section-title">اطلاعات تکمیلی</h2>
-            </div>
-            <div class="form-grid">
-              <div class="form-field is-wide">
-                <span class="form-label" id="pr-heard">نحوه آشنایی با مدرسه نمونه اسکولیوم <span class="req">*</span></span>
-                <div class="choice-row">
-                  @for (opt of heardFromOptions; track opt) {
-                    <label class="choice">
-                      <input type="radio" name="heard" [value]="opt" [(ngModel)]="form.heard_from" />
-                      {{ opt }}
-                    </label>
-                  }
-                </div>
-              </div>
-              @if (form.heard_from === other) {
-                <div class="form-field is-wide">
-                  <label class="form-label" for="pr-heardother">توضیح دهید <span class="req">*</span></label>
-                  <input id="pr-heardother" class="form-control" [(ngModel)]="form.heard_from_other" name="heard_from_other" />
-                </div>
-              }
-              <div class="form-field is-wide">
-                <span class="form-label" id="pr-visited">آیا تاکنون از مدرسه نمونه اسکولیوم بازدید داشته‌اید؟ <span class="req">*</span></span>
-                <div class="choice-row">
-                  <label class="choice">
-                    <input type="radio" name="visited" [value]="true" [(ngModel)]="form.has_visited" />
-                    بله
-                  </label>
-                  <label class="choice">
-                    <input type="radio" name="visited" [value]="false" [(ngModel)]="form.has_visited" />
-                    خیر
-                  </label>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- بخش نهم -->
-          <div class="form-section">
-            <div class="form-section-head">
-              <span class="form-section-number" aria-hidden="true">۹</span>
-              <h2 class="form-section-title">رشته تحصیلی و آینده شغلی</h2>
-            </div>
-            <div class="form-grid">
-              <div class="form-field is-wide">
-                <span class="form-label" id="pr-studyfield">رشته تحصیلی مورد نظر دانش‌آموز <span class="req">*</span></span>
-                <div class="choice-row">
-                  @for (f of studyFields; track f) {
-                    <label class="choice">
-                      <input type="radio" name="studyfield" [value]="f" [(ngModel)]="form.study_field" />
-                      {{ f }}
-                    </label>
-                  }
-                </div>
-              </div>
-              @if (form.study_field === 'فنی و حرفه‌ای') {
-                <div class="form-field is-wide">
-                  <span class="form-label" id="pr-vocfield">رشته فنی و حرفه‌ای <span class="req">*</span></span>
-                  <div class="choice-row">
-                    @for (v of vocationalFields; track v) {
-                      <label class="choice">
-                        <input type="radio" name="vocfield" [value]="v" [(ngModel)]="form.vocational_field" />
-                        {{ v }}
-                      </label>
-                    }
-                  </div>
-                </div>
-              }
-
-              <div class="form-field is-wide">
-                <span class="form-label" id="pr-confidence">آیا دانش‌آموز در انتخاب رشته تحصیلی خود اطمینان دارد؟ <span class="req">*</span></span>
-                <div class="choice-row">
-                  @for (c of confidenceOptions; track c) {
-                    <label class="choice">
-                      <input type="radio" name="confidence" [value]="c" [(ngModel)]="form.field_confidence" />
-                      {{ c }}
-                    </label>
-                  }
-                </div>
-              </div>
-
-              <div class="form-field">
-                <label class="form-label" for="pr-unifield">رشته یا حوزه تحصیلی مورد علاقه در دانشگاه <span class="req">*</span></label>
-                <input id="pr-unifield" class="form-control" [(ngModel)]="form.university_field" name="university_field" />
-              </div>
-              <div class="form-field">
-                <label class="form-label" for="pr-job">شغل یا حوزه کاری مورد علاقه در آینده <span class="req">*</span></label>
-                <input id="pr-job" class="form-control" [(ngModel)]="form.dream_job" name="dream_job" />
-              </div>
-
-              <div class="form-field is-wide">
-                <span class="form-label" id="pr-counseling">آیا دانش‌آموز برای انتخاب رشته و مسیر شغلی آینده خود نیاز به مشاوره دارد؟ <span class="req">*</span></span>
-                <div class="choice-row">
-                  <label class="choice">
-                    <input type="radio" name="counseling" [value]="true" [(ngModel)]="form.needs_counseling" />
-                    بله
-                  </label>
-                  <label class="choice">
-                    <input type="radio" name="counseling" [value]="false" [(ngModel)]="form.needs_counseling" />
-                    خیر
-                  </label>
-                </div>
-              </div>
-
-              <div class="form-field is-wide">
-                <span class="form-label" id="pr-reasons">مهم‌ترین دلیل انتخاب این رشته چیست؟ <span class="req">*</span></span>
-                <div class="choice-row">
-                  @for (r of reasonOptions; track r) {
-                    <label class="choice">
-                      <input type="checkbox" [checked]="fieldReasons().has(r)" (change)="toggle(fieldReasons, r)" />
-                      {{ r }}
-                    </label>
-                  }
-                </div>
-              </div>
-              <div class="form-field is-wide">
-                <label class="form-label" for="pr-reasonother">سایر موارد <span class="form-optional">(اختیاری)</span></label>
-                <input id="pr-reasonother" class="form-control" [(ngModel)]="form.field_reason_other" name="field_reason_other" />
-              </div>
-
-              <div class="form-field is-wide">
-                <span class="form-label" id="pr-career">آیا دانش‌آموز درباره آینده شغلی رشته مورد نظر خود اطلاعات کافی دارد؟ <span class="req">*</span></span>
-                <div class="choice-row">
-                  @for (k of careerKnowledgeOptions; track k) {
-                    <label class="choice">
-                      <input type="radio" name="career" [value]="k" [(ngModel)]="form.career_knowledge" />
-                      {{ k }}
-                    </label>
-                  }
-                </div>
-              </div>
-              <div class="form-field is-wide">
-                <label class="form-label" for="pr-future">توضیحات یا اهداف دانش‌آموز درباره آینده تحصیلی و شغلی <span class="req">*</span></label>
-                <textarea id="pr-future" class="form-control" [(ngModel)]="form.future_notes" name="future_notes"></textarea>
-              </div>
-            </div>
-          </div>
-
-          <!-- بخش نهایی -->
-          <div class="form-section">
-            <label class="consent">
-              <input type="checkbox" [checked]="consent()" (change)="consent.set($any($event.target).checked)" />
-              اطلاعات وارد شده صحیح است و مسئولیت صحت آن را می‌پذیرم.
-            </label>
-          </div>
-
-          @if (error()) {
-            <div class="form-error">{{ error() }}</div>
-          }
-
-          <div class="form-actions">
-            <button type="submit" class="submit-btn" [disabled]="submitting()">
-              {{ submitting() ? 'در حال ثبت…' : 'ثبت درخواست پیش‌ثبت‌نام' }}
-            </button>
-          </div>
-        </form>
+        <div class="form-actions">
+          <button type="submit" class="submit-btn" [disabled]="submitting()">
+            {{ submitting() ? 'در حال ثبت…' : 'ثبت درخواست پیش‌ثبت‌نام' }}
+          </button>
+        </div>
+      </form>
       }
     </div>
   </section>

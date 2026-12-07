@@ -7,7 +7,9 @@
   border: 1px solid #e6edf4;
   border-radius: 14px;
   box-shadow: 0 4px 14px rgba(30, 90, 160, 0.06);
-  transition: box-shadow 0.3s ease, border-color 0.3s ease;
+  transition:
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
 
   &.open {
     border-color: transparent;
@@ -40,7 +42,10 @@
   font-weight: 700;
   color: var(--blue);
   background: var(--blue-soft);
-  transition: transform 0.35s ease, background 0.3s ease, color 0.3s ease;
+  transition:
+    transform 0.35s ease,
+    background 0.3s ease,
+    color 0.3s ease;
 }
 
 .acc-item.open .acc-toggle {
@@ -85,7 +90,7 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: linear-gradient(135deg, var(--blue) 0%, #2a9d8a 60%, var(--green) 100%);
+  background: var(--brand);
 
   svg {
     width: 88%;

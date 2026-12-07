@@ -2,108 +2,71 @@
   display: block;
 }
 
-.footer {
-  background: var(--bg-soft);
+.sc-footer {
+  background: #101915;
+  color: #e2e8f0;
+  border-top: 1px solid #1f2e27;
 }
 
-.footer-wave {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: clamp(30px, 5vw, 70px);
-}
-
-.logo-mark {
-  width: 3.4rem;
-  height: 3.4rem;
-  object-fit: contain;
-  border-radius: 14px;
-  background: #fff;
-  padding: 0.2rem;
-}
-
-.footer-about {
-  text-align: justify;
-}
-
-.social-circle {
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 999px;
+.sc-social-btn {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
-  background: var(--grad);
-  box-shadow: 0 6px 14px rgba(30, 136, 229, 0.3);
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   transition:
-    transform 0.25s ease,
-    box-shadow 0.25s ease;
+    background-color 0.18s ease,
+    border-color 0.18s ease;
 
   svg {
-    width: 1.15rem;
-    height: 1.15rem;
-  }
-
-  &:focus-visible {
-    outline: 3px solid var(--blue);
-    outline-offset: 3px;
+    width: 1.05rem;
+    height: 1.05rem;
   }
 
   &:hover {
-    transform: translateY(-4px) scale(1.06);
-    box-shadow: 0 12px 22px rgba(30, 136, 229, 0.4);
-  }
-
-  &:active {
-    transform: scale(0.96);
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #ffffff;
   }
 }
 
-.social-circle--brand {
-  background: #fff;
-
-  img {
-    width: 2rem;
-    height: 2rem;
-    object-fit: contain;
-  }
-}
-
-.footer-link {
+.sc-footer-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  font-size: 0.88rem;
-  font-weight: 500;
-  color: var(--muted);
-  transition:
-    color 0.2s ease,
-    gap 0.2s ease;
+  font-size: 0.85rem;
+  color: #cbd5e1;
+  transition: color 0.15s ease;
 
   &:hover {
-    color: var(--blue);
-    gap: 0.8rem;
+    color: #ffffff;
   }
 }
 
-.newsletter {
+.sc-newsletter {
   display: flex;
-  background: #fff;
-  border-radius: 999px;
-  padding: 0.3rem;
-  box-shadow: var(--card-shadow);
+  gap: 0.4rem;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  padding: 0.25rem;
 
   input {
     flex: 1;
     min-width: 0;
     border: none;
     background: transparent;
-    padding: 0.5rem 1rem;
+    padding: 0.45rem 0.75rem;
     font-family: var(--font);
-    font-size: 0.85rem;
-    color: var(--ink);
+    font-size: 0.82rem;
+    color: #ffffff;
+
+    &::placeholder {
+      color: #94a3b8;
+    }
 
     &:focus {
       outline: none;
@@ -111,63 +74,29 @@
   }
 }
 
-.newsletter-btn {
-  width: 2.6rem;
-  height: 2.6rem;
-  border-radius: 999px;
+.sc-newsletter-btn {
   border: none;
+  border-radius: 8px;
+  padding: 0.45rem 0.9rem;
+  background: var(--brand);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
   cursor: pointer;
   flex-shrink: 0;
-  background: var(--grad);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.25s ease;
-
-  svg {
-    width: 1.1rem;
-    height: 1.1rem;
-  }
+  transition: background-color 0.18s ease;
 
   &:hover {
-    transform: scale(1.1);
+    background: var(--brand-hover);
   }
 }
 
-.newsletter-done {
-  padding: 0.8rem 1.2rem;
-  border-radius: 999px;
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--green);
-  background: var(--green-soft);
-  animation: fadeInUp 0.4s ease both;
-}
-
-.footer-bottom {
-  border-top: 1px solid #e3ebf2;
-}
-
-.trust-seal {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.35rem;
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: var(--card-shadow);
-  cursor: pointer;
-  transition: transform 0.25s ease;
-
-  img {
-    display: block;
-    width: auto;
-    height: 5.5rem;
-    max-width: 100%;
-  }
-
-  &:hover {
-    transform: translateY(-3px);
-  }
+.sc-newsletter-done {
+  padding: 0.65rem 0.9rem;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #bbf7d0;
+  background: rgba(31, 107, 58, 0.3);
+  border: 1px solid rgba(31, 107, 58, 0.5);
 }

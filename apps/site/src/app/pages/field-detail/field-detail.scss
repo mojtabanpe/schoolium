@@ -10,24 +10,17 @@
 
 .page-hero {
   position: relative;
-  padding: 4rem 0 5.5rem;
-  background: var(--grad);
+  padding: 3.5rem 0 2.5rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
   overflow: hidden;
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image: radial-gradient(rgba(255, 255, 255, 0.14) 2px, transparent 2px);
-    background-size: 22px 22px;
-  }
 }
 
 .page-title {
   margin: 1rem 0 0;
   font-size: clamp(1.4rem, 3.5vw, 2.1rem);
   font-weight: 900;
-  color: #fff;
+  color: var(--ink);
   line-height: 1.6;
 }
 

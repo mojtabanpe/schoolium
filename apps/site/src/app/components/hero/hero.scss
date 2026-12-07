@@ -1,109 +1,155 @@
-:host {
-  display: block;
+.sc-hero {
+  position: relative;
+  padding: 7.5rem 0 4.5rem;
+  background:
+    radial-gradient(
+      640px 320px at 88% 8%,
+      rgba(31, 107, 58, 0.07),
+      transparent 70%
+    ),
+    radial-gradient(
+      520px 280px at 12% 90%,
+      rgba(13, 148, 136, 0.06),
+      transparent 70%
+    ),
+    var(--bg);
+  border-bottom: 1px solid var(--line);
 }
 
-.hero {
+.sc-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  border: 1px solid var(--brand-border);
+  color: var(--brand);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.sc-eyebrow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.sc-hero-title {
+  margin: 1.25rem 0 1rem;
+  font-size: clamp(1.85rem, 3.8vw, 2.9rem);
+  font-weight: 900;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.sc-hero-accent {
+  color: var(--brand);
+}
+
+.sc-hero-lead {
+  margin: 0 0 1.75rem;
+  max-width: 36rem;
+  font-size: 1.02rem;
+  line-height: 1.9;
+  color: var(--ink-secondary);
+}
+
+.sc-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.sc-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.75rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.sc-sep {
+  opacity: 0.5;
+}
+
+.sc-showcase-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  box-shadow: var(--card-shadow-lg);
+}
+
+.sc-showcase-head {
   display: flex;
   align-items: center;
-  background: linear-gradient(
-    118deg,
-    #1565c0 0%,
-    #1e88e5 30%,
-    #2a9d8a 65%,
-    #3fae5a 100%
-  );
+  justify-content: space-between;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
 }
 
-.hero-media {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-
-/* drifting aurora blobs */
-.blob {
-  position: absolute;
+.sc-badge-teal {
+  padding: 0.25rem 0.7rem;
   border-radius: 999px;
-  filter: blur(70px);
-  opacity: 0.55;
-  animation: blobDrift 16s ease-in-out infinite alternate;
-}
-.blob-1 {
-  width: 480px;
-  height: 480px;
-  top: -160px;
-  right: -120px;
-  background: #34d27b;
-}
-.blob-2 {
-  width: 420px;
-  height: 420px;
-  bottom: -140px;
-  left: -100px;
-  background: #2196f3;
-  animation-delay: -5s;
-}
-.blob-3 {
-  width: 300px;
-  height: 300px;
-  top: 30%;
-  left: 35%;
-  background: #6ee7b7;
-  opacity: 0.35;
-  animation-delay: -10s;
-}
-
-@keyframes blobDrift {
-  from {
-    transform: translate(0, 0) scale(1);
-  }
-  to {
-    transform: translate(60px, 40px) scale(1.15);
-  }
-}
-
-/* faint dot grid over the gradient */
-.hero-grid {
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(
-    rgba(255, 255, 255, 0.13) 2px,
-    transparent 2px
-  );
-  background-size: 28px 28px;
-}
-
-.hero-chip {
-  display: inline-block;
-  padding: 0.45rem 1.3rem;
-  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.72rem;
   font-weight: 700;
-  font-size: 0.85rem;
-  color: #fff;
-  background: rgba(255, 255, 255, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  backdrop-filter: blur(6px);
 }
 
-/* School name highlighted on the gradient — light green stays legible over green→blue */
-.hero-green {
-  color: #b7f5cb;
+.sc-showcase-body {
+  padding: 1.25rem 0;
 }
 
-.hero-art {
-  width: min(520px, 42vw);
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-  border-radius: 1.5rem;
-  border: 4px solid rgba(255, 255, 255, 0.45);
-  box-shadow: 0 24px 48px rgba(10, 40, 80, 0.35);
+.sc-showcase-title {
+  margin: 0 0 0.45rem;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--ink);
 }
 
-.hero-wave {
-  position: absolute;
-  bottom: -1px;
-  left: 0;
-  width: 100%;
-  height: clamp(50px, 8vw, 110px);
-  z-index: 5;
+.sc-showcase-desc {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.75;
+  color: var(--muted);
+}
+
+.sc-showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.sc-mini-tile {
+  padding: 0.75rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.sc-mini-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--brand);
+}
+
+.sc-mini-val {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+@media (max-width: 767px) {
+  .sc-hero {
+    padding: 6.25rem 0 3rem;
+  }
 }

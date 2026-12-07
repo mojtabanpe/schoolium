@@ -1,61 +1,71 @@
 <aside
-  class="h-full w-64 bg-gray-900 text-white flex flex-col"
+  class="h-full w-64 bg-white text-neutral-900 border-l border-[#e3e5e3] flex flex-col"
 >
   <!-- Logo -->
-  <div class="p-4 border-b border-gray-700 flex items-center gap-3">
-    <img src="/logo-white.svg" alt="اسکولیوم" class="h-7 w-auto" />
+  <div class="h-14 px-4 border-b border-[#e3e5e3] flex items-center gap-3">
+    <img src="/logo.svg" alt="اسکولیوم" class="h-7 w-auto" />
   </div>
 
   <nav class="flex-1 overflow-y-auto py-3" aria-label="منوی اصلی داشبورد">
-    <div class="flex flex-col gap-4 px-3">
+    <div class="flex flex-col gap-3 px-3">
       <div class="flex flex-col gap-1">
         @for (item of primaryItems(); track item.path) {
         <a
           [routerLink]="item.path"
-          routerLinkActive="bg-blue-600 text-white"
+          routerLinkActive="bg-[#e8f0ea] text-[#175230] font-semibold border-r-2 border-[#1f6b3a]"
           ariaCurrentWhenActive="page"
-          class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm transition-colors hover:bg-gray-700 focus-visible:outline-2 focus-visible:outline-offset-2"
+          class="flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm text-neutral-700 transition-colors hover:bg-[#f2f5f3] hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f6b3a]"
           (click)="closeMobile.emit()"
         >
-          <span class="shrink-0 text-lg" aria-hidden="true">{{ item.icon }}</span>
+          <span class="shrink-0 flex items-center" aria-hidden="true">
+            <app-icon [name]="item.icon" size="18" />
+          </span>
           <span class="font-medium">{{ item.label }}</span>
         </a>
         }
       </div>
 
-      <div class="flex flex-col gap-2">
+      <div class="flex flex-col gap-1.5">
         @for (group of navGroups(); track group.id) {
         <details
           class="group overflow-hidden rounded-lg"
           [attr.open]="isGroupActive(group) ? '' : null"
         >
           <summary
-            class="flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-lg px-3 text-sm text-gray-300 transition-colors hover:bg-gray-800 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden"
-            [class.bg-gray-800]="isGroupActive(group)"
-            [class.text-white]="isGroupActive(group)"
+            class="flex min-h-10 cursor-pointer list-none items-center gap-3 rounded-lg px-3 text-sm text-neutral-700 transition-colors hover:bg-[#f2f5f3] hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f6b3a] [&::-webkit-details-marker]:hidden"
+            [class.bg-[#f2f5f3]]="isGroupActive(group)"
+            [class.text-[#175230]]="isGroupActive(group)"
+            [class.font-semibold]="isGroupActive(group)"
           >
-            <span class="shrink-0 text-lg" aria-hidden="true"
-              >{{ group.icon }}</span
+            <span
+              class="shrink-0 flex items-center text-[#1f6b3a]"
+              aria-hidden="true"
             >
+              <app-icon [name]="group.icon" size="17" />
+            </span>
             <span class="flex-1 font-medium">{{ group.label }}</span>
             <span
-              class="text-xs transition-transform group-open:rotate-180"
+              class="flex items-center text-neutral-400 transition-transform group-open:rotate-180"
               aria-hidden="true"
-              >⌄</span
             >
+              <app-icon name="lucideChevronDown" size="14" />
+            </span>
           </summary>
-          <div class="mt-1 flex flex-col gap-1 pe-2 ps-5">
+          <div class="mt-1 flex flex-col gap-0.5 pe-2 ps-5">
             @for (item of group.items; track item.path) {
             <a
               [routerLink]="item.path"
-              routerLinkActive="bg-blue-600 text-white"
+              routerLinkActive="bg-[#e8f0ea] text-[#175230] font-semibold border-r-2 border-[#1f6b3a]"
               ariaCurrentWhenActive="page"
-              class="flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm text-gray-300 transition-colors hover:bg-gray-700 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2"
+              class="flex min-h-9 items-center gap-2.5 rounded-lg px-3 text-sm text-neutral-600 transition-colors hover:bg-[#f2f5f3] hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f6b3a]"
               (click)="closeMobile.emit()"
             >
-              <span class="shrink-0 text-base" aria-hidden="true"
-                >{{ item.icon }}</span
+              <span
+                class="shrink-0 flex items-center opacity-80"
+                aria-hidden="true"
               >
+                <app-icon [name]="item.icon" size="16" />
+              </span>
               <span>{{ item.label }}</span>
             </a>
             }
@@ -67,19 +77,19 @@
   </nav>
 
   <!-- User Info -->
-  <div class="p-4 border-t border-gray-700">
-    <div class="flex items-center gap-3 text-sm text-gray-300">
+  <div class="p-3.5 border-t border-[#e3e5e3] bg-[#fafafa]">
+    <div class="flex items-center gap-3 text-sm text-neutral-800">
       @if (auth.avatarUrl(); as photo) {
       <img
         [src]="photo"
         alt=""
-        class="h-10 w-10 shrink-0 rounded-full object-cover border border-gray-600"
+        class="h-9 w-9 shrink-0 rounded-full object-cover border border-[#e3e5e3]"
         (error)="$any($event.target).hidden = true"
       />
       }
       <div class="min-w-0">
-        <div class="font-medium">{{ auth.displayName() }}</div>
-        <div class="text-xs text-gray-500 mt-1">{{ roleLabel() }}</div>
+        <div class="font-semibold truncate">{{ auth.displayName() }}</div>
+        <div class="text-xs text-neutral-500 mt-0.5">{{ roleLabel() }}</div>
       </div>
     </div>
   </div>

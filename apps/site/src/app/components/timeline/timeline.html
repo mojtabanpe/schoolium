@@ -1,8 +1,9 @@
 @if (!loading() && days().length) {
-<section id="timeline" class="relative py-20 px-4 overflow-hidden" style="background: var(--bg-soft)">
-  <div class="dots-blue w-28 h-28 top-8 left-6" aria-hidden="true"></div>
-  <div class="dots-green w-24 h-24 bottom-8 right-6" aria-hidden="true"></div>
-
+<section
+  id="timeline"
+  class="relative py-20 px-4 overflow-hidden"
+  style="background: var(--bg-soft)"
+>
   <div class="max-w-6xl mx-auto relative z-10">
     <div class="animate-on-scroll">
       <h2 class="section-title">مناسبت‌های پیش‌رو</h2>
@@ -12,46 +13,79 @@
     <div class="tl-wrap animate-on-scroll">
       <!-- right edge in RTL: back toward the nearest occasions -->
       <button class="tl-arrow" (click)="nudge(1)" aria-label="مناسبت‌های قبلی">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          aria-hidden="true"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M9 5l7 7-7 7"
+          />
         </svg>
       </button>
 
       <div class="tl-rail" #rail>
         <div class="tl-track">
           @for (ev of days(); track ev.date) {
-            <div class="tl-item" [class.is-past]="isPast(ev)" [class.is-holiday]="ev.holiday">
-              <span class="tl-date">{{ faDate(ev.date) }}</span>
+          <div
+            class="tl-item"
+            [class.is-past]="isPast(ev)"
+            [class.is-holiday]="ev.holiday"
+          >
+            <span class="tl-date">{{ faDate(ev.date) }}</span>
 
-              <span class="tl-node" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="12" cy="12" r="8.5" />
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5V12l3 1.8" />
-                </svg>
+            <span class="tl-node" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <circle cx="12" cy="12" r="8.5" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M12 7.5V12l3 1.8"
+                />
+              </svg>
+            </span>
+
+            <div class="tl-card">
+              <ul class="tl-titles">
+                @for (title of ev.titles; track $index) {
+                <li class="tl-title">{{ title }}</li>
+                }
+              </ul>
+              <span class="tl-meta">
+                @if (ev.holiday) {
+                <span class="tl-badge">تعطیل</span>
+                }
+                <span class="tl-left">{{ remaining(ev) }}</span>
               </span>
-
-              <div class="tl-card">
-                <ul class="tl-titles">
-                  @for (title of ev.titles; track $index) {
-                    <li class="tl-title">{{ title }}</li>
-                  }
-                </ul>
-                <span class="tl-meta">
-                  @if (ev.holiday) {
-                    <span class="tl-badge">تعطیل</span>
-                  }
-                  <span class="tl-left">{{ remaining(ev) }}</span>
-                </span>
-              </div>
             </div>
+          </div>
           }
         </div>
       </div>
 
       <!-- left edge in RTL: forward through the later occasions -->
       <button class="tl-arrow" (click)="nudge(-1)" aria-label="مناسبت‌های بعدی">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          aria-hidden="true"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M15 19l-7-7 7-7"
+          />
         </svg>
       </button>
     </div>

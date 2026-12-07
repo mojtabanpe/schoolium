@@ -9,30 +9,23 @@
 
 .page-hero {
   position: relative;
-  padding: 4.5rem 0 5.5rem;
-  background: var(--grad);
+  padding: 3.5rem 0 2.5rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
   overflow: hidden;
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image: radial-gradient(rgba(255, 255, 255, 0.14) 2px, transparent 2px);
-    background-size: 22px 22px;
-  }
 }
 
 .page-title {
   margin: 0 0 0.75rem;
   font-size: clamp(1.6rem, 4vw, 2.4rem);
   font-weight: 900;
-  color: #fff;
+  color: var(--ink);
 }
 
 .page-subtitle {
   margin: 0;
   font-size: 0.95rem;
-  color: rgba(255, 255, 255, 0.88);
+  color: var(--muted);
 }
 
 .page-hero-wave {

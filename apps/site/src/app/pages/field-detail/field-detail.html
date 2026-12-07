@@ -2,71 +2,86 @@
 
 <main class="page-main">
   @if (loading()) {
-    <div class="max-w-3xl mx-auto px-4 py-24">
-      <div class="skeleton h-8 w-2/3 mb-6"></div>
-      <div class="skeleton h-4 w-1/4 mb-10"></div>
-      <div class="skeleton h-4 w-full mb-3"></div>
-      <div class="skeleton h-4 w-full mb-3"></div>
-      <div class="skeleton h-4 w-5/6"></div>
+  <div class="max-w-3xl mx-auto px-4 py-24">
+    <div class="skeleton h-8 w-2/3 mb-6"></div>
+    <div class="skeleton h-4 w-1/4 mb-10"></div>
+    <div class="skeleton h-4 w-full mb-3"></div>
+    <div class="skeleton h-4 w-full mb-3"></div>
+    <div class="skeleton h-4 w-5/6"></div>
+  </div>
+  } @if (!loading() && notFound()) {
+  <div class="max-w-3xl mx-auto px-4 py-24 text-center">
+    <div class="font-extrabold text-2xl mb-3" style="color: var(--ink)">
+      رشته‌ی مورد نظر یافت نشد
     </div>
-  }
-
-  @if (!loading() && notFound()) {
-    <div class="max-w-3xl mx-auto px-4 py-24 text-center">
-      <div class="font-extrabold text-2xl mb-3" style="color: var(--ink)">رشته‌ی مورد نظر یافت نشد</div>
-      <p class="mb-8" style="color: var(--muted)">ممکن است این رشته حذف شده یا هنوز فعال نشده باشد.</p>
-      <a routerLink="/" fragment="levels" class="btn-grad inline-flex">بازگشت به مقاطع تحصیلی</a>
+    <p class="mb-8" style="color: var(--muted)">
+      ممکن است این رشته حذف شده یا هنوز فعال نشده باشد.
+    </p>
+    <a routerLink="/" fragment="levels" class="btn-grad inline-flex"
+      >بازگشت به مقاطع تحصیلی</a
+    >
+  </div>
+  } @if (!loading() && field(); as f) {
+  <header class="page-hero">
+    <div class="max-w-3xl mx-auto px-4 relative z-10 text-center">
+      <span class="detail-date">{{ categoryLabel(f.category) }}</span>
+      <h1 class="page-title">{{ f.title }}</h1>
     </div>
-  }
+  </header>
 
-  @if (!loading() && field(); as f) {
-    <header class="page-hero">
-      <div class="max-w-3xl mx-auto px-4 relative z-10 text-center">
-        <span class="detail-date">{{ categoryLabel(f.category) }}</span>
-        <h1 class="page-title">{{ f.title }}</h1>
+  <article class="py-14 px-4" style="background: #fff">
+    <div class="max-w-3xl mx-auto">
+      @if (f.image_url) {
+      <img
+        class="field-hero-img mx-auto mb-10"
+        [src]="f.image_url"
+        [alt]="f.title"
+      />
+      }
+
+      <p class="detail-body">{{ f.description }}</p>
+
+      <div class="mt-10 flex flex-wrap gap-4">
+        <a routerLink="/" fragment="levels" class="btn-grad">
+          <span aria-hidden="true">→</span>
+          همه‌ی رشته‌ها
+        </a>
       </div>
-      <svg class="page-hero-wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0,30 C420,80 1020,-15 1440,35 L1440,70 L0,70 Z" fill="#ffffff" />
-      </svg>
-    </header>
+    </div>
+  </article>
 
-    <article class="py-14 px-4" style="background: #fff">
-      <div class="max-w-3xl mx-auto">
-        @if (f.image_url) {
-          <img class="field-hero-img mx-auto mb-10" [src]="f.image_url" [alt]="f.title" />
+  @if (siblings().length > 0) {
+  <section class="py-14 px-4" style="background: var(--bg-soft)">
+    <div class="max-w-6xl mx-auto">
+      <h2
+        class="font-extrabold text-xl mb-8 text-center"
+        style="color: var(--ink)"
+      >
+        سایر رشته‌های {{ categoryLabel(f.category) }}
+      </h2>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5">
+        @for (s of siblings(); track s.id) {
+        <a
+          [routerLink]="['/fields', s.slug]"
+          class="card card-hover p-5 no-underline block text-center"
+        >
+          @if (s.image_url) {
+          <img
+            class="sibling-img mx-auto mb-3"
+            [src]="s.image_url"
+            [alt]="s.title"
+            loading="lazy"
+          />
+          }
+          <span class="font-extrabold text-sm" style="color: var(--ink)"
+            >{{ s.title }}</span
+          >
+        </a>
         }
-
-        <p class="detail-body">{{ f.description }}</p>
-
-        <div class="mt-10 flex flex-wrap gap-4">
-          <a routerLink="/" fragment="levels" class="btn-grad">
-            <span aria-hidden="true">→</span>
-            همه‌ی رشته‌ها
-          </a>
-        </div>
       </div>
-    </article>
-
-    @if (siblings().length > 0) {
-      <section class="py-14 px-4" style="background: var(--bg-soft)">
-        <div class="max-w-6xl mx-auto">
-          <h2 class="font-extrabold text-xl mb-8 text-center" style="color: var(--ink)">
-            سایر رشته‌های {{ categoryLabel(f.category) }}
-          </h2>
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5">
-            @for (s of siblings(); track s.id) {
-              <a [routerLink]="['/fields', s.slug]" class="card card-hover p-5 no-underline block text-center">
-                @if (s.image_url) {
-                  <img class="sibling-img mx-auto mb-3" [src]="s.image_url" [alt]="s.title" loading="lazy" />
-                }
-                <span class="font-extrabold text-sm" style="color: var(--ink)">{{ s.title }}</span>
-              </a>
-            }
-          </div>
-        </div>
-      </section>
-    }
-  }
+    </div>
+  </section>
+  } }
 </main>
 
 <gam-footer />

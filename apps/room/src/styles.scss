@@ -9,24 +9,26 @@
 }
 
 /* ─────────────────────────────────────────────
-   کلاس آنلاین اسکولیوم — a dark shell so video is the only bright thing
-   on screen. Brand green/blue carry over from the public site.
+   کلاس آنلاین اسکولیوم — Schoolium dark forest-slate shell
+   so video and whiteboard stay crisp and legible.
    ───────────────────────────────────────────── */
 :root {
-  --green: #3fae5a;
-  --green-soft: #7ddc96;
-  --blue: #1e88e5;
-  --blue-soft: #6bb6f0;
-  --yellow: #f6c344;
+  --brand: #1f6b3a;
+  --brand-hover: #175230;
+  --green: #1f6b3a;
+  --green-soft: #58b586;
+  --blue: #0d9488;
+  --blue-soft: #5eead4;
+  --yellow: #eab308;
   --red: #e2564a;
-  --grad: linear-gradient(to left, var(--green), var(--blue));
+  --grad: linear-gradient(to left, #1f6b3a, #0d9488);
 
-  --ink: #eef3f9;
-  --muted: #93a3b8;
-  --bg: #101722;
-  --surface: #182231;
-  --surface-2: #212d3f;
-  --line: #2c394d;
+  --ink: #f1f5f3;
+  --muted: #94a69c;
+  --bg: #0e1612;
+  --surface: #15211b;
+  --surface-2: #1e2d25;
+  --line: #2a3d33;
 
   --font: 'Vazirmatn', system-ui, sans-serif;
   --radius: 14px;
@@ -51,7 +53,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--blue-soft);
+  outline: 2px solid var(--green-soft);
   outline-offset: 2px;
 }
 
@@ -64,24 +66,19 @@ input {
   font-family: inherit;
 }
 
-/*
- * The school's logo carries dark lettering, which disappears on the room's
- * dark surfaces — it always sits on its own small white tile.
- */
 .gam-logo {
   display: block;
   flex: none;
   width: auto;
-  background: #fff;
+  background: #ffffff;
 
   &.small {
     height: 34px;
-    padding: 3px 5px;
-    border-radius: 8px;
+    padding: 4px 8px;
+    border-radius: 10px;
   }
 }
 
-/* the lobby's masthead: the logo and the school's name on one line */
 .gam-brand {
   display: flex;
   align-items: center;
@@ -90,9 +87,16 @@ input {
   font-weight: 700;
 
   span {
-    background: var(--grad);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

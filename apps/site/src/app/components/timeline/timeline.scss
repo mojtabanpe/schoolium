@@ -101,7 +101,9 @@ $node-row: 2.9rem;
   background: #fff;
   border: 1px solid rgba(30, 90, 160, 0.12);
   box-shadow: var(--card-shadow);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
 }
 
 .tl-item:hover .tl-card {
@@ -159,7 +161,7 @@ $node-row: 2.9rem;
 
 /* holiday occasions get a warm accent instead of the brand gradient */
 .tl-item.is-holiday .tl-node {
-  background: linear-gradient(135deg, var(--yellow), #ef7a52);
+  background: var(--accent);
   box-shadow: 0 6px 16px rgba(224, 122, 82, 0.3);
 }
 
@@ -187,7 +189,9 @@ $node-row: 2.9rem;
   color: var(--blue);
   background: #fff;
   box-shadow: var(--card-shadow);
-  transition: background 0.25s ease, color 0.25s ease;
+  transition:
+    background 0.25s ease,
+    color 0.25s ease;
 
   svg {
     width: 1.1rem;

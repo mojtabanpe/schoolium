@@ -9,12 +9,7 @@ export interface NavItem {
 }
 
 export type NavGroupId =
-  | 'school'
-  | 'education'
-  | 'communication'
-  | 'admission'
-  | 'website'
-  | 'system';
+  'school' | 'education' | 'communication' | 'admission' | 'website' | 'system';
 
 export interface NavGroup {
   id: NavGroupId;
@@ -33,41 +28,51 @@ export interface NavGroup {
  * `/admin` got the permission-management screen.
  */
 export const ALL_NAV_ITEMS: NavItem[] = [
-  { label: 'داشبورد', path: '/dashboard', icon: '🏠', group: 'primary' },
+  {
+    label: 'داشبورد',
+    path: '/dashboard',
+    icon: 'lucideLayoutDashboard',
+    group: 'primary',
+  },
   // Every role has one, and it is all a student may edit about themselves (P9-4).
-  { label: 'پروفایل من', path: '/profile', icon: '👤', group: 'primary' },
+  {
+    label: 'پروفایل من',
+    path: '/profile',
+    icon: 'lucideUser',
+    group: 'primary',
+  },
   {
     label: 'کلاس‌ها',
     path: '/classes',
-    icon: '🏫',
+    icon: 'lucideSchool',
     permission: 'manage_classes',
     group: 'school',
   },
   {
     label: 'دروس',
     path: '/subjects',
-    icon: '📚',
+    icon: 'lucideBookOpen',
     permission: 'manage_classes',
     group: 'school',
   },
   {
     label: 'دانش‌آموزان',
     path: '/students',
-    icon: '👨‍🎓',
+    icon: 'lucideGraduationCap',
     permission: 'manage_students',
     group: 'school',
   },
   {
     label: 'اولیا',
     path: '/parents',
-    icon: '👪',
+    icon: 'lucideUsers',
     permission: 'manage_students',
     group: 'school',
   },
   {
     label: 'معلمان',
     path: '/teachers',
-    icon: '👨‍🏫',
+    icon: 'lucideAward',
     permission: 'manage_teachers',
     group: 'school',
   },
@@ -76,91 +81,91 @@ export const ALL_NAV_ITEMS: NavItem[] = [
     // «محتوای وب‌سایت» — this one is who may sign in, that one is who is pictured.
     label: 'کادر مدرسه',
     path: '/staff',
-    icon: '🧑‍💼',
+    icon: 'lucideBriefcase',
     permission: 'manage_teachers',
     group: 'school',
   },
   {
     label: 'حضور و غیاب',
     path: '/attendance',
-    icon: '📋',
+    icon: 'lucideClipboardList',
     permission: 'manage_attendance',
     group: 'school',
   },
   {
     label: 'پرونده دانش‌آموز',
     path: '/student-file',
-    icon: '🗂️',
+    icon: 'lucideFolderOpen',
     permission: 'manage_students',
     group: 'school',
   },
   {
     label: 'پیشنهادها',
     path: '/suggestions',
-    icon: '💡',
+    icon: 'lucideLightbulb',
     permission: 'manage_suggestions',
     group: 'communication',
   },
   {
     label: 'امور مالی',
     path: '/finance',
-    icon: '💰',
+    icon: 'lucideWallet',
     permission: 'manage_finance',
     group: 'school',
   },
   {
     label: 'صدور شهریه',
     path: '/tuition-issuance',
-    icon: '🧾',
+    icon: 'lucideReceipt',
     permission: 'manage_finance',
     group: 'school',
   },
   {
     label: 'رفاه و فوق‌برنامه',
     path: '/welfare',
-    icon: '🎒',
+    icon: 'lucideSparkles',
     permission: 'manage_welfare',
     group: 'school',
   },
   {
     label: 'مشاوره',
     path: '/counseling',
-    icon: '🧭',
+    icon: 'lucideCompass',
     permission: 'manage_counseling',
     group: 'communication',
   },
   {
     label: 'گزارش‌های رفتاری',
     path: '/behavior',
-    icon: '📌',
+    icon: 'lucideFlag',
     permission: 'manage_students',
     group: 'communication',
   },
   {
     label: 'برنامه و کارنامه',
     path: '/academics',
-    icon: '🗓️',
+    icon: 'lucideCalendarDays',
     permission: 'view_reports',
     group: 'education',
   },
   {
     label: 'آزمون‌ها',
     path: '/exams',
-    icon: '📝',
+    icon: 'lucideFileText',
     permission: 'manage_exams',
     group: 'education',
   },
   {
     label: 'نمرات',
     path: '/grades',
-    icon: '📊',
+    icon: 'lucideBarChart3',
     permission: 'manage_grades',
     group: 'education',
   },
   {
     label: 'تکالیف',
     path: '/assignments',
-    icon: '📝',
+    icon: 'lucideFileText',
     permission: 'manage_assignments',
     group: 'education',
   },
@@ -170,49 +175,49 @@ export const ALL_NAV_ITEMS: NavItem[] = [
     // point of it.
     label: 'مخزن درسی',
     path: '/materials',
-    icon: '📂',
+    icon: 'lucideFolderOpen',
     permission: 'manage_materials',
     group: 'education',
   },
   {
     label: 'گزارش‌ها',
     path: '/reports',
-    icon: '📈',
+    icon: 'lucideGauge',
     permission: 'view_reports',
     group: 'education',
   },
   {
     label: 'پیام‌ها',
     path: '/messages',
-    icon: '💬',
+    icon: 'lucideMessageSquare',
     permission: 'manage_messages',
     group: 'communication',
   },
   {
     label: 'جلسات مجازی',
     path: '/meetings',
-    icon: '🎥',
+    icon: 'lucideVideo',
     permission: 'manage_classes',
     group: 'communication',
   },
   {
     label: 'کلاس‌های ضبط‌شده',
     path: '/recordings',
-    icon: '📼',
+    icon: 'lucideFilm',
     permission: 'manage_classes',
     group: 'communication',
   },
   {
     label: 'پیش‌ثبت‌نام‌ها',
     path: '/preregistrations',
-    icon: '🧾',
+    icon: 'lucideReceipt',
     permission: 'manage_students',
     group: 'admission',
   },
   {
     label: 'درخواست‌های همکاری',
     path: '/teacher-applications',
-    icon: '🤝',
+    icon: 'lucideUserPlus',
     permission: 'manage_teachers',
     group: 'admission',
   },
@@ -221,14 +226,14 @@ export const ALL_NAV_ITEMS: NavItem[] = [
     // the rest of the site's content rather than in «ارتباطات».
     label: 'اعلانات',
     path: '/announcements',
-    icon: '📢',
+    icon: 'lucideMegaphone',
     permission: 'manage_announcements',
     group: 'website',
   },
   {
     label: 'مقالات',
     path: '/site-articles',
-    icon: '📰',
+    icon: 'lucideNewspaper',
     permission: 'manage_announcements',
     group: 'website',
   },
@@ -236,73 +241,83 @@ export const ALL_NAV_ITEMS: NavItem[] = [
     // P9-1. The timeline rail on the home page.
     label: 'مناسبت‌ها',
     path: '/site-occasions',
-    icon: '📅',
+    icon: 'lucideCalendarDays',
     permission: 'manage_announcements',
     group: 'website',
   },
   {
     label: 'رشته‌های تحصیلی',
     path: '/study-fields',
-    icon: '🎓',
+    icon: 'lucideGraduationCap',
     permission: 'manage_announcements',
     group: 'website',
   },
   {
     label: 'امکانات',
     path: '/facilities',
-    icon: '🏛️',
+    icon: 'lucideBuilding2',
     permission: 'manage_announcements',
     group: 'website',
   },
   {
     label: 'افتخارات',
     path: '/site-honors',
-    icon: '🏆',
+    icon: 'lucideTrophy',
     permission: 'manage_announcements',
     group: 'website',
   },
   {
     label: 'کادر مدرسه',
     path: '/site-staff',
-    icon: '👥',
+    icon: 'lucideUsers',
     permission: 'manage_announcements',
     group: 'website',
   },
   {
     label: 'اسلایدر',
     path: '/site-slides',
-    icon: '🎞️',
+    icon: 'lucideImage',
     permission: 'manage_announcements',
     group: 'website',
   },
   {
     label: 'پاپ‌آپ',
     path: '/site-promos',
-    icon: '🖼️',
+    icon: 'lucideImage',
     permission: 'manage_announcements',
     group: 'website',
   },
   {
     label: 'تنظیمات سایت',
     path: '/site-settings',
-    icon: '🌐',
+    icon: 'lucideGlobe',
     permission: 'manage_announcements',
     group: 'website',
   },
-  { label: 'مدیریت دسترسی‌ها', path: '/admin', icon: '⚙️', group: 'system' },
+  {
+    label: 'مدیریت دسترسی‌ها',
+    path: '/admin',
+    icon: 'lucideSettings',
+    group: 'system',
+  },
   // The vendor ledger, not school finance — `/finance` is the school's own money.
   // Super-admin only, and the page asks for its own passphrase on top of the login,
   // so this role filter is the first of two locks rather than the only one.
-  { label: 'صورتحساب سایت', path: '/billing', icon: '💳', group: 'system' },
+  {
+    label: 'صورتحساب سایت',
+    path: '/billing',
+    icon: 'lucideCreditCard',
+    group: 'system',
+  },
 ];
 
 export const NAV_GROUPS: ReadonlyArray<Omit<NavGroup, 'items'>> = [
-  { id: 'school', label: 'مدرسه', icon: '🏫' },
-  { id: 'education', label: 'آموزش', icon: '📚' },
-  { id: 'communication', label: 'ارتباطات', icon: '💬' },
-  { id: 'admission', label: 'پذیرش و همکاری', icon: '🤝' },
-  { id: 'website', label: 'محتوای وب‌سایت', icon: '🌐' },
-  { id: 'system', label: 'مدیریت سیستم', icon: '⚙️' },
+  { id: 'school', label: 'مدرسه', icon: 'lucideSchool' },
+  { id: 'education', label: 'آموزش', icon: 'lucideBookOpen' },
+  { id: 'communication', label: 'ارتباطات', icon: 'lucideMessageSquare' },
+  { id: 'admission', label: 'پذیرش و همکاری', icon: 'lucideUserPlus' },
+  { id: 'website', label: 'محتوای وب‌سایت', icon: 'lucideGlobe' },
+  { id: 'system', label: 'مدیریت سیستم', icon: 'lucideSettings' },
 ];
 
 /**
@@ -374,7 +389,9 @@ export function navItemsFor(
       (item) =>
         item.path !== '/admin' &&
         item.path !== '/billing' &&
-        (!item.permission || hasPermission(item.permission) || item.group === 'primary'),
+        (!item.permission ||
+          hasPermission(item.permission) ||
+          item.group === 'primary'),
     );
   }
   const allowed =
@@ -405,7 +422,8 @@ export function canOpenPath(
   const path = url.split(/[?#]/)[0].replace(/\/+$/, '') || '/dashboard';
   if (path === '/install') return true;
   const item = ALL_NAV_ITEMS.find(
-    (candidate) => path === candidate.path || path.startsWith(`${candidate.path}/`),
+    (candidate) =>
+      path === candidate.path || path.startsWith(`${candidate.path}/`),
   );
   if (!item) return false;
   return navItemsFor(role, hasPermission).includes(item);

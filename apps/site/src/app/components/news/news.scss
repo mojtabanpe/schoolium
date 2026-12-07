@@ -24,13 +24,13 @@
 }
 
 .cover-0 {
-  background: linear-gradient(135deg, var(--blue), #2a9d8a);
+  background: var(--brand);
 }
 .cover-1 {
-  background: linear-gradient(135deg, var(--green), #2a9d8a);
+  background: var(--accent);
 }
 .cover-2 {
-  background: linear-gradient(135deg, #f0b62f, #e2884b);
+  background: #334155;
 }
 
 .cover-icon {

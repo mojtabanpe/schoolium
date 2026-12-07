@@ -1,6 +1,8 @@
-<section id="honors" class="relative py-20 px-4 overflow-hidden" style="background: var(--bg-soft)">
-  <div class="dots-green w-28 h-28 bottom-8 right-6" aria-hidden="true"></div>
-
+<section
+  id="honors"
+  class="relative py-20 px-4 overflow-hidden"
+  style="background: var(--bg-soft)"
+>
   <div class="max-w-6xl mx-auto relative z-10">
     <div class="animate-on-scroll">
       <h2 class="section-title">افتخارات ما</h2>
@@ -11,61 +13,85 @@
     </div>
 
     @if (loading()) {
-      <div class="honor-rail" aria-hidden="true">
-        @for (s of skeletons; track s) {
-          <div class="honor-slide">
-            <div class="honor-frame skeleton-block"></div>
-            <div class="skeleton-line mt-6 mx-auto"></div>
-          </div>
-        }
+    <div class="honor-rail" aria-hidden="true">
+      @for (s of skeletons; track s) {
+      <div class="honor-slide">
+        <div class="honor-frame skeleton-block"></div>
+        <div class="skeleton-line mt-6 mx-auto"></div>
       </div>
+      }
+    </div>
     } @else if (honors().length === 0) {
-      <p class="text-center" style="color: var(--muted)">به‌زودی…</p>
+    <p class="text-center" style="color: var(--muted)">به‌زودی…</p>
     } @else {
-      <div class="honor-wrap animate-on-scroll">
-        <!-- right edge in RTL: back toward the first honor -->
-        <button class="honor-arrow" (click)="nudge(-1)" aria-label="افتخارات قبلی">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-          </svg>
-        </button>
+    <div class="honor-wrap animate-on-scroll">
+      <!-- right edge in RTL: back toward the first honor -->
+      <button
+        class="honor-arrow"
+        (click)="nudge(-1)"
+        aria-label="افتخارات قبلی"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          aria-hidden="true"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M9 5l7 7-7 7"
+          />
+        </svg>
+      </button>
 
-        <div class="honor-rail" #rail (scroll)="onRailScroll()">
-          @for (honor of honors(); track honor.id) {
-            <figure class="honor-slide">
-              <div class="honor-frame">
-                <img [src]="honor.image_url" [alt]="honor.title" loading="lazy" />
-              </div>
-              <figcaption class="honor-caption">
-                <span class="honor-title">{{ honor.title }}</span>
-                @if (honor.description) {
-                  <span class="honor-desc">{{ honor.description }}</span>
-                }
-              </figcaption>
-            </figure>
-          }
-        </div>
-
-        <!-- left edge in RTL: forward through the later honors -->
-        <button class="honor-arrow" (click)="nudge(1)" aria-label="افتخارات بعدی">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-          </svg>
-        </button>
-      </div>
-
-      <div class="honor-dots" role="tablist" aria-label="پیمایش افتخارات">
-        @for (honor of honors(); track honor.id; let i = $index) {
-          <button
-            class="honor-dot"
-            [class.is-active]="i === activeDot()"
-            (click)="goTo(i)"
-            [attr.aria-label]="honor.title"
-            [attr.aria-selected]="i === activeDot()"
-            role="tab"
-          ></button>
+      <div class="honor-rail" #rail (scroll)="onRailScroll()">
+        @for (honor of honors(); track honor.id) {
+        <figure class="honor-slide">
+          <div class="honor-frame">
+            <img [src]="honor.image_url" [alt]="honor.title" loading="lazy" />
+          </div>
+          <figcaption class="honor-caption">
+            <span class="honor-title">{{ honor.title }}</span>
+            @if (honor.description) {
+            <span class="honor-desc">{{ honor.description }}</span>
+            }
+          </figcaption>
+        </figure>
         }
       </div>
+
+      <!-- left edge in RTL: forward through the later honors -->
+      <button class="honor-arrow" (click)="nudge(1)" aria-label="افتخارات بعدی">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          aria-hidden="true"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M15 19l-7-7 7-7"
+          />
+        </svg>
+      </button>
+    </div>
+
+    <div class="honor-dots" role="tablist" aria-label="پیمایش افتخارات">
+      @for (honor of honors(); track honor.id; let i = $index) {
+      <button
+        class="honor-dot"
+        [class.is-active]="i === activeDot()"
+        (click)="goTo(i)"
+        [attr.aria-label]="honor.title"
+        [attr.aria-selected]="i === activeDot()"
+        role="tab"
+      ></button>
+      }
+    </div>
     }
   </div>
 </section>

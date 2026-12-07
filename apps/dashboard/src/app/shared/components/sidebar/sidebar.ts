@@ -1,5 +1,6 @@
 import { Component, computed, inject, output } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { AppIcon } from '@schoolium/ui';
 import { AuthService } from '../../../core/services/auth';
 import type { NavGroup, NavItem } from '../../navigation';
 import { NAV_GROUPS, navItemsFor } from '../../navigation';
@@ -9,7 +10,7 @@ export { ALL_NAV_ITEMS } from '../../navigation';
 
 @Component({
   selector: 'gam-sidebar',
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, AppIcon],
   templateUrl: './sidebar.html',
 })
 export class Sidebar {
@@ -20,7 +21,9 @@ export class Sidebar {
 
   /** The menu and `navGuard` read the same list — see `shared/navigation.ts`. */
   protected readonly navItems = computed((): NavItem[] =>
-    navItemsFor(this.auth.role(), (permission) => this.auth.hasPermission(permission)),
+    navItemsFor(this.auth.role(), (permission) =>
+      this.auth.hasPermission(permission),
+    ),
   );
 
   protected readonly primaryItems = computed(() =>

@@ -13,11 +13,7 @@
         class="navbar-brand flex items-center gap-3 cursor-pointer bg-transparent border-none"
         aria-label="مدرسه نمونه اسکولیوم"
       >
-        <img
-          class="h-9 w-auto"
-          src="/logo.svg"
-          alt="اسکولیوم"
-        />
+        <img class="h-9 w-auto" src="/logo.svg" alt="اسکولیوم" />
         <span class="brand-copy text-right leading-tight">
           <span
             class="brand-title block font-extrabold text-sm"
@@ -28,7 +24,9 @@
             class="brand-tagline block text-[0.65rem] font-medium"
             style="color: var(--muted)"
             >قدرت‌گرفته از
-            <span class="font-bold" style="color: var(--green)">اسکولیوم</span></span
+            <span class="font-bold" style="color: var(--green)"
+              >اسکولیوم</span
+            ></span
           >
         </span>
       </button>
@@ -101,15 +99,18 @@
         } }
       </div>
 
-      <!-- CTA Button -->
-      <div class="hidden lg:flex items-center">
+      <!-- CTA Buttons -->
+      <div class="hidden lg:flex items-center gap-2.5">
+        <a routerLink="/preregister" class="btn-ghost !px-4 !py-2 !text-sm">
+          پیش‌ثبت‌نام
+        </a>
         <a
           [href]="dashboardUrl"
           target="_blank"
           rel="noopener"
-          class="btn-yellow !px-6 !py-2.5 !text-sm"
+          class="btn-primary !px-5 !py-2 !text-sm"
         >
-          ورود به سامانه
+          ورود به پنل
         </a>
       </div>
 
@@ -120,7 +121,7 @@
         rel="noopener"
         class="mobile-dashboard-cta lg:hidden"
       >
-        ورود به سامانه
+        ورود به پنل
       </a>
 
       <!-- Mobile Hamburger -->

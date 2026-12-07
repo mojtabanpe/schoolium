@@ -13,26 +13,45 @@
   font-display: swap;
 }
 
-/* ─────────────────────────────────────────────
-   مدرسه نمونه اسکولیوم — design tokens
-   clean light theme, green→blue gradient, yellow accent
-   ───────────────────────────────────────────── */
+/* ─────────────────────────────────────────────────────────────
+   Schoolium Public School Template — Independent Design System
+   Off-white canvas, crisp white cards, brand green (#1f6b3a),
+   teal accent (#0d9488), per-school customizable --brand token.
+   ───────────────────────────────────────────────────────────── */
 :root {
-  --green: #3fae5a;
-  --green-soft: #e8f6ec;
-  --blue: #1e88e5;
-  --blue-deep: #1565c0;
-  --blue-soft: #e7f2fc;
-  --yellow: #f6c344;
-  --yellow-deep: #e0a920;
-  --grad: linear-gradient(to left, var(--green), var(--blue));
-  --ink: #27313f;
-  --muted: #66748a;
-  --bg: #ffffff;
-  --bg-soft: #f4f8fb;
-  --card-shadow: 0 10px 30px rgba(30, 90, 160, 0.09);
-  --card-shadow-lg: 0 22px 45px rgba(30, 90, 160, 0.16);
-  --font: 'Vazirmatn', system-ui, sans-serif;
+  --brand: #1f6b3a;
+  --brand-hover: #175230;
+  --brand-soft: #eaf3ed;
+  --brand-border: #c9dfd1;
+  --accent: #0d9488;
+  --accent-soft: #e6f6f4;
+
+  --ink: #111827;
+  --ink-secondary: #374151;
+  --muted: #6b7280;
+  --bg: #f8f9f8;
+  --surface: #ffffff;
+  --surface-alt: #f2f5f3;
+  --line: #e4e7e5;
+
+  /* Compatibility aliases so component styles inherit Schoolium tokens */
+  --green: var(--brand);
+  --green-soft: var(--brand-soft);
+  --blue: var(--brand);
+  --blue-deep: var(--brand-hover);
+  --blue-soft: var(--brand-soft);
+  --yellow: var(--accent);
+  --yellow-deep: var(--brand-hover);
+  --grad: var(--brand);
+  --bg-soft: var(--surface-alt);
+
+  --card-shadow:
+    0 1px 2px rgba(17, 24, 39, 0.04), 0 4px 14px rgba(17, 24, 39, 0.03);
+  --card-shadow-lg: 0 8px 24px rgba(17, 24, 39, 0.07);
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --font: 'Vazirmatn', system-ui, -apple-system, sans-serif;
 }
 
 html {
@@ -48,164 +67,129 @@ body {
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 
-  /* set by the navbar while the mobile menu is open — the menu scrolls
-     internally and the page behind it must stay put */
   &.menu-open {
     overflow: hidden;
   }
 }
 
 ::selection {
-  background: var(--blue);
-  color: #fff;
+  background: var(--brand);
+  color: #ffffff;
 }
 
 :focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 3px;
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
 }
 
-/* ── section heading: title + animated gradient bar ── */
+/* ── Editorial Section Heading (Schoolium right-aligned rhythm) ── */
 .section-title {
-  text-align: center;
-  font-size: clamp(1.6rem, 3.2vw, 2.2rem);
+  text-align: right;
+  font-size: clamp(1.45rem, 2.6vw, 2rem);
   font-weight: 800;
   color: var(--ink);
-  letter-spacing: 0.06em;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
 }
 
 .section-bar {
-  width: 70px;
-  height: 5px;
+  width: 44px;
+  height: 3px;
   border-radius: 999px;
-  background: var(--grad);
-  margin: 0.9rem auto 0;
-  transform-origin: center;
-  animation: barGrow 0.8s 0.2s cubic-bezier(0.2, 0.8, 0.3, 1.2) both;
-}
-@keyframes barGrow {
-  from {
-    transform: scaleX(0);
-  }
+  background: var(--brand);
+  margin: 0.7rem 0 0;
 }
 
-/* ── buttons ────────────────────────────────── */
+/* ── Buttons ── */
+.btn-primary,
 .btn-grad,
 .btn-yellow,
-.btn-outline-white {
+.btn-outline-white,
+.btn-ghost {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.75rem 2rem;
-  border-radius: 999px;
-  font-weight: 700;
-  font-size: 0.95rem;
-  border: none;
+  padding: 0.65rem 1.4rem;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.9rem;
   cursor: pointer;
   text-decoration: none;
-  position: relative;
-  overflow: hidden;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.15s ease;
 }
 
-.btn-grad {
-  color: #fff;
-  background: linear-gradient(to left, var(--green), var(--blue), var(--green));
-  background-size: 220% 100%;
-  background-position: 0% 0;
-  box-shadow: 0 8px 20px rgba(30, 136, 229, 0.35);
-  transition: transform 0.25s ease, box-shadow 0.25s ease,
-    background-position 0.6s ease;
-}
-.btn-grad:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 14px 28px rgba(30, 136, 229, 0.45);
-  background-position: 100% 0;
-}
-
+.btn-primary,
+.btn-grad,
 .btn-yellow {
-  color: #5c4503;
-  background: var(--yellow);
-  box-shadow: 0 6px 16px rgba(246, 195, 68, 0.45);
+  color: #ffffff;
+  background: var(--brand);
+  border: 1px solid var(--brand);
 }
+
+.btn-primary:hover,
+.btn-grad:hover,
 .btn-yellow:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 12px 24px rgba(246, 195, 68, 0.55);
-  background: #f8cd5e;
+  background: var(--brand-hover);
+  border-color: var(--brand-hover);
+  transform: translateY(-1px);
 }
 
+.btn-ghost,
 .btn-outline-white {
-  color: #fff;
-  border: 2px solid rgba(255, 255, 255, 0.8);
-  background: transparent;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
 }
+
+.btn-ghost:hover,
 .btn-outline-white:hover {
-  background: rgba(255, 255, 255, 0.15);
-  transform: translateY(-3px);
+  border-color: var(--brand);
+  color: var(--brand);
+  background: var(--brand-soft);
 }
 
-/* shine sweep on gradient & yellow buttons */
-.btn-grad::after,
-.btn-yellow::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 40%;
-  left: -60%;
-  background: linear-gradient(
-    105deg,
-    transparent,
-    rgba(255, 255, 255, 0.45),
-    transparent
-  );
-  transform: skewX(-20deg);
-  transition: left 0.6s ease;
-}
-.btn-grad:hover::after,
-.btn-yellow:hover::after {
-  left: 130%;
-}
-
-/* ── decorative dot grids ───────────────────── */
+/* Legacy decorative dots & waves disabled globally */
 .dots-green,
-.dots-blue {
-  position: absolute;
-  pointer-events: none;
-  background-image: radial-gradient(var(--green) 2.2px, transparent 2.2px);
-  background-size: 16px 16px;
-  opacity: 0.35;
-}
-.dots-blue {
-  background-image: radial-gradient(var(--blue) 2.2px, transparent 2.2px);
+.dots-blue,
+.hero-wave,
+.why-wave,
+.footer-wave,
+.page-hero-wave {
+  display: none !important;
 }
 
-/* ── cards ──────────────────────────────────── */
+/* ── Cards ── */
 .card {
-  background: #fff;
-  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
   box-shadow: var(--card-shadow);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-.card-hover:hover {
-  transform: translateY(-8px);
-  box-shadow: var(--card-shadow-lg);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
 }
 
-/* ── dashboard-authored rich text ─────────────
-   Bound with [innerHTML], so these rules have to be global: Angular's emulated
-   encapsulation scopes descendant selectors with an attribute that dynamically
-   inserted elements never carry. */
+.card-hover:hover {
+  border-color: var(--brand-border);
+  box-shadow: var(--card-shadow-lg);
+  transform: translateY(-2px);
+}
+
+/* ── Dashboard-authored rich text ── */
 .rich-content {
   font-size: 1rem;
-  line-height: 2.2;
+  line-height: 2.1;
   color: var(--ink);
 
   :first-child {
     margin-top: 0;
   }
-
   :last-child {
     margin-bottom: 0;
   }
@@ -218,22 +202,22 @@ body {
   h2,
   h3,
   h4 {
-    margin: 2rem 0 0.9rem;
+    margin: 1.8rem 0 0.8rem;
     font-weight: 800;
-    line-height: 1.8;
+    line-height: 1.6;
+    color: var(--ink);
   }
 
   h2 {
-    font-size: 1.3rem;
+    font-size: 1.25rem;
   }
   h3 {
-    font-size: 1.12rem;
+    font-size: 1.1rem;
   }
   h4 {
     font-size: 1rem;
   }
 
-  /* preflight strips the markers, and authored lists need them back */
   ul,
   ol {
     margin: 0 0 1.1rem;
@@ -244,26 +228,26 @@ body {
   ul {
     list-style-type: disc;
   }
-
   ol {
     list-style-type: decimal;
   }
-
   li {
     margin-bottom: 0.4rem;
   }
 
   a {
-    color: var(--blue);
+    color: var(--brand);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   blockquote {
     margin: 1.4rem 0;
     padding: 0.8rem 1.2rem;
-    border-right: 4px solid var(--green);
+    border-right: 3px solid var(--brand);
     border-radius: 0.5rem;
-    background: var(--bg-soft);
-    color: var(--muted);
+    background: var(--surface-alt);
+    color: var(--ink-secondary);
   }
 
   img,
@@ -271,17 +255,16 @@ body {
     display: block;
     max-width: 100%;
     height: auto;
-    margin: 1.6rem auto;
-    border-radius: 1rem;
-    box-shadow: var(--card-shadow);
+    margin: 1.5rem auto;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--line);
   }
 
   video {
     width: 100%;
-    background: #000;
+    background: #111827;
   }
 
-  /* Quill emits alignment as classes */
   .ql-align-center {
     text-align: center;
   }
@@ -296,105 +279,59 @@ body {
   }
 }
 
-/* for rich text inside a card or accordion rather than a full page */
 .rich-content-compact {
-  font-size: 0.875rem;
+  font-size: 0.9rem;
   line-height: 1.85;
-  color: var(--muted);
+  color: var(--ink-secondary);
 
   p {
-    margin: 0 0 0.9rem;
+    margin: 0 0 0.85rem;
   }
-
   h2,
   h3,
   h4 {
-    margin: 1.2rem 0 0.6rem;
+    margin: 1rem 0 0.5rem;
     color: var(--ink);
-    line-height: 1.7;
+    line-height: 1.6;
   }
-
-  h2 {
-    font-size: 1.05rem;
-  }
-  h3 {
-    font-size: 0.98rem;
-  }
-  h4 {
-    font-size: 0.9rem;
-  }
-
   ul,
   ol {
-    margin: 0 0 0.9rem;
-    padding-right: 1.3rem;
+    margin: 0 0 0.85rem;
+    padding-right: 1.25rem;
   }
-
   li {
-    margin-bottom: 0.3rem;
-  }
-
-  blockquote {
-    margin: 1rem 0;
-    padding: 0.6rem 1rem;
-  }
-
-  img,
-  video {
-    margin: 1rem auto;
-    border-radius: 0.9rem;
+    margin-bottom: 0.25rem;
   }
 }
 
-/* ── scroll-reveal animations (IntersectionObserver) ── */
+/* ── Restrained reveal transitions ── */
 .animate-fade-in-up {
-  animation: fadeInUp 0.7s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  animation: fadeInSoft 0.45s ease-out both;
 }
 
-.animate-on-scroll {
+.animate-on-scroll,
+.animate-from-left,
+.animate-from-right,
+.animate-zoom-in {
   opacity: 0;
-  transform: translateY(34px);
-  transition: opacity 0.65s ease-out, transform 0.65s ease-out;
+  transform: translateY(10px);
+  transition:
+    opacity 0.4s ease-out,
+    transform 0.4s ease-out;
 }
-.animate-on-scroll.visible {
+
+.animate-on-scroll.visible,
+.animate-from-left.visible,
+.animate-from-right.visible,
+.animate-zoom-in.visible {
   opacity: 1;
   transform: translateY(0);
 }
 
-.animate-from-left {
-  opacity: 0;
-  transform: translateX(-46px);
-  transition: opacity 0.7s ease-out, transform 0.7s ease-out;
-}
-.animate-from-left.visible {
-  opacity: 1;
-  transform: translateX(0);
-}
-
-.animate-from-right {
-  opacity: 0;
-  transform: translateX(46px);
-  transition: opacity 0.7s ease-out, transform 0.7s ease-out;
-}
-.animate-from-right.visible {
-  opacity: 1;
-  transform: translateX(0);
-}
-
-.animate-zoom-in {
-  opacity: 0;
-  transform: scale(0.85);
-  transition: opacity 0.6s ease-out, transform 0.6s cubic-bezier(0.2, 0.8, 0.3, 1.15);
-}
-.animate-zoom-in.visible {
-  opacity: 1;
-  transform: scale(1);
-}
-
-@keyframes fadeInUp {
+@keyframes fadeInSoft {
   from {
     opacity: 0;
-    transform: translateY(34px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -402,64 +339,54 @@ body {
   }
 }
 
-.stagger-1 { animation-delay: 0.08s; }
-.stagger-2 { animation-delay: 0.18s; }
-.stagger-3 { animation-delay: 0.3s; }
-.stagger-4 { animation-delay: 0.45s; }
-.stagger-5 { animation-delay: 0.6s; }
-.stagger-6 { animation-delay: 0.75s; }
-
-/* ── ambient motion ─────────────────────────── */
-@keyframes floatSoft {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-12px); }
+.stagger-1 {
+  animation-delay: 0.04s;
 }
-.float-soft {
-  animation: floatSoft 5s ease-in-out infinite;
+.stagger-2 {
+  animation-delay: 0.09s;
 }
-.float-soft-slow {
-  animation: floatSoft 8s ease-in-out infinite;
+.stagger-3 {
+  animation-delay: 0.14s;
 }
-
-@keyframes kenburns {
-  from { transform: scale(1) translateY(0); }
-  to { transform: scale(1.14) translateY(-2%); }
+.stagger-4 {
+  animation-delay: 0.19s;
+}
+.stagger-5 {
+  animation-delay: 0.24s;
+}
+.stagger-6 {
+  animation-delay: 0.29s;
 }
 
-@keyframes pulseRing {
-  0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.5); }
-  70% { box-shadow: 0 0 0 16px rgba(255, 255, 255, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
-}
-
-@keyframes wiggle {
-  0%, 100% { transform: rotate(0deg); }
-  25% { transform: rotate(-8deg) scale(1.08); }
-  75% { transform: rotate(8deg) scale(1.08); }
-}
-
-/* ── skeleton loading ───────────────────────── */
+/* ── Skeleton loading ── */
 @keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
 }
 .skeleton {
-  background: linear-gradient(90deg, #eef3f7 25%, #e2eaf1 50%, #eef3f7 75%);
+  background: linear-gradient(90deg, #edf1ee 25%, #e2e8e4 50%, #edf1ee 75%);
   background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
+  animation: shimmer 1.4s infinite;
   border-radius: 10px;
 }
 
-/* ── scrollbar ──────────────────────────────── */
+/* ── Scrollbar ── */
 ::-webkit-scrollbar {
-  width: 9px;
+  width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--bg-soft);
+  background: var(--bg);
 }
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(var(--green), var(--blue));
+  background: #cbd5cf;
   border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--brand);
 }
 
 @media (prefers-reduced-motion: reduce) {

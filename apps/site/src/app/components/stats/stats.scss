@@ -5,9 +5,7 @@
 .stats-section {
   position: relative;
   z-index: 20;
-  /* pull the cards up over the hero's curved edge */
-  margin-top: -5.5rem;
-  padding-bottom: 1rem;
+  padding: 3rem 0 2rem;
 }
 
 .stat-card {
@@ -24,7 +22,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.3s ease, color 0.3s ease, transform 0.3s ease;
+  transition:
+    background 0.3s ease,
+    color 0.3s ease,
+    transform 0.3s ease;
 
   svg {
     width: 1.7rem;

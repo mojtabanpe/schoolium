@@ -3,9 +3,8 @@
 }
 
 .slider-section {
-  /* clears the fixed navbar — this section is the first thing on the page */
-  padding: 6rem 0 2.5rem;
-  background: #fff;
+  padding: 3.5rem 0;
+  background: var(--bg);
 }
 
 .slider-wrap {
@@ -86,13 +85,16 @@ a.slide:hover img {
   justify-content: center;
   width: 2.4rem;
   height: 2.4rem;
-  border: 1px solid rgba(30, 90, 160, 0.15);
-  border-radius: 999px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
   cursor: pointer;
-  color: var(--blue);
-  background: #fff;
+  color: var(--ink);
+  background: var(--surface);
   box-shadow: var(--card-shadow);
-  transition: background 0.2s ease, color 0.2s ease;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease;
 
   svg {
     width: 1.1rem;
@@ -100,7 +102,8 @@ a.slide:hover img {
   }
 
   &:hover {
-    background: var(--blue);
+    background: var(--brand);
+    border-color: var(--brand);
     color: #fff;
   }
 }
@@ -120,7 +123,9 @@ a.slide:hover img {
   border-radius: 999px;
   background: #d7e2ec;
   cursor: pointer;
-  transition: background 0.25s ease, width 0.25s ease;
+  transition:
+    background 0.25s ease,
+    width 0.25s ease;
 
   &.is-active {
     width: 2.8rem;
