@@ -9,6 +9,8 @@ import { SkeletonRows } from '../../shared/components/skeleton-rows/skeleton-row
 import { PersianCountPipe } from '@schoolium/numerals-ui';
 
 interface SettingsForm {
+  primary_color: string;
+  accent_color: string;
   instagram_url: string;
   telegram_url: string;
   rubika_url: string;
@@ -17,8 +19,11 @@ interface SettingsForm {
   email: string;
 }
 
+const DEFAULT_PRIMARY_COLOR = '#5B2CE6';
+const DEFAULT_ACCENT_COLOR = '#C6F432';
+
 const FIELDS: {
-  key: keyof SettingsForm;
+  key: Exclude<keyof SettingsForm, 'primary_color' | 'accent_color'>;
   label: string;
   dir: 'ltr' | 'rtl';
   placeholder: string;
@@ -48,7 +53,14 @@ const FIELDS: {
 
 @Component({
   selector: 'gam-site-settings',
-  imports: [FormsModule, HlmInput, HlmButton, HlmLabel, SkeletonRows, PersianCountPipe],
+  imports: [
+    FormsModule,
+    HlmInput,
+    HlmButton,
+    HlmLabel,
+    SkeletonRows,
+    PersianCountPipe,
+  ],
   templateUrl: './site-settings.html',
 })
 export class SiteSettings implements OnInit {
@@ -61,6 +73,8 @@ export class SiteSettings implements OnInit {
     null,
   );
   protected readonly form = signal<SettingsForm>({
+    primary_color: DEFAULT_PRIMARY_COLOR,
+    accent_color: DEFAULT_ACCENT_COLOR,
     instagram_url: '',
     telegram_url: '',
     rubika_url: '',
@@ -80,6 +94,15 @@ export class SiteSettings implements OnInit {
     this.message.set(null);
   }
 
+  protected resetColors() {
+    this.form.update((f) => ({
+      ...f,
+      primary_color: DEFAULT_PRIMARY_COLOR,
+      accent_color: DEFAULT_ACCENT_COLOR,
+    }));
+    this.message.set(null);
+  }
+
   private async loadSettings() {
     const { data } = await this.database.client
       .from('site_settings')
@@ -88,8 +111,9 @@ export class SiteSettings implements OnInit {
       this.form.update((f) => {
         const next = { ...f };
         for (const row of data) {
-          if (row.key in next)
-            next[row.key as keyof SettingsForm] = row.value ?? '';
+          if (row.key in next && row.value) {
+            next[row.key as keyof SettingsForm] = row.value;
+          }
         }
         return next;
       });

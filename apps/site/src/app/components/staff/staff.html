@@ -31,11 +31,16 @@
       @for (member of visible(); track member.id) {
       <div class="card card-hover staff-card">
         <span class="staff-photo" aria-hidden="true">
+          @if (member.photo_url && !brokenPhotos()[member.id]) {
           <img
             [src]="member.photo_url"
             [alt]="member.full_name"
             loading="lazy"
+            (error)="onPhotoError(member.id)"
           />
+          } @else {
+          <span class="staff-initials">{{ initials(member.full_name) }}</span>
+          }
         </span>
         <h3 class="staff-name">{{ member.full_name }}</h3>
         @if (member.role_title) {

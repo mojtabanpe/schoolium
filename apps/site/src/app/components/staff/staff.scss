@@ -14,26 +14,34 @@
 
 .staff-photo {
   position: absolute;
-  top: -3.4rem;
+  top: -3.2rem;
   left: 50%;
   transform: translateX(-50%);
-  width: 6.8rem;
-  height: 6.8rem;
+  width: 6.4rem;
+  height: 6.4rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0.22rem;
-  background: var(--grad);
-  /* the hexagon of the reference layout */
-  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-  transition: transform 0.3s ease;
+  border-radius: 999px;
+  background: var(--site-accent);
+  color: var(--site-accent-ink);
+  border: 4px solid #ffffff;
+  box-shadow: 0 10px 24px rgba(19, 24, 16, 0.1);
+  overflow: hidden;
+  transition: transform 0.25s ease;
 
   img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    clip-path: inherit;
   }
+}
+
+.staff-initials {
+  font-size: 1.5rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1;
 }
 
 .staff-card {
@@ -83,7 +91,10 @@
   background: #fff;
   box-shadow: var(--card-shadow);
   cursor: pointer;
-  transition: transform 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    color 0.25s ease;
 
   &:hover {
     transform: translateY(-3px);

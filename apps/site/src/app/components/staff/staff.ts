@@ -30,10 +30,11 @@ export class StaffComponent {
   staff = signal<SiteStaff[]>([]);
   loading = signal(true);
   expanded = signal(false);
+  brokenPhotos = signal<Record<string, boolean>>({});
 
   /** the first few members, or everyone once the visitor asks for the rest */
   visible = computed(() =>
-    this.expanded() ? this.staff() : this.staff().slice(0, INITIAL_COUNT)
+    this.expanded() ? this.staff() : this.staff().slice(0, INITIAL_COUNT),
   );
   hasMore = computed(() => this.staff().length > INITIAL_COUNT);
 
@@ -49,6 +50,21 @@ export class StaffComponent {
     } else {
       void this.load();
     }
+  }
+
+  onPhotoError(id: string): void {
+    this.brokenPhotos.update((map) => ({ ...map, [id]: true }));
+  }
+
+  initials(name: string): string {
+    const parts = name
+      .replace(/\(.*?\)/g, '')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+    if (parts.length === 0) return 'ک';
+    if (parts.length === 1) return parts[0].slice(0, 1);
+    return `${parts[0].slice(0, 1)}‌${parts[parts.length - 1].slice(0, 1)}`;
   }
 
   /** the credential lines authored one per line in the dashboard */
@@ -92,7 +108,7 @@ export class StaffComponent {
           }
         });
       },
-      { threshold: 0.15 }
+      { threshold: 0.15 },
     );
 
     const elements =

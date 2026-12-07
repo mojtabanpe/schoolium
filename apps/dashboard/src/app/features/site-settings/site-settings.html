@@ -1,76 +1,180 @@
 <div class="space-y-6" dir="rtl">
   <div>
     <h1 class="text-xl font-bold text-gray-800">تنظیمات سایت</h1>
-    <p class="text-sm text-gray-500 mt-1">اطلاعات تماس و شبکه‌های اجتماعی نمایش‌داده‌شده در وب‌سایت مدرسه</p>
+    <p class="text-sm text-gray-500 mt-1">
+      اطلاعات تماس و شبکه‌های اجتماعی نمایش‌داده‌شده در وب‌سایت مدرسه
+    </p>
   </div>
 
   @if (loading()) {
-    <gam-skeleton-rows />
+  <gam-skeleton-rows />
   } @else {
-    <div class="bg-white rounded-xl shadow-sm p-6">
+  <div class="bg-white rounded-xl shadow-sm p-6 space-y-6">
+    <!-- Theme Colors -->
+    <div class="pb-6 border-b border-gray-100">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-sm font-bold text-gray-800">
+            رنگ‌بندی وب‌سایت مدرسه
+          </h2>
+          <p class="text-xs text-gray-500 mt-0.5">
+            رنگ اصلی و رنگ تأکید در صفحهٔ اصلی، دکمه‌ها و هدر صفحات سایت عمومی
+            اعمال می‌شود.
+          </p>
+        </div>
+        <button
+          type="button"
+          hlmBtn
+          size="sm"
+          variant="outline"
+          (click)="resetColors()"
+        >
+          بازنشانی به پیش‌فرض
+        </button>
+      </div>
+
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        @for (f of fields; track f.key) {
-          <div class="space-y-1.5">
-            <label hlmLabel>{{ f.label }}</label>
+        <div class="space-y-1.5">
+          <label hlmLabel for="primary-color-picker"
+            >رنگ اصلی (پس‌زمینه هیرو و دکمه‌ها)</label
+          >
+          <div class="flex items-center gap-2.5">
+            <input
+              id="primary-color-picker"
+              type="color"
+              class="h-10 w-12 rounded-lg border border-gray-200 bg-white p-1 cursor-pointer shrink-0"
+              [ngModel]="form().primary_color"
+              (ngModelChange)="setField('primary_color', $event)"
+            />
             <input
               hlmInput
-              class="w-full"
-              [dir]="f.dir"
-              [placeholder]="f.placeholder"
-              [ngModel]="form()[f.key]"
-              (ngModelChange)="setField(f.key, $event)"
+              class="w-full font-mono"
+              dir="ltr"
+              placeholder="#5B2CE6"
+              [ngModel]="form().primary_color"
+              (ngModelChange)="setField('primary_color', $event)"
             />
           </div>
-        }
-      </div>
-
-      @if (message(); as msg) {
-        <div
-          class="mt-4 rounded px-3 py-2 text-sm border"
-          [class.bg-green-50]="!msg.error" [class.border-green-200]="!msg.error" [class.text-green-700]="!msg.error"
-          [class.bg-red-50]="msg.error" [class.border-red-200]="msg.error" [class.text-red-700]="msg.error"
-        >
-          {{ msg.text }}
         </div>
-      }
 
-      <div class="mt-6 flex justify-end">
-        <button hlmBtn (click)="save()" [disabled]="saving()">ذخیره تغییرات</button>
+        <div class="space-y-1.5">
+          <label hlmLabel for="accent-color-picker"
+            >رنگ تأکید (دایرهٔ هیرو و دکمه‌های برجسته)</label
+          >
+          <div class="flex items-center gap-2.5">
+            <input
+              id="accent-color-picker"
+              type="color"
+              class="h-10 w-12 rounded-lg border border-gray-200 bg-white p-1 cursor-pointer shrink-0"
+              [ngModel]="form().accent_color"
+              (ngModelChange)="setField('accent_color', $event)"
+            />
+            <input
+              hlmInput
+              class="w-full font-mono"
+              dir="ltr"
+              placeholder="#C6F432"
+              [ngModel]="form().accent_color"
+              (ngModelChange)="setField('accent_color', $event)"
+            />
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- newsletter subscribers -->
-    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
-      <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-        <h2 class="font-bold text-gray-800">اعضای خبرنامه</h2>
-        <span class="text-xs text-gray-500">{{ subscribers().length | count }} عضو</span>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      @for (f of fields; track f.key) {
+      <div class="space-y-1.5">
+        <label hlmLabel>{{ f.label }}</label>
+        <input
+          hlmInput
+          class="w-full"
+          [dir]="f.dir"
+          [placeholder]="f.placeholder"
+          [ngModel]="form()[f.key]"
+          (ngModelChange)="setField(f.key, $event)"
+        />
       </div>
-      @if (subscribers().length === 0) {
-        <div class="p-8 text-center text-gray-500 text-sm">هنوز کسی در خبرنامه عضو نشده است</div>
-      } @else {
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm">
-            <thead class="bg-gray-50 border-b border-gray-200">
-              <tr>
-                <th class="text-right px-4 py-3 font-medium text-gray-600">ایمیل</th>
-                <th class="text-right px-4 py-3 font-medium text-gray-600">تاریخ عضویت</th>
-                <th class="text-right px-4 py-3 font-medium text-gray-600">عملیات</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (s of subscribers(); track s.id) {
-                <tr class="border-b border-gray-100 hover:bg-gray-50">
-                  <td class="px-4 py-3" dir="ltr" style="text-align: right">{{ s.email }}</td>
-                  <td class="px-4 py-3 text-gray-500 text-xs">{{ s.created_at.substring(0, 10) }}</td>
-                  <td class="px-4 py-3">
-                    <button hlmBtn size="sm" variant="outline" class="text-red-600" (click)="removeSubscriber(s)">حذف</button>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
       }
     </div>
+
+    @if (message(); as msg) {
+    <div
+      class="mt-4 rounded px-3 py-2 text-sm border"
+      [class.bg-green-50]="!msg.error"
+      [class.border-green-200]="!msg.error"
+      [class.text-green-700]="!msg.error"
+      [class.bg-red-50]="msg.error"
+      [class.border-red-200]="msg.error"
+      [class.text-red-700]="msg.error"
+    >
+      {{ msg.text }}
+    </div>
+    }
+
+    <div class="mt-6 flex justify-end">
+      <button hlmBtn (click)="save()" [disabled]="saving()">
+        ذخیره تغییرات
+      </button>
+    </div>
+  </div>
+
+  <!-- newsletter subscribers -->
+  <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+    <div
+      class="px-6 py-4 border-b border-gray-100 flex items-center justify-between"
+    >
+      <h2 class="font-bold text-gray-800">اعضای خبرنامه</h2>
+      <span class="text-xs text-gray-500"
+        >{{ subscribers().length | count }} عضو</span
+      >
+    </div>
+    @if (subscribers().length === 0) {
+    <div class="p-8 text-center text-gray-500 text-sm">
+      هنوز کسی در خبرنامه عضو نشده است
+    </div>
+    } @else {
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 border-b border-gray-200">
+          <tr>
+            <th class="text-right px-4 py-3 font-medium text-gray-600">
+              ایمیل
+            </th>
+            <th class="text-right px-4 py-3 font-medium text-gray-600">
+              تاریخ عضویت
+            </th>
+            <th class="text-right px-4 py-3 font-medium text-gray-600">
+              عملیات
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (s of subscribers(); track s.id) {
+          <tr class="border-b border-gray-100 hover:bg-gray-50">
+            <td class="px-4 py-3" dir="ltr" style="text-align: right">
+              {{ s.email }}
+            </td>
+            <td class="px-4 py-3 text-gray-500 text-xs">
+              {{ s.created_at.substring(0, 10) }}
+            </td>
+            <td class="px-4 py-3">
+              <button
+                hlmBtn
+                size="sm"
+                variant="outline"
+                class="text-red-600"
+                (click)="removeSubscriber(s)"
+              >
+                حذف
+              </button>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </div>
   }
 </div>
