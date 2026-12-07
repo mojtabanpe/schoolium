@@ -9,6 +9,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 import { HeaderComponent } from './layout/header.component';
 
+/** Landing is '/', ignoring any query string or #fragment. */
+function isLanding(url: string): boolean {
+  return url.split(/[?#]/)[0] === '/';
+}
+
 @Component({
   imports: [RouterModule, HeaderComponent],
   selector: 'app-root',
@@ -20,7 +25,7 @@ export class App {
   private readonly router = inject(Router);
 
   /** The landing page is full-bleed with its own nav, so hide the app chrome there. */
-  readonly showChrome = signal(this.router.url !== '/');
+  readonly showChrome = signal(!isLanding(this.router.url));
 
   constructor() {
     this.router.events
@@ -28,6 +33,6 @@ export class App {
         filter((e): e is NavigationEnd => e instanceof NavigationEnd),
         takeUntilDestroyed(),
       )
-      .subscribe((e) => this.showChrome.set(e.urlAfterRedirects !== '/'));
+      .subscribe((e) => this.showChrome.set(!isLanding(e.urlAfterRedirects)));
   }
 }

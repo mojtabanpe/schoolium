@@ -12,7 +12,7 @@ import { AppButton } from '@schoolium/ui';
     <header
       class="flex items-center justify-between border-b bg-card px-6 py-3"
     >
-      <a routerLink="/" class="text-lg font-bold">پلتفرم مدرسه</a>
+      <a routerLink="/" class="text-lg font-bold">اسکولیوم</a>
       @if (auth.isAuthenticated()) {
         <div class="flex items-center gap-3">
           <span class="text-sm text-muted-foreground">
