@@ -1107,6 +1107,11 @@ section[id] {
   .bento-main {
     padding: 20px 18px;
   }
+  .hero-title {
+    font-size: clamp(1.2rem, 5.8vw, 1.65rem);
+    line-height: 1.4;
+    text-wrap: balance;
+  }
   .hero-cta .btn {
     width: 100%;
   }
