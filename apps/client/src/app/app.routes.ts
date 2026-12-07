@@ -32,7 +32,8 @@ export const appRoutes: Route[] = [
       seo: {
         title: 'فهرست مدارس | اسکولیوم',
         description: 'فهرست مدارس ثبت‌شده در پلتفرم اسکولیوم.',
-        canonicalPath: '/schools',
+        // Sample data only and empty in the prerendered HTML: keep out of search.
+        noindex: true,
       } satisfies RouteSeo,
     },
   },
