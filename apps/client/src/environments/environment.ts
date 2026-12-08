@@ -6,4 +6,9 @@ export const environment = {
   dashboardUrl: 'http://localhost:4201',
   // Public school site demo origin.
   siteDemoUrl: 'http://localhost:4202',
+  // Adtrace Web/PWA SDK config (empty appToken disables the SDK cleanly).
+  adtrace: {
+    appToken: 'n7wkiisknd53',
+    environment: 'sandbox' as 'sandbox' | 'production',
+  },
 };

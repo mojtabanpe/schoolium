@@ -3,6 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { provideApiUrl } from '@schoolium/data-access';
 import { App } from './app';
+import { ADTRACE_CONFIG } from './core/adtrace.service';
 
 describe('App', () => {
   beforeEach(async () => {
@@ -12,6 +13,10 @@ describe('App', () => {
         provideRouter([]),
         provideHttpClient(),
         provideApiUrl('/api'),
+        {
+          provide: ADTRACE_CONFIG,
+          useValue: { appToken: '', environment: 'sandbox' },
+        },
       ],
     }).compileComponents();
   });

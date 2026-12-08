@@ -16,6 +16,7 @@
         "outputMode": "static",
         "tsConfig": "apps/client/tsconfig.app.json",
         "inlineStyleLanguage": "scss",
+        "allowedCommonJsDependencies": ["web-adtrace"],
         "assets": [
           {
             "glob": "**/*",

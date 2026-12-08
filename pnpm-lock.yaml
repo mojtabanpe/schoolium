@@ -146,6 +146,9 @@ importers:
       vazirmatn:
         specifier: ^33.0.3
         version: 33.0.3
+      web-adtrace:
+        specifier: ^2.4.0
+        version: 2.4.0
       write-excel-file:
         specifier: 4.1.1
         version: 4.1.1
@@ -9264,6 +9267,9 @@ packages:
 
   weak-lru-cache@1.2.3:
     resolution: {integrity: sha512-pF0uTATIDYJFeEX4GDD5zjOe2jU9EJbBRcpcGPonUcao7eSp2hl6VA0b2Ims9jisMX33x6zgnozvaBCEsXNGPw==}
+
+  web-adtrace@2.4.0:
+    resolution: {integrity: sha512-G16GtNonlk5CF5GsfOORoAdMR/bld1gqPmHPc3c6oRqXlSgrJI8GI2e5+83/bH1ocFBW3scdkz0ndld2Fma2rA==}
 
   webidl-conversions@3.0.1:
     resolution: {integrity: sha512-2JAn3z8AR6rjK8Sm8orRC0h/bcl/DqL7tRPdGZ4I1CjdF+EaMLmYxBHyXuKL849eucPFhvBoxMsflfOb8kxaeQ==}
@@ -19915,6 +19921,10 @@ snapshots:
 
   weak-lru-cache@1.2.3:
     optional: true
+
+  web-adtrace@2.4.0:
+    dependencies:
+      '@babel/runtime': 7.29.17
 
   webidl-conversions@3.0.1: {}
 

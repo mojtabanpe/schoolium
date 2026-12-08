@@ -1,0 +1,103 @@
+import { isPlatformBrowser } from '@angular/common';
+import { Injectable, InjectionToken, PLATFORM_ID, inject } from '@angular/core';
+import { environment } from '../../environments/environment';
+
+export type AdtraceEnvironment = 'sandbox' | 'production';
+
+export interface AdtraceConfig {
+  appToken: string;
+  environment: AdtraceEnvironment;
+}
+
+export interface AdtraceSdk {
+  initSdk(options: { appToken: string; environment: AdtraceEnvironment }): void;
+}
+
+export type AdtraceLoader = () => Promise<unknown>;
+
+export const ADTRACE_CONFIG = new InjectionToken<AdtraceConfig>(
+  'ADTRACE_CONFIG',
+  {
+    providedIn: 'root',
+    factory: () => environment.adtrace,
+  },
+);
+
+export const ADTRACE_LOADER = new InjectionToken<AdtraceLoader>(
+  'ADTRACE_LOADER',
+  {
+    providedIn: 'root',
+    factory: () => () => import('web-adtrace'),
+  },
+);
+
+function resolveSdk(mod: unknown): AdtraceSdk | null {
+  if (!mod || typeof mod !== 'object') return null;
+  const direct = mod as Partial<AdtraceSdk>;
+  if (typeof direct.initSdk === 'function') return direct as AdtraceSdk;
+  const firstDefault = (mod as { default?: unknown }).default;
+  if (firstDefault && typeof firstDefault === 'object') {
+    const asSdk = firstDefault as Partial<AdtraceSdk>;
+    if (typeof asSdk.initSdk === 'function') return asSdk as AdtraceSdk;
+    const nestedDefault = (firstDefault as { default?: unknown }).default;
+    if (
+      nestedDefault &&
+      typeof nestedDefault === 'object' &&
+      typeof (nestedDefault as Partial<AdtraceSdk>).initSdk === 'function'
+    ) {
+      return nestedDefault as AdtraceSdk;
+    }
+  }
+  return null;
+}
+
+/**
+ * Browser-only, once-per-page-load initializer for the Adtrace Web/PWA SDK.
+ *
+ * `web-adtrace` references `self` at module evaluation time, so it is loaded
+ * strictly via dynamic `import('web-adtrace')` behind `isPlatformBrowser`.
+ * When `appToken` is blank, the SDK is skipped with zero imports and zero
+ * network requests.
+ */
+@Injectable({ providedIn: 'root' })
+export class AdtraceService {
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly config = inject(ADTRACE_CONFIG);
+  private readonly loadSdk = inject(ADTRACE_LOADER);
+
+  private initPromise: Promise<boolean> | null = null;
+
+  init(): Promise<boolean> {
+    if (this.initPromise) return this.initPromise;
+
+    if (!isPlatformBrowser(this.platformId)) {
+      return Promise.resolve(false);
+    }
+
+    const appToken = this.config.appToken.trim();
+    if (!appToken) {
+      return Promise.resolve(false);
+    }
+
+    const env: AdtraceEnvironment =
+      this.config.environment === 'production' ? 'production' : 'sandbox';
+
+    this.initPromise = this.loadAndInit(appToken, env);
+    return this.initPromise;
+  }
+
+  private async loadAndInit(
+    appToken: string,
+    env: AdtraceEnvironment,
+  ): Promise<boolean> {
+    try {
+      const mod = await this.loadSdk();
+      const sdk = resolveSdk(mod);
+      if (!sdk) return false;
+      sdk.initSdk({ appToken, environment: env });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+}
