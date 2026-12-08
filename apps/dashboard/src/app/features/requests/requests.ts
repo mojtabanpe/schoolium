@@ -12,6 +12,11 @@ export interface SiteRequestRow {
   schoolName: string | null;
   plan: string | null;
   message: string | null;
+  utmSource?: string | null;
+  utmMedium?: string | null;
+  utmCampaign?: string | null;
+  utmContent?: string | null;
+  utmTerm?: string | null;
   status: string;
   createdAt: string;
 }
@@ -75,6 +80,7 @@ const STATUS_LABELS: Record<string, string> = {
                 <th class="px-4 py-3 font-medium">تماس</th>
                 <th class="px-4 py-3 font-medium">مدرسه</th>
                 <th class="px-4 py-3 font-medium">پلن</th>
+                <th class="px-4 py-3 font-medium">منبع (UTM)</th>
                 <th class="px-4 py-3 font-medium">پیام</th>
                 <th class="px-4 py-3 font-medium">وضعیت</th>
                 <th class="px-4 py-3 font-medium">تاریخ ثبت</th>
@@ -99,6 +105,21 @@ const STATUS_LABELS: Record<string, string> = {
                   </td>
                   <td class="px-4 py-3 text-gray-600 whitespace-nowrap">
                     {{ row.plan || '—' }}
+                  </td>
+                  <td
+                    class="px-4 py-3 text-gray-600 whitespace-nowrap"
+                    [title]="utmTitle(row)"
+                  >
+                    @if (utmSummary(row); as src) {
+                      <span
+                        class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-sky-50 text-sky-700"
+                        dir="ltr"
+                      >
+                        {{ src }}
+                      </span>
+                    } @else {
+                      <span>—</span>
+                    }
                   </td>
                   <td
                     class="px-4 py-3 text-gray-600 max-w-xs truncate"
@@ -151,5 +172,26 @@ export class Requests implements OnInit {
 
   protected statusLabel(status: string): string {
     return STATUS_LABELS[status] ?? status;
+  }
+
+  protected utmSummary(row: SiteRequestRow): string | null {
+    const parts = [row.utmSource, row.utmMedium, row.utmCampaign].filter(
+      (v): v is string => Boolean(v && v.trim()),
+    );
+    return parts.length ? parts.join(' / ') : null;
+  }
+
+  protected utmTitle(row: SiteRequestRow): string {
+    const entries: [string, string | null | undefined][] = [
+      ['source', row.utmSource],
+      ['medium', row.utmMedium],
+      ['campaign', row.utmCampaign],
+      ['content', row.utmContent],
+      ['term', row.utmTerm],
+    ];
+    return entries
+      .filter(([, v]) => Boolean(v && v.trim()))
+      .map(([k, v]) => `utm_${k}=${v}`)
+      .join(' | ');
   }
 }

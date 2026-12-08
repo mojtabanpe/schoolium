@@ -3,6 +3,7 @@ import {
   Component,
   inject,
   OnDestroy,
+  OnInit,
   signal,
   viewChild,
 } from '@angular/core';
@@ -10,6 +11,7 @@ import { RouterLink } from '@angular/router';
 import { RequestService } from '@schoolium/data-access';
 import { AppDialog, AppIcon, AppInput } from '@schoolium/ui';
 import { environment } from '../../../environments/environment';
+import { captureUtmFromLocation, readStoredUtm } from '../../core/utm';
 import { LANDING_FAQS, type LandingFaq } from './landing.seo-data';
 
 interface Feature {
@@ -44,7 +46,7 @@ interface Plan {
   styleUrl: './landing.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class LandingComponent implements OnDestroy {
+export class LandingComponent implements OnInit, OnDestroy {
   private readonly requests = inject(RequestService);
   private readonly reqDialog = viewChild.required(AppDialog);
 
@@ -204,6 +206,10 @@ export class LandingComponent implements OnDestroy {
     }
   }
 
+  ngOnInit(): void {
+    captureUtmFromLocation();
+  }
+
   ngOnDestroy(): void {
     if (typeof document !== 'undefined') {
       document.body.style.overflow = '';
@@ -231,6 +237,7 @@ export class LandingComponent implements OnDestroy {
     }
     this.submitting.set(true);
     this.formError.set(null);
+    const utm = readStoredUtm();
     this.requests
       .submit({
         fullName,
@@ -238,6 +245,7 @@ export class LandingComponent implements OnDestroy {
         schoolName: this.formSchool().trim() || undefined,
         plan: this.formPlan() ?? undefined,
         message: this.formMessage().trim() || undefined,
+        ...utm,
       })
       .subscribe({
         next: () => {
