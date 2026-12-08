@@ -77,9 +77,17 @@
     "lint": {
       "executor": "@nx/eslint:lint"
     },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node --test apps/room/src/app/core/*.spec.ts"
+      }
+    },
     "typecheck": {
       "executor": "nx:run-commands",
-      "options": { "command": "pnpm exec ngc -p apps/room/tsconfig.app.json --noEmit" }
+      "options": {
+        "command": "pnpm exec ngc -p apps/room/tsconfig.app.json --noEmit"
+      }
     },
     "serve-static": {
       "continuous": true,
