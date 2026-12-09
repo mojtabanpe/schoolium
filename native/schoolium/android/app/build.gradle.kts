@@ -77,7 +77,10 @@ dependencies {
     implementation("com.android.installreferrer:installreferrer:2.2")
     implementation("com.google.android.gms:play-services-ads-identifier:18.0.1")
 
-    // Store-specific install referrer plugins (loaded only in their respective flavor)
+    // Store-specific install referrer plugins (loaded only in their respective flavor).
+    // AdTrace 3.0.1 plugin POMs omit transitive dependencies, so we declare the store referrer SDKs explicitly.
     "bazaarImplementation"("io.adtrace:android-sdk-plugin-cafebazaar:3.0.1")
+    "bazaarImplementation"("com.github.cafebazaar:referrersdk:1.1.1")
     "myketImplementation"("io.adtrace:android-sdk-plugin-myket:3.0.1")
+    "myketImplementation"("ir.myket:referrersdk:1.0.3")
 }
