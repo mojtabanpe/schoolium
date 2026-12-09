@@ -35,6 +35,9 @@ importers:
       '@angular/router':
         specifier: ~21.2.0
         version: 21.2.27(@angular/common@21.2.27(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))(@angular/platform-browser@21.2.27(@angular/animations@21.2.27(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2)))(@angular/common@21.2.27(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2)))(rxjs@7.8.2)
+      '@angular/service-worker':
+        specifier: 21.2.27
+        version: 21.2.27(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))(rxjs@7.8.2)
       '@angular/ssr':
         specifier: 21.2.31
         version: 21.2.31(11eee9067effe3751962532d8d1ac072)
@@ -164,7 +167,7 @@ importers:
         version: 21.2.31
       '@angular/build':
         specifier: ~21.2.0
-        version: 21.2.31(ccf5fad57422ed347283fe32592d9aff)
+        version: 21.2.31(f8cce3222408467aaf5e8950eccf369d)
       '@angular/cli':
         specifier: ~21.2.0
         version: 21.2.31(@types/node@20.19.9)(supports-color@8.1.1)
@@ -185,7 +188,7 @@ importers:
         version: 11.2.12(@nestjs/common@11.2.12(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.1.14)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@11.2.12)(@nestjs/platform-express@11.2.12)
       '@nx/angular':
         specifier: 22.7.5
-        version: 22.7.5(8434e826c1a0aa3a18592dae87af9b8f)
+        version: 22.7.5(ea3aa7c0041f38d751a572f01fd56e68)
       '@nx/eslint':
         specifier: 22.7.5
         version: 22.7.5(d9644ac1853841fdfff8ba5b5a6d198a)
@@ -215,7 +218,7 @@ importers:
         version: 21.2.31
       '@spartan-ng/cli':
         specifier: 0.0.1-alpha.720
-        version: 0.0.1-alpha.720(f0dc58ab29ec5632a95a6f2722cffc1f)
+        version: 0.0.1-alpha.720(3fff1d9459c43a35b3c568e755992dcd)
       '@swc-node/register':
         specifier: 1.11.1
         version: 1.11.1(@swc/core@1.15.8(@swc/helpers@0.5.18))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@5.9.3)
@@ -722,6 +725,14 @@ packages:
       '@angular/common': 21.2.27
       '@angular/core': 21.2.27
       '@angular/platform-browser': 21.2.27
+      rxjs: ^6.5.3 || ^7.4.0
+
+  '@angular/service-worker@21.2.27':
+    resolution: {integrity: sha512-nT/WAFe4FxfC030yqZuXvdDXt0Mtc/3dCaoFDeKgRSGgs2BPuV36malnxko325YNQgECIKfCBqMb3E+94sl5sg==}
+    engines: {node: ^20.19.0 || ^22.12.0 || >=24.0.0}
+    hasBin: true
+    peerDependencies:
+      '@angular/core': 21.2.27
       rxjs: ^6.5.3 || ^7.4.0
 
   '@angular/ssr@21.2.31':
@@ -9786,7 +9797,7 @@ snapshots:
       '@angular/core': 21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2)
       tslib: 2.9.1
 
-  '@angular/build@21.2.31(ccf5fad57422ed347283fe32592d9aff)':
+  '@angular/build@21.2.31(f8cce3222408467aaf5e8950eccf369d)':
     dependencies:
       '@ampproject/remapping': 2.3.0
       '@angular-devkit/architect': 0.2102.31
@@ -9823,6 +9834,7 @@ snapshots:
       '@angular/core': 21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2)
       '@angular/platform-browser': 21.2.27(@angular/animations@21.2.27(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2)))(@angular/common@21.2.27(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))
       '@angular/platform-server': 21.2.27(@angular/common@21.2.27(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/compiler@21.2.27)(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))(@angular/platform-browser@21.2.27(@angular/animations@21.2.27(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2)))(@angular/common@21.2.27(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2)))(rxjs@7.8.2)
+      '@angular/service-worker': 21.2.27(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))(rxjs@7.8.2)
       '@angular/ssr': 21.2.31(11eee9067effe3751962532d8d1ac072)
       less: 4.5.1
       lmdb: 3.5.1
@@ -9954,6 +9966,12 @@ snapshots:
       '@angular/common': 21.2.27(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))(rxjs@7.8.2)
       '@angular/core': 21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2)
       '@angular/platform-browser': 21.2.27(@angular/animations@21.2.27(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2)))(@angular/common@21.2.27(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))
+      rxjs: 7.8.2
+      tslib: 2.9.1
+
+  '@angular/service-worker@21.2.27(@angular/core@21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2))(rxjs@7.8.2)':
+    dependencies:
+      '@angular/core': 21.2.27(@angular/compiler@21.2.27)(rxjs@7.8.2)
       rxjs: 7.8.2
       tslib: 2.9.1
 
@@ -12230,7 +12248,7 @@ snapshots:
       node-gyp: 12.4.0
       proc-log: 6.1.0
 
-  '@nx/angular@22.7.5(8434e826c1a0aa3a18592dae87af9b8f)':
+  '@nx/angular@22.7.5(ea3aa7c0041f38d751a572f01fd56e68)':
     dependencies:
       '@angular-devkit/core': 21.2.31
       '@angular-devkit/schematics': 21.2.31
@@ -12254,7 +12272,7 @@ snapshots:
       tslib: 2.9.1
       webpack-merge: 5.10.0
     optionalDependencies:
-      '@angular/build': 21.2.31(ccf5fad57422ed347283fe32592d9aff)
+      '@angular/build': 21.2.31(f8cce3222408467aaf5e8950eccf369d)
       ng-packagr: 21.2.7(@angular/compiler-cli@21.2.27(@angular/compiler@21.2.27)(supports-color@8.1.1)(typescript@5.9.3))(tailwindcss@4.3.5)(tslib@2.9.1)(typescript@5.9.3)
     transitivePeerDependencies:
       - '@babel/traverse'
@@ -12303,7 +12321,7 @@ snapshots:
       - webpack-cli
       - webpack-hot-middleware
 
-  '@nx/angular@22.7.5(d0fab7080994eea0cc3841a088b98cdf)':
+  '@nx/angular@22.7.5(f556e76ce4bfea23c27217412f37ade0)':
     dependencies:
       '@angular-devkit/core': 21.2.31
       '@angular-devkit/schematics': 21.2.31
@@ -12327,7 +12345,7 @@ snapshots:
       tslib: 2.9.1
       webpack-merge: 5.10.0
     optionalDependencies:
-      '@angular/build': 21.2.31(ccf5fad57422ed347283fe32592d9aff)
+      '@angular/build': 21.2.31(f8cce3222408467aaf5e8950eccf369d)
       ng-packagr: 21.2.7(@angular/compiler-cli@21.2.27(@angular/compiler@21.2.27)(supports-color@8.1.1)(typescript@5.9.3))(tailwindcss@4.3.5)(tslib@2.9.1)(typescript@5.9.3)
     transitivePeerDependencies:
       - '@babel/traverse'
@@ -13530,10 +13548,10 @@ snapshots:
     optionalDependencies:
       luxon: 3.7.2
 
-  '@spartan-ng/cli@0.0.1-alpha.720(f0dc58ab29ec5632a95a6f2722cffc1f)':
+  '@spartan-ng/cli@0.0.1-alpha.720(3fff1d9459c43a35b3c568e755992dcd)':
     dependencies:
       '@angular/core': 22.3.2(@angular/compiler@21.2.27)(rxjs@7.8.2)
-      '@nx/angular': 22.7.5(d0fab7080994eea0cc3841a088b98cdf)
+      '@nx/angular': 22.7.5(f556e76ce4bfea23c27217412f37ade0)
       '@nx/devkit': 22.7.5(nx@22.7.5(@swc-node/register@1.11.1(@swc/core@1.15.8(@swc/helpers@0.5.18))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@5.9.3))(@swc/core@1.15.8(@swc/helpers@0.5.18))(debug@4.4.3(supports-color@8.1.1)))
       '@nx/js': 22.7.5(@babel/traverse@7.29.17(supports-color@8.1.1))(@swc-node/register@1.11.1(@swc/core@1.15.8(@swc/helpers@0.5.18))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@5.9.3))(@swc/core@1.15.8(@swc/helpers@0.5.18))(debug@4.4.3(supports-color@8.1.1))(nx@22.7.5(@swc-node/register@1.11.1(@swc/core@1.15.8(@swc/helpers@0.5.18))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@5.9.3))(@swc/core@1.15.8(@swc/helpers@0.5.18))(debug@4.4.3(supports-color@8.1.1)))(supports-color@8.1.1)
       '@nx/workspace': 22.7.5(@swc-node/register@1.11.1(@swc/core@1.15.8(@swc/helpers@0.5.18))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@5.9.3))(@swc/core@1.15.8(@swc/helpers@0.5.18))(debug@4.4.3(supports-color@8.1.1))

@@ -1,6 +1,7 @@
 import { isPlatformBrowser } from '@angular/common';
 import { Injectable, InjectionToken, PLATFORM_ID, inject } from '@angular/core';
 import { environment } from '../../environments/environment';
+import { isSchooliumNativeApp } from './webview-env';
 
 export type AdtraceEnvironment = 'sandbox' | 'production';
 
@@ -28,6 +29,15 @@ export const ADTRACE_LOADER = new InjectionToken<AdtraceLoader>(
   {
     providedIn: 'root',
     factory: () => () => import('web-adtrace'),
+  },
+);
+
+export const ADTRACE_USER_AGENT = new InjectionToken<string>(
+  'ADTRACE_USER_AGENT',
+  {
+    providedIn: 'root',
+    factory: () =>
+      typeof navigator !== 'undefined' ? (navigator.userAgent ?? '') : '',
   },
 );
 
@@ -64,6 +74,7 @@ export class AdtraceService {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly config = inject(ADTRACE_CONFIG);
   private readonly loadSdk = inject(ADTRACE_LOADER);
+  private readonly userAgent = inject(ADTRACE_USER_AGENT);
 
   private initPromise: Promise<boolean> | null = null;
 
@@ -71,6 +82,10 @@ export class AdtraceService {
     if (this.initPromise) return this.initPromise;
 
     if (!isPlatformBrowser(this.platformId)) {
+      return Promise.resolve(false);
+    }
+
+    if (isSchooliumNativeApp(this.userAgent)) {
       return Promise.resolve(false);
     }
 
