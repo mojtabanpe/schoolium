@@ -105,13 +105,13 @@ export class LandingComponent implements OnInit, OnDestroy {
     },
     {
       icon: 'lucideShieldCheck',
-      title: 'احراز هویت نقش‌محور',
-      desc: 'دسترسی مدیر، معلم، دانش‌آموز و ولی با گاردهای امن و توکن قابل‌ابطال.',
+      title: 'دسترسی جدا برای هر نقش',
+      desc: 'ورود امن و سطح دسترسی مجزا برای مدیر، معلم، دانش‌آموز و ولی.',
     },
     {
-      icon: 'lucidePalette',
-      title: 'رابط فارسی و راست‌به‌چپ',
-      desc: 'تایپوگرافی وزیرمتن، چیدمان RTL و جزئیات بصری دقیق و مدرن.',
+      icon: 'lucideMonitorSmartphone',
+      title: 'کلاس آنلاین داخل پنل مدرسه',
+      desc: 'برگزاری کلاس آنلاین و جلسات آموزشی مستقیم داخل پنل، بدون نیاز به ابزار جانبی.',
     },
   ];
 
@@ -136,13 +136,16 @@ export class LandingComponent implements OnInit, OnDestroy {
   readonly modules: Module[] = [
     { icon: 'lucideBuilding2', label: 'مدیریت چند-مدرسه‌ای' },
     { icon: 'lucideUsers', label: 'کلاس و ثبت‌نام دانش‌آموز' },
+    { icon: 'lucideMonitorSmartphone', label: 'کلاس آنلاین داخل پنل مدرسه' },
     { icon: 'lucideGraduationCap', label: 'پروفایل معلمان' },
     { icon: 'lucideBarChart3', label: 'نمرات و کارنامه' },
     { icon: 'lucideClock', label: 'تقویم و زمان تهران' },
-    { icon: 'lucideShieldCheck', label: 'احراز هویت JWT + نقش‌ها' },
-    { icon: 'lucideLock', label: 'رفرش‌توکن قابل‌ابطال' },
-    { icon: 'lucidePalette', label: 'رابط فارسی و RTL' },
-    { icon: 'lucideMonitorSmartphone', label: 'طراحی واکنش‌گرا' },
+    {
+      icon: 'lucideShieldCheck',
+      label: 'دسترسی جدا برای مدیر، معلم، دانش‌آموز و ولی',
+    },
+    { icon: 'lucideLock', label: 'ورود امن' },
+    { icon: 'lucidePalette', label: 'رابط فارسی و طراحی واکنش‌گرا' },
   ];
 
   readonly plans: Plan[] = [
@@ -167,8 +170,9 @@ export class LandingComponent implements OnInit, OnDestroy {
       features: [
         'همه‌ی امکانات پایه',
         'پنل مدیریت کلاس و دانش‌آموز',
+        'کلاس آنلاین داخل پنل مدرسه',
         'نمرات و کارنامه',
-        'نقش‌های کاربری چندسطحی',
+        'دسترسی جدا برای مدیر، معلم، دانش‌آموز و ولی',
         'پشتیبانی اولویت‌دار',
       ],
       highlight: true,
@@ -181,9 +185,9 @@ export class LandingComponent implements OnInit, OnDestroy {
       blurb: 'برای مجموعه‌ها و مناطق چند-مدرسه‌ای.',
       features: [
         'همه‌ی امکانات حرفه‌ای',
-        'چند-مدرسه‌ای و گزارش‌گیری مرکزی',
+        'مدیریت چند-مدرسه‌ای یکپارچه',
         'یکپارچه‌سازی و API اختصاصی',
-        'SLA و مدیر حساب اختصاصی',
+        'پشتیبانی اختصاصی و همراهی در راه‌اندازی',
       ],
       cta: 'گفت‌وگوی فروش',
     },
