@@ -295,6 +295,12 @@ export const ALL_NAV_ITEMS: NavItem[] = [
     group: 'website',
   },
   {
+    label: 'نمای کلی سامانه',
+    path: '/platform',
+    icon: 'lucideGlobe',
+    group: 'system',
+  },
+  {
     label: 'مدیریت دسترسی‌ها',
     path: '/admin',
     icon: 'lucideSettings',
@@ -393,6 +399,7 @@ export function navItemsFor(
   if (role === 'admin') {
     return ALL_NAV_ITEMS.filter(
       (item) =>
+        item.path !== '/platform' &&
         item.path !== '/admin' &&
         item.path !== '/billing' &&
         item.path !== '/requests' &&
@@ -421,6 +428,10 @@ export function navItemsFor(
  * no destination at all is refused — a path nobody navigates to from the menu is not
  * a page this guard should be inventing access to.
  */
+export function defaultHomePath(role: UserRole | null): string {
+  return role === 'super_admin' ? '/platform' : '/dashboard';
+}
+
 export function canOpenPath(
   role: UserRole | null,
   hasPermission: (permission: string) => boolean,

@@ -5,6 +5,7 @@ import { HlmInput } from '@schoolium/input';
 import { HlmButton } from '@schoolium/button';
 import { HlmLabel } from '@schoolium/label';
 import { AuthService } from '../../core/services/auth';
+import { defaultHomePath } from '../../shared/navigation';
 
 /** Which way in is on screen. Password is the default; staff have no other. */
 type Mode = 'password' | 'code';
@@ -35,7 +36,10 @@ export class Login implements OnDestroy {
 
   /** Ten or more digits in any of the shapes the API normalises; it has the real rule. */
   protected readonly codeForm = this.fb.group({
-    phone: ['', [Validators.required, Validators.pattern(/^[\d+\s()-]{10,20}$/)]],
+    phone: [
+      '',
+      [Validators.required, Validators.pattern(/^[\d+\s()-]{10,20}$/)],
+    ],
     code: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
   });
 
@@ -60,7 +64,7 @@ export class Login implements OnDestroy {
     if (result.error) {
       this.error.set(result.error);
     } else {
-      this.router.navigate(['/dashboard']);
+      this.router.navigate([defaultHomePath(this.auth.role())]);
     }
   }
 
@@ -104,7 +108,7 @@ export class Login implements OnDestroy {
     if (result.error) {
       this.error.set(result.error);
     } else {
-      this.router.navigate(['/dashboard']);
+      this.router.navigate([defaultHomePath(this.auth.role())]);
     }
   }
 

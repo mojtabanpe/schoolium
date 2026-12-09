@@ -39,6 +39,7 @@ import { JobsService } from './jobs/jobs.service';
 import { NotificationsModule } from './notifications/notifications.module';
 import { RoomkitModule } from './roomkit/roomkit.module';
 import { RequestsModule } from './requests/requests.module';
+import { PlatformModule } from './platform/platform.module';
 import { MetricsModule } from './metrics/metrics.module';
 
 @Module({
@@ -77,6 +78,7 @@ import { MetricsModule } from './metrics/metrics.module';
     NotificationsModule,
     RoomkitModule,
     RequestsModule,
+    PlatformModule,
     BillingModule,
     MetricsModule,
   ],

@@ -1,9 +1,18 @@
 import { Route } from '@angular/router';
-import { authGuard, guestGuard } from './core/guards/auth-guard';
+import {
+  authGuard,
+  guestGuard,
+  homeRedirectGuard,
+} from './core/guards/auth-guard';
 import { navGuard } from './core/guards/nav-guard';
 
 export const appRoutes: Route[] = [
-  { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+  {
+    path: '',
+    pathMatch: 'full',
+    canActivate: [homeRedirectGuard],
+    children: [],
+  },
   {
     path: 'login',
     loadComponent: () => import('./features/login/login').then((m) => m.Login),
@@ -254,6 +263,13 @@ export const appRoutes: Route[] = [
           ),
       },
       {
+        path: 'platform',
+        loadComponent: () =>
+          import('./features/platform/platform').then(
+            (m) => m.PlatformOverviewPage,
+          ),
+      },
+      {
         path: 'requests',
         loadComponent: () =>
           import('./features/requests/requests').then((m) => m.Requests),
@@ -270,5 +286,5 @@ export const appRoutes: Route[] = [
       },
     ],
   },
-  { path: '**', redirectTo: 'dashboard' },
+  { path: '**', redirectTo: '' },
 ];

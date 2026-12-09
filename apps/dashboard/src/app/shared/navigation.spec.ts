@@ -1,4 +1,4 @@
-import { canOpenPath, navItemsFor } from './navigation';
+import { canOpenPath, defaultHomePath, navItemsFor } from './navigation';
 
 const everything = () => true;
 const nothing = () => false;
@@ -36,17 +36,42 @@ describe('navigation', () => {
   });
 
   it('treats a child segment as its parent destination', () => {
-    expect(canOpenPath('student', everything, '/student-file/abc?tab=health')).toBe(true);
-    expect(canOpenPath('student', everything, '/site-settings/anything')).toBe(false);
+    expect(
+      canOpenPath('student', everything, '/student-file/abc?tab=health'),
+    ).toBe(true);
+    expect(canOpenPath('student', everything, '/site-settings/anything')).toBe(
+      false,
+    );
   });
 
   it('refuses a path that is not a destination at all', () => {
     expect(canOpenPath('super_admin', everything, '/nowhere')).toBe(false);
   });
 
-  it('gives a super admin everything', () => {
-    for (const path of ['/admin', '/billing', '/site-occasions', '/subjects', '/materials']) {
+  it('gives a super admin everything including /platform', () => {
+    for (const path of [
+      '/platform',
+      '/admin',
+      '/billing',
+      '/requests',
+      '/site-occasions',
+      '/subjects',
+      '/materials',
+    ]) {
       expect(canOpenPath('super_admin', nothing, path)).toBe(true);
     }
+    expect(canOpenPath('admin', everything, '/platform')).toBe(false);
+    expect(canOpenPath('teacher', everything, '/platform')).toBe(false);
+    expect(canOpenPath('student', everything, '/platform')).toBe(false);
+    expect(canOpenPath('parent', everything, '/platform')).toBe(false);
+    expect(canOpenPath(null, everything, '/platform')).toBe(false);
+  });
+
+  it('sends super_admin to /platform by default and other roles to /dashboard', () => {
+    expect(defaultHomePath('super_admin')).toBe('/platform');
+    expect(defaultHomePath('admin')).toBe('/dashboard');
+    expect(defaultHomePath('teacher')).toBe('/dashboard');
+    expect(defaultHomePath('student')).toBe('/dashboard');
+    expect(defaultHomePath(null)).toBe('/dashboard');
   });
 });
