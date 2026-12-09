@@ -1,12 +1,26 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_flutter_android/webview_flutter_android.dart';
 
-const String kSchooliumOrigin = 'https://schoolium.ir';
+const String kSchooliumDashboardOrigin = 'https://dashboard.schoolium.ir';
 const String kSchooliumAppVersion = '1.0.0';
 const String kSchooliumUaToken = 'SchooliumApp/$kSchooliumAppVersion';
+
+const Set<String> kAllowedWebViewHosts = {
+  'dashboard.schoolium.ir',
+  'room.schoolium.ir',
+};
+
+const Set<String> kAllowedMediaPermissionHosts = {
+  'dashboard.schoolium.ir',
+  'room.schoolium.ir',
+};
+
+const MethodChannel _nativeChannel = MethodChannel('ir.schoolium.app/native');
 
 /// Appends the Schoolium native WebView token (`SchooliumApp/<version>`) to the
 /// platform User-Agent so the web app disables its Service Worker and web
@@ -18,11 +32,30 @@ String buildSchooliumUserAgent(String? platformUa) {
   return '$base $kSchooliumUaToken';
 }
 
-/// Returns true for schoolium.ir and its subdomains (e.g. demo/dashboard/room).
-bool isSchooliumHost(Uri uri) {
-  if (uri.scheme != 'https' && uri.scheme != 'http') return false;
-  final host = uri.host.toLowerCase();
-  return host == 'schoolium.ir' || host.endsWith('.schoolium.ir');
+/// Returns true ONLY for HTTPS `dashboard.schoolium.ir` and `room.schoolium.ir`.
+/// `schoolium.ir`, `www.schoolium.ir`, HTTP URLs, and all other hosts open externally.
+bool isAllowedWebViewHost(Uri uri) {
+  if (uri.scheme.toLowerCase() != 'https') return false;
+  return kAllowedWebViewHosts.contains(uri.host.toLowerCase());
+}
+
+/// Returns true ONLY for HTTPS origins on `dashboard.schoolium.ir` or
+/// `room.schoolium.ir` requesting camera and/or microphone access.
+bool isAllowedMediaPermissionRequest({
+  required Uri? origin,
+  required Set<WebViewPermissionResourceType> types,
+}) {
+  if (origin == null) return false;
+  if (origin.scheme.toLowerCase() != 'https') return false;
+  if (!kAllowedMediaPermissionHosts.contains(origin.host.toLowerCase())) {
+    return false;
+  }
+  if (types.isEmpty) return false;
+  return types.every(
+    (t) =>
+        t == WebViewPermissionResourceType.camera ||
+        t == WebViewPermissionResourceType.microphone,
+  );
 }
 
 /// Returns true when an HTTP 5xx response belongs to the main document
@@ -54,7 +87,7 @@ class SchooliumApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'اسکولیوم',
+      title: 'پنل مدیریت اسکولیوم',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorSchemeSeed: const Color(0xFF1F6B3A),
@@ -77,8 +110,8 @@ class SchooliumWebViewPage extends StatefulWidget {
 }
 
 class _SchooliumWebViewPageState extends State<SchooliumWebViewPage> {
-  final Uri _initialUri = Uri.parse(kSchooliumOrigin);
-  Uri _currentMainUri = Uri.parse(kSchooliumOrigin);
+  final Uri _initialUri = Uri.parse(kSchooliumDashboardOrigin);
+  Uri _currentMainUri = Uri.parse(kSchooliumDashboardOrigin);
   WebViewController? _controller;
   bool _canGoBack = false;
   bool _loading = true;
@@ -92,16 +125,70 @@ class _SchooliumWebViewPageState extends State<SchooliumWebViewPage> {
   }
 
   Future<void> _initWebView() async {
-    final controller = WebViewController();
+    late final WebViewController controller;
+    controller = WebViewController(
+      onPermissionRequest: (WebViewPermissionRequest request) async {
+        final currentUrl = await controller.currentUrl();
+        final origin =
+            currentUrl != null ? Uri.tryParse(currentUrl) : _currentMainUri;
+        if (!isAllowedMediaPermissionRequest(
+          origin: origin,
+          types: request.types,
+        )) {
+          await request.deny();
+          return;
+        }
+
+        final needCamera =
+            request.types.contains(WebViewPermissionResourceType.camera);
+        final needMic =
+            request.types.contains(WebViewPermissionResourceType.microphone);
+
+        try {
+          final granted = await _nativeChannel.invokeMethod<bool>(
+                'requestMediaPermissions',
+                {'camera': needCamera, 'microphone': needMic},
+              ) ??
+              false;
+          if (granted) {
+            await request.grant();
+          } else {
+            await request.deny();
+          }
+        } catch (_) {
+          await request.deny();
+        }
+      },
+    );
+
     await controller.setJavaScriptMode(JavaScriptMode.unrestricted);
     final baseUa = await controller.getUserAgent();
     await controller.setUserAgent(buildSchooliumUserAgent(baseUa));
+
+    final platform = controller.platform;
+    if (platform is AndroidWebViewController) {
+      await platform.setMediaPlaybackRequiresUserGesture(false);
+      await platform.setOnShowFileSelector((FileSelectorParams params) async {
+        try {
+          final picked = await _nativeChannel.invokeListMethod<String>(
+            'pickFiles',
+            {
+              'acceptTypes': params.acceptTypes,
+              'allowMultiple': params.mode == FileSelectorMode.openMultiple,
+            },
+          );
+          return picked ?? const <String>[];
+        } catch (_) {
+          return const <String>[];
+        }
+      });
+    }
 
     await controller.setNavigationDelegate(
       NavigationDelegate(
         onPageStarted: (url) {
           final parsed = Uri.tryParse(url);
-          if (parsed != null && isSchooliumHost(parsed)) {
+          if (parsed != null && isAllowedWebViewHost(parsed)) {
             _currentMainUri = parsed;
           }
           if (mounted) {
@@ -149,7 +236,7 @@ class _SchooliumWebViewPageState extends State<SchooliumWebViewPage> {
           if (uri == null) return NavigationDecision.prevent;
           if (!request.isMainFrame ||
               request.url == 'about:blank' ||
-              isSchooliumHost(uri)) {
+              isAllowedWebViewHost(uri)) {
             return NavigationDecision.navigate;
           }
           if ({'https', 'http', 'mailto', 'tel'}.contains(uri.scheme)) {
@@ -213,7 +300,7 @@ class _SchooliumWebViewPageState extends State<SchooliumWebViewPage> {
           child: Stack(
             children: [
               if (_errorTitle != null)
-                _OfflineErrorView(
+                OfflineErrorView(
                   title: _errorTitle!,
                   detail: _errorDetail ?? '',
                   onRetry: _retry,
@@ -230,8 +317,9 @@ class _SchooliumWebViewPageState extends State<SchooliumWebViewPage> {
   }
 }
 
-class _OfflineErrorView extends StatelessWidget {
-  const _OfflineErrorView({
+class OfflineErrorView extends StatelessWidget {
+  const OfflineErrorView({
+    super.key,
     required this.title,
     required this.detail,
     required this.onRetry,
