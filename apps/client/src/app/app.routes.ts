@@ -3,6 +3,7 @@ import type { RouteSeo } from './core/seo.service';
 import { LandingComponent } from './pages/landing/landing.component';
 import { LoginComponent } from './pages/login/login.component';
 import { NotFoundComponent } from './pages/not-found/not-found.component';
+import { PrivacyComponent } from './pages/privacy/privacy.component';
 
 const NOT_FOUND_SEO: RouteSeo = {
   title: 'صفحه پیدا نشد | اسکولیوم',
@@ -32,6 +33,18 @@ export const appRoutes: Route[] = [
         title: 'ورود | اسکولیوم',
         description: 'ورود به حساب کاربری در اسکولیوم.',
         noindex: true,
+      } satisfies RouteSeo,
+    },
+  },
+  {
+    path: 'privacy',
+    component: PrivacyComponent,
+    data: {
+      seo: {
+        title: 'سیاست حریم خصوصی | اسکولیوم',
+        description:
+          'سیاست حریم خصوصی وب‌سایت، پنل مدیریت و اپلیکیشن اسکولیوم: چه اطلاعاتی جمع می‌شود و چگونه استفاده می‌شود.',
+        canonicalPath: '/privacy',
       } satisfies RouteSeo,
     },
   },
