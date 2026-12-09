@@ -8,23 +8,20 @@
   "targets": {
     "build": {
       "executor": "@angular/build:application",
-      "outputs": [
-        "{options.outputPath}"
-      ],
+      "outputs": ["{options.outputPath}"],
       "options": {
         "outputPath": "dist/apps/dashboard",
         "browser": "apps/dashboard/src/main.ts",
         "tsConfig": "apps/dashboard/tsconfig.app.json",
         "inlineStyleLanguage": "scss",
+        "allowedCommonJsDependencies": ["web-adtrace"],
         "assets": [
           {
             "glob": "**/*",
             "input": "apps/dashboard/public"
           }
         ],
-        "styles": [
-          "apps/dashboard/src/styles.scss"
-        ],
+        "styles": ["apps/dashboard/src/styles.scss"],
         "index": "apps/dashboard/src/index.html"
       },
       "configurations": {
@@ -47,7 +44,8 @@
               "maximumError": "20kb"
             }
           ],
-          "outputHashing": "all"
+          "outputHashing": "all",
+          "serviceWorker": "apps/dashboard/ngsw-config.json"
         },
         "development": {
           "optimization": false,
@@ -69,9 +67,7 @@
         }
       },
       "defaultConfiguration": "development",
-      "dependsOn": [
-        "api:serve"
-      ],
+      "dependsOn": ["api:serve"],
       "options": {
         "proxyConfig": "apps/dashboard/proxy.conf.json",
         "port": 4201

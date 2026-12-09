@@ -6,7 +6,17 @@
     "!/**/*.*",
     "!/**/*__*",
     "!/**/*__*/**",
-    "!/api/**"
+    "!/api/**",
+    "!/auth/**",
+    "!/oauth/**",
+    "!/login",
+    "!/login/**",
+    "!/logout",
+    "!/logout/**",
+    "!/callback",
+    "!/callback/**",
+    "!/token",
+    "!/token/**"
   ],
   "assetGroups": [
     {
@@ -24,12 +34,11 @@
       "resources": {
         "files": [
           "/fonts/**",
-          "/icons/**",
+          "/icon-*.png",
           "/favicon.ico",
           "/favicon.svg",
           "/apple-touch-icon.png",
-          "/logo*.svg",
-          "/logo*.png"
+          "/logo*.svg"
         ]
       }
     }
