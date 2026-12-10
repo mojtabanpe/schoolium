@@ -7,7 +7,8 @@ import { CONTENT_PAGES } from './content/pages.generated';
  * - `/404` is prerendered with `noindex, nofollow` so nginx can serve it as
  *   `error_page 404 /404/index.html` with a true HTTP 404 status.
  * - `/privacy` is the public privacy policy (also used by the app stores).
- * - `/blog`, `/blog/:slug`, `/lp/:slug` are prerendered from content/**.md
+ * - every page in content/*.md (keyword pages and `/blog/*`) plus `/blog`
+ *   are prerendered
  *   (see scripts/generate-content.mjs).
  * - `/login` and unknown client paths stay client-rendered.
  */
@@ -17,21 +18,9 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'login', renderMode: RenderMode.Prerender },
   { path: 'privacy', renderMode: RenderMode.Prerender },
   { path: 'blog', renderMode: RenderMode.Prerender },
-  {
-    path: 'blog/:slug',
+  ...CONTENT_PAGES.map((p): ServerRoute => ({
+    path: p.path.slice(1),
     renderMode: RenderMode.Prerender,
-    getPrerenderParams: async () =>
-      CONTENT_PAGES.filter((p) => p.kind === 'blog').map((p) => ({
-        slug: p.slug,
-      })),
-  },
-  {
-    path: 'lp/:slug',
-    renderMode: RenderMode.Prerender,
-    getPrerenderParams: async () =>
-      CONTENT_PAGES.filter((p) => p.kind === 'lp').map((p) => ({
-        slug: p.slug,
-      })),
-  },
+  })),
   { path: '**', renderMode: RenderMode.Client },
 ];

@@ -54,7 +54,7 @@ export class LandingComponent implements OnInit, OnDestroy {
   /** One-click admin-panel demo (read-only) on the dashboard app. */
   readonly demoUrl = `${environment.dashboardUrl}/demo`;
   /** Public school site live demo origin. */
-  readonly lpPages = CONTENT_PAGES.filter((p) => p.kind === 'lp');
+  readonly lpPages = CONTENT_PAGES.filter((p) => p.kind === 'page');
   readonly blogPages = CONTENT_PAGES.filter((p) => p.kind === 'blog');
   readonly siteDemoUrl = environment.siteDemoUrl;
 

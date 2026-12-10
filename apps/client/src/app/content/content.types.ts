@@ -7,11 +7,14 @@ export interface Inline {
 export type Block =
   | { t: 'h2' | 'h3' | 'p'; c: Inline[] }
   | { t: 'ul'; items: Inline[][] }
-  | { t: 'faq-anchor' };
+  | { t: 'table'; head: Inline[][]; rows: Inline[][][] }
+  | { t: 'faq-anchor'; c: Inline[] };
 
 export interface ContentPage {
-  kind: 'lp' | 'blog';
+  kind: 'page' | 'blog';
   slug: string;
+  /** URL path, e.g. /school-website or /blog/foo */
+  path: string;
   title: string;
   description: string;
   h1: string;

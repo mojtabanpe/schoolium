@@ -23,11 +23,9 @@ import { CONTENT_PAGES } from './pages.generated';
         @for (p of posts; track p.slug) {
           <li>
             <h2 class="text-xl font-bold">
-              <a
-                [routerLink]="'/blog/' + p.slug"
-                class="text-emerald-700 underline"
-                >{{ p.h1 }}</a
-              >
+              <a [routerLink]="p.path" class="text-emerald-700 underline">{{
+                p.h1
+              }}</a>
             </h2>
             <p>{{ p.description }}</p>
           </li>

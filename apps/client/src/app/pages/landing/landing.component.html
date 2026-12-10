@@ -457,7 +457,7 @@
           <a href="#pricing">تعرفه</a>
           <a href="#platform">امکانات پیشرفته</a>
           @for (p of lpPages; track p.slug) {
-            <a [routerLink]="'/lp/' + p.slug">{{ p.h1 }}</a>
+            <a [routerLink]="p.path">{{ p.h1 }}</a>
           }
         </div>
         <div class="footer-col">
@@ -469,7 +469,7 @@
           @if (blogPages.length) {
             <a routerLink="/blog">وبلاگ</a>
             @for (p of blogPages; track p.slug) {
-              <a [routerLink]="'/blog/' + p.slug">{{ p.h1 }}</a>
+              <a [routerLink]="p.path">{{ p.h1 }}</a>
             }
           }
         </div>

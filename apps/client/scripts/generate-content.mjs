@@ -1,17 +1,19 @@
-// Reads content/{lp,blog}/*.md and writes:
+// Reads content/*.md and writes:
 //  - src/app/content/pages.generated.ts  (typed content for prerendered pages)
 //  - public/sitemap.xml                  (all URLs with automatic lastmod)
 // Run: node apps/client/scripts/generate-content.mjs   (also hooked into `nx build client`)
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ORIGIN = 'https://schoolium.ir';
-const KINDS = ['lp', 'blog'];
 const FAQ_HEADINGS = ['سوالات متداول', 'پرسش‌های متداول', 'سؤالات متداول'];
 // Static pages: lastmod only changes when the page content changes.
 const STATIC_LASTMOD = { privacy: '2026-12-09' };
+// Internal paths that exist outside content/*.md.
+const KNOWN_PATHS = new Set(['/', '/privacy', '/blog']);
 
 function fail(msg) {
   console.error(`generate-content: ${msg}`);
@@ -37,7 +39,30 @@ function inline(text) {
 }
 const plain = (segs) => segs.map((s) => s.text).join('');
 
-function parse(file, kind, slug) {
+/** Dates from git history (first and last commit of the file); mtime if untracked. */
+function fileDates(file) {
+  const git = (args) => {
+    try {
+      return execFileSync('git', ['log', ...args, '--format=%cs', '--', file], {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+      })
+        .trim()
+        .split('\n')
+        .filter(Boolean);
+    } catch {
+      return [];
+    }
+  };
+  const all = git([]);
+  const mtime = statSync(file).mtime.toISOString().slice(0, 10);
+  return {
+    date: all.length ? all[all.length - 1] : mtime,
+    updated: all.length ? all[0] : mtime,
+  };
+}
+
+function parse(file) {
   const raw = readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
   const fm = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/.exec(raw);
   if (!fm) fail(`${file}: missing frontmatter`);
@@ -50,19 +75,21 @@ function parse(file, kind, slug) {
         .trim()
         .replace(/^["']|["']$/g, '');
   }
-  for (const k of ['title', 'description', 'h1', 'date'])
+  for (const k of ['slug', 'title', 'description'])
     if (!meta[k]) fail(`${file}: frontmatter "${k}" required`);
   if (meta.draft === 'true') return null;
-  const updated = meta.updated || meta.date;
-  for (const d of [meta.date, updated])
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(d))
-      fail(`${file}: dates must be YYYY-MM-DD`);
+  if (!/^\/(blog\/)?[a-z0-9]+(-[a-z0-9]+)*$/.test(meta.slug))
+    fail(`${file}: bad slug ${meta.slug}`);
+  const kind = meta.slug.startsWith('/blog/') ? 'blog' : 'page';
 
   const blocks = [];
   const faqs = [];
+  let h1 = '';
   let inFaq = false;
   let faqQ = null;
   let para = [];
+  let list = null;
+  let table = null;
   const flush = () => {
     if (!para.length) return;
     const segs = inline(para.join(' '));
@@ -70,62 +97,107 @@ function parse(file, kind, slug) {
     else if (!inFaq) blocks.push({ t: 'p', c: segs });
     para = [];
   };
-  let list = null;
   const flushList = () => {
     if (list && !inFaq) blocks.push({ t: 'ul', items: list });
     list = null;
   };
+  const flushTable = () => {
+    if (table && !inFaq)
+      blocks.push({ t: 'table', head: table.head, rows: table.rows });
+    table = null;
+  };
+  const flushAll = () => {
+    flush();
+    flushList();
+    flushTable();
+  };
   for (const line of fm[2].split('\n')) {
     let m;
-    if ((m = /^(#{2,3})\s+(.+)$/.exec(line))) {
-      flush();
-      flushList();
+    if ((m = /^#\s+(.+)$/.exec(line))) {
+      flushAll();
+      if (h1) fail(`${file}: more than one H1`);
+      h1 = plain(inline(m[1].trim()));
+    } else if ((m = /^(#{2,3})\s+(.+)$/.exec(line))) {
+      flushAll();
       const text = m[2].trim();
       if (m[1] === '##') {
         inFaq = FAQ_HEADINGS.includes(text);
         faqQ = null;
-        if (!inFaq) blocks.push({ t: 'h2', c: inline(text) });
-        else blocks.push({ t: 'faq-anchor' });
-      } else if (inFaq) faqQ = text;
+        blocks.push(
+          inFaq
+            ? { t: 'faq-anchor', c: inline(text) }
+            : { t: 'h2', c: inline(text) },
+        );
+      } else if (inFaq) faqQ = plain(inline(text));
       else blocks.push({ t: 'h3', c: inline(text) });
+    } else if (/^\|/.test(line)) {
+      flush();
+      flushList();
+      const cells = line
+        .trim()
+        .replace(/^\||\|$/g, '')
+        .split('|')
+        .map((c) => c.trim());
+      if (cells.every((c) => /^:?-+:?$/.test(c))) continue;
+      const row = cells.map(inline);
+      if (!table) table = { head: row, rows: [] };
+      else table.rows.push(row);
     } else if ((m = /^[-*]\s+(.+)$/.exec(line))) {
       flush();
+      flushTable();
       (list ??= []).push(inline(m[1]));
-    } else if (!line.trim()) {
-      flush();
+    } else if (!line.trim()) flushAll();
+    else {
       flushList();
-    } else {
-      flushList();
+      flushTable();
       para.push(line.trim());
     }
   }
-  flush();
-  flushList();
-  const hasFaq = faqs.length > 0;
+  flushAll();
+  if (!h1) fail(`${file}: missing H1`);
+  if (!faqs.length) {
+    const i = blocks.findIndex((b) => b.t === 'faq-anchor');
+    if (i >= 0) blocks.splice(i, 1);
+  }
   return {
     kind,
-    slug,
+    slug: meta.slug.replace(/^\/(blog\/)?/, ''),
+    path: meta.slug,
     title: meta.title,
     description: meta.description,
-    h1: meta.h1,
-    date: meta.date,
-    updated,
-    blocks: blocks.filter((b) => b.t !== 'faq-anchor' || hasFaq),
+    h1,
+    ...fileDates(file),
+    blocks,
     faqs,
   };
 }
 
 const pages = [];
-for (const kind of KINDS) {
-  const dir = join(root, 'content', kind);
-  for (const f of readdirSync(dir)
-    .filter((f) => f.endsWith('.md'))
-    .sort()) {
-    const slug = f.replace(/\.md$/, '');
-    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug))
-      fail(`${kind}/${f}: slug must be lowercase latin with dashes`);
-    const p = parse(join(dir, f), kind, slug);
-    if (p) pages.push(p);
+for (const f of readdirSync(join(root, 'content'))
+  .filter((f) => f.endsWith('.md') && f !== 'README.md')
+  .sort()) {
+  const p = parse(join(root, 'content', f));
+  if (p) pages.push(p);
+}
+const paths = new Set(pages.map((p) => p.path));
+if (paths.size !== pages.length) fail('duplicate slugs');
+for (const p of pages) {
+  const check = (segs) =>
+    segs.forEach((s) => {
+      if (
+        s.href?.startsWith('/') &&
+        !paths.has(s.href) &&
+        !KNOWN_PATHS.has(s.href)
+      )
+        fail(`${p.path}: broken internal link ${s.href}`);
+    });
+  for (const b of p.blocks) {
+    if (b.c) check(b.c);
+    if (b.items) b.items.forEach(check);
+    if (b.head) {
+      b.head.forEach(check);
+      b.rows.forEach((r) => r.forEach(check));
+    }
   }
 }
 pages.sort(
@@ -133,7 +205,7 @@ pages.sort(
 );
 
 const ts =
-  `// AUTO-GENERATED by apps/client/scripts/generate-content.mjs from apps/client/content/**.md. Do not edit.\n` +
+  `// AUTO-GENERATED by apps/client/scripts/generate-content.mjs from apps/client/content/*.md. Do not edit.\n` +
   `import type { ContentPage } from './content.types';\n\n` +
   `export const CONTENT_PAGES: ContentPage[] = ${JSON.stringify(pages, null, 2)};\n`;
 writeFileSync(join(root, 'src/app/content/pages.generated.ts'), ts);
@@ -149,8 +221,7 @@ const urls = [
 const blog = pages.filter((p) => p.kind === 'blog');
 if (blog.length)
   urls.push({ loc: '/blog', lastmod: max(blog.map((p) => p.updated)) });
-for (const p of pages)
-  urls.push({ loc: `/${p.kind}/${p.slug}`, lastmod: p.updated });
+for (const p of pages) urls.push({ loc: p.path, lastmod: p.updated });
 const xml =
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
   urls

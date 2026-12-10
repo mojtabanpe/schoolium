@@ -137,9 +137,7 @@ import type { ContentPage } from './content.types';
 export class ContentPageComponent {
   readonly page = input.required<ContentPage>();
   readonly related = computed(() =>
-    CONTENT_PAGES.filter(
-      (p) => p.slug !== this.page().slug || p.kind !== this.page().kind,
-    ).slice(0, 4),
+    CONTENT_PAGES.filter((p) => p.path !== this.page().path).slice(0, 4),
   );
   path = contentPath;
 }

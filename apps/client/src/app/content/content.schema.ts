@@ -3,8 +3,8 @@ import type { ContentPage } from './content.types';
 
 const ORG_ID = `${SITE_ORIGIN}/#organization`;
 
-export function contentPath(p: Pick<ContentPage, 'kind' | 'slug'>): string {
-  return `/${p.kind}/${p.slug}`;
+export function contentPath(p: Pick<ContentPage, 'path'>): string {
+  return p.path;
 }
 
 /** Article (+ FAQPage when the page has FAQs) + BreadcrumbList, from real page content only. */

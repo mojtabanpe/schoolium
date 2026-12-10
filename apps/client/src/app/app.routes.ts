@@ -5,10 +5,8 @@ import { LoginComponent } from './pages/login/login.component';
 import { NotFoundComponent } from './pages/not-found/not-found.component';
 import { BlogIndexComponent } from './content/blog-index.component';
 import { ContentPageComponent } from './content/content-page.component';
-import {
-  contentPageResolver,
-  contentSeoResolver,
-} from './content/content.resolvers';
+import { buildContentSeo } from './content/content.schema';
+import { CONTENT_PAGES } from './content/pages.generated';
 import { PrivacyComponent } from './pages/privacy/privacy.component';
 
 const NOT_FOUND_SEO: RouteSeo = {
@@ -66,18 +64,11 @@ export const appRoutes: Route[] = [
       } satisfies RouteSeo,
     },
   },
-  {
-    path: 'blog/:slug',
+  ...CONTENT_PAGES.map((page): Route => ({
+    path: page.path.slice(1),
     component: ContentPageComponent,
-    data: { kind: 'blog' },
-    resolve: { page: contentPageResolver, seo: contentSeoResolver },
-  },
-  {
-    path: 'lp/:slug',
-    component: ContentPageComponent,
-    data: { kind: 'lp' },
-    resolve: { page: contentPageResolver, seo: contentSeoResolver },
-  },
+    data: { page, seo: buildContentSeo(page) },
+  })),
   {
     path: '404',
     component: NotFoundComponent,
