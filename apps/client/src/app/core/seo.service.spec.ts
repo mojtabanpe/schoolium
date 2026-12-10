@@ -45,7 +45,10 @@ describe('SeoService', () => {
     );
     expect(script).toBeTruthy();
     const parsed = JSON.parse(script?.textContent ?? '{}');
-    expect(parsed['@graph']).toHaveLength(3);
+    expect(parsed['@graph']).toHaveLength(4);
+    expect(
+      parsed['@graph'].map((n: { '@type': string }) => n['@type']),
+    ).toEqual(expect.arrayContaining(['Organization', 'WebSite', 'FAQPage']));
   });
 
   it('sets noindex and strips canonical + JSON-LD on 404', () => {

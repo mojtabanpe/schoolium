@@ -456,6 +456,9 @@
           <a href="#features">امکانات</a>
           <a href="#pricing">تعرفه</a>
           <a href="#platform">امکانات پیشرفته</a>
+          @for (p of lpPages; track p.slug) {
+            <a [routerLink]="'/lp/' + p.slug">{{ p.h1 }}</a>
+          }
         </div>
         <div class="footer-col">
           <h4>شرکت</h4>
@@ -463,6 +466,12 @@
           <a href="#faq">پرسش‌ها</a>
           <a (click)="openRequest()" role="button" tabindex="0">تماس با ما</a>
           <a routerLink="/privacy">حریم خصوصی</a>
+          @if (blogPages.length) {
+            <a routerLink="/blog">وبلاگ</a>
+            @for (p of blogPages; track p.slug) {
+              <a [routerLink]="'/blog/' + p.slug">{{ p.h1 }}</a>
+            }
+          }
         </div>
         <div class="footer-col">
           <h4>شروع</h4>

@@ -6,8 +6,15 @@
   "sourceRoot": "apps/client/src",
   "tags": ["type:app", "scope:client"],
   "targets": {
+    "generate-content": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node apps/client/scripts/generate-content.mjs"
+      }
+    },
     "build": {
       "executor": "@angular/build:application",
+      "dependsOn": ["generate-content"],
       "outputs": ["{options.outputPath}"],
       "options": {
         "outputPath": "dist/apps/client",

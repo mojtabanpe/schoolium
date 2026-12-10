@@ -3,6 +3,12 @@ import type { RouteSeo } from './core/seo.service';
 import { LandingComponent } from './pages/landing/landing.component';
 import { LoginComponent } from './pages/login/login.component';
 import { NotFoundComponent } from './pages/not-found/not-found.component';
+import { BlogIndexComponent } from './content/blog-index.component';
+import { ContentPageComponent } from './content/content-page.component';
+import {
+  contentPageResolver,
+  contentSeoResolver,
+} from './content/content.resolvers';
 import { PrivacyComponent } from './pages/privacy/privacy.component';
 
 const NOT_FOUND_SEO: RouteSeo = {
@@ -47,6 +53,30 @@ export const appRoutes: Route[] = [
         canonicalPath: '/privacy',
       } satisfies RouteSeo,
     },
+  },
+  {
+    path: 'blog',
+    component: BlogIndexComponent,
+    data: {
+      seo: {
+        title: 'وبلاگ اسکولیوم | مقاله‌هایی برای مدیران مدارس',
+        description:
+          'مقاله‌های کاربردی اسکولیوم دربارهٔ ساخت سایت مدرسه و مدیریت مدرسه.',
+        canonicalPath: '/blog',
+      } satisfies RouteSeo,
+    },
+  },
+  {
+    path: 'blog/:slug',
+    component: ContentPageComponent,
+    data: { kind: 'blog' },
+    resolve: { page: contentPageResolver, seo: contentSeoResolver },
+  },
+  {
+    path: 'lp/:slug',
+    component: ContentPageComponent,
+    data: { kind: 'lp' },
+    resolve: { page: contentPageResolver, seo: contentSeoResolver },
   },
   {
     path: '404',

@@ -18,6 +18,10 @@ export interface RouteSeo {
   noindex?: boolean;
   /** Emit Organization + SoftwareApplication + FAQPage JSON-LD (landing page only). */
   landingSchema?: boolean;
+  /** Custom JSON-LD payload (content pages). */
+  jsonLd?: Record<string, unknown>;
+  /** og:type, defaults to 'website'. */
+  ogType?: 'website' | 'article';
 }
 
 const JSON_LD_ATTR = 'data-schoolium-seo';
@@ -62,6 +66,11 @@ export class SeoService {
       content: seo.description,
     });
 
+    this.meta.updateTag({
+      property: 'og:type',
+      content: seo.ogType ?? 'website',
+    });
+
     if (seo.noindex) {
       this.meta.updateTag({ name: 'robots', content: 'noindex, nofollow' });
     } else {
@@ -77,7 +86,9 @@ export class SeoService {
       this.meta.removeTag('property="og:url"');
     }
 
-    if (seo.landingSchema) {
+    if (seo.jsonLd) {
+      this.setJsonLd(seo.jsonLd);
+    } else if (seo.landingSchema) {
       this.setJsonLd(buildLandingSchema());
     } else {
       this.removeJsonLd();
@@ -136,6 +147,14 @@ export function buildLandingSchema(): Record<string, unknown> {
         logo: `${SITE_ORIGIN}/logo.png`,
         description:
           'اسکولیوم — وب‌سایت اختصاصی و پنل مدیریت مدرسه، فارسی و راست‌به‌چپ؛ تحویل سایت و پنل در ۳ روز.',
+      },
+      {
+        '@type': 'WebSite',
+        '@id': `${SITE_ORIGIN}/#website`,
+        url: `${SITE_ORIGIN}/`,
+        name: 'اسکولیوم',
+        inLanguage: 'fa-IR',
+        publisher: { '@id': `${SITE_ORIGIN}/#organization` },
       },
       {
         '@type': 'SoftwareApplication',

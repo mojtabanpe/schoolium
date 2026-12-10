@@ -12,6 +12,7 @@ import { RequestService } from '@schoolium/data-access';
 import { AppDialog, AppIcon, AppInput } from '@schoolium/ui';
 import { environment } from '../../../environments/environment';
 import { captureUtmFromLocation, readStoredUtm } from '../../core/utm';
+import { CONTENT_PAGES } from '../../content/pages.generated';
 import { LANDING_FAQS, type LandingFaq } from './landing.seo-data';
 
 interface Feature {
@@ -53,6 +54,8 @@ export class LandingComponent implements OnInit, OnDestroy {
   /** One-click admin-panel demo (read-only) on the dashboard app. */
   readonly demoUrl = `${environment.dashboardUrl}/demo`;
   /** Public school site live demo origin. */
+  readonly lpPages = CONTENT_PAGES.filter((p) => p.kind === 'lp');
+  readonly blogPages = CONTENT_PAGES.filter((p) => p.kind === 'blog');
   readonly siteDemoUrl = environment.siteDemoUrl;
 
   readonly menuOpen = signal(false);

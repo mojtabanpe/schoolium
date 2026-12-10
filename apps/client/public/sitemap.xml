@@ -2,8 +2,22 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://schoolium.ir/</loc>
+    <lastmod>2026-12-10</lastmod>
   </url>
   <url>
     <loc>https://schoolium.ir/privacy</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://schoolium.ir/blog</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://schoolium.ir/blog/school-website-checklist</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://schoolium.ir/lp/school-website-design</loc>
+    <lastmod>2026-12-10</lastmod>
   </url>
 </urlset>
