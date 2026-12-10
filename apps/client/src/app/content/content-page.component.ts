@@ -98,9 +98,56 @@ import type { ContentPage } from './content.types';
                 }
               </ul>
             }
+            @case ('table') {
+              <div class="mb-4 overflow-x-auto">
+                <table class="w-full border-collapse text-sm">
+                  <thead>
+                    <tr>
+                      @for (c of b.head; track $index) {
+                        <th class="border bg-slate-50 p-2 text-start">
+                          @for (s of c; track $index) {
+                            {{ s.text }}
+                          }
+                        </th>
+                      }
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (r of b.rows; track $index) {
+                      <tr>
+                        @for (c of r; track $index) {
+                          <td class="border p-2 align-top">
+                            @for (s of c; track $index) {
+                              @if (s.href && s.href.startsWith('/')) {
+                                <a
+                                  [routerLink]="s.href"
+                                  class="text-emerald-700 underline"
+                                  >{{ s.text }}</a
+                                >
+                              } @else if (s.href) {
+                                <a
+                                  [href]="s.href"
+                                  class="text-emerald-700 underline"
+                                  rel="noopener"
+                                  >{{ s.text }}</a
+                                >
+                              } @else {
+                                {{ s.text }}
+                              }
+                            }
+                          </td>
+                        }
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
             @case ('faq-anchor') {
               <h2 class="mb-3 mt-8 text-xl font-bold text-slate-900">
-                سوالات متداول
+                @for (s of b.c; track $index) {
+                  {{ s.text }}
+                }
               </h2>
               @for (f of page().faqs; track f.q) {
                 <h3 class="mb-1 mt-4 text-lg font-bold text-slate-900">
