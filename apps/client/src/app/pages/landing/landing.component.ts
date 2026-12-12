@@ -1,4 +1,5 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   inject,
@@ -7,10 +8,11 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { RequestService } from '@schoolium/data-access';
 import { AppDialog, AppIcon, AppInput } from '@schoolium/ui';
 import { environment } from '../../../environments/environment';
+import { REQUEST_PARAM } from '../../core/request-link';
 import { captureUtmFromLocation, readStoredUtm } from '../../core/utm';
 import { CONTENT_PAGES } from '../../content/pages.generated';
 import { LANDING_FAQS, type LandingFaq } from './landing.seo-data';
@@ -50,6 +52,8 @@ interface Plan {
 export class LandingComponent implements OnInit, OnDestroy {
   private readonly requests = inject(RequestService);
   private readonly reqDialog = viewChild.required(AppDialog);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   /** One-click admin-panel demo (read-only) on the dashboard app. */
   readonly demoUrl = `${environment.dashboardUrl}/demo`;
@@ -211,6 +215,23 @@ export class LandingComponent implements OnInit, OnDestroy {
     if (typeof document !== 'undefined') {
       document.body.style.overflow = open ? 'hidden' : '';
     }
+  }
+
+  constructor() {
+    // Browser only, so the prerendered HTML never contains an open dialog.
+    afterNextRender(() => this.openRequestFromUrl());
+  }
+
+  private openRequestFromUrl(): void {
+    if (!this.route.snapshot.queryParamMap.has(REQUEST_PARAM)) return;
+    this.openRequest();
+    // Drop only our param (UTM stays) so refresh/back does not reopen it.
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { [REQUEST_PARAM]: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   }
 
   ngOnInit(): void {

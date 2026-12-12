@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '@schoolium/data-access';
 import { AppButton } from '@schoolium/ui';
+import { environment } from '../../environments/environment';
+import { REQUEST_QUERY } from '../core/request-link';
 
 @Component({
   selector: 'app-header',
@@ -10,7 +12,7 @@ import { AppButton } from '@schoolium/ui';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header
-      class="flex items-center justify-between border-b bg-card px-6 py-3"
+      class="flex flex-wrap items-center justify-between gap-3 border-b bg-card px-4 py-3 sm:px-6"
     >
       <a routerLink="/" class="text-lg font-bold">اسکولیوم</a>
       @if (auth.isAuthenticated()) {
@@ -23,9 +25,23 @@ import { AppButton } from '@schoolium/ui';
           >
         </div>
       } @else {
-        <a routerLink="/login">
-          <app-button size="sm" type="button">ورود</app-button>
-        </a>
+        <nav class="flex flex-wrap items-center justify-end gap-3">
+          <a
+            [href]="demoUrl"
+            target="_blank"
+            rel="noopener"
+            class="text-sm font-medium underline"
+            >دموی زندهٔ پنل</a
+          >
+          <a routerLink="/" [queryParams]="requestQuery">
+            <app-button size="sm" type="button">درخواست سایت</app-button>
+          </a>
+          <a routerLink="/login">
+            <app-button variant="outline" size="sm" type="button"
+              >ورود</app-button
+            >
+          </a>
+        </nav>
       }
     </header>
   `,
@@ -33,6 +49,9 @@ import { AppButton } from '@schoolium/ui';
 export class HeaderComponent {
   readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+
+  readonly demoUrl = `${environment.dashboardUrl}/demo`;
+  readonly requestQuery = REQUEST_QUERY;
 
   logout(): void {
     this.auth.logout();

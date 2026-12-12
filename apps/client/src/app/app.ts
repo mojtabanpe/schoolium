@@ -10,6 +10,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 import { AdtraceService } from './core/adtrace.service';
 import { SeoService } from './core/seo.service';
+import { captureUtmFromLocation } from './core/utm';
 import { HeaderComponent } from './layout/header.component';
 
 /** Landing is '/', ignoring any query string or #fragment. */
@@ -36,6 +37,8 @@ export class App {
     this.seo.init();
     afterNextRender(() => {
       void this.adtrace.init();
+      // Ad visitors can land on any SEO page, not only '/'.
+      captureUtmFromLocation();
     });
     this.router.events
       .pipe(

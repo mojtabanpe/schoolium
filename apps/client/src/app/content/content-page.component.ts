@@ -5,6 +5,7 @@ import {
   input,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { REQUEST_QUERY } from '../core/request-link';
 import { CONTENT_PAGES } from './pages.generated';
 import { contentPath } from './content.schema';
 import type { ContentPage } from './content.types';
@@ -52,6 +53,7 @@ import type { ContentPage } from './content.types';
                   @if (s.href && s.href.startsWith('/')) {
                     <a
                       [routerLink]="s.href"
+                      [queryParams]="s.href === '/' ? requestQuery : null"
                       class="text-emerald-700 underline"
                       >{{ s.text }}</a
                     >
@@ -78,6 +80,7 @@ import type { ContentPage } from './content.types';
                       @if (s.href && s.href.startsWith('/')) {
                         <a
                           [routerLink]="s.href"
+                          [queryParams]="s.href === '/' ? requestQuery : null"
                           class="text-emerald-700 underline"
                           >{{ s.text }}</a
                         >
@@ -121,6 +124,9 @@ import type { ContentPage } from './content.types';
                               @if (s.href && s.href.startsWith('/')) {
                                 <a
                                   [routerLink]="s.href"
+                                  [queryParams]="
+                                    s.href === '/' ? requestQuery : null
+                                  "
                                   class="text-emerald-700 underline"
                                   >{{ s.text }}</a
                                 >
@@ -173,9 +179,15 @@ import type { ContentPage } from './content.types';
           </ul>
         </aside>
       }
-      <p class="mt-10">
+      <p class="mt-10 flex flex-wrap gap-4">
+        <a
+          routerLink="/"
+          [queryParams]="requestQuery"
+          class="font-bold text-emerald-700 underline"
+          >درخواست سایت برای مدرسه</a
+        >
         <a routerLink="/" class="text-emerald-700 underline"
-          >بازگشت به صفحهٔ اصلی اسکولیوم و درخواست سایت</a
+          >بازگشت به صفحهٔ اصلی</a
         >
       </p>
     </main>
@@ -187,4 +199,5 @@ export class ContentPageComponent {
     CONTENT_PAGES.filter((p) => p.path !== this.page().path).slice(0, 4),
   );
   path = contentPath;
+  readonly requestQuery = REQUEST_QUERY;
 }
