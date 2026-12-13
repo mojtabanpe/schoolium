@@ -162,6 +162,19 @@ class _SchooliumWebViewPageState extends State<SchooliumWebViewPage> {
     );
 
     await controller.setJavaScriptMode(JavaScriptMode.unrestricted);
+    await controller.addJavaScriptChannel(
+      'SchooliumAdtrace',
+      onMessageReceived: (JavaScriptMessage message) {
+        final token = message.message.trim();
+        if (token.isEmpty) return;
+        unawaited(
+          _nativeChannel.invokeMethod<void>(
+            'trackAdtraceEvent',
+            {'eventToken': token},
+          ),
+        );
+      },
+    );
     final baseUa = await controller.getUserAgent();
     await controller.setUserAgent(buildSchooliumUserAgent(baseUa));
 

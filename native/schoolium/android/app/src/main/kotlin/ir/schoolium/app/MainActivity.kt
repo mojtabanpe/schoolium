@@ -7,6 +7,8 @@ import android.content.pm.PackageManager
 import android.webkit.MimeTypeMap
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import io.adtrace.sdk.AdTrace
+import io.adtrace.sdk.AdTraceEvent
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -35,6 +37,13 @@ class MainActivity : FlutterActivity() {
                         val acceptTypes = call.argument<List<String>>("acceptTypes") ?: emptyList()
                         val allowMultiple = call.argument<Boolean>("allowMultiple") ?: false
                         handleFilePicker(acceptTypes, allowMultiple, result)
+                    }
+                    "trackAdtraceEvent" -> {
+                        val eventToken = call.argument<String>("eventToken")?.trim().orEmpty()
+                        if (eventToken.isNotEmpty()) {
+                            AdTrace.trackEvent(AdTraceEvent(eventToken))
+                        }
+                        result.success(null)
                     }
                     else -> result.notImplemented()
                 }

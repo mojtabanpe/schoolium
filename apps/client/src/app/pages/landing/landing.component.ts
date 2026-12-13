@@ -12,6 +12,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { RequestService } from '@schoolium/data-access';
 import { AppDialog, AppIcon, AppInput } from '@schoolium/ui';
 import { environment } from '../../../environments/environment';
+import { AdtraceService } from '../../core/adtrace.service';
 import { REQUEST_PARAM } from '../../core/request-link';
 import { captureUtmFromLocation, readStoredUtm } from '../../core/utm';
 import { CONTENT_PAGES } from '../../content/pages.generated';
@@ -51,6 +52,7 @@ interface Plan {
 })
 export class LandingComponent implements OnInit, OnDestroy {
   private readonly requests = inject(RequestService);
+  private readonly adtrace = inject(AdtraceService);
   private readonly reqDialog = viewChild.required(AppDialog);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -277,6 +279,7 @@ export class LandingComponent implements OnInit, OnDestroy {
       })
       .subscribe({
         next: () => {
+          void this.adtrace.trackSchoolRequestSubmitted();
           this.submitting.set(false);
           this.submitted.set(true);
           this.formName.set('');

@@ -127,4 +127,73 @@ describe('AdtraceService', () => {
     expect(isSchooliumNativeApp('Mozilla/5.0 SchooliumApp/1.0.0')).toBe(true);
     expect(isSchooliumNativeApp('Mozilla/5.0 Chrome/120.0')).toBe(false);
   });
+
+  it('tracks school_request_submitted via web-adtrace after SDK init', async () => {
+    const initSdk = vi.fn();
+    const trackEvent = vi.fn().mockResolvedValue(undefined);
+    const loader = vi
+      .fn()
+      .mockResolvedValue({ default: { initSdk, trackEvent } });
+
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: PLATFORM_ID, useValue: 'browser' },
+        {
+          provide: ADTRACE_CONFIG,
+          useValue: {
+            appToken: 'n7wkiisknd53',
+            environment: 'production',
+            schoolRequestSubmittedEventToken: '3zbopg',
+          },
+        },
+        { provide: ADTRACE_LOADER, useValue: loader },
+      ],
+    });
+
+    const service = TestBed.inject(AdtraceService);
+    await service.trackSchoolRequestSubmitted();
+
+    expect(initSdk).toHaveBeenCalledTimes(1);
+    expect(trackEvent).toHaveBeenCalledTimes(1);
+    expect(trackEvent).toHaveBeenCalledWith({ eventToken: '3zbopg' });
+  });
+
+  it('routes events through the native WebView bridge instead of web-adtrace', async () => {
+    const postMessage = vi.fn();
+    (
+      window as unknown as Record<
+        string,
+        { postMessage: (message: string) => void }
+      >
+    )['SchooliumAdtrace'] = { postMessage };
+
+    const loader = vi.fn();
+
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: PLATFORM_ID, useValue: 'browser' },
+        {
+          provide: ADTRACE_CONFIG,
+          useValue: {
+            appToken: 'n7wkiisknd53',
+            environment: 'production',
+            schoolRequestSubmittedEventToken: '3zbopg',
+          },
+        },
+        { provide: ADTRACE_LOADER, useValue: loader },
+        {
+          provide: ADTRACE_USER_AGENT,
+          useValue: 'Mozilla/5.0 SchooliumApp/1.0.0',
+        },
+      ],
+    });
+
+    const service = TestBed.inject(AdtraceService);
+    await service.trackSchoolRequestSubmitted();
+
+    expect(postMessage).toHaveBeenCalledWith('3zbopg');
+    expect(loader).not.toHaveBeenCalled();
+
+    delete (window as unknown as Record<string, unknown>)['SchooliumAdtrace'];
+  });
 });

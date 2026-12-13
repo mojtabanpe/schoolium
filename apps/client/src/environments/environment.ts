@@ -10,5 +10,6 @@ export const environment = {
   adtrace: {
     appToken: 'n7wkiisknd53',
     environment: 'sandbox' as 'sandbox' | 'production',
+    schoolRequestSubmittedEventToken: '3zbopg',
   },
 };
