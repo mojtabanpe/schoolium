@@ -21,9 +21,9 @@ export const appRoutes: Route[] = [
     component: LandingComponent,
     data: {
       seo: {
-        title: 'اسکولیوم — پلتفرم وب‌سایت و مدیریت مدارس',
+        title: 'سایت مدرسه و پنل مدیریت | اسکولیوم',
         description:
-          'اسکولیوم — وب‌سایت اختصاصی و پنل مدیریت مدرسه، فارسی و راست‌به‌چپ؛ تحویل سایت و پنل در ۳ روز.',
+          'سایت مدرسه با نام خودتان، کنار پنل کلاس، کارنامه و حضور و غیاب. تحویل در ۳ روز. دمو را ببینید و برای استعلام تماس بگیرید.',
         canonicalPath: '/',
         landingSchema: true,
       } satisfies RouteSeo,

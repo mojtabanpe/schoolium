@@ -30,12 +30,12 @@ describe('SeoService', () => {
 
   it('sets canonical, title, description and JSON-LD on landing', () => {
     seo.apply({
-      title: 'اسکولیوم — پلتفرم وب‌سایت و مدیریت مدارس',
+      title: 'سایت مدرسه و پنل مدیریت | اسکولیوم',
       description: 'توضیح تستی',
       canonicalPath: '/',
       landingSchema: true,
     });
-    expect(title.getTitle()).toBe('اسکولیوم — پلتفرم وب‌سایت و مدیریت مدارس');
+    expect(title.getTitle()).toBe('سایت مدرسه و پنل مدیریت | اسکولیوم');
     expect(
       doc.head.querySelector('link[rel="canonical"]')?.getAttribute('href'),
     ).toBe('https://schoolium.ir/');
