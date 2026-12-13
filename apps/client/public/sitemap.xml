@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://schoolium.ir/</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://schoolium.ir/privacy</loc>
@@ -10,7 +10,23 @@
   </url>
   <url>
     <loc>https://schoolium.ir/blog</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://schoolium.ir/blog/launch-school-website</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://schoolium.ir/blog/private-school-website</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://schoolium.ir/blog/school-report-card</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://schoolium.ir/blog/school-website-examples</loc>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://schoolium.ir/parent-access</loc>
