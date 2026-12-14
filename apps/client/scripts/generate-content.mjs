@@ -146,6 +146,17 @@ function parse(file) {
       flush();
       flushTable();
       (list ??= []).push(inline(m[1]));
+    } else if (
+      (m = /^!\[([^\]]*)\]\((\/[^)\s]+)\)\{(\d+)x(\d+)\}$/.exec(line.trim()))
+    ) {
+      flushAll();
+      blocks.push({
+        t: 'img',
+        src: m[2],
+        alt: m[1],
+        width: Number(m[3]),
+        height: Number(m[4]),
+      });
     } else if (!line.trim()) flushAll();
     else {
       flushList();

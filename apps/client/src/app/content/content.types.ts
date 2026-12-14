@@ -8,7 +8,8 @@ export type Block =
   | { t: 'h2' | 'h3' | 'p'; c: Inline[] }
   | { t: 'ul'; items: Inline[][] }
   | { t: 'table'; head: Inline[][]; rows: Inline[][][] }
-  | { t: 'faq-anchor'; c: Inline[] };
+  | { t: 'faq-anchor'; c: Inline[] }
+  | { t: 'img'; src: string; alt: string; width: number; height: number };
 
 export interface ContentPage {
   kind: 'page' | 'blog';

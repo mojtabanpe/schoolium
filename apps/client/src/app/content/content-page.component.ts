@@ -162,6 +162,19 @@ import type { ContentPage } from './content.types';
                 <p class="mb-3">{{ f.a }}</p>
               }
             }
+            @case ('img') {
+              <figure class="my-6">
+                <img
+                  [src]="b.src"
+                  [alt]="b.alt"
+                  [width]="b.width"
+                  [height]="b.height"
+                  loading="lazy"
+                  decoding="async"
+                  class="h-auto w-full rounded-xl border border-slate-200 shadow-sm"
+                />
+              </figure>
+            }
           }
         }
       </article>
