@@ -30,6 +30,8 @@ describe('TenantService (multi-tenant resolution)', () => {
                 return Promise.resolve({ id: SCHOOL_A });
               if (where.subdomain === 'school-b' && where.published)
                 return Promise.resolve({ id: SCHOOL_B });
+              if (where.subdomain === 'demo' && where.published)
+                return Promise.resolve({ id: SCHOOL_A });
               if (!where.subdomain && where.published)
                 return Promise.resolve({ id: SCHOOL_A });
               return Promise.resolve(null);
@@ -84,6 +86,12 @@ describe('TenantService (multi-tenant resolution)', () => {
         headers: { host: 'school-a.schoolium.ir' },
       }),
     ).rejects.toBeInstanceOf(ForbiddenException);
+  });
+
+  it('extracts demo.schoolium.ir as tenant subdomain (not blocked for host resolution)', () => {
+    expect(
+      service.extractSubdomain({ headers: { host: 'demo.schoolium.ir' } }),
+    ).toBe('demo');
   });
 
   it('resolves public requests strictly from Host subdomain (A vs B) and fails closed (404) on unknown subdomain', async () => {

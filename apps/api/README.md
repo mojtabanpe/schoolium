@@ -70,7 +70,7 @@ must only be transferred through a secure channel.
 One-off, idempotent provisioning for a non-demo school (`is_demo=false`): default
 public site template (settings + one hero slide), no demo seed data, and a single
 `ADMIN` membership for that school. Subdomains must not be on the reserved list
-(`www`, `api`, `dashboard`, `room`, `admin`, `demo`, …).
+(`www`, `api`, `dashboard`, `room`, `admin`, `demo` for provisioning only; `demo` remains a valid school host for tenant resolution).
 
 Apply migrations first (`pnpm nx run api:db-migrate`), then:
 
@@ -84,7 +84,7 @@ pnpm exec tsx prisma/provision-trial-school.ts \
   --admin-name "نام مدیر" \
   --admin-email admin@school.example \
   --admin-username admin_user \
-  --trial-end 2026-02-15 \
+  --trial-end 2027-02-15 \
   --password-file /secure/path/admin-password.txt
 ```
 

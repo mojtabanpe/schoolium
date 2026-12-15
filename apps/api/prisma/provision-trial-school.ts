@@ -3,6 +3,11 @@ import { writeFileSync } from 'node:fs';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client';
 import {
+  assertNewPasswordFile,
+  parseTrialEndArg,
+  ProvisionCliError,
+} from '../src/app/schools/provision-trial-school.cli.util';
+import {
   assertSubdomainAllowed,
   normalizeSubdomain,
   provisionTrialSchool,
@@ -18,12 +23,12 @@ function usage(): never {
   --admin-name "نام مدیر" \\
   --admin-email admin@school.internal \\
   --admin-username admin_user \\
-  --trial-end 2026-02-15 \\
+  --trial-end 2027-02-15 \\
   --password-file /secure/path/admin-password.txt \\
   [--rotate-password]
 
 Writes the initial admin password only to --password-file (mode 0600). Does not print the password.
-Idempotent by --code: re-run updates school fields and ensures default site + ADMIN membership.`);
+Idempotent by --code: re-run syncs school + membership without overwriting existing site rows.`);
   process.exit(1);
 }
 
@@ -56,13 +61,9 @@ async function main() {
     throw new Error('DATABASE_URL is required');
   }
 
-  const trialEndRaw = arg('--trial-end');
-  const trialEndsAt = trialEndRaw
-    ? new Date(`${trialEndRaw.trim()}T23:59:59.999Z`)
-    : null;
-  if (trialEndRaw && Number.isNaN(trialEndsAt?.getTime())) {
-    throw new Error('--trial-end must be YYYY-MM-DD');
-  }
+  const trialEndsAt = parseTrialEndArg(arg('--trial-end'));
+  const cityArg = arg('--city');
+  const city = cityArg !== undefined ? cityArg : undefined;
 
   const adminEmail =
     arg('--admin-email')?.trim().toLowerCase() ??
@@ -71,21 +72,33 @@ async function main() {
     arg('--admin-username')?.trim().toLowerCase() ??
     `${subdomain}-admin`.slice(0, 64);
 
+  const rotatePassword = hasFlag('--rotate-password');
+
   const prisma = new PrismaClient({
     adapter: new PrismaPg({ connectionString }),
   });
 
   try {
+    const existingAdmin = await prisma.user.findFirst({
+      where: {
+        OR: [{ email: adminEmail }, { username: adminUsername }],
+      },
+    });
+    const willWritePassword = rotatePassword || !existingAdmin;
+    if (willWritePassword) {
+      assertNewPasswordFile(passwordFile);
+    }
+
     const result = await provisionTrialSchool(prisma, {
       name,
       code: code.trim(),
       subdomain,
-      city: arg('--city') ?? null,
+      city,
       trialEndsAt,
       adminFullName: adminName,
       adminEmail,
       adminUsername,
-      rotatePassword: hasFlag('--rotate-password'),
+      rotatePassword,
     });
 
     if (result.passwordRotated && result.passwordPlain) {
@@ -121,6 +134,13 @@ async function main() {
 
 main().catch((err: unknown) => {
   if (err instanceof ProvisionSchoolError) {
+    console.error(
+      JSON.stringify({ ok: false, error: err.message, code: err.code }),
+    );
+    process.exitCode = 2;
+    return;
+  }
+  if (err instanceof ProvisionCliError) {
     console.error(
       JSON.stringify({ ok: false, error: err.message, code: err.code }),
     );

@@ -7,7 +7,7 @@ import { Role } from '../../generated/prisma/enums';
 import type { AuthenticatedUser } from '../auth/auth.types';
 import { PrismaService } from '../prisma/prisma.service';
 
-import { RESERVED_SUBDOMAINS } from './reserved-subdomains';
+import { TENANT_RESERVED_SUBDOMAINS } from './reserved-subdomains';
 
 const BASE_DOMAIN = 'schoolium.ir';
 
@@ -83,7 +83,10 @@ export class TenantService {
       const devOverride = req.headers['x-school-subdomain'];
       if (typeof devOverride === 'string' && devOverride.trim()) {
         const clean = devOverride.trim().toLowerCase();
-        if (/^[a-z0-9-]+$/.test(clean) && !RESERVED_SUBDOMAINS.has(clean)) {
+        if (
+          /^[a-z0-9-]+$/.test(clean) &&
+          !TENANT_RESERVED_SUBDOMAINS.has(clean)
+        ) {
           return clean;
         }
       }
@@ -102,14 +105,14 @@ export class TenantService {
 
     if (host.endsWith(`.${BASE_DOMAIN}`)) {
       const sub = host.slice(0, -(BASE_DOMAIN.length + 1));
-      if (sub && !sub.includes('.') && !RESERVED_SUBDOMAINS.has(sub)) {
+      if (sub && !sub.includes('.') && !TENANT_RESERVED_SUBDOMAINS.has(sub)) {
         return sub;
       }
     }
 
     if (host.endsWith('.localhost')) {
       const sub = host.slice(0, -'.localhost'.length);
-      if (sub && !sub.includes('.') && !RESERVED_SUBDOMAINS.has(sub)) {
+      if (sub && !sub.includes('.') && !TENANT_RESERVED_SUBDOMAINS.has(sub)) {
         return sub;
       }
     }
