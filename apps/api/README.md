@@ -65,6 +65,37 @@ DATA_SEED_PATH=/secure/path/gam-postgres-seed.json pnpm nx run api:db-import-dat
 The JSON contains personal data and password hashes. It is ignored by Git and
 must only be transferred through a secure channel.
 
+## Provision a real trial school (CLI)
+
+One-off, idempotent provisioning for a non-demo school (`is_demo=false`): default
+public site template (settings + one hero slide), no demo seed data, and a single
+`ADMIN` membership for that school. Subdomains must not be on the reserved list
+(`www`, `api`, `dashboard`, `room`, `admin`, `demo`, …).
+
+Apply migrations first (`pnpm nx run api:db-migrate`), then:
+
+```bash
+cd apps/api
+pnpm exec tsx prisma/provision-trial-school.ts \
+  --name "نام مدرسه" \
+  --code SCH-UNIQUE-001 \
+  --subdomain school-subdomain \
+  --city "شهر" \
+  --admin-name "نام مدیر" \
+  --admin-email admin@school.example \
+  --admin-username admin_user \
+  --trial-end 2026-02-15 \
+  --password-file /secure/path/admin-password.txt
+```
+
+Optional: `--rotate-password` on a re-run to issue a new password (still written
+only to `--password-file`). JSON on stdout omits the password.
+
+Nx wrapper: `pnpm nx run api:provision-trial-school -- --name "..." ...`
+
+Integration tests: `pnpm nx run api:test` with `DATABASE_URL` set runs
+`provision-trial-school.integration.spec.ts` against PostgreSQL.
+
 ## Scope of this phase
 
 - PostgreSQL, Prisma, NestJS, JWT authentication, role/permission checks, and

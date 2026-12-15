@@ -31,6 +31,7 @@ describe('computePlatformOverview (unit)', () => {
         city: 'تهران',
         isDemo: false,
         published: true,
+        trialEndsAt: null,
         createdAt: new Date('2026-11-01T08:00:00.000Z'),
         memberships: [
           {
@@ -58,6 +59,7 @@ describe('computePlatformOverview (unit)', () => {
         city: 'مشهد',
         isDemo: false,
         published: false,
+        trialEndsAt: new Date('2026-03-01T00:00:00.000Z'),
         createdAt: new Date('2026-12-01T08:00:00.000Z'),
         memberships: [
           {
@@ -73,6 +75,7 @@ describe('computePlatformOverview (unit)', () => {
         city: 'تهران',
         isDemo: true,
         published: true,
+        trialEndsAt: null,
         createdAt: new Date('2026-10-01T08:00:00.000Z'),
         memberships: [
           {
@@ -169,6 +172,7 @@ describe('computePlatformOverview (unit)', () => {
       membersByRole: { STUDENT: 2, PARENT: 0, TEACHER: 1, STAFF: 0, ADMIN: 1 },
       lastLoginAt: '2026-12-09T09:30:00.000Z',
     });
+    expect(result.schoolRows[1].trialEndsAt).toBe('2026-03-01T00:00:00.000Z');
     expect(result.schoolRows[1].lastLoginAt).toBeNull();
     expect(result.schoolRows[2].isDemo).toBe(true);
   });
@@ -234,6 +238,7 @@ describe('GET /api/platform/overview (access control & contract)', () => {
             city: 'تهران',
             isDemo: true,
             published: true,
+            trialEndsAt: null,
             createdAt: new Date('2026-11-10T00:00:00.000Z'),
             memberships: [
               {

@@ -17,6 +17,7 @@ export interface PlatformSchoolRow {
   city: string | null;
   isDemo: boolean;
   published: boolean;
+  trialEndsAt: string | null;
   createdAt: string;
   membersTotal: number;
   membersByRole: RoleCounts;

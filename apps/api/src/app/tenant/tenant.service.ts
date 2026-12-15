@@ -7,13 +7,8 @@ import { Role } from '../../generated/prisma/enums';
 import type { AuthenticatedUser } from '../auth/auth.types';
 import { PrismaService } from '../prisma/prisma.service';
 
-const RESERVED_SUBDOMAINS = new Set([
-  'www',
-  'api',
-  'dashboard',
-  'room',
-  'admin',
-]);
+import { RESERVED_SUBDOMAINS } from './reserved-subdomains';
+
 const BASE_DOMAIN = 'schoolium.ir';
 
 /**

@@ -3,16 +3,11 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/api/src",
   "projectType": "application",
-  "tags": [
-    "type:app",
-    "scope:api"
-  ],
+  "tags": ["type:app", "scope:api"],
   "targets": {
     "typecheck": {
       "executor": "nx:run-commands",
-      "dependsOn": [
-        "prisma-generate"
-      ],
+      "dependsOn": ["prisma-generate"],
       "options": {
         "cwd": "apps/api",
         "command": "pnpm exec tsc -p tsconfig.app.json --noEmit"
@@ -20,9 +15,7 @@
     },
     "typecheck-migration": {
       "executor": "nx:run-commands",
-      "dependsOn": [
-        "prisma-generate"
-      ],
+      "dependsOn": ["prisma-generate"],
       "options": {
         "cwd": "apps/api",
         "command": "pnpm exec tsc -p tsconfig.scripts.json"
@@ -30,21 +23,15 @@
     },
     "build": {
       "executor": "nx:run-commands",
-      "dependsOn": [
-        "prisma-generate"
-      ],
+      "dependsOn": ["prisma-generate"],
       "options": {
         "command": "webpack-cli build",
-        "args": [
-          "--node-env=production"
-        ],
+        "args": ["--node-env=production"],
         "cwd": "apps/api"
       },
       "configurations": {
         "development": {
-          "args": [
-            "--node-env=development"
-          ]
+          "args": ["--node-env=development"]
         }
       }
     },
@@ -55,9 +42,7 @@
         "{projectRoot}/prisma/schema.prisma",
         "{projectRoot}/prisma.config.ts"
       ],
-      "outputs": [
-        "{projectRoot}/src/generated/prisma"
-      ],
+      "outputs": ["{projectRoot}/src/generated/prisma"],
       "options": {
         "cwd": "apps/api",
         "command": "pnpm exec prisma generate --config prisma.config.ts"
@@ -91,6 +76,14 @@
         "command": "pnpm exec prisma db seed --config prisma.config.ts"
       }
     },
+    "provision-trial-school": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["prisma-generate"],
+      "options": {
+        "cwd": "apps/api",
+        "command": "pnpm exec tsx prisma/provision-trial-school.ts"
+      }
+    },
     "db-export-data": {
       "executor": "nx:run-commands",
       "options": {
@@ -106,9 +99,7 @@
       }
     },
     "prune-lockfile": {
-      "dependsOn": [
-        "build"
-      ],
+      "dependsOn": ["build"],
       "cache": true,
       "executor": "@nx/js:prune-lockfile",
       "outputs": [
@@ -120,32 +111,23 @@
       }
     },
     "copy-workspace-modules": {
-      "dependsOn": [
-        "build"
-      ],
+      "dependsOn": ["build"],
       "cache": true,
-      "outputs": [
-        "{workspaceRoot}/dist/apps/api/workspace_modules"
-      ],
+      "outputs": ["{workspaceRoot}/dist/apps/api/workspace_modules"],
       "executor": "@nx/js:copy-workspace-modules",
       "options": {
         "buildTarget": "build"
       }
     },
     "prune": {
-      "dependsOn": [
-        "prune-lockfile",
-        "copy-workspace-modules"
-      ],
+      "dependsOn": ["prune-lockfile", "copy-workspace-modules"],
       "executor": "nx:noop"
     },
     "serve": {
       "continuous": true,
       "executor": "@nx/js:node",
       "defaultConfiguration": "development",
-      "dependsOn": [
-        "build"
-      ],
+      "dependsOn": ["build"],
       "options": {
         "buildTarget": "api:build",
         "runBuildTargetDependencies": false

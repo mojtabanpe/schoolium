@@ -15,6 +15,7 @@ export interface OverviewSchoolInput {
   city: string | null;
   isDemo: boolean;
   published: boolean;
+  trialEndsAt: Date | null;
   createdAt: Date;
   memberships: Array<{
     schoolRole: string;
@@ -109,6 +110,7 @@ export function computePlatformOverview(
       city: school.city,
       isDemo: school.isDemo,
       published: school.published,
+      trialEndsAt: school.trialEndsAt ? school.trialEndsAt.toISOString() : null,
       createdAt: school.createdAt.toISOString(),
       membersTotal,
       membersByRole,
@@ -183,6 +185,7 @@ export class PlatformService {
           city: true,
           isDemo: true,
           published: true,
+          trialEndsAt: true,
           createdAt: true,
           memberships: {
             select: {

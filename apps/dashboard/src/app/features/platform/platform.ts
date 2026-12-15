@@ -21,6 +21,7 @@ export interface PlatformSchoolRow {
   city: string | null;
   isDemo: boolean;
   published: boolean;
+  trialEndsAt: string | null;
   createdAt: string;
   membersTotal: number;
   membersByRole: RoleCounts;
@@ -256,6 +257,7 @@ const ROLE_META: ReadonlyArray<{ key: keyof RoleCounts; label: string }> = [
                     <th class="px-3 py-3 font-medium text-center">معلم</th>
                     <th class="px-3 py-3 font-medium text-center">کادر</th>
                     <th class="px-3 py-3 font-medium text-center">مدیر</th>
+                    <th class="px-4 py-3 font-medium">پایان دوره آزمایشی</th>
                     <th class="px-4 py-3 font-medium">آخرین ورود</th>
                     <th class="px-4 py-3 font-medium">تاریخ ایجاد</th>
                   </tr>
@@ -321,6 +323,13 @@ const ROLE_META: ReadonlyArray<{ key: keyof RoleCounts; label: string }> = [
                       </td>
                       <td class="px-3 py-3 text-center text-gray-700">
                         {{ row.membersByRole.ADMIN | count }}
+                      </td>
+                      <td class="px-4 py-3 text-gray-500 whitespace-nowrap">
+                        @if (row.trialEndsAt) {
+                          {{ row.trialEndsAt | jalali }}
+                        } @else {
+                          —
+                        }
                       </td>
                       <td class="px-4 py-3 text-gray-500 whitespace-nowrap">
                         @if (row.lastLoginAt) {
