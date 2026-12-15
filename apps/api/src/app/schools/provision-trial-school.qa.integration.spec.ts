@@ -48,7 +48,13 @@ describeLive('provisionTrialSchool QA fixes (live PostgreSQL)', () => {
     });
     const payload = phoneRec.payload as { value?: string };
     await prisma.appRecord.update({
-      where: { id: phoneRec.id },
+      where: {
+        schoolId_sourceTable_sourceId: {
+          schoolId: school.id,
+          sourceTable: 'public.site_settings',
+          sourceId: 'phone',
+        },
+      },
       data: {
         payload: { ...payload, value: '021-9999', key: 'phone' } as never,
       },
@@ -57,7 +63,13 @@ describeLive('provisionTrialSchool QA fixes (live PostgreSQL)', () => {
     await provisionTrialSchool(prisma, { ...base, name: base.name });
 
     const after = await prisma.appRecord.findUniqueOrThrow({
-      where: { id: phoneRec.id },
+      where: {
+        schoolId_sourceTable_sourceId: {
+          schoolId: school.id,
+          sourceTable: 'public.site_settings',
+          sourceId: 'phone',
+        },
+      },
     });
     expect((after.payload as { value?: string }).value).toBe('021-9999');
   });

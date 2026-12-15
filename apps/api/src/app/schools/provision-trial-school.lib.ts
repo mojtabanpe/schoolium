@@ -197,7 +197,7 @@ async function ensureDefaultSiteRecords(
           sourceId: rec.sourceId,
         },
       },
-      select: { id: true },
+      select: { schoolId: true },
     });
     if (!exists) {
       await tx.appRecord.create({
