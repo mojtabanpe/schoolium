@@ -1,5 +1,4 @@
-import { Component, inject } from '@angular/core';
-import { SiteProfileService } from '../../core/site-profile.service';
+import { Component } from '@angular/core';
 
 @Component({
   selector: 'gam-school-load-error',
@@ -23,9 +22,7 @@ import { SiteProfileService } from '../../core/site-profile.service';
   `,
 })
 export class SchoolLoadErrorPage {
-  private readonly profile = inject(SiteProfileService);
-
   retry(): void {
-    void this.profile.bootstrap();
+    globalThis.location.reload();
   }
 }

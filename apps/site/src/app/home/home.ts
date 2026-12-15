@@ -41,6 +41,7 @@ import { FooterComponent } from '../components/footer/footer';
 })
 export class HomeComponent {
   readonly profile = inject(SiteProfileService);
+  private readonly seo = inject(SeoService);
 
   constructor() {
     const route = inject(ActivatedRoute);
@@ -48,7 +49,7 @@ export class HomeComponent {
 
     afterNextRender(() => {
       if (!this.profile.isDemoProfile) {
-        inject(SeoService).setPage();
+        this.seo.setPage();
       }
       const fragment = route.snapshot.fragment;
       if (fragment) {

@@ -7,7 +7,7 @@
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-      <!-- Address -->
+      @if (info().address.trim()) {
       <div class="card card-hover contact-card md:col-span-2 lg:col-span-2">
         <div class="contact-icon" aria-hidden="true">
           <svg
@@ -39,8 +39,7 @@
           }
         </div>
       </div>
-
-      <!-- Phone -->
+      } @if (info().phone.trim()) {
       <div class="card card-hover contact-card">
         <div class="contact-icon" aria-hidden="true">
           <svg
@@ -67,8 +66,7 @@
           </a>
         </div>
       </div>
-
-      <!-- Email -->
+      } @if (info().email.trim()) {
       <div class="card card-hover contact-card">
         <div class="contact-icon" aria-hidden="true">
           <svg
@@ -96,8 +94,7 @@
           </a>
         </div>
       </div>
-
-      <!-- Postal code -->
+      } @if (info().postal_code.trim()) {
       <div class="card card-hover contact-card">
         <div class="contact-icon" aria-hidden="true">
           <svg
@@ -119,8 +116,7 @@
           <span class="contact-value">{{ info().postal_code }}</span>
         </div>
       </div>
-
-      @if (info().telegram_url) {
+      } @if (info().telegram_url) {
       <a
         class="card card-hover contact-card social-contact-card"
         [href]="info().telegram_url"

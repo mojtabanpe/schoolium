@@ -93,7 +93,8 @@
                     type="radio"
                     name="level"
                     [value]="l"
-                    [(ngModel)]="form.requested_level"
+                    [ngModel]="form.requested_level"
+                    (ngModelChange)="onRequestedLevelChange($event)"
                   />
                   {{ l }}
                 </label>

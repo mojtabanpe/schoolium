@@ -103,10 +103,17 @@ export class ArticlesComponent {
   private applyFromCache(): boolean {
     const cached = this.cache.peek<Article[]>(KEY);
     if (cached === undefined) return false;
-    this.articles.set(cached);
+    const show = cached.length > 0 || this.profile.isDemoProfile;
+    const list =
+      cached.length > 0
+        ? cached
+        : this.profile.isDemoProfile
+          ? FALLBACK_ARTICLES
+          : [];
+    this.articles.set(list);
     this.openIndex.set(0);
-    this.showSection.set(cached.length > 0);
-    this.sections.setSection('articles', cached.length > 0);
+    this.showSection.set(show);
+    this.sections.setSection('articles', show);
     return true;
   }
 

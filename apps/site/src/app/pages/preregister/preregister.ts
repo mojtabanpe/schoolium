@@ -6,6 +6,11 @@ import { NavbarComponent } from '../../components/navbar/navbar';
 import { FooterComponent } from '../../components/footer/footer';
 import { database } from '../../core/database';
 import { SiteThemeService } from '../../core/site-theme.service';
+import {
+  gradeMatchesLevel,
+  gradesForSchoolLevel,
+  syncGradeWithLevel,
+} from './preregister-level';
 
 const OTHER = 'سایر موارد';
 
@@ -16,15 +21,6 @@ const DEFAULT_SCHOOL_LEVELS = [
   'متوسطه دوم',
   'هنرستان',
 ] as const;
-
-const GRADES_BY_LEVEL: Record<string, string[]> = {
-  پیش‌دبستانی: ['پیش‌دبستانی'],
-  دبستان: ['اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم'],
-  'متوسطه اول': ['هفتم', 'هشتم', 'نهم'],
-  'متوسطه دوم': ['دهم', 'یازدهم', 'دوازدهم'],
-  دبیرستان: ['دهم', 'یازدهم', 'دوازدهم'],
-  هنرستان: ['دهم', 'یازدهم', 'دوازدهم'],
-};
 
 const DEMO_GRADES = ['دهم', 'یازدهم', 'دوازدهم'];
 
@@ -122,8 +118,20 @@ export class PreregisterPage {
 
   gradesFor(level: string): string[] {
     if (environment.siteProfile === 'demo') return DEMO_GRADES;
-    if (!level) return [];
-    return GRADES_BY_LEVEL[level] ?? [];
+    return gradesForSchoolLevel(level);
+  }
+
+  onRequestedLevelChange(level: string): void {
+    this.form.requested_level = level;
+    this.form.requested_grade = syncGradeWithLevel(
+      level,
+      this.form.requested_grade,
+    );
+  }
+
+  private gradeAnswered(level: string, grade: string): boolean {
+    if (environment.siteProfile === 'demo') return grade.trim().length > 0;
+    return gradeMatchesLevel(level, grade);
   }
 
   studyFieldChoices(): string[] {
@@ -255,7 +263,7 @@ export class PreregisterPage {
       {
         id: 'pr-grade',
         label: 'پایه تحصیلی مورد درخواست',
-        answered: filled(f.requested_grade),
+        answered: this.gradeAnswered(f.requested_level, f.requested_grade),
       },
 
       {
