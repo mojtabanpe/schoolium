@@ -40,6 +40,7 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { RoomkitModule } from './roomkit/roomkit.module';
 import { RequestsModule } from './requests/requests.module';
 import { PlatformModule } from './platform/platform.module';
+import { PublicSiteModule } from './public-site/public-site.module';
 import { MetricsModule } from './metrics/metrics.module';
 
 @Module({
@@ -79,6 +80,7 @@ import { MetricsModule } from './metrics/metrics.module';
     RoomkitModule,
     RequestsModule,
     PlatformModule,
+    PublicSiteModule,
     BillingModule,
     MetricsModule,
   ],

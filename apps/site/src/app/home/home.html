@@ -6,11 +6,15 @@
   <gam-news />
   <gam-facilities />
   <gam-timeline />
+  @if (profile.isDemoProfile) {
   <gam-why />
+  }
   <gam-honors />
   <gam-staff />
   <gam-articles />
+  @if (profile.isDemoProfile) {
   <gam-showreel />
+  }
 
   <!-- Design F Pre-registration Rounded Primary Callout Block -->
   <section class="py-12 px-3 sm:px-6 bg-[var(--bg)]">
@@ -20,6 +24,7 @@
         style="background: var(--site-primary); color: var(--site-primary-ink)"
       >
         <div class="relative z-10 max-w-2xl">
+          @if (profile.isDemoProfile) {
           <span
             class="inline-block px-3.5 py-1 rounded-full text-xs font-extrabold mb-4"
             style="
@@ -29,6 +34,7 @@
           >
             پذیرش سال تحصیلی ۱۴۰۵–۱۴۰۶
           </span>
+          }
           <h2
             class="text-2xl sm:text-3xl font-black m-0 mb-3 leading-snug"
             style="color: var(--site-primary-ink)"

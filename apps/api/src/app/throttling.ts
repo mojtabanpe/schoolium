@@ -4,7 +4,9 @@ import { ROOMKIT_EVENTS_PATH } from './roomkit/roomkit-events.controller';
 
 /** The path as Express sees it, without the query string and with the global prefix. */
 function pathOf(context: ExecutionContext): string {
-  return String(context.switchToHttp().getRequest<{ path?: string }>().path ?? '');
+  return String(
+    context.switchToHttp().getRequest<{ path?: string }>().path ?? '',
+  );
 }
 
 /**
@@ -31,7 +33,12 @@ const AUTH_PATHS = [
  * signed webhook, and public file reads — one dashboard screen pulls a dozen images
  * and would otherwise spend a user's whole budget rendering once.
  */
-const EXEMPT_PREFIXES = [`/api/${ROOMKIT_EVENTS_PATH}`, '/api/health', '/api/storage/public/'];
+const EXEMPT_PREFIXES = [
+  `/api/${ROOMKIT_EVENTS_PATH}`,
+  '/api/health',
+  '/api/storage/public/',
+  '/api/public/',
+];
 
 /**
  * The room client's quality beacon (POST /api/meetings/:slug/quality, every 30s per
@@ -55,7 +62,8 @@ const QUALITY_BEACON = /^\/api\/meetings\/[^/]+\/quality$/;
  * requests a minute.
  */
 export const throttlerOptions: ThrottlerModuleOptions = {
-  errorMessage: 'تعداد درخواست‌ها بیش از حد مجاز است. کمی بعد دوباره تلاش کنید.',
+  errorMessage:
+    'تعداد درخواست‌ها بیش از حد مجاز است. کمی بعد دوباره تلاش کنید.',
   throttlers: [
     {
       name: 'default',

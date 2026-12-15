@@ -6,11 +6,16 @@
   "sourceRoot": "apps/site/src",
   "tags": [],
   "targets": {
+    "build-schools": {
+      "executor": "nx:run-commands",
+      "dependsOn": [],
+      "options": {
+        "command": "pnpm exec nx run site:build:production-schools --skip-sync && cp dist/apps/site-schools/browser/index.schools.html dist/apps/site-schools/browser/index.html"
+      }
+    },
     "build": {
       "executor": "@angular/build:application",
-      "outputs": [
-        "{options.outputPath}"
-      ],
+      "outputs": ["{options.outputPath}"],
       "options": {
         "outputPath": "dist/apps/site",
         "browser": "apps/site/src/main.ts",
@@ -25,9 +30,7 @@
             "input": "apps/site/public"
           }
         ],
-        "styles": [
-          "apps/site/src/styles.scss"
-        ]
+        "styles": ["apps/site/src/styles.scss"]
       },
       "configurations": {
         "production": {
@@ -37,6 +40,7 @@
               "with": "apps/site/src/environments/environment.production.ts"
             }
           ],
+          "index": "apps/site/src/index.html",
           "budgets": [
             {
               "type": "initial",
@@ -55,6 +59,31 @@
           "optimization": false,
           "extractLicenses": false,
           "sourceMap": true
+        },
+        "production-schools": {
+          "outputPath": "dist/apps/site-schools",
+          "prerender": false,
+          "server": false,
+          "index": "apps/site/src/index.schools.html",
+          "fileReplacements": [
+            {
+              "replace": "apps/site/src/environments/environment.ts",
+              "with": "apps/site/src/environments/environment.schools.production.ts"
+            }
+          ],
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "500kb",
+              "maximumError": "1mb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "4kb",
+              "maximumError": "8kb"
+            }
+          ],
+          "outputHashing": "all"
         }
       },
       "defaultConfiguration": "production"

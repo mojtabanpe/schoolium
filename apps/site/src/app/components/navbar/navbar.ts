@@ -11,6 +11,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { ScrollService } from '../../core/scroll.service';
+import { SiteProfileService } from '../../core/site-profile.service';
 import { SiteThemeService } from '../../core/site-theme.service';
 
 /** a leaf link: either scrolls to a home-page section or routes to a page */
@@ -39,6 +40,7 @@ export class NavbarComponent {
   private host = inject(ElementRef<HTMLElement>);
   private document = inject(DOCUMENT);
   private theme = inject(SiteThemeService);
+  readonly profile = inject(SiteProfileService);
 
   readonly schoolName = computed(() => this.theme.config().schoolName);
 
@@ -62,45 +64,61 @@ export class NavbarComponent {
    * header unreadable. Anything added here should join an existing group
    * rather than become a sixth item.
    */
-  menu: NavEntry[] = [
-    { label: 'صفحه اصلی', target: 'hero' },
-    {
-      label: 'مدرسه نمونه',
-      children: [
-        { label: 'درباره ما', target: 'why', hint: 'معرفی و چشم‌انداز' },
-        { label: 'مقاطع تحصیلی', target: 'levels', hint: 'دوره‌های آموزشی' },
-        { label: 'امکانات', target: 'facilities', hint: 'فضاها و تجهیزات' },
-        { label: 'کادر مدرسه', target: 'staff', hint: 'مدیران و دبیران' },
-      ],
-    },
-    {
-      label: 'اخبار و رسانه',
-      children: [
-        { label: 'اخبار', target: 'news', hint: 'رویدادهای مجتمع' },
-        {
-          label: 'ویدیوی معرفی',
-          target: 'showreel',
-          hint: 'معرفی کوتاه مدرسه (نمونه)',
-        },
-        { label: 'افتخارات', target: 'honors', hint: 'دستاوردهای دانش‌آموزان' },
-        { label: 'مقالات', target: 'articles', hint: 'یادداشت‌های آموزشی' },
-      ],
-    },
-    {
-      label: 'خدمات',
-      children: [
-        {
-          label: 'پیش‌ثبت‌نام',
-          path: '/preregister',
-          hint: 'ثبت‌نام سال تحصیلی',
-        },
-        { label: 'همکاری با ما', path: '/join-us', hint: 'فرصت‌های شغلی' },
-        { label: 'سؤالات متداول', path: '/faq', hint: 'پاسخ پرسش‌های رایج' },
-        { label: 'قوانین و مقررات', path: '/rules', hint: 'آیین‌نامه مجتمع' },
-      ],
-    },
-    { label: 'تماس با ما', target: 'contact' },
-  ];
+  readonly menu = computed((): NavEntry[] => {
+    const demo = this.profile.isDemoProfile;
+    const schoolGroupLabel = this.schoolName() || 'مدرسه';
+    const aboutChildren: NavItem[] = [
+      ...(demo
+        ? [{ label: 'درباره ما', target: 'why', hint: 'معرفی و چشم‌انداز' }]
+        : []),
+      { label: 'مقاطع تحصیلی', target: 'levels', hint: 'دوره‌های آموزشی' },
+      { label: 'امکانات', target: 'facilities', hint: 'فضاها و تجهیزات' },
+      { label: 'کادر مدرسه', target: 'staff', hint: 'مدیران و دبیران' },
+    ];
+    const mediaChildren: NavItem[] = [
+      { label: 'اخبار', target: 'news', hint: 'رویدادهای مدرسه' },
+      ...(demo
+        ? [
+            {
+              label: 'ویدیوی معرفی',
+              target: 'showreel',
+              hint: 'معرفی کوتاه مدرسه',
+            },
+          ]
+        : []),
+      { label: 'افتخارات', target: 'honors', hint: 'دستاوردهای دانش‌آموزان' },
+      { label: 'مقالات', target: 'articles', hint: 'یادداشت‌های آموزشی' },
+    ];
+    const serviceChildren: NavItem[] = [
+      {
+        label: 'پیش‌ثبت‌نام',
+        path: '/preregister',
+        hint: 'ثبت‌نام سال تحصیلی',
+      },
+      { label: 'همکاری با ما', path: '/join-us', hint: 'فرصت‌های شغلی' },
+      ...(demo
+        ? [
+            {
+              label: 'سؤالات متداول',
+              path: '/faq',
+              hint: 'پاسخ پرسش‌های رایج',
+            },
+            {
+              label: 'قوانین و مقررات',
+              path: '/rules',
+              hint: 'آیین‌نامه مدرسه',
+            },
+          ]
+        : []),
+    ];
+    return [
+      { label: 'صفحه اصلی', target: 'hero' },
+      { label: schoolGroupLabel, children: aboutChildren },
+      { label: 'اخبار و رسانه', children: mediaChildren },
+      { label: 'خدمات', children: serviceChildren },
+      { label: 'تماس با ما', target: 'contact' },
+    ];
+  });
 
   @HostListener('window:scroll')
   onScroll(): void {

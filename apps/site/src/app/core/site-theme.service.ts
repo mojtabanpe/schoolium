@@ -1,6 +1,8 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, inject, signal } from '@angular/core';
+import { environment } from '../../environments/environment';
 import { database } from './database';
+import { SiteProfileService } from './site-profile.service';
 import { SsrCache } from './ssr-cache';
 
 export interface SiteThemeConfig {
@@ -14,7 +16,7 @@ export interface SiteThemeConfig {
   heroStatLabel: string;
 }
 
-const DEFAULT_THEME: SiteThemeConfig = {
+const DEMO_DEFAULT_THEME: SiteThemeConfig = {
   primaryColor: '#5B2CE6',
   accentColor: '#C6F432',
   schoolName: 'مدرسه نمونه اسکولیوم',
@@ -24,6 +26,23 @@ const DEFAULT_THEME: SiteThemeConfig = {
   heroStatValue: '',
   heroStatLabel: '',
 };
+
+const SCHOOL_DEFAULT_THEME: SiteThemeConfig = {
+  primaryColor: '#5B2CE6',
+  accentColor: '#C6F432',
+  schoolName: '',
+  heroTitle: '',
+  heroSubtitle: '',
+  heroImageUrl: '',
+  heroStatValue: '',
+  heroStatLabel: '',
+};
+
+function baseTheme(): SiteThemeConfig {
+  return environment.siteProfile === 'demo'
+    ? { ...DEMO_DEFAULT_THEME }
+    : { ...SCHOOL_DEFAULT_THEME };
+}
 
 const HEX_RE = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
 const CACHE_KEY = 'settings.theme.v1';
@@ -74,8 +93,9 @@ function rgba(hex: string, alpha: number): string {
 export class SiteThemeService {
   private readonly doc = inject(DOCUMENT);
   private readonly cache = inject(SsrCache);
+  private readonly profile = inject(SiteProfileService);
 
-  readonly config = signal<SiteThemeConfig>(DEFAULT_THEME);
+  readonly config = signal<SiteThemeConfig>(baseTheme());
 
   init(): void {
     const cached = this.cache.peek<SiteThemeConfig>(CACHE_KEY);
@@ -83,7 +103,7 @@ export class SiteThemeService {
       this.apply(cached);
       return;
     }
-    this.apply(DEFAULT_THEME);
+    this.apply(baseTheme());
     void this.load();
   }
 
@@ -107,10 +127,18 @@ export class SiteThemeService {
         const accentRaw =
           map.get('accent_color') || map.get('theme_accent') || '';
 
+        const fallbackName =
+          map.get('school_name') ||
+          this.profile.context()?.name ||
+          (environment.siteProfile === 'demo'
+            ? DEMO_DEFAULT_THEME.schoolName
+            : '');
+
         return {
-          primaryColor: expandHex(primaryRaw) || DEFAULT_THEME.primaryColor,
-          accentColor: expandHex(accentRaw) || DEFAULT_THEME.accentColor,
-          schoolName: map.get('school_name') || DEFAULT_THEME.schoolName,
+          primaryColor:
+            expandHex(primaryRaw) || DEMO_DEFAULT_THEME.primaryColor,
+          accentColor: expandHex(accentRaw) || DEMO_DEFAULT_THEME.accentColor,
+          schoolName: fallbackName,
           heroTitle: map.get('hero_title') || '',
           heroSubtitle: map.get('hero_subtitle') || '',
           heroImageUrl: map.get('hero_image_url') || '',
@@ -120,7 +148,12 @@ export class SiteThemeService {
       });
       this.apply(merged);
     } catch {
-      // keep defaults
+      if (environment.siteProfile !== 'demo') {
+        const ctx = this.profile.context();
+        if (ctx?.name) {
+          this.apply({ ...baseTheme(), schoolName: ctx.name });
+        }
+      }
     }
   }
 
@@ -129,8 +162,9 @@ export class SiteThemeService {
     const root = this.doc?.documentElement;
     if (!root) return;
 
-    const primary = expandHex(cfg.primaryColor) || DEFAULT_THEME.primaryColor;
-    const accent = expandHex(cfg.accentColor) || DEFAULT_THEME.accentColor;
+    const primary =
+      expandHex(cfg.primaryColor) || DEMO_DEFAULT_THEME.primaryColor;
+    const accent = expandHex(cfg.accentColor) || DEMO_DEFAULT_THEME.accentColor;
     const primaryInk = readableInk(primary);
     const accentInk = readableInk(accent);
 

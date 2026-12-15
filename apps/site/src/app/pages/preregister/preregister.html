@@ -30,9 +30,9 @@
           </svg>
         </div>
         <p class="form-done-text">
-          درخواست پیش‌ثبت‌نام شما با موفقیت ثبت شد. کارشناسان مدرسه نمونه
-          اسکولیوم پس از بررسی اطلاعات، جهت ادامه مراحل ثبت‌نام با شما تماس
-          خواهند گرفت.
+          درخواست پیش‌ثبت‌نام شما با موفقیت ثبت شد. کارشناسان {{ schoolLabel()
+          }} پس از بررسی اطلاعات، جهت ادامه مراحل ثبت‌نام با شما تماس خواهند
+          گرفت.
         </p>
       </div>
       } @else {
@@ -87,7 +87,7 @@
                 >مقطع تحصیلی مورد درخواست <span class="req">*</span></span
               >
               <div class="choice-row">
-                @for (l of levels; track l) {
+                @for (l of levels(); track l) {
                 <label class="choice">
                   <input
                     type="radio"
@@ -99,6 +99,15 @@
                 </label>
                 }
               </div>
+              @if (levels().length === 0) {
+              <input
+                id="pr-level"
+                class="form-input mt-2"
+                type="text"
+                [(ngModel)]="form.requested_level"
+                placeholder="مقطع تحصیلی مورد نظر"
+              />
+              }
             </div>
             <div class="form-field is-wide">
               <span class="form-label" id="pr-grade"
@@ -515,7 +524,7 @@
             </div>
             <div class="form-field is-wide">
               <label class="form-label" for="pr-goal"
-                >هدف شما از انتخاب مدرسه نمونه اسکولیوم چیست؟
+                >هدف شما از انتخاب {{ schoolLabel() }} چیست؟
                 <span class="req">*</span></label
               >
               <textarea
@@ -537,7 +546,7 @@
           <div class="form-grid">
             <div class="form-field is-wide">
               <span class="form-label" id="pr-heard"
-                >نحوه آشنایی با مدرسه نمونه اسکولیوم
+                >نحوه آشنایی با {{ schoolLabel() }}
                 <span class="req">*</span></span
               >
               <div class="choice-row">
@@ -569,7 +578,7 @@
             }
             <div class="form-field is-wide">
               <span class="form-label" id="pr-visited"
-                >آیا تاکنون از مدرسه نمونه اسکولیوم بازدید داشته‌اید؟
+                >آیا تاکنون از {{ schoolLabel() }} بازدید داشته‌اید؟
                 <span class="req">*</span></span
               >
               <div class="choice-row">

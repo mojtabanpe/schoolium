@@ -1,6 +1,7 @@
 import {
   Component,
   PLATFORM_ID,
+  computed,
   signal,
   ElementRef,
   inject,
@@ -8,6 +9,7 @@ import {
 import { isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { database } from '../../core/database';
+import { SiteProfileService } from '../../core/site-profile.service';
 import { SsrCache } from '../../core/ssr-cache';
 
 interface Announcement {
@@ -38,8 +40,15 @@ export class NewsComponent {
   private el = inject(ElementRef);
   private readonly cache = inject(SsrCache);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  readonly profile = inject(SiteProfileService);
 
   announcements = signal<Announcement[]>([]);
+  readonly showSection = computed(
+    () =>
+      this.profile.isDemoProfile ||
+      this.loading() ||
+      this.announcements().length > 0,
+  );
   loading = signal(true);
   error = signal<string | null>(null);
 
@@ -99,9 +108,10 @@ export class NewsComponent {
             }
           });
         },
-        { threshold: 0.1 }
+        { threshold: 0.1 },
       );
-      const elements = this.el.nativeElement.querySelectorAll('.animate-on-scroll');
+      const elements =
+        this.el.nativeElement.querySelectorAll('.animate-on-scroll');
       elements.forEach((el: Element) => observer.observe(el));
     }, 100);
   }

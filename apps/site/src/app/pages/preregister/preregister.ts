@@ -1,9 +1,11 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { environment } from '../../../environments/environment';
 import { DOCUMENT } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NavbarComponent } from '../../components/navbar/navbar';
 import { FooterComponent } from '../../components/footer/footer';
 import { database } from '../../core/database';
+import { SiteThemeService } from '../../core/site-theme.service';
 
 const OTHER = 'سایر موارد';
 
@@ -14,7 +16,11 @@ const OTHER = 'سایر موارد';
   imports: [FormsModule, NavbarComponent, FooterComponent],
 })
 export class PreregisterPage {
-  readonly levels = ['هنرستان', 'دبیرستان'];
+  private readonly theme = inject(SiteThemeService);
+  readonly schoolLabel = computed(
+    () => this.theme.config().schoolName || 'مدرسه',
+  );
+  readonly levels = signal<string[]>(['هنرستان', 'دبیرستان']);
   readonly grades = ['دهم', 'یازدهم', 'دوازدهم'];
 
   readonly interestOptions = [
@@ -84,6 +90,32 @@ export class PreregisterPage {
   readonly other = OTHER;
 
   private document = inject(DOCUMENT);
+
+  constructor() {
+    if (environment.siteProfile === 'school') {
+      void this.loadLevels();
+    }
+  }
+
+  private async loadLevels(): Promise<void> {
+    const { data } = await database
+      .from('study_fields')
+      .select('title, category');
+    const set = new Set<string>();
+    for (const row of (data ?? []) as Array<{
+      title?: string;
+      category?: string;
+    }>) {
+      if (row.title?.trim()) set.add(row.title.trim());
+      if (row.category === 'vocational') set.add('هنرستان');
+      if (row.category === 'high') set.add('دبیرستان');
+    }
+    if (set.size > 0) {
+      this.levels.set([...set]);
+    } else {
+      this.levels.set([]);
+    }
+  }
 
   submitting = signal(false);
   submitted = signal(false);
@@ -298,13 +330,13 @@ export class PreregisterPage {
       },
       {
         id: 'pr-goal',
-        label: 'هدف شما از انتخاب مدرسه نمونه اسکولیوم',
+        label: `هدف شما از انتخاب ${this.schoolLabel()}`,
         answered: filled(f.goal_from_gam),
       },
 
       {
         id: 'pr-heard',
-        label: 'نحوه آشنایی با مدرسه نمونه اسکولیوم',
+        label: `نحوه آشنایی با ${this.schoolLabel()}`,
         answered: filled(f.heard_from),
       },
       {
@@ -314,7 +346,7 @@ export class PreregisterPage {
       },
       {
         id: 'pr-visited',
-        label: 'بازدید از مدرسه نمونه اسکولیوم',
+        label: `بازدید از ${this.schoolLabel()}`,
         answered: f.has_visited !== null,
       },
 

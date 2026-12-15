@@ -1,3 +1,4 @@
+@if (showSection()) {
 <section id="news" class="py-14 sm:py-20 px-3 sm:px-6 bg-[var(--bg)]">
   <div class="max-w-7xl mx-auto">
     <div
@@ -97,7 +98,8 @@
       </a>
       }
     </div>
-    } @if (!loading() && announcements().length === 0 && !error()) {
+    } @if (profile.isDemoProfile && !loading() && announcements().length === 0
+    && !error()) {
     <div class="card text-center py-14 px-6">
       <div class="font-extrabold text-lg mb-2 text-[var(--ink)]">
         هنوز خبری منتشر نشده است
@@ -114,3 +116,4 @@
     }
   </div>
 </section>
+}

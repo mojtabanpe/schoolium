@@ -39,9 +39,11 @@
         <button type="button" (click)="scrollTo('hero')" class="f-nav-link">
           خانه
         </button>
+        @if (profile.isDemoProfile) {
         <button type="button" (click)="scrollTo('why')" class="f-nav-link">
           درباره ما
         </button>
+        }
         <button type="button" (click)="scrollTo('levels')" class="f-nav-link">
           رشته‌ها
         </button>
@@ -120,9 +122,11 @@
           >
             خانه
           </button>
+          @if (profile.isDemoProfile) {
           <button type="button" (click)="scrollTo('why')" class="f-drawer-link">
             درباره مدرسه
           </button>
+          }
           <button
             type="button"
             (click)="scrollTo('levels')"
@@ -175,12 +179,14 @@
           <a routerLink="/join-us" (click)="closeAll()" class="f-drawer-link">
             همکاری با مدرسه
           </a>
+          @if (profile.isDemoProfile) {
           <a routerLink="/faq" (click)="closeAll()" class="f-drawer-link">
             سؤالات متداول
           </a>
           <a routerLink="/rules" (click)="closeAll()" class="f-drawer-link">
             قوانین و مقررات
           </a>
+          }
         </div>
 
         <div class="f-drawer-col f-drawer-panel-cta">

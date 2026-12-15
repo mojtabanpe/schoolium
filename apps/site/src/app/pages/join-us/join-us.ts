@@ -1,9 +1,10 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NavbarComponent } from '../../components/navbar/navbar';
 import { FooterComponent } from '../../components/footer/footer';
 import { database } from '../../core/database';
+import { SiteThemeService } from '../../core/site-theme.service';
 
 @Component({
   selector: 'gam-join-us',
@@ -12,6 +13,10 @@ import { database } from '../../core/database';
   imports: [FormsModule, NavbarComponent, FooterComponent],
 })
 export class JoinUsPage {
+  private readonly theme = inject(SiteThemeService);
+  readonly schoolLabel = computed(
+    () => this.theme.config().schoolName || 'مدرسه',
+  );
   readonly degrees = ['دیپلم', 'کاردانی', 'کارشناسی', 'کارشناسی ارشد', 'دکتری'];
 
   readonly roles = [
@@ -198,7 +203,7 @@ export class JoinUsPage {
       },
       {
         id: 'ja-why',
-        label: 'دلیل علاقه به همکاری با مدرسه نمونه اسکولیوم',
+        label: `دلیل علاقه به همکاری با ${this.schoolLabel()}`,
         answered: filled(f.why_gam),
       },
     ];

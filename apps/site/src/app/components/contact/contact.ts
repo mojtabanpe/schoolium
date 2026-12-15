@@ -1,11 +1,14 @@
 import {
   Component,
   ElementRef,
+  computed,
   inject,
   signal,
   afterNextRender,
 } from '@angular/core';
+import { environment } from '../../../environments/environment';
 import { database } from '../../core/database';
+import { SiteProfileService } from '../../core/site-profile.service';
 import { SsrCache } from '../../core/ssr-cache';
 
 interface ContactInfo {
@@ -20,7 +23,19 @@ interface ContactInfo {
   postal_code: string;
 }
 
-const DEFAULT_CONTACT: ContactInfo = {
+const EMPTY_CONTACT: ContactInfo = {
+  address: '',
+  phone: '',
+  email: '',
+  telegram_url: '',
+  rubika: '',
+  rubika_url: '',
+  instagram: '',
+  instagram_url: '',
+  postal_code: '',
+};
+
+const DEMO_CONTACT: ContactInfo = {
   address: 'تهران، خیابان نمونه، پلاک ۱ (دادهٔ آزمایشی دمو)',
   phone: '021-00000000',
   email: 'demo@schoolium.ir',
@@ -43,13 +58,35 @@ const KEY = 'settings.contact';
 export class ContactComponent {
   private el = inject(ElementRef);
   private readonly cache = inject(SsrCache);
+  private readonly profile = inject(SiteProfileService);
 
-  info = signal<ContactInfo>(DEFAULT_CONTACT);
+  info = signal<ContactInfo>(
+    environment.siteProfile === 'demo'
+      ? { ...DEMO_CONTACT }
+      : { ...EMPTY_CONTACT },
+  );
 
-  /** opens the address in the user's map app */
-  readonly mapUrl =
-    'https://www.google.com/maps/search/?api=1&query=' +
-    encodeURIComponent('تهران');
+  readonly showSection = computed(() => {
+    if (this.profile.isDemoProfile) return true;
+    const i = this.info();
+    return !!(
+      i.address?.trim() ||
+      i.phone?.trim() ||
+      i.email?.trim() ||
+      i.postal_code?.trim() ||
+      i.telegram_url?.trim() ||
+      i.instagram_url?.trim()
+    );
+  });
+
+  readonly mapUrl = computed(() => {
+    const address = this.info().address?.trim();
+    if (!address) return null;
+    return (
+      'https://www.google.com/maps/search/?api=1&query=' +
+      encodeURIComponent(address)
+    );
+  });
 
   constructor() {
     afterNextRender(() => this.observeReveal());
@@ -71,7 +108,11 @@ export class ContactComponent {
           .select('key, value');
         if (error) throw error;
 
-        const m = { ...DEFAULT_CONTACT };
+        const base =
+          environment.siteProfile === 'demo'
+            ? { ...DEMO_CONTACT }
+            : { ...EMPTY_CONTACT };
+        const m = { ...base };
         for (const row of data ?? []) {
           if (row.key in m && row.value) {
             m[row.key as keyof ContactInfo] = row.value;
@@ -81,7 +122,7 @@ export class ContactComponent {
       });
       this.info.set(merged);
     } catch {
-      // keep defaults
+      // keep empty / demo defaults
     }
   }
 

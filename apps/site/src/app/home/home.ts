@@ -1,4 +1,5 @@
 import { Component, afterNextRender, inject } from '@angular/core';
+import { SiteProfileService } from '../core/site-profile.service';
 import { DOCUMENT } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { NavbarComponent } from '../components/navbar/navbar';
@@ -38,6 +39,8 @@ import { FooterComponent } from '../components/footer/footer';
   ],
 })
 export class HomeComponent {
+  readonly profile = inject(SiteProfileService);
+
   constructor() {
     const route = inject(ActivatedRoute);
     const doc = inject(DOCUMENT);

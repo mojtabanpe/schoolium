@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { formatCount } from '@schoolium/numerals';
+import { environment } from '../../../environments/environment';
 import { database } from '../../core/database';
 import { SiteThemeService } from '../../core/site-theme.service';
 import { SsrCache } from '../../core/ssr-cache';
@@ -32,9 +33,11 @@ export class HeroComponent {
   readonly staffStat = signal<HeroStatData | null>(null);
 
   /** School-uploaded photo if configured, else our own Iranian student cutout illustration. */
-  readonly heroImageUrl = computed(
-    () => this.config().heroImageUrl || '/images/hero-student.png',
-  );
+  readonly heroImageUrl = computed(() => {
+    const configured = this.config().heroImageUrl?.trim();
+    if (configured) return configured;
+    return environment.siteProfile === 'demo' ? '/images/hero-student.png' : '';
+  });
 
   /**
    * Real-data-only recessed hero stat card:

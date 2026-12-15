@@ -1,3 +1,4 @@
+@if (showSection()) {
 <section id="contact" class="py-14 sm:py-20 px-3 sm:px-6 bg-[var(--bg)]">
   <div class="max-w-7xl mx-auto">
     <div class="mb-10">
@@ -26,14 +27,16 @@
         <div class="contact-body">
           <h3 class="contact-label">نشانی مدرسه</h3>
           <p class="contact-value">{{ info().address }}</p>
+          @if (mapUrl(); as map) {
           <a
-            [href]="mapUrl"
+            [href]="map"
             target="_blank"
             rel="noopener"
             class="contact-map-link"
           >
             مشاهده روی نقشه ←
           </a>
+          }
         </div>
       </div>
 
@@ -196,3 +199,4 @@
     </div>
   </div>
 </section>
+}
