@@ -146,6 +146,19 @@ export class JobsService implements OnModuleDestroy {
     triggeredBy?: string,
     schoolId?: string,
   ) {
+    if (schoolId) {
+      const school = await this.prisma.school.findUnique({
+        where: { id: schoolId },
+        select: { id: true },
+      });
+      if (!school) {
+        this.logger.warn(
+          `Skipping job "${definition.name}" — school ${schoolId} no longer exists`,
+        );
+        return null;
+      }
+    }
+
     const run = await this.prisma.jobRun.create({
       data: {
         name: definition.name,
