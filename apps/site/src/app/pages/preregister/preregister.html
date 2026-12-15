@@ -114,7 +114,7 @@
                 >پایه تحصیلی مورد درخواست <span class="req">*</span></span
               >
               <div class="choice-row">
-                @for (g of grades; track g) {
+                @for (g of gradesFor(form.requested_level); track g) {
                 <label class="choice">
                   <input
                     type="radio"
@@ -605,6 +605,7 @@
           </div>
         </div>
 
+        @if (showStudyFieldSection()) {
         <!-- بخش نهم -->
         <div class="form-section">
           <div class="form-section-head">
@@ -617,7 +618,7 @@
                 >رشته تحصیلی مورد نظر دانش‌آموز <span class="req">*</span></span
               >
               <div class="choice-row">
-                @for (f of studyFields; track f) {
+                @for (f of studyFieldChoices(); track f) {
                 <label class="choice">
                   <input
                     type="radio"
@@ -786,6 +787,7 @@
             </div>
           </div>
         </div>
+        }
 
         <!-- بخش نهایی -->
         <div class="form-section">

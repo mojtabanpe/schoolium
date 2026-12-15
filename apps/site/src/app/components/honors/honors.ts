@@ -2,13 +2,16 @@ import {
   Component,
   ElementRef,
   PLATFORM_ID,
-  inject,
   signal,
   viewChild,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import type { SiteHonor } from '@schoolium/models';
+import { computed, inject } from '@angular/core';
 import { database } from '../../core/database';
+import { SiteProfileService } from '../../core/site-profile.service';
+import { SiteHomeSectionsService } from '../../core/site-home-sections.service';
+import { SiteThemeService } from '../../core/site-theme.service';
 import { SsrCache } from '../../core/ssr-cache';
 
 /** SsrCache key for the active honors rail. */
@@ -24,9 +27,23 @@ export class HonorsComponent {
   private rail = viewChild<ElementRef<HTMLElement>>('rail');
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly cache = inject(SsrCache);
+  readonly profile = inject(SiteProfileService);
+  private readonly theme = inject(SiteThemeService);
+  private readonly sections = inject(SiteHomeSectionsService);
 
   honors = signal<SiteHonor[]>([]);
   loading = signal(true);
+  readonly subtitle = computed(() =>
+    this.profile.isDemoProfile
+      ? 'گوشه‌ای از دستاوردهای مدرسه نمونه اسکولیوم'
+      : this.theme.config().schoolName
+        ? `گوشه‌ای از دستاوردهای ${this.theme.config().schoolName}`
+        : '',
+  );
+  readonly showSection = computed(
+    () =>
+      this.profile.isDemoProfile || this.loading() || this.honors().length > 0,
+  );
   /** index of the slide the rail is parked on — drives the dot row */
   activeDot = signal(0);
 
@@ -41,6 +58,10 @@ export class HonorsComponent {
     if (cached === undefined) return false;
     this.honors.set(cached);
     this.loading.set(false);
+    this.sections.setSection(
+      'honors',
+      this.profile.isDemoProfile || cached.length > 0,
+    );
     return true;
   }
 
@@ -56,6 +77,10 @@ export class HonorsComponent {
 
     this.honors.set((data ?? []) as SiteHonor[]);
     this.loading.set(false);
+    this.sections.setSection(
+      'honors',
+      this.profile.isDemoProfile || (data ?? []).length > 0,
+    );
 
     // the cards only exist once the data lands, so observe them after the render
     if (this.isBrowser) setTimeout(() => this.observeReveal(), 0);
@@ -84,9 +109,8 @@ export class HonorsComponent {
 
   /** width of one slide plus the gap, measured so it tracks the responsive card */
   private step(): number {
-    const card = this.rail()?.nativeElement.querySelector<HTMLElement>(
-      '.honor-slide'
-    );
+    const card =
+      this.rail()?.nativeElement.querySelector<HTMLElement>('.honor-slide');
     return card ? card.getBoundingClientRect().width + 24 : 260;
   }
 
@@ -99,7 +123,7 @@ export class HonorsComponent {
           }
         });
       },
-      { threshold: 0.15 }
+      { threshold: 0.15 },
     );
 
     const elements =

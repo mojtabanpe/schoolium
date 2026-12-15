@@ -68,7 +68,11 @@ export class NewsDetailPage {
 
   private apply(announcement: Announcement): void {
     this.item.set(announcement);
-    this.seo.setPage(announcement.title, announcement.body, announcement.image_url);
+    this.seo.setPage(
+      announcement.title,
+      announcement.body,
+      announcement.image_url,
+    );
     this.content.set(
       announcement.content_html
         ? this.sanitizer.bypassSecurityTrustHtml(
@@ -101,21 +105,25 @@ export class NewsDetailPage {
       if (error) throw error;
       if (!data) {
         this.notFound.set(true);
+        this.seo.setContentNotFound('خبر یافت نشد');
       } else {
         this.apply(data as Announcement);
-        const { data: rest } = await this.cache.resolve(`announcements.others.${id}`, () =>
-          database
-            .from('announcements')
-            .select('id, title, body, content_html, image_url, created_at')
-            .eq('is_published', true)
-            .neq('id', id)
-            .order('created_at', { ascending: false })
-            .limit(3),
+        const { data: rest } = await this.cache.resolve(
+          `announcements.others.${id}`,
+          () =>
+            database
+              .from('announcements')
+              .select('id, title, body, content_html, image_url, created_at')
+              .eq('is_published', true)
+              .neq('id', id)
+              .order('created_at', { ascending: false })
+              .limit(3),
         );
         this.others.set(rest ?? []);
       }
     } catch {
       this.notFound.set(true);
+      this.seo.setContentNotFound('خبر یافت نشد');
     } finally {
       this.loading.set(false);
     }

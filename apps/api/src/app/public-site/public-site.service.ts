@@ -16,8 +16,15 @@ type RequestWithOptionalHeaders = {
 
 const BASE_DOMAIN = 'schoolium.ir';
 
+const CONTEXT_CACHE_TTL_MS = 30_000;
+
 @Injectable()
 export class PublicSiteService {
+  private readonly contextCache = new Map<
+    string,
+    { expires: number; value: PublicSiteContext }
+  >();
+
   constructor(private readonly prisma: PrismaService) {}
 
   extractSubdomainFromRequest(req?: RequestWithOptionalHeaders): string | null {
@@ -65,6 +72,12 @@ export class PublicSiteService {
   }
 
   async resolveBySubdomain(subdomain: string): Promise<PublicSiteContext> {
+    const key = subdomain.trim().toLowerCase();
+    const hit = this.contextCache.get(key);
+    if (hit && hit.expires > Date.now()) {
+      return hit.value;
+    }
+
     const school = await this.prisma.school.findFirst({
       where: { subdomain, published: true },
       select: {
@@ -78,6 +91,10 @@ export class PublicSiteService {
     if (!school) {
       throw new NotFoundException('مدرسه‌ای با این نشانی یافت نشد');
     }
+    this.contextCache.set(key, {
+      expires: Date.now() + CONTEXT_CACHE_TTL_MS,
+      value: school,
+    });
     return school;
   }
 

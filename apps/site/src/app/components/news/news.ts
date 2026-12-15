@@ -10,6 +10,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { database } from '../../core/database';
 import { SiteProfileService } from '../../core/site-profile.service';
+import { SiteHomeSectionsService } from '../../core/site-home-sections.service';
 import { SsrCache } from '../../core/ssr-cache';
 
 interface Announcement {
@@ -41,6 +42,7 @@ export class NewsComponent {
   private readonly cache = inject(SsrCache);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   readonly profile = inject(SiteProfileService);
+  private readonly sections = inject(SiteHomeSectionsService);
 
   announcements = signal<Announcement[]>([]);
   readonly showSection = computed(
@@ -75,6 +77,10 @@ export class NewsComponent {
     if (cached === undefined) return false;
     this.announcements.set(cached);
     this.loading.set(false);
+    this.sections.setSection(
+      'news',
+      this.profile.isDemoProfile || cached.length > 0,
+    );
     return true;
   }
 
@@ -90,9 +96,15 @@ export class NewsComponent {
       );
 
       if (error) throw error;
-      this.announcements.set(data ?? []);
+      const list = data ?? [];
+      this.announcements.set(list);
+      this.sections.setSection(
+        'news',
+        this.profile.isDemoProfile || list.length > 0,
+      );
     } catch {
       this.error.set('خطا در بارگذاری اخبار');
+      this.sections.setSection('news', this.profile.isDemoProfile);
     } finally {
       this.loading.set(false);
     }

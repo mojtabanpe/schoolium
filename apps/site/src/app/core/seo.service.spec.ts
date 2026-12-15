@@ -14,6 +14,7 @@ describe('SeoService', () => {
           provide: SiteProfileService,
           useValue: {
             isDemoProfile: true,
+            loadState: () => 'ready',
             siteOrigin: () => 'https://demo.schoolium.ir',
             context: () => null,
           },
@@ -38,6 +39,7 @@ describe('SeoService', () => {
           provide: SiteProfileService,
           useValue: {
             isDemoProfile: false,
+            loadState: () => 'ready',
             siteOrigin: () => 'https://habib-jiroft.schoolium.ir',
             context: () => ({
               subdomain: 'habib-jiroft',
@@ -60,5 +62,32 @@ describe('SeoService', () => {
     expect(meta.getTag('property="og:url"')?.content).toBe(
       'https://habib-jiroft.schoolium.ir/',
     );
+    expect(meta.getTag('property="og:image"')).toBeNull();
+  });
+
+  it('sets noindex shell for unknown host', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        {
+          provide: SiteProfileService,
+          useValue: {
+            isDemoProfile: false,
+            loadState: () => 'not_found',
+            siteOrigin: () => '',
+            context: () => null,
+          },
+        },
+        {
+          provide: SiteThemeService,
+          useValue: { config: () => ({ schoolName: '' }) },
+        },
+      ],
+    });
+    const seo = TestBed.inject(SeoService);
+    const meta = TestBed.inject(Meta);
+    seo.setUnavailableShell();
+    expect(meta.getTag('name="robots"')?.content).toBe('noindex, nofollow');
+    expect(TestBed.inject(Title).getTitle()).toContain('نشانی یافت نشد');
   });
 });

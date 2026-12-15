@@ -30,7 +30,8 @@ export class FieldDetailPage {
 
   constructor() {
     const initialSlug = this.route.snapshot.paramMap.get('slug');
-    if (initialSlug && !this.applyFromCache(initialSlug)) void this.load(initialSlug);
+    if (initialSlug && !this.applyFromCache(initialSlug))
+      void this.load(initialSlug);
     this.route.paramMap.subscribe((params) => {
       const slug = params.get('slug');
       if (slug && !this.applyFromCache(slug)) void this.load(slug);
@@ -47,7 +48,10 @@ export class FieldDetailPage {
     this.apply(cached);
     // the prerendered DOM already shows the siblings and no spinner: match it
     // synchronously, or hydration would replace the page with the loading state
-    this.siblings.set(this.cache.peek<StudyField[]>(this.siblingsKey(cached.category, slug)) ?? []);
+    this.siblings.set(
+      this.cache.peek<StudyField[]>(this.siblingsKey(cached.category, slug)) ??
+        [],
+    );
     this.notFound.set(false);
     this.loading.set(false);
     return true;
@@ -78,6 +82,7 @@ export class FieldDetailPage {
       if (error) throw error;
       if (!data) {
         this.notFound.set(true);
+        this.seo.setContentNotFound('رشته یافت نشد');
         return;
       }
 
@@ -98,6 +103,7 @@ export class FieldDetailPage {
       this.siblings.set((rest ?? []) as StudyField[]);
     } catch {
       this.notFound.set(true);
+      this.seo.setContentNotFound('رشته یافت نشد');
     } finally {
       this.loading.set(false);
     }

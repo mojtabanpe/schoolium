@@ -9,7 +9,7 @@ import {
 import { isPlatformBrowser } from '@angular/common';
 import { environment } from '../../environments/environment';
 
-export type SiteLoadState = 'loading' | 'ready' | 'not_found';
+export type SiteLoadState = 'loading' | 'ready' | 'not_found' | 'error';
 
 export interface SiteSchoolContext {
   subdomain: string;
@@ -43,6 +43,7 @@ export class SiteProfileService {
       this.loadState.set('ready');
       return;
     }
+    this.loadState.set('loading');
     try {
       const res = await fetch(`${environment.apiUrl}/public/site-context`, {
         credentials: 'same-origin',
@@ -53,14 +54,14 @@ export class SiteProfileService {
         return;
       }
       if (!res.ok) {
-        this.loadState.set('not_found');
+        this.loadState.set('error');
         return;
       }
       const body = (await res.json()) as SiteSchoolContext;
       this.context.set(body);
       this.loadState.set('ready');
     } catch {
-      this.loadState.set('not_found');
+      this.loadState.set('error');
     }
   }
 }

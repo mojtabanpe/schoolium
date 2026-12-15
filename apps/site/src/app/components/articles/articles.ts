@@ -8,7 +8,10 @@ import {
 } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { DOCUMENT } from '@angular/common';
+import { environment } from '../../../environments/environment';
 import { database } from '../../core/database';
+import { SiteProfileService } from '../../core/site-profile.service';
+import { SiteHomeSectionsService } from '../../core/site-home-sections.service';
 import { SsrCache } from '../../core/ssr-cache';
 import { sanitizeRichHtml } from '../../core/sanitize-rich-html';
 
@@ -48,9 +51,14 @@ export class ArticlesComponent {
   private sanitizer = inject(DomSanitizer);
   private readonly cache = inject(SsrCache);
   private readonly document = inject(DOCUMENT);
+  private readonly profile = inject(SiteProfileService);
+  private readonly sections = inject(SiteHomeSectionsService);
 
   openIndex = signal(0);
-  articles = signal<Article[]>(FALLBACK_ARTICLES);
+  articles = signal<Article[]>(
+    environment.siteProfile === 'demo' ? FALLBACK_ARTICLES : [],
+  );
+  readonly showSection = signal(environment.siteProfile === 'demo');
 
   /**
    * The body is dashboard-authored HTML: allow-list it, then hand it to Angular as
@@ -97,6 +105,8 @@ export class ArticlesComponent {
     if (cached === undefined) return false;
     this.articles.set(cached);
     this.openIndex.set(0);
+    this.showSection.set(cached.length > 0);
+    this.sections.setSection('articles', cached.length > 0);
     return true;
   }
 
@@ -115,9 +125,23 @@ export class ArticlesComponent {
       if (data && data.length > 0) {
         this.articles.set(data);
         this.openIndex.set(0);
+        this.showSection.set(true);
+      } else if (this.profile.isDemoProfile) {
+        this.articles.set(FALLBACK_ARTICLES);
+        this.showSection.set(true);
+      } else {
+        this.articles.set([]);
+        this.showSection.set(false);
       }
     } catch {
-      // keep fallback articles
+      if (this.profile.isDemoProfile) {
+        this.articles.set(FALLBACK_ARTICLES);
+        this.showSection.set(true);
+      } else {
+        this.showSection.set(false);
+      }
+    } finally {
+      this.sections.setSection('articles', this.showSection());
     }
   }
 }

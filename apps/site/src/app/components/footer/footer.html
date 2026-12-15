@@ -29,7 +29,7 @@
               </svg>
             </span>
             <span class="font-black text-base text-[var(--ink)]"
-              >مدرسه نمونه اسکولیوم</span
+              >{{ schoolName() }}</span
             >
           </div>
           <p class="text-sm leading-7 text-[var(--muted)] m-0 max-w-md">
@@ -115,7 +115,7 @@
             دسترسی سریع
           </h4>
           <ul class="flex flex-wrap md:flex-col gap-2 list-none p-0 m-0">
-            @for (link of pageLinks; track link.path) {
+            @for (link of pageLinks(); track link.path) {
             <li>
               <a [routerLink]="link.path" class="f-footer-link">
                 {{ link.label }}
@@ -160,13 +160,17 @@
           <p class="text-xs mt-2 m-0 text-rose-600">{{ newsletterError() }}</p>
           } } @else {
           <div class="f-newsletter-done">عضویت شما با موفقیت ثبت شد.</div>
-          }
-
+          } @if (hasContactLine()) {
           <div class="mt-5 space-y-1.5 text-xs text-[var(--muted)]">
+            @if (settings().address.trim()) {
             <div>{{ settings().address }}</div>
+            } @if (settings().phone.trim()) {
             <div dir="ltr" class="text-right">{{ settings().phone }}</div>
+            } @if (settings().email.trim()) {
             <div dir="ltr" class="text-right">{{ settings().email }}</div>
+            }
           </div>
+          }
         </div>
       </div>
 
@@ -174,8 +178,8 @@
         class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[var(--muted)]"
       >
         <p class="m-0">
-          مدرسه نمونه اسکولیوم (نسخهٔ دمو) · زیرساخت وب‌سایت و مدیریت مدارس
-          اسکولیوم © ۱۴۰۵
+          @if (profile.isDemoProfile) { {{ schoolName() }} (نسخهٔ دمو) · }
+          زیرساخت وب‌سایت و مدیریت مدارس اسکولیوم © ۱۴۰۵
         </p>
       </div>
     </div>

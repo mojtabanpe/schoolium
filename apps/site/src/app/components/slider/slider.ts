@@ -2,6 +2,7 @@ import {
   Component,
   ElementRef,
   PLATFORM_ID,
+  computed,
   inject,
   signal,
   viewChild,
@@ -12,6 +13,8 @@ import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import type { SiteSlide } from '@schoolium/models';
 import { database } from '../../core/database';
+import { SiteProfileService } from '../../core/site-profile.service';
+import { SiteHomeSectionsService } from '../../core/site-home-sections.service';
 import { SsrCache } from '../../core/ssr-cache';
 import { isExternalLink, linkFragment, linkPath } from '../../core/site-link';
 
@@ -32,9 +35,15 @@ export class SliderComponent implements OnDestroy {
   private rail = viewChild<ElementRef<HTMLElement>>('rail');
   private readonly cache = inject(SsrCache);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly profile = inject(SiteProfileService);
+  private readonly sections = inject(SiteHomeSectionsService);
 
   slides = signal<SiteSlide[]>([]);
   loading = signal(true);
+  readonly showSection = computed(
+    () =>
+      this.profile.isDemoProfile || this.loading() || this.slides().length > 0,
+  );
   /** index of the slide the rail is parked on — drives the dot row */
   activeDot = signal(0);
 
@@ -47,6 +56,10 @@ export class SliderComponent implements OnDestroy {
     if (cached !== undefined) {
       this.slides.set(cached);
       this.loading.set(false);
+      this.sections.setSection(
+        'slider',
+        this.profile.isDemoProfile || cached.length > 0,
+      );
     } else {
       void this.load();
     }
@@ -70,8 +83,13 @@ export class SliderComponent implements OnDestroy {
         .order('created_at', { ascending: true }),
     );
 
-    this.slides.set((data ?? []) as SiteSlide[]);
+    const list = (data ?? []) as SiteSlide[];
+    this.slides.set(list);
     this.loading.set(false);
+    this.sections.setSection(
+      'slider',
+      this.profile.isDemoProfile || list.length > 0,
+    );
 
     if (!this.isBrowser) return;
     // the slides only exist once the data lands, so observe them after the render
@@ -129,7 +147,8 @@ export class SliderComponent implements OnDestroy {
 
   /** width of one slide plus the gap, measured so it tracks the responsive card */
   private step(): number {
-    const slide = this.rail()?.nativeElement.querySelector<HTMLElement>('.slide');
+    const slide =
+      this.rail()?.nativeElement.querySelector<HTMLElement>('.slide');
     return slide ? slide.getBoundingClientRect().width + 16 : 320;
   }
 
@@ -142,10 +161,11 @@ export class SliderComponent implements OnDestroy {
           }
         });
       },
-      { threshold: 0.15 }
+      { threshold: 0.15 },
     );
 
-    const elements = this.el.nativeElement.querySelectorAll('.animate-on-scroll');
+    const elements =
+      this.el.nativeElement.querySelectorAll('.animate-on-scroll');
     elements.forEach((el: Element) => observer.observe(el));
   }
 }

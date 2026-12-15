@@ -33,13 +33,80 @@ export class SeoService {
     this.router.events
       .pipe(filter((event) => event instanceof NavigationEnd))
       .subscribe(() => {
+        if (this.profile.loadState() === 'not_found') {
+          this.setUnavailableShell();
+          return;
+        }
+        if (this.profile.loadState() !== 'ready') {
+          return;
+        }
         let route: ActivatedRouteSnapshot =
           this.router.routerState.snapshot.root;
         while (route.firstChild) route = route.firstChild;
         const data = route.data as SeoRouteData;
-        if (data.seoFromPage) this.setUrl();
-        else this.setPage(data.title, data.description);
+        if (data.seoFromPage) {
+          this.applyIndexing(true);
+          this.setUrl();
+        } else {
+          this.setPage(data.title, data.description);
+        }
       });
+
+    if (!this.profile.isDemoProfile && this.profile.loadState() === 'loading') {
+      this.setRobots('noindex, nofollow');
+    }
+  }
+
+  /** Unknown or unpublished host — no structured data, neutral title. */
+  setUnavailableShell(): void {
+    const title = 'نشانی یافت نشد | اسکولیوم';
+    this.title.setTitle(title);
+    this.meta.updateTag({ name: 'description', content: '' });
+    this.meta.updateTag({ property: 'og:title', content: title });
+    this.meta.updateTag({ property: 'og:description', content: '' });
+    this.meta.removeTag('property="og:image"');
+    this.meta.removeTag('name="twitter:image"');
+    this.setRobots('noindex, nofollow');
+    this.clearJsonLd();
+    this.clearCanonical();
+  }
+
+  /** Missing detail rows (news, study field, …). */
+  setContentNotFound(pageTitle: string): void {
+    const siteName =
+      this.theme.config().schoolName || this.profile.context()?.name || 'مدرسه';
+    const fullTitle = `${pageTitle} | ${siteName}`;
+    this.title.setTitle(fullTitle);
+    this.meta.updateTag({ name: 'description', content: pageTitle });
+    this.setRobots('noindex, nofollow');
+    this.clearJsonLd();
+    this.setUrl();
+  }
+
+  applyIndexing(index: boolean): void {
+    if (this.profile.isDemoProfile) {
+      this.setRobots('index, follow');
+      return;
+    }
+    if (this.profile.loadState() !== 'ready') {
+      this.setRobots('noindex, nofollow');
+      return;
+    }
+    this.setRobots(index ? 'index, follow' : 'noindex, nofollow');
+  }
+
+  private setRobots(content: string): void {
+    this.meta.updateTag({ name: 'robots', content });
+  }
+
+  private clearJsonLd(): void {
+    this.document.getElementById('site-json-ld')?.remove();
+  }
+
+  private clearCanonical(): void {
+    this.document.head
+      .querySelector<HTMLLinkElement>('link[rel="canonical"]')
+      ?.remove();
   }
 
   private siteName(): string {
@@ -81,19 +148,25 @@ export class SeoService {
     const url = origin ? origin + path : path;
     const picture = image
       ? new URL(image, origin || undefined).toString()
-      : origin
+      : this.profile.isDemoProfile && origin
         ? `${origin}/og-image.png`
-        : '/og-image.png';
+        : null;
 
     this.title.setTitle(fullTitle);
+    this.applyIndexing(true);
     this.meta.updateTag({ name: 'description', content: text });
     this.meta.updateTag({ property: 'og:title', content: fullTitle });
     this.meta.updateTag({ property: 'og:description', content: text });
     this.meta.updateTag({ property: 'og:site_name', content: siteName });
-    this.meta.updateTag({ property: 'og:image', content: picture });
+    if (picture) {
+      this.meta.updateTag({ property: 'og:image', content: picture });
+      this.meta.updateTag({ name: 'twitter:image', content: picture });
+    } else {
+      this.meta.removeTag('property="og:image"');
+      this.meta.removeTag('name="twitter:image"');
+    }
     this.meta.updateTag({ name: 'twitter:title', content: fullTitle });
     this.meta.updateTag({ name: 'twitter:description', content: text });
-    this.meta.updateTag({ name: 'twitter:image', content: picture });
     this.syncJsonLd(siteName, url, origin);
 
     this.setUrl(url);

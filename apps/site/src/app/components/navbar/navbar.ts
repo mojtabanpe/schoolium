@@ -11,6 +11,10 @@ import {
 import { RouterLink } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { ScrollService } from '../../core/scroll.service';
+import {
+  SiteHomeSectionsService,
+  type HomeSectionId,
+} from '../../core/site-home-sections.service';
 import { SiteProfileService } from '../../core/site-profile.service';
 import { SiteThemeService } from '../../core/site-theme.service';
 
@@ -51,7 +55,21 @@ export class NavbarComponent {
     });
   }
 
-  readonly dashboardUrl = environment.localDashboardUrl;
+  private readonly sections = inject(SiteHomeSectionsService);
+
+  readonly dashboardLoginUrl =
+    (environment.production
+      ? environment.productionDashboardUrl
+      : environment.localDashboardUrl
+    ).replace(/\/$/, '') + '/login';
+
+  readonly dashboardUrl = environment.production
+    ? environment.productionDashboardUrl
+    : environment.localDashboardUrl;
+
+  sectionVisible(id: HomeSectionId): boolean {
+    return this.sections.isShown(id, this.profile.isDemoProfile);
+  }
 
   isScrolled = signal(false);
   isMobileMenuOpen = signal(false);
@@ -71,12 +89,38 @@ export class NavbarComponent {
       ...(demo
         ? [{ label: 'درباره ما', target: 'why', hint: 'معرفی و چشم‌انداز' }]
         : []),
-      { label: 'مقاطع تحصیلی', target: 'levels', hint: 'دوره‌های آموزشی' },
-      { label: 'امکانات', target: 'facilities', hint: 'فضاها و تجهیزات' },
-      { label: 'کادر مدرسه', target: 'staff', hint: 'مدیران و دبیران' },
+      ...(this.sectionVisible('levels')
+        ? [
+            {
+              label: 'مقاطع تحصیلی',
+              target: 'levels',
+              hint: 'دوره‌های آموزشی',
+            },
+          ]
+        : []),
+      ...(this.sectionVisible('facilities')
+        ? [
+            {
+              label: 'امکانات',
+              target: 'facilities',
+              hint: 'فضاها و تجهیزات',
+            },
+          ]
+        : []),
+      ...(this.sectionVisible('staff')
+        ? [
+            {
+              label: 'کادر مدرسه',
+              target: 'staff',
+              hint: 'مدیران و دبیران',
+            },
+          ]
+        : []),
     ];
     const mediaChildren: NavItem[] = [
-      { label: 'اخبار', target: 'news', hint: 'رویدادهای مدرسه' },
+      ...(this.sectionVisible('news')
+        ? [{ label: 'اخبار', target: 'news', hint: 'رویدادهای مدرسه' }]
+        : []),
       ...(demo
         ? [
             {
@@ -86,8 +130,24 @@ export class NavbarComponent {
             },
           ]
         : []),
-      { label: 'افتخارات', target: 'honors', hint: 'دستاوردهای دانش‌آموزان' },
-      { label: 'مقالات', target: 'articles', hint: 'یادداشت‌های آموزشی' },
+      ...(this.sectionVisible('honors')
+        ? [
+            {
+              label: 'افتخارات',
+              target: 'honors',
+              hint: 'دستاوردهای دانش‌آموزان',
+            },
+          ]
+        : []),
+      ...(this.sectionVisible('articles')
+        ? [
+            {
+              label: 'مقالات',
+              target: 'articles',
+              hint: 'یادداشت‌های آموزشی',
+            },
+          ]
+        : []),
     ];
     const serviceChildren: NavItem[] = [
       {
@@ -111,13 +171,18 @@ export class NavbarComponent {
           ]
         : []),
     ];
-    return [
-      { label: 'صفحه اصلی', target: 'hero' },
-      { label: schoolGroupLabel, children: aboutChildren },
-      { label: 'اخبار و رسانه', children: mediaChildren },
-      { label: 'خدمات', children: serviceChildren },
-      { label: 'تماس با ما', target: 'contact' },
-    ];
+    const entries: NavEntry[] = [{ label: 'صفحه اصلی', target: 'hero' }];
+    if (aboutChildren.length > 0) {
+      entries.push({ label: schoolGroupLabel, children: aboutChildren });
+    }
+    if (mediaChildren.length > 0) {
+      entries.push({ label: 'اخبار و رسانه', children: mediaChildren });
+    }
+    entries.push({ label: 'خدمات', children: serviceChildren });
+    if (this.sectionVisible('contact')) {
+      entries.push({ label: 'تماس با ما', target: 'contact' });
+    }
+    return entries;
   });
 
   @HostListener('window:scroll')

@@ -1,3 +1,4 @@
+@if (showSection()) {
 <section
   id="honors"
   class="relative py-20 px-4 overflow-hidden"
@@ -7,9 +8,11 @@
     <div class="animate-on-scroll">
       <h2 class="section-title">افتخارات ما</h2>
       <div class="section-bar"></div>
+      @if (subtitle()) {
       <p class="text-center mt-4 mb-12" style="color: var(--muted)">
-        گوشه‌ای از دستاوردهای مدرسه نمونه اسکولیوم
+        {{ subtitle() }}
       </p>
+      }
     </div>
 
     @if (loading()) {
@@ -21,9 +24,9 @@
       </div>
       }
     </div>
-    } @else if (honors().length === 0) {
+    } @else if (profile.isDemoProfile && honors().length === 0) {
     <p class="text-center" style="color: var(--muted)">به‌زودی…</p>
-    } @else {
+    } @else if (honors().length > 0) {
     <div class="honor-wrap animate-on-scroll">
       <!-- right edge in RTL: back toward the first honor -->
       <button
@@ -116,3 +119,4 @@
     }
   </div>
 </section>
+}

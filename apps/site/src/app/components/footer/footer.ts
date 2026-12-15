@@ -1,8 +1,10 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ScrollService } from '../../core/scroll.service';
 import { database } from '../../core/database';
 import { SsrCache } from '../../core/ssr-cache';
+import { SiteProfileService } from '../../core/site-profile.service';
+import { SiteThemeService } from '../../core/site-theme.service';
 
 interface SiteSettings {
   instagram_url: string;
@@ -13,13 +15,22 @@ interface SiteSettings {
   email: string;
 }
 
-const DEFAULT_SETTINGS: SiteSettings = {
+const DEMO_DEFAULT_SETTINGS: SiteSettings = {
   instagram_url: '',
   telegram_url: '',
   rubika_url: '',
   phone: '021-00000000',
   address: 'تهران، خیابان نمونه، پلاک ۱ (دادهٔ آزمایشی دمو)',
   email: 'demo@schoolium.ir',
+};
+
+const EMPTY_SETTINGS: SiteSettings = {
+  instagram_url: '',
+  telegram_url: '',
+  rubika_url: '',
+  phone: '',
+  address: '',
+  email: '',
 };
 
 /** SsrCache key for the footer's merged site settings. */
@@ -34,13 +45,45 @@ const KEY = 'settings.footer';
 export class FooterComponent {
   private scroll = inject(ScrollService);
   private readonly cache = inject(SsrCache);
+  readonly profile = inject(SiteProfileService);
+  private readonly theme = inject(SiteThemeService);
+
+  readonly schoolName = computed(
+    () =>
+      this.theme.config().schoolName ||
+      this.profile.context()?.name ||
+      (this.profile.isDemoProfile ? 'مدرسه نمونه اسکولیوم' : 'مدرسه'),
+  );
 
   newsletterEmail = signal('');
   newsletterDone = signal(false);
   newsletterError = signal<string | null>(null);
   subscribing = signal(false);
 
-  settings = signal<SiteSettings>(DEFAULT_SETTINGS);
+  settings = signal<SiteSettings>(
+    this.profile.isDemoProfile
+      ? { ...DEMO_DEFAULT_SETTINGS }
+      : { ...EMPTY_SETTINGS },
+  );
+
+  readonly pageLinks = computed(() => {
+    const links = [
+      { label: 'پیش‌ثبت‌نام دانش‌آموزان', path: '/preregister' },
+      { label: 'همکاری با ما', path: '/join-us' },
+    ];
+    if (this.profile.isDemoProfile) {
+      links.push(
+        { label: 'سؤالات متداول', path: '/faq' },
+        { label: 'قوانین و مقررات', path: '/rules' },
+      );
+    }
+    return links;
+  });
+
+  readonly hasContactLine = computed(() => {
+    const s = this.settings();
+    return !!(s.address?.trim() || s.phone?.trim() || s.email?.trim());
+  });
 
   quickLinks = [
     { label: 'صفحه اصلی', target: 'hero' },
@@ -53,14 +96,6 @@ export class FooterComponent {
     { label: 'افتخارات', target: 'honors' },
     { label: 'مقالات', target: 'articles' },
     { label: 'تماس با ما', target: 'contact' },
-  ];
-
-  /** standalone pages — routed, not scrolled to */
-  pageLinks = [
-    { label: 'پیش‌ثبت‌نام دانش‌آموزان', path: '/preregister' },
-    { label: 'همکاری با ما', path: '/join-us' },
-    { label: 'سؤالات متداول', path: '/faq' },
-    { label: 'قوانین و مقررات', path: '/rules' },
   ];
 
   constructor() {
@@ -119,7 +154,10 @@ export class FooterComponent {
           .select('key, value');
         if (error) throw error;
 
-        const m = { ...DEFAULT_SETTINGS };
+        const base = this.profile.isDemoProfile
+          ? { ...DEMO_DEFAULT_SETTINGS }
+          : { ...EMPTY_SETTINGS };
+        const m = { ...base };
         for (const row of data ?? []) {
           if (row.key in m && row.value) {
             m[row.key as keyof SiteSettings] = row.value;
@@ -129,7 +167,7 @@ export class FooterComponent {
       });
       this.settings.set(merged);
     } catch {
-      // keep defaults
+      // keep empty / demo defaults
     }
   }
 }

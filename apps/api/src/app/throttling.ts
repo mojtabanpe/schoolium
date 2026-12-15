@@ -37,8 +37,9 @@ const EXEMPT_PREFIXES = [
   `/api/${ROOMKIT_EVENTS_PATH}`,
   '/api/health',
   '/api/storage/public/',
-  '/api/public/',
 ];
+
+const PUBLIC_PREFIX = '/api/public/';
 
 /**
  * The room client's quality beacon (POST /api/meetings/:slug/quality, every 30s per
@@ -69,9 +70,20 @@ export const throttlerOptions: ThrottlerModuleOptions = {
       name: 'default',
       ttl: 60_000,
       limit: 300,
-      skipIf: (context) =>
-        EXEMPT_PREFIXES.some((prefix) => pathOf(context).startsWith(prefix)) ||
-        QUALITY_BEACON.test(pathOf(context)),
+      skipIf: (context) => {
+        const path = pathOf(context);
+        return (
+          EXEMPT_PREFIXES.some((prefix) => path.startsWith(prefix)) ||
+          path.startsWith(PUBLIC_PREFIX) ||
+          QUALITY_BEACON.test(path)
+        );
+      },
+    },
+    {
+      name: 'public',
+      ttl: 60_000,
+      limit: 1200,
+      skipIf: (context) => !pathOf(context).startsWith(PUBLIC_PREFIX),
     },
     {
       name: 'auth',

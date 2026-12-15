@@ -43,10 +43,11 @@
         <button type="button" (click)="scrollTo('why')" class="f-nav-link">
           درباره ما
         </button>
-        }
+        } @if (sectionVisible('levels')) {
         <button type="button" (click)="scrollTo('levels')" class="f-nav-link">
           رشته‌ها
         </button>
+        } @if (sectionVisible('facilities')) {
         <button
           type="button"
           (click)="scrollTo('facilities')"
@@ -54,19 +55,36 @@
         >
           امکانات
         </button>
+        } @if (sectionVisible('news')) {
         <button type="button" (click)="scrollTo('news')" class="f-nav-link">
           اخبار
         </button>
+        } @if (sectionVisible('staff')) {
         <button type="button" (click)="scrollTo('staff')" class="f-nav-link">
           کادر مدرسه
         </button>
+        } @if (sectionVisible('contact')) {
         <button type="button" (click)="scrollTo('contact')" class="f-nav-link">
           تماس
         </button>
+        }
       </div>
 
       <!-- Left Actions: Primary Pill CTA + Circular Menu Button (as in F-1) -->
       <div class="f-nav-actions">
+        <a
+          [href]="dashboardLoginUrl"
+          target="_blank"
+          rel="noopener"
+          class="f-signup-pill hidden sm:inline-flex"
+          style="
+            background: transparent;
+            color: var(--ink);
+            border: 1px solid var(--line);
+          "
+        >
+          ورود به پنل
+        </a>
         <a routerLink="/preregister" class="f-signup-pill"> پیش‌ثبت‌نام </a>
 
         <button
@@ -126,7 +144,7 @@
           <button type="button" (click)="scrollTo('why')" class="f-drawer-link">
             درباره مدرسه
           </button>
-          }
+          } @if (sectionVisible('levels')) {
           <button
             type="button"
             (click)="scrollTo('levels')"
@@ -134,6 +152,7 @@
           >
             مقاطع و رشته‌ها
           </button>
+          } @if (sectionVisible('facilities')) {
           <button
             type="button"
             (click)="scrollTo('facilities')"
@@ -141,6 +160,7 @@
           >
             امکانات و فضاها
           </button>
+          } @if (sectionVisible('news')) {
           <button
             type="button"
             (click)="scrollTo('news')"
@@ -148,6 +168,7 @@
           >
             اخبار و اطلاعیه‌ها
           </button>
+          } @if (sectionVisible('staff')) {
           <button
             type="button"
             (click)="scrollTo('staff')"
@@ -155,6 +176,7 @@
           >
             کادر آموزشی
           </button>
+          } @if (sectionVisible('contact')) {
           <button
             type="button"
             (click)="scrollTo('contact')"
@@ -162,6 +184,7 @@
           >
             تماس با ما
           </button>
+          }
         </div>
 
         <div class="f-drawer-col">
@@ -195,14 +218,14 @@
             ورود مدیران، دبیران، دانش‌آموزان و اولیا به پنل هوشمند مدرسه
           </p>
           <a
-            [href]="dashboardUrl"
+            [href]="dashboardLoginUrl"
             target="_blank"
             rel="noopener"
             (click)="closeAll()"
             class="f-cta-pair"
           >
             <span class="f-pill f-pill--primary !h-10 !px-5 !text-xs">
-              ورود به پنل مدیریت
+              ورود به پنل
             </span>
             <span class="f-circle-arrow f-circle-arrow--accent !w-10 !h-10">
               <svg

@@ -105,7 +105,7 @@ export function buildDefaultSiteAppRecords(
       payload: {
         id: slideId,
         title: schoolName,
-        subtitle: 'سایت مدرسه با قالب پیش‌فرض اسکولیوم',
+        subtitle: 'پیش‌ثبت‌نام و اطلاعات مهم مدرسه را از همین صفحه دنبال کنید.',
         cta_label: 'پیش‌ثبت‌نام',
         cta_url: '/preregister',
         sort_order: 1,

@@ -10,7 +10,7 @@
       "executor": "nx:run-commands",
       "dependsOn": [],
       "options": {
-        "command": "pnpm exec nx run site:build:production-schools --skip-sync && cp dist/apps/site-schools/browser/index.schools.html dist/apps/site-schools/browser/index.html"
+        "command": "pnpm exec nx run site:build:production-schools --skip-sync && cp dist/apps/site-schools/browser/index.schools.html dist/apps/site-schools/browser/index.html && cp apps/site/public/robots.schools.txt dist/apps/site-schools/browser/robots.txt"
       }
     },
     "build": {

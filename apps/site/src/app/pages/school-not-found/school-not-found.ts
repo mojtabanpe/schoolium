@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
+import { SeoService } from '../../core/seo.service';
 
 @Component({
   selector: 'gam-school-not-found',
@@ -21,4 +22,10 @@ import { Component } from '@angular/core';
     </main>
   `,
 })
-export class SchoolNotFoundPage {}
+export class SchoolNotFoundPage implements OnInit {
+  private readonly seo = inject(SeoService);
+
+  ngOnInit(): void {
+    this.seo.setUnavailableShell();
+  }
+}

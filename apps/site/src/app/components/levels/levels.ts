@@ -10,6 +10,8 @@ import { RouterLink } from '@angular/router';
 import { formatCount } from '@schoolium/numerals';
 import type { StudyField, StudyFieldCategory } from '@schoolium/models';
 import { database } from '../../core/database';
+import { SiteProfileService } from '../../core/site-profile.service';
+import { SiteHomeSectionsService } from '../../core/site-home-sections.service';
 import { SsrCache } from '../../core/ssr-cache';
 
 /** SsrCache key for the active study fields. */
@@ -24,11 +26,28 @@ const KEY = 'study_fields.list';
 export class LevelsComponent {
   private el = inject(ElementRef);
   private readonly cache = inject(SsrCache);
+  private readonly profile = inject(SiteProfileService);
+  private readonly sections = inject(SiteHomeSectionsService);
 
-  activeTab = signal<StudyFieldCategory>('vocational');
+  activeTab = signal<StudyFieldCategory>('high');
   loading = signal(true);
 
   private allFields = signal<StudyField[]>([]);
+
+  readonly showSection = computed(
+    () =>
+      this.profile.isDemoProfile ||
+      this.loading() ||
+      this.allFields().length > 0,
+  );
+
+  readonly hasHigh = computed(() =>
+    this.allFields().some((f) => f.category === 'high'),
+  );
+  readonly hasVocational = computed(() =>
+    this.allFields().some((f) => f.category === 'vocational'),
+  );
+  readonly showTabs = computed(() => this.hasHigh() && this.hasVocational());
 
   visibleFields = computed(() =>
     this.allFields().filter((f) => f.category === this.activeTab()),
@@ -72,6 +91,11 @@ export class LevelsComponent {
     if (cached === undefined) return false;
     this.allFields.set(cached);
     this.loading.set(false);
+    this.pickInitialTab(cached);
+    this.sections.setSection(
+      'levels',
+      this.profile.isDemoProfile || cached.length > 0,
+    );
     return true;
   }
 
@@ -84,7 +108,21 @@ export class LevelsComponent {
         .order('sort_order', { ascending: true }),
     );
 
-    this.allFields.set((data ?? []) as StudyField[]);
+    const fields = (data ?? []) as StudyField[];
+    this.allFields.set(fields);
     this.loading.set(false);
+    this.pickInitialTab(fields);
+    this.sections.setSection(
+      'levels',
+      this.profile.isDemoProfile || fields.length > 0,
+    );
+  }
+
+  private pickInitialTab(fields: StudyField[]): void {
+    if (fields.some((f) => f.category === 'high')) {
+      this.activeTab.set('high');
+    } else if (fields.some((f) => f.category === 'vocational')) {
+      this.activeTab.set('vocational');
+    }
   }
 }

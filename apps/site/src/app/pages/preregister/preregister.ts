@@ -9,6 +9,25 @@ import { SiteThemeService } from '../../core/site-theme.service';
 
 const OTHER = 'سایر موارد';
 
+const DEFAULT_SCHOOL_LEVELS = [
+  'پیش‌دبستانی',
+  'دبستان',
+  'متوسطه اول',
+  'متوسطه دوم',
+  'هنرستان',
+] as const;
+
+const GRADES_BY_LEVEL: Record<string, string[]> = {
+  پیش‌دبستانی: ['پیش‌دبستانی'],
+  دبستان: ['اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم'],
+  'متوسطه اول': ['هفتم', 'هشتم', 'نهم'],
+  'متوسطه دوم': ['دهم', 'یازدهم', 'دوازدهم'],
+  دبیرستان: ['دهم', 'یازدهم', 'دوازدهم'],
+  هنرستان: ['دهم', 'یازدهم', 'دوازدهم'],
+};
+
+const DEMO_GRADES = ['دهم', 'یازدهم', 'دوازدهم'];
+
 @Component({
   selector: 'gam-preregister',
   templateUrl: './preregister.html',
@@ -21,7 +40,11 @@ export class PreregisterPage {
     () => this.theme.config().schoolName || 'مدرسه',
   );
   readonly levels = signal<string[]>(['هنرستان', 'دبیرستان']);
-  readonly grades = ['دهم', 'یازدهم', 'دوازدهم'];
+  readonly hasStudyFields = signal(false);
+  readonly schoolStudyFields = signal<string[]>([]);
+  readonly showStudyFieldSection = computed(
+    () => environment.siteProfile === 'demo' || this.hasStudyFields(),
+  );
 
   readonly interestOptions = [
     'زبان انگلیسی',
@@ -93,27 +116,41 @@ export class PreregisterPage {
 
   constructor() {
     if (environment.siteProfile === 'school') {
-      void this.loadLevels();
+      void this.loadSchoolFormOptions();
     }
   }
 
-  private async loadLevels(): Promise<void> {
+  gradesFor(level: string): string[] {
+    if (environment.siteProfile === 'demo') return DEMO_GRADES;
+    if (!level) return [];
+    return GRADES_BY_LEVEL[level] ?? [];
+  }
+
+  studyFieldChoices(): string[] {
+    if (environment.siteProfile === 'demo') return this.studyFields;
+    return this.schoolStudyFields();
+  }
+
+  private async loadSchoolFormOptions(): Promise<void> {
     const { data } = await database
       .from('study_fields')
-      .select('title, category');
-    const set = new Set<string>();
-    for (const row of (data ?? []) as Array<{
-      title?: string;
-      category?: string;
-    }>) {
-      if (row.title?.trim()) set.add(row.title.trim());
-      if (row.category === 'vocational') set.add('هنرستان');
-      if (row.category === 'high') set.add('دبیرستان');
+      .select('title, category')
+      .eq('is_active', true);
+    const rows = (data ?? []) as Array<{ title?: string; category?: string }>;
+    const titles = [
+      ...new Set(rows.map((r) => r.title?.trim()).filter(Boolean) as string[]),
+    ];
+    if (titles.length > 0) {
+      this.hasStudyFields.set(true);
+      this.schoolStudyFields.set(titles);
     }
-    if (set.size > 0) {
-      this.levels.set([...set]);
+    const levelSet = new Set<string>();
+    if (rows.some((r) => r.category === 'vocational')) levelSet.add('هنرستان');
+    if (rows.some((r) => r.category === 'high')) levelSet.add('متوسطه دوم');
+    if (levelSet.size > 0) {
+      this.levels.set([...levelSet]);
     } else {
-      this.levels.set([]);
+      this.levels.set([...DEFAULT_SCHOOL_LEVELS]);
     }
   }
 
@@ -198,7 +235,7 @@ export class PreregisterPage {
     const f = this.form;
     const filled = (value: string) => value.trim().length > 0;
 
-    return [
+    const base = [
       {
         id: 'pr-name',
         label: 'نام و نام خانوادگی دانش‌آموز',
@@ -349,7 +386,14 @@ export class PreregisterPage {
         label: `بازدید از ${this.schoolLabel()}`,
         answered: f.has_visited !== null,
       },
+    ];
 
+    if (!this.showStudyFieldSection()) {
+      return base;
+    }
+
+    return [
+      ...base,
       {
         id: 'pr-studyfield',
         label: 'رشته تحصیلی مورد نظر دانش‌آموز',

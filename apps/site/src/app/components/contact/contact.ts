@@ -9,6 +9,7 @@ import {
 import { environment } from '../../../environments/environment';
 import { database } from '../../core/database';
 import { SiteProfileService } from '../../core/site-profile.service';
+import { SiteHomeSectionsService } from '../../core/site-home-sections.service';
 import { SsrCache } from '../../core/ssr-cache';
 
 interface ContactInfo {
@@ -59,6 +60,7 @@ export class ContactComponent {
   private el = inject(ElementRef);
   private readonly cache = inject(SsrCache);
   private readonly profile = inject(SiteProfileService);
+  private readonly sections = inject(SiteHomeSectionsService);
 
   info = signal<ContactInfo>(
     environment.siteProfile === 'demo'
@@ -91,12 +93,18 @@ export class ContactComponent {
   constructor() {
     afterNextRender(() => this.observeReveal());
     if (!this.applyFromCache()) void this.loadSettings();
+    this.syncSection();
+  }
+
+  private syncSection(): void {
+    this.sections.setSection('contact', this.showSection());
   }
 
   private applyFromCache(): boolean {
     const cached = this.cache.peek<ContactInfo>(KEY);
     if (cached === undefined) return false;
     this.info.set(cached);
+    this.syncSection();
     return true;
   }
 
@@ -121,8 +129,10 @@ export class ContactComponent {
         return m;
       });
       this.info.set(merged);
+      this.syncSection();
     } catch {
       // keep empty / demo defaults
+      this.syncSection();
     }
   }
 

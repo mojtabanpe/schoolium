@@ -9,6 +9,8 @@ import {
 import { isPlatformBrowser } from '@angular/common';
 import type { SiteStaff } from '@schoolium/models';
 import { database } from '../../core/database';
+import { SiteProfileService } from '../../core/site-profile.service';
+import { SiteHomeSectionsService } from '../../core/site-home-sections.service';
 import { SsrCache } from '../../core/ssr-cache';
 
 /** how many members are shown before the «سایر اعضای کادر» button */
@@ -26,6 +28,8 @@ export class StaffComponent {
   private el = inject(ElementRef);
   private readonly cache = inject(SsrCache);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly profile = inject(SiteProfileService);
+  private readonly sections = inject(SiteHomeSectionsService);
 
   staff = signal<SiteStaff[]>([]);
   loading = signal(true);
@@ -47,6 +51,10 @@ export class StaffComponent {
     if (cached !== undefined) {
       this.staff.set(cached);
       this.loading.set(false);
+      this.sections.setSection(
+        'staff',
+        this.profile.isDemoProfile || cached.length > 0,
+      );
     } else {
       void this.load();
     }
@@ -91,8 +99,13 @@ export class StaffComponent {
         .order('created_at', { ascending: true }),
     );
 
-    this.staff.set((data ?? []) as SiteStaff[]);
+    const list = (data ?? []) as SiteStaff[];
+    this.staff.set(list);
     this.loading.set(false);
+    this.sections.setSection(
+      'staff',
+      this.profile.isDemoProfile || list.length > 0,
+    );
 
     if (!this.isBrowser) return;
     // the cards only exist once the data lands, so observe them after the render

@@ -1,4 +1,5 @@
 import { Component, afterNextRender, inject } from '@angular/core';
+import { SeoService } from '../core/seo.service';
 import { SiteProfileService } from '../core/site-profile.service';
 import { DOCUMENT } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -44,7 +45,11 @@ export class HomeComponent {
   constructor() {
     const route = inject(ActivatedRoute);
     const doc = inject(DOCUMENT);
+
     afterNextRender(() => {
+      if (!this.profile.isDemoProfile) {
+        inject(SeoService).setPage();
+      }
       const fragment = route.snapshot.fragment;
       if (fragment) {
         setTimeout(() => {

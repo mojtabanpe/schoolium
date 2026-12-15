@@ -1,8 +1,9 @@
-import { Component, signal, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NavbarComponent } from '../../components/navbar/navbar';
 import { FooterComponent } from '../../components/footer/footer';
 import { database } from '../../core/database';
+import { SiteThemeService } from '../../core/site-theme.service';
 import { SsrCache } from '../../core/ssr-cache';
 
 interface Announcement {
@@ -29,6 +30,14 @@ const KEY = 'announcements.list';
   imports: [RouterLink, NavbarComponent, FooterComponent],
 })
 export class NewsListPage {
+  private readonly theme = inject(SiteThemeService);
+  readonly subtitle = computed(() => {
+    const name = this.theme.config().schoolName;
+    return name
+      ? `آرشیو کامل اخبار و اطلاعیه‌های ${name}`
+      : 'آرشیو اخبار و اطلاعیه‌های مدرسه';
+  });
+
   announcements = signal<Announcement[]>([]);
   loading = signal(true);
   error = signal<string | null>(null);

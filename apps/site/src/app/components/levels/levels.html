@@ -1,3 +1,4 @@
+@if (showSection()) {
 <section id="levels" class="py-14 sm:py-20 px-3 sm:px-6 bg-[var(--bg)]">
   <div class="max-w-7xl mx-auto">
     <div
@@ -8,7 +9,7 @@
         <h2 class="section-title">مقاطع و رشته‌های تحصیلی</h2>
       </div>
 
-      <!-- Design F Pill Segmented Switch -->
+      @if (showTabs()) {
       <div
         class="inline-flex p-1.5 rounded-full bg-[var(--surface-alt)] border border-[var(--line)] self-start md:self-auto"
       >
@@ -43,6 +44,7 @@
           هنرستان
         </button>
       </div>
+      }
     </div>
 
     @if (loading()) {
@@ -105,15 +107,9 @@
           </p>
         </div>
       </a>
-      } @empty {
-      <div class="md:col-span-3 card p-10 text-center">
-        <p class="text-sm text-[var(--muted)] m-0">
-          رشته‌ای برای این مقطع ثبت نشده است؛ از بخش «رشته‌های تحصیلی» در پنل
-          مدیریت اضافه می‌شود.
-        </p>
-      </div>
       }
     </div>
     }
   </div>
 </section>
+}

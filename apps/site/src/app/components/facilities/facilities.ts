@@ -2,6 +2,7 @@ import {
   Component,
   ElementRef,
   PLATFORM_ID,
+  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -9,6 +10,8 @@ import { isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import type { Facility } from '@schoolium/models';
 import { database } from '../../core/database';
+import { SiteProfileService } from '../../core/site-profile.service';
+import { SiteHomeSectionsService } from '../../core/site-home-sections.service';
 import { SsrCache } from '../../core/ssr-cache';
 
 /** SsrCache key for the top-level facilities grid. */
@@ -24,10 +27,18 @@ export class FacilitiesComponent {
   private el = inject(ElementRef);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly cache = inject(SsrCache);
+  private readonly profile = inject(SiteProfileService);
+  private readonly sections = inject(SiteHomeSectionsService);
 
   /** top-level facilities only — children live on the detail pages */
   facilities = signal<Facility[]>([]);
   loading = signal(true);
+  readonly showSection = computed(
+    () =>
+      this.profile.isDemoProfile ||
+      this.loading() ||
+      this.facilities().length > 0,
+  );
 
   skeletons = [1, 2, 3, 4, 5, 6, 7, 8];
 
@@ -40,6 +51,10 @@ export class FacilitiesComponent {
     if (cached === undefined) return false;
     this.facilities.set(cached);
     this.loading.set(false);
+    this.sections.setSection(
+      'facilities',
+      this.profile.isDemoProfile || cached.length > 0,
+    );
     return true;
   }
 
@@ -53,8 +68,13 @@ export class FacilitiesComponent {
         .order('sort_order', { ascending: true }),
     );
 
-    this.facilities.set((data ?? []) as Facility[]);
+    const list = (data ?? []) as Facility[];
+    this.facilities.set(list);
     this.loading.set(false);
+    this.sections.setSection(
+      'facilities',
+      this.profile.isDemoProfile || list.length > 0,
+    );
 
     // the cards only exist once the data lands, so observe them after the render
     if (this.isBrowser) setTimeout(() => this.observeReveal(), 0);
@@ -69,7 +89,7 @@ export class FacilitiesComponent {
           }
         });
       },
-      { threshold: 0.15 }
+      { threshold: 0.15 },
     );
 
     const elements =
